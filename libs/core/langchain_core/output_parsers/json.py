@@ -1,4 +1,4 @@
-"""Parser for JSON output."""
+"""JSON 출력을 위한 파서."""
 
 from __future__ import annotations
 
@@ -29,18 +29,18 @@ TBaseModel = TypeVar("TBaseModel", bound=PydanticBaseModel)
 
 
 class JsonOutputParser(BaseCumulativeTransformOutputParser[Any]):
-    """Parse the output of an LLM call to a JSON object.
+    """LLM 호출의 출력을 JSON 객체로 파싱합니다.
 
-    When used in streaming mode, it will yield partial JSON objects containing
-    all the keys that have been returned so far.
+    스트리밍 모드에서 사용될 때, 지금까지 반환된 모든 키를 포함하는
+    부분 JSON 객체를 생성합니다.
 
-    In streaming, if `diff` is set to `True`, yields JSONPatch operations
-    describing the difference between the previous and the current object.
+    스트리밍에서 `diff`가 `True`로 설정되면, 이전 객체와 현재 객체
+    사이의 차이를 설명하는 JSONPatch 작업을 생성합니다.
     """
 
     pydantic_object: Annotated[type[TBaseModel] | None, SkipValidation()] = None  # type: ignore[valid-type]
-    """The Pydantic object to use for validation.
-    If `None`, no validation is performed."""
+    """검증에 사용할 Pydantic 객체입니다.
+    `None`이면 검증이 수행되지 않습니다."""
 
     @override
     def _diff(self, prev: Any | None, next: Any) -> Any:
@@ -54,20 +54,20 @@ class JsonOutputParser(BaseCumulativeTransformOutputParser[Any]):
 
     @override
     def parse_result(self, result: list[Generation], *, partial: bool = False) -> Any:
-        """Parse the result of an LLM call to a JSON object.
+        """LLM 호출의 결과를 JSON 객체로 파싱합니다.
 
         Args:
-            result: The result of the LLM call.
-            partial: Whether to parse partial JSON objects.
-                If `True`, the output will be a JSON object containing
-                all the keys that have been returned so far.
-                If `False`, the output will be the full JSON object.
+            result: LLM 호출의 결과입니다.
+            partial: 부분 JSON 객체를 파싱할지 여부입니다.
+                `True`이면, 출력은 지금까지 반환된 모든 키를 포함하는
+                JSON 객체가 됩니다.
+                `False`이면, 출력은 완전한 JSON 객체가 됩니다.
 
         Returns:
-            The parsed JSON object.
+            파싱된 JSON 객체입니다.
 
         Raises:
-            OutputParserException: If the output is not valid JSON.
+            OutputParserException: 출력이 유효한 JSON이 아닌 경우 발생합니다.
         """
         text = result[0].text
         text = text.strip()
@@ -84,21 +84,21 @@ class JsonOutputParser(BaseCumulativeTransformOutputParser[Any]):
                 raise OutputParserException(msg, llm_output=text) from e
 
     def parse(self, text: str) -> Any:
-        """Parse the output of an LLM call to a JSON object.
+        """LLM 호출의 출력을 JSON 객체로 파싱합니다.
 
         Args:
-            text: The output of the LLM call.
+            text: LLM 호출의 출력입니다.
 
         Returns:
-            The parsed JSON object.
+            파싱된 JSON 객체입니다.
         """
         return self.parse_result([Generation(text=text)])
 
     def get_format_instructions(self) -> str:
-        """Return the format instructions for the JSON output.
+        """JSON 출력에 대한 형식 지침을 반환합니다.
 
         Returns:
-            The format instructions for the JSON output.
+            JSON 출력에 대한 형식 지침입니다.
         """
         if self.pydantic_object is None:
             return "Return a JSON object."

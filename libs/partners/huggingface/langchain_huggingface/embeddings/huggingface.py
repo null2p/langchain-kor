@@ -18,9 +18,9 @@ _MIN_OPTIMUM_VERSION = "1.22"
 
 
 class HuggingFaceEmbeddings(BaseModel, Embeddings):
-    """HuggingFace sentence_transformers embedding models.
+    """HuggingFace sentence_transformers 임베딩 모델.
 
-    To use, you should have the `sentence_transformers` python package installed.
+    사용하려면 `sentence_transformers` 파이썬 패키지가 설치되어 있어야 합니다.
 
     Example:
         ```python
@@ -38,14 +38,14 @@ class HuggingFaceEmbeddings(BaseModel, Embeddings):
     """
 
     model_name: str = Field(default=DEFAULT_MODEL_NAME, alias="model")
-    """Model name to use."""
+    """사용할 모델 이름."""
     cache_folder: str | None = None
-    """Path to store models.
-    Can be also set by SENTENCE_TRANSFORMERS_HOME environment variable."""
+    """모델을 저장할 경로.
+    SENTENCE_TRANSFORMERS_HOME 환경 변수로도 설정할 수 있습니다."""
     model_kwargs: dict[str, Any] = Field(default_factory=dict)
-    """Keyword arguments to pass to the Sentence Transformer model, such as `device`,
-    `prompts`, `default_prompt_name`, `revision`, `trust_remote_code`, or `token`.
-    See also the Sentence Transformer documentation: https://sbert.net/docs/package_reference/SentenceTransformer.html#sentence_transformers.SentenceTransformer"""
+    """Sentence Transformer 모델에 전달할 키워드 인자 (예: `device`,
+    `prompts`, `default_prompt_name`, `revision`, `trust_remote_code`, `token`).
+    Sentence Transformer 문서도 참조하세요: https://sbert.net/docs/package_reference/SentenceTransformer.html#sentence_transformers.SentenceTransformer"""
     encode_kwargs: dict[str, Any] = Field(default_factory=dict)
     """Keyword arguments to pass when calling the `encode` method for the documents of
     the Sentence Transformer model, such as `prompt_name`, `prompt`, `batch_size`,

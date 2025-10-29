@@ -1,12 +1,12 @@
-# Validates that a package's integration tests compile without syntax or import errors.
+# 패키지의 통합 테스트가 구문 오류나 import 오류 없이 컴파일되는지 검증합니다.
 #
-# (If an integration test fails to compile, it won't run.)
+# (통합 테스트가 컴파일에 실패하면 실행되지 않습니다.)
 #
-# Called as part of check_diffs.yml workflow
+# check_diffs.yml 워크플로의 일부로 호출됩니다
 #
-# Runs pytest with compile marker to check syntax/imports.
+# 구문/import를 확인하기 위해 compile 마커와 함께 pytest를 실행합니다.
 
-name: "🔗 Compile Integration Tests"
+name: "🔗 통합 테스트 컴파일"
 
 on:
   workflow_call:
@@ -14,11 +14,11 @@ on:
       working-directory:
         required: true
         type: string
-        description: "From which folder this pipeline executes"
+        description: "이 파이프라인이 실행되는 폴더"
       python-version:
         required: true
         type: string
-        description: "Python version to use"
+        description: "사용할 Python 버전"
 
 permissions:
   contents: read
@@ -37,22 +37,22 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: "🐍 Set up Python ${{ inputs.python-version }} + UV"
+      - name: "🐍 Python ${{ inputs.python-version }} + UV 설정"
         uses: "./.github/actions/uv_setup"
         with:
           python-version: ${{ inputs.python-version }}
           cache-suffix: compile-integration-tests-${{ inputs.working-directory }}
           working-directory: ${{ inputs.working-directory }}
 
-      - name: "📦 Install Integration Dependencies"
+      - name: "📦 통합 의존성 설치"
         shell: bash
         run: uv sync --group test --group test_integration
 
-      - name: "🔗 Check Integration Tests Compile"
+      - name: "🔗 통합 테스트 컴파일 확인"
         shell: bash
         run: uv run pytest -m compile tests/integration_tests
 
-      - name: "🧹 Verify Clean Working Directory"
+      - name: "🧹 깨끗한 작업 디렉토리 확인"
         shell: bash
         run: |
           set -eu
@@ -60,6 +60,6 @@ jobs:
           STATUS="$(git status)"
           echo "$STATUS"
 
-          # grep will exit non-zero if the target message isn't found,
-          # and `set -e` above will cause the step to fail.
+          # 대상 메시지를 찾지 못하면 grep이 0이 아닌 값으로 종료하고,
+          # 위의 `set -e`가 단계를 실패하게 합니다.
           echo "$STATUS" | grep 'nothing to commit, working tree clean'

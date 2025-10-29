@@ -1,4 +1,4 @@
-"""Packages utilities."""
+"""패키지 유틸리티."""
 
 from __future__ import annotations
 
@@ -9,18 +9,18 @@ from tomlkit import load
 
 
 def get_package_root(cwd: Path | None = None) -> Path:
-    """Get package root directory.
+    """패키지 루트 디렉토리를 가져옵니다.
 
     Args:
-        cwd: The current working directory to start the search from.
-            If `None`, uses the current working directory of the process.
+        cwd: 검색을 시작할 현재 작업 디렉토리.
+            `None`인 경우, 프로세스의 현재 작업 디렉토리를 사용합니다.
 
     Returns:
-        The path to the package root directory.
+        패키지 루트 디렉토리의 경로.
 
     Raises:
-        FileNotFoundError: If no `pyproject.toml` file is found in the directory
-            hierarchy.
+        FileNotFoundError: 디렉토리 계층 구조에서 `pyproject.toml` 파일을 찾을 수
+            없는 경우.
     """
     # traverse path for routes to host (any directory holding a pyproject.toml file)
     package_root = Path.cwd() if cwd is None else cwd
@@ -37,12 +37,12 @@ def get_package_root(cwd: Path | None = None) -> Path:
 
 
 class LangServeExport(TypedDict):
-    """Fields from `pyproject.toml` that are relevant to LangServe.
+    """LangServe와 관련된 `pyproject.toml`의 필드.
 
     Attributes:
-        module: The module to import from, `tool.langserve.export_module`
-        attr: The attribute to import from the module, `tool.langserve.export_attr`
-        package_name: The name of the package, `tool.poetry.name`
+        module: import할 모듈, `tool.langserve.export_module`
+        attr: 모듈에서 import할 속성, `tool.langserve.export_attr`
+        package_name: 패키지의 이름, `tool.poetry.name`
     """
 
     module: str
@@ -51,16 +51,16 @@ class LangServeExport(TypedDict):
 
 
 def get_langserve_export(filepath: Path) -> LangServeExport:
-    """Get LangServe export information from a `pyproject.toml` file.
+    """`pyproject.toml` 파일에서 LangServe export 정보를 가져옵니다.
 
     Args:
-        filepath: Path to the `pyproject.toml` file.
+        filepath: `pyproject.toml` 파일의 경로.
 
     Returns:
-        The LangServeExport information.
+        LangServeExport 정보.
 
     Raises:
-        KeyError: If the `pyproject.toml` file is missing required fields.
+        KeyError: `pyproject.toml` 파일에 필수 필드가 누락된 경우.
     """
     with filepath.open() as f:
         # tomlkit types aren't amazing - treat as Dict instead

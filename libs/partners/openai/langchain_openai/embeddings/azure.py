@@ -1,4 +1,4 @@
-"""Azure OpenAI embeddings wrapper."""
+"""Azure OpenAI 임베딩 래퍼."""
 
 from __future__ import annotations
 
@@ -14,52 +14,50 @@ from langchain_openai.embeddings.base import OpenAIEmbeddings
 
 
 class AzureOpenAIEmbeddings(OpenAIEmbeddings):  # type: ignore[override]
-    """AzureOpenAI embedding model integration.
+    """AzureOpenAI 임베딩 모델 통합.
 
-    Setup:
-        To access AzureOpenAI embedding models you'll need to create an Azure account,
-        get an API key, and install the `langchain-openai` integration package.
+    설정:
+        AzureOpenAI 임베딩 모델에 액세스하려면 Azure 계정을 만들고,
+        API 키를 받고, `langchain-openai` 통합 패키지를 설치해야 합니다.
 
-        You'll need to have an Azure OpenAI instance deployed.
-        You can deploy a version on Azure Portal following this
-        [guide](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/create-resource?pivots=web-portal).
+        Azure OpenAI 인스턴스가 배포되어 있어야 합니다.
+        이 [가이드](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/create-resource?pivots=web-portal)를
+        따라 Azure Portal에서 버전을 배포할 수 있습니다.
 
-        Once you have your instance running, make sure you have the name of your
-        instance and key. You can find the key in the Azure Portal,
-        under the “Keys and Endpoint” section of your instance.
+        인스턴스가 실행되면 인스턴스의 이름과 키를 가지고 있는지 확인하세요.
+        키는 Azure Portal의 인스턴스 "Keys and Endpoint" 섹션에서 찾을 수 있습니다.
 
         ```bash
         pip install -U langchain_openai
 
-        # Set up your environment variables (or pass them directly to the model)
+        # 환경 변수 설정 (또는 모델에 직접 전달)
         export AZURE_OPENAI_API_KEY="your-api-key"
         export AZURE_OPENAI_ENDPOINT="https://<your-endpoint>.openai.azure.com/"
         export AZURE_OPENAI_API_VERSION="2024-02-01"
         ```
 
-    Key init args — completion params:
+    주요 초기화 인자 — completion 매개변수:
         model:
-            Name of `AzureOpenAI` model to use.
+            사용할 `AzureOpenAI` 모델의 이름.
         dimensions:
-            Number of dimensions for the embeddings. Can be specified only if the
-            underlying model supports it.
+            임베딩의 차원 수. 기본 모델이 지원하는 경우에만 지정할 수 있습니다.
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 init 인자 및 설명의 전체 목록은 params 섹션을 참조하세요.
 
-    Instantiate:
+    인스턴스화:
         ```python
         from langchain_openai import AzureOpenAIEmbeddings
 
         embeddings = AzureOpenAIEmbeddings(
             model="text-embedding-3-large"
-            # dimensions: int | None = None, # Can specify dimensions with new text-embedding-3 models
-            # azure_endpoint="https://<your-endpoint>.openai.azure.com/", If not provided, will read env variable AZURE_OPENAI_ENDPOINT
-            # api_key=... # Can provide an API key directly. If missing read env variable AZURE_OPENAI_API_KEY
-            # openai_api_version=..., # If not provided, will read env variable AZURE_OPENAI_API_VERSION
+            # dimensions: int | None = None, # 새로운 text-embedding-3 모델로 차원 지정 가능
+            # azure_endpoint="https://<your-endpoint>.openai.azure.com/", 제공되지 않으면 환경 변수 AZURE_OPENAI_ENDPOINT를 읽습니다
+            # api_key=... # API 키를 직접 제공 가능. 없으면 환경 변수 AZURE_OPENAI_API_KEY를 읽습니다
+            # openai_api_version=..., # 제공되지 않으면 환경 변수 AZURE_OPENAI_API_VERSION을 읽습니다
         )
         ```
 
-    Embed single text:
+    단일 텍스트 임베드:
         ```python
         input_text = "The meaning of life is 42"
         vector = embed.embed_query(input_text)
@@ -69,12 +67,12 @@ class AzureOpenAIEmbeddings(OpenAIEmbeddings):  # type: ignore[override]
         [-0.024603435769677162, -0.007543657906353474, 0.0039630369283258915]
         ```
 
-    Embed multiple texts:
+    여러 텍스트 임베드:
         ```python
         input_texts = ["Document 1...", "Document 2..."]
         vectors = embed.embed_documents(input_texts)
         print(len(vectors))
-        # The first 3 coordinates for the first vector
+        # 첫 번째 벡터의 처음 3개 좌표
         print(vectors[0][:3])
         ```
         ```python
@@ -82,12 +80,12 @@ class AzureOpenAIEmbeddings(OpenAIEmbeddings):  # type: ignore[override]
         [-0.024603435769677162, -0.007543657906353474, 0.0039630369283258915]
         ```
 
-    Async:
+    비동기:
         ```python
         vector = await embed.aembed_query(input_text)
         print(vector[:3])
 
-        # multiple:
+        # 여러 개:
         # await embed.aembed_documents(input_texts)
         ```
         ```python
@@ -98,75 +96,74 @@ class AzureOpenAIEmbeddings(OpenAIEmbeddings):  # type: ignore[override]
     azure_endpoint: str | None = Field(
         default_factory=from_env("AZURE_OPENAI_ENDPOINT", default=None)
     )
-    """Your Azure endpoint, including the resource.
+    """리소스를 포함한 Azure 엔드포인트.
 
-        Automatically inferred from env var `AZURE_OPENAI_ENDPOINT` if not provided.
+        제공되지 않으면 환경 변수 `AZURE_OPENAI_ENDPOINT`에서 자동으로 추론됩니다.
 
-        Example: `https://example-resource.azure.openai.com/`
+        예시: `https://example-resource.azure.openai.com/`
     """
     deployment: str | None = Field(default=None, alias="azure_deployment")
-    """A model deployment.
+    """모델 배포.
 
-        If given sets the base client URL to include `/deployments/{azure_deployment}`.
+        제공되면 기본 클라이언트 URL을 `/deployments/{azure_deployment}`를 포함하도록 설정합니다.
 
         !!! note
-            This means you won't be able to use non-deployment endpoints.
+            이는 배포가 아닌 엔드포인트를 사용할 수 없음을 의미합니다.
 
     """
-    # Check OPENAI_KEY for backwards compatibility.
-    # TODO: Remove OPENAI_API_KEY support to avoid possible conflict when using
-    # other forms of azure credentials.
+    # 하위 호환성을 위해 OPENAI_KEY를 확인합니다.
+    # TODO: Azure 자격 증명의 다른 형식을 사용할 때 발생할 수 있는 충돌을 피하기 위해
+    # OPENAI_API_KEY 지원을 제거합니다.
     openai_api_key: SecretStr | None = Field(
         alias="api_key",
         default_factory=secret_from_env(
             ["AZURE_OPENAI_API_KEY", "OPENAI_API_KEY"], default=None
         ),
     )
-    """Automatically inferred from env var `AZURE_OPENAI_API_KEY` if not provided."""
+    """제공되지 않으면 환경 변수 `AZURE_OPENAI_API_KEY`에서 자동으로 추론됩니다."""
     openai_api_version: str | None = Field(
         default_factory=from_env("OPENAI_API_VERSION", default="2023-05-15"),
         alias="api_version",
     )
-    """Automatically inferred from env var `OPENAI_API_VERSION` if not provided.
+    """제공되지 않으면 환경 변수 `OPENAI_API_VERSION`에서 자동으로 추론됩니다.
 
-    Set to `'2023-05-15'` by default if env variable `OPENAI_API_VERSION` is not
-    set.
+    환경 변수 `OPENAI_API_VERSION`이 설정되지 않은 경우 기본적으로 `'2023-05-15'`로 설정됩니다.
     """
     azure_ad_token: SecretStr | None = Field(
         default_factory=secret_from_env("AZURE_OPENAI_AD_TOKEN", default=None)
     )
-    """Your Azure Active Directory token.
+    """Azure Active Directory 토큰.
 
-        Automatically inferred from env var `AZURE_OPENAI_AD_TOKEN` if not provided.
+        제공되지 않으면 환경 변수 `AZURE_OPENAI_AD_TOKEN`에서 자동으로 추론됩니다.
 
-        [For more, see this page.](https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id)
+        [자세한 내용은 이 페이지를 참조하세요.](https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id)
     """
     azure_ad_token_provider: Callable[[], str] | None = None
-    """A function that returns an Azure Active Directory token.
+    """Azure Active Directory 토큰을 반환하는 함수.
 
-        Will be invoked on every sync request. For async requests,
-        will be invoked if `azure_ad_async_token_provider` is not provided.
+        모든 동기 요청에서 호출됩니다. 비동기 요청의 경우,
+        `azure_ad_async_token_provider`가 제공되지 않으면 호출됩니다.
     """
     azure_ad_async_token_provider: Callable[[], Awaitable[str]] | None = None
-    """A function that returns an Azure Active Directory token.
+    """Azure Active Directory 토큰을 반환하는 함수.
 
-        Will be invoked on every async request.
+        모든 비동기 요청에서 호출됩니다.
     """
     openai_api_type: str | None = Field(
         default_factory=from_env("OPENAI_API_TYPE", default="azure")
     )
     validate_base_url: bool = True
     chunk_size: int = 2048
-    """Maximum number of texts to embed in each batch"""
+    """각 배치에서 임베드할 텍스트의 최대 수"""
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        """Validate that api key and python package exists in environment."""
-        # For backwards compatibility. Before openai v1, no distinction was made
-        # between azure_endpoint and base_url (openai_api_base).
+        """환경에 api key와 python 패키지가 존재하는지 검증합니다."""
+        # 하위 호환성을 위해. openai v1 이전에는
+        # azure_endpoint와 base_url (openai_api_base) 간에 구분이 없었습니다.
         openai_api_base = self.openai_api_base
         if openai_api_base and self.validate_base_url:
-            # Only validate openai_api_base if azure_endpoint is not provided
+            # azure_endpoint가 제공되지 않은 경우에만 openai_api_base를 검증합니다
             if not self.azure_endpoint and "/openai" not in openai_api_base:
                 self.openai_api_base = cast(str, self.openai_api_base) + "/openai"
                 msg = (

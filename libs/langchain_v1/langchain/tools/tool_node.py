@@ -1,24 +1,24 @@
-"""Tool execution node for LangGraph workflows.
+"""LangGraph 워크플로를 위한 도구 실행 노드입니다.
 
-This module provides prebuilt functionality for executing tools in LangGraph.
+이 모듈은 LangGraph에서 도구를 실행하기 위한 사전 구축된 기능을 제공합니다.
 
-Tools are functions that models can call to interact with external systems,
-APIs, databases, or perform computations.
+도구는 모델이 외부 시스템, API, 데이터베이스와 상호 작용하거나 계산을 수행하기 위해
+호출할 수 있는 함수입니다.
 
-The module implements design patterns for:
-- Parallel execution of multiple tool calls for efficiency
-- Robust error handling with customizable error messages
-- State injection for tools that need access to graph state
-- Store injection for tools that need persistent storage
-- Command-based state updates for advanced control flow
+이 모듈은 다음을 위한 디자인 패턴을 구현합니다:
+- 효율성을 위한 여러 도구 호출의 병렬 실행
+- 사용자 정의 가능한 오류 메시지를 사용한 강력한 오류 처리
+- 그래프 상태에 액세스해야 하는 도구를 위한 상태 주입
+- 영구 스토리지가 필요한 도구를 위한 스토어 주입
+- 고급 제어 흐름을 위한 명령 기반 상태 업데이트
 
-Key Components:
-    `ToolNode`: Main class for executing tools in LangGraph workflows
-    `InjectedState`: Annotation for injecting graph state into tools
-    `InjectedStore`: Annotation for injecting persistent store into tools
-    `tools_condition`: Utility function for conditional routing based on tool calls
+주요 구성 요소:
+    `ToolNode`: LangGraph 워크플로에서 도구를 실행하기 위한 메인 클래스
+    `InjectedState`: 그래프 상태를 도구에 주입하기 위한 어노테이션
+    `InjectedStore`: 영구 스토어를 도구에 주입하기 위한 어노테이션
+    `tools_condition`: 도구 호출을 기반으로 조건부 라우팅을 위한 유틸리티 함수
 
-Typical Usage:
+일반적인 사용법:
     ```python
     from langchain_core.tools import tool
     from langchain.tools import ToolNode
@@ -121,16 +121,15 @@ class _ToolCallRequestOverrides(TypedDict, total=False):
 
 @dataclass()
 class ToolCallRequest:
-    """Tool execution request passed to tool call interceptors.
+    """도구 호출 인터셉터에 전달되는 도구 실행 요청입니다.
 
     Attributes:
-        tool_call: Tool call dict with name, args, and id from model output.
-        tool: BaseTool instance to be invoked, or None if tool is not
-            registered with the `ToolNode`. When tool is `None`, interceptors can
-            handle the request without validation. If the interceptor calls `execute()`,
-            validation will occur and raise an error for unregistered tools.
-        state: Agent state (`dict`, `list`, or `BaseModel`).
-        runtime: LangGraph runtime context (optional, `None` if outside graph).
+        tool_call: 모델 출력의 name, args 및 id가 포함된 도구 호출 딕셔너리입니다.
+        tool: 호출할 BaseTool 인스턴스이거나, `ToolNode`에 등록되지 않은 경우 None입니다.
+            tool이 `None`인 경우 인터셉터는 검증 없이 요청을 처리할 수 있습니다. 인터셉터가
+            `execute()`를 호출하면 검증이 발생하고 등록되지 않은 도구에 대해 오류가 발생합니다.
+        state: 에이전트 상태(`dict`, `list` 또는 `BaseModel`)입니다.
+        runtime: LangGraph 런타임 컨텍스트(선택 사항, 그래프 외부인 경우 `None`)입니다.
     """
 
     tool_call: ToolCall
@@ -139,25 +138,25 @@ class ToolCallRequest:
     runtime: ToolRuntime
 
     def override(self, **overrides: Unpack[_ToolCallRequestOverrides]) -> ToolCallRequest:
-        """Replace the request with a new request with the given overrides.
+        """주어진 재정의로 요청을 새 요청으로 교체합니다.
 
-        Returns a new `ToolCallRequest` instance with the specified attributes replaced.
-        This follows an immutable pattern, leaving the original request unchanged.
+        지정된 속성이 교체된 새 `ToolCallRequest` 인스턴스를 반환합니다.
+        이는 불변 패턴을 따르며 원래 요청은 변경되지 않습니다.
 
         Args:
-            **overrides: Keyword arguments for attributes to override. Supported keys:
-                - tool_call: Tool call dict with name, args, and id
+            **overrides: 재정의할 속성에 대한 키워드 인수입니다. 지원되는 키:
+                - tool_call: name, args 및 id가 포함된 도구 호출 딕셔너리
 
         Returns:
-            New ToolCallRequest instance with specified overrides applied.
+            지정된 재정의가 적용된 새 ToolCallRequest 인스턴스입니다.
 
         Examples:
             ```python
-            # Modify tool call arguments without mutating original
+            # 원본을 변경하지 않고 도구 호출 인수 수정
             modified_call = {**request.tool_call, "args": {"value": 10}}
             new_request = request.override(tool_call=modified_call)
 
-            # Override multiple attributes
+            # 여러 속성 재정의
             new_request = request.override(tool_call=modified_call, state=new_state)
             ```
         """
@@ -168,31 +167,31 @@ ToolCallWrapper = Callable[
     [ToolCallRequest, Callable[[ToolCallRequest], ToolMessage | Command]],
     ToolMessage | Command,
 ]
-"""Wrapper for tool call execution with multi-call support.
+"""다중 호출 지원을 사용한 도구 호출 실행을 위한 래퍼입니다.
 
-Wrapper receives:
-    request: ToolCallRequest with tool_call, tool, state, and runtime.
-    execute: Callable to execute the tool (CAN BE CALLED MULTIPLE TIMES).
+래퍼가 받는 것:
+    request: tool_call, tool, state 및 runtime이 포함된 ToolCallRequest입니다.
+    execute: 도구를 실행하는 Callable(여러 번 호출 가능)입니다.
 
 Returns:
-    ToolMessage or Command (the final result).
+    ToolMessage 또는 Command(최종 결과)입니다.
 
-The execute callable can be invoked multiple times for retry logic,
-with potentially modified requests each time. Each call to execute
-is independent and stateless.
+execute callable은 재시도 로직을 위해 여러 번 호출될 수 있으며,
+매번 잠재적으로 수정된 요청과 함께 호출됩니다. execute에 대한 각 호출은
+독립적이며 상태를 저장하지 않습니다.
 
 !!! note
-    When implementing middleware for `create_agent`, use
-    `AgentMiddleware.wrap_tool_call` which provides properly typed
-    state parameter for better type safety.
+    `create_agent`의 미들웨어를 구현할 때는 더 나은 타입 안전성을 위해
+    적절하게 타입이 지정된 state 매개변수를 제공하는
+    `AgentMiddleware.wrap_tool_call`을 사용하세요.
 
 Examples:
-    Passthrough (execute once):
+    통과(한 번 실행):
 
     def handler(request, execute):
         return execute(request)
 
-    Modify request before execution:
+    실행 전 요청 수정:
 
     ```python
     def handler(request, execute):
@@ -200,7 +199,7 @@ Examples:
         return execute(request)
     ```
 
-    Retry on error (execute multiple times):
+    오류 시 재시도(여러 번 실행):
 
     ```python
     def handler(request, execute):
@@ -215,7 +214,7 @@ Examples:
         return result
     ```
 
-    Conditional retry based on response:
+    응답 기반 조건부 재시도:
 
     ```python
     def handler(request, execute):
@@ -228,7 +227,7 @@ Examples:
             return result
     ```
 
-    Cache/short-circuit without calling execute:
+    execute를 호출하지 않고 캐시/단락:
 
     ```python
     def handler(request, execute):
@@ -244,43 +243,40 @@ AsyncToolCallWrapper = Callable[
     [ToolCallRequest, Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]]],
     Awaitable[ToolMessage | Command],
 ]
-"""Async wrapper for tool call execution with multi-call support."""
+"""다중 호출 지원을 사용한 도구 호출 실행을 위한 비동기 래퍼입니다."""
 
 
 class ToolCallWithContext(TypedDict):
-    """ToolCall with additional context for graph state.
+    """그래프 상태를 위한 추가 컨텍스트가 있는 ToolCall입니다.
 
-    This is an internal data structure meant to help the `ToolNode` accept
-    tool calls with additional context (e.g. state) when dispatched using the
-    Send API.
+    이것은 Send API를 사용하여 디스패치할 때 추가 컨텍스트(예: 상태)가 있는
+    도구 호출을 `ToolNode`가 수락할 수 있도록 돕기 위한 내부 데이터 구조입니다.
 
-    The Send API is used in create_agent to distribute tool calls in parallel
-    and support human-in-the-loop workflows where graph execution may be paused
-    for an indefinite time.
+    Send API는 create_agent에서 도구 호출을 병렬로 배포하고 그래프 실행이
+    무기한 일시 중지될 수 있는 인간 개입 루프 워크플로를 지원하는 데 사용됩니다.
     """
 
     tool_call: ToolCall
     __type: Literal["tool_call_with_context"]
-    """Type to parameterize the payload.
+    """페이로드를 매개변수화하기 위한 타입입니다.
 
-    Using "__" as a prefix to be defensive against potential name collisions with
-    regular user state.
+    일반 사용자 상태와의 잠재적인 이름 충돌에 대비하여 "__"를 접두사로 사용합니다.
     """
     state: Any
-    """The state is provided as additional context."""
+    """추가 컨텍스트로 제공되는 상태입니다."""
 
 
 def msg_content_output(output: Any) -> str | list[dict]:
-    """Convert tool output to `ToolMessage` content format.
+    """도구 출력을 `ToolMessage` 내용 형식으로 변환합니다.
 
-    Handles `str`, `list[dict]` (content blocks), and arbitrary objects by attempting
-    JSON serialization with fallback to str().
+    `str`, `list[dict]`(내용 블록) 및 임의의 객체를 처리하며, JSON 직렬화를
+    시도하고 str()로 대체합니다.
 
     Args:
-        output: Tool execution output of any type.
+        output: 모든 타입의 도구 실행 출력입니다.
 
     Returns:
-        String or list of content blocks suitable for `ToolMessage.content`.
+        `ToolMessage.content`에 적합한 문자열 또는 내용 블록 목록입니다.
     """
     if isinstance(output, str) or (
         isinstance(output, list)
@@ -298,9 +294,9 @@ def msg_content_output(output: Any) -> str | list[dict]:
 
 
 class ToolInvocationError(ToolException):
-    """An error occurred while invoking a tool due to invalid arguments.
+    """잘못된 인수로 인해 도구를 호출하는 동안 오류가 발생했습니다.
 
-    This exception is only raised when invoking a tool using the `ToolNode`!
+    이 예외는 `ToolNode`를 사용하여 도구를 호출할 때만 발생합니다!
     """
 
     def __init__(
@@ -310,14 +306,13 @@ class ToolInvocationError(ToolException):
         tool_kwargs: dict[str, Any],
         filtered_errors: list[ErrorDetails] | None = None,
     ) -> None:
-        """Initialize the ToolInvocationError.
+        """ToolInvocationError를 초기화합니다.
 
         Args:
-            tool_name: The name of the tool that failed.
-            source: The exception that occurred.
-            tool_kwargs: The keyword arguments that were passed to the tool.
-            filtered_errors: Optional list of filtered validation errors excluding
-                injected arguments.
+            tool_name: 실패한 도구의 이름입니다.
+            source: 발생한 예외입니다.
+            tool_kwargs: 도구에 전달된 키워드 인수입니다.
+            filtered_errors: 주입된 인수를 제외한 필터링된 검증 오류의 선택적 목록입니다.
         """
         # Format error display based on filtered errors if provided
         if filtered_errors is not None:
@@ -342,10 +337,10 @@ class ToolInvocationError(ToolException):
 
 
 def _default_handle_tool_errors(e: Exception) -> str:
-    """Default error handler for tool errors.
+    """도구 오류에 대한 기본 오류 처리기입니다.
 
-    If the tool is a tool invocation error, return its message.
-    Otherwise, raise the error.
+    도구가 도구 호출 오류인 경우 메시지를 반환합니다.
+    그렇지 않으면 오류를 발생시킵니다.
     """
     if isinstance(e, ToolInvocationError):
         return e.message
@@ -357,29 +352,28 @@ def _handle_tool_error(
     *,
     flag: bool | str | Callable[..., str] | type[Exception] | tuple[type[Exception], ...],
 ) -> str:
-    """Generate error message content based on exception handling configuration.
+    """예외 처리 구성에 따라 오류 메시지 내용을 생성합니다.
 
-    This function centralizes error message generation logic, supporting different
-    error handling strategies configured via the `ToolNode`'s `handle_tool_errors`
-    parameter.
+    이 함수는 `ToolNode`의 `handle_tool_errors` 매개변수를 통해 구성된 다양한
+    오류 처리 전략을 지원하면서 오류 메시지 생성 로직을 중앙 집중화합니다.
 
     Args:
-        e: The exception that occurred during tool execution.
-        flag: Configuration for how to handle the error. Can be:
-            - bool: If `True`, use default error template
-            - str: Use this string as the error message
-            - Callable: Call this function with the exception to get error message
-            - tuple: Not used in this context (handled by caller)
+        e: 도구 실행 중 발생한 예외입니다.
+        flag: 오류 처리 방법에 대한 구성입니다. 다음 중 하나일 수 있습니다:
+            - bool: `True`인 경우 기본 오류 템플릿을 사용합니다
+            - str: 이 문자열을 오류 메시지로 사용합니다
+            - Callable: 예외로 이 함수를 호출하여 오류 메시지를 가져옵니다
+            - tuple: 이 컨텍스트에서는 사용되지 않습니다(호출자가 처리)
 
     Returns:
-        A string containing the error message to include in the `ToolMessage`.
+        `ToolMessage`에 포함할 오류 메시지를 포함하는 문자열입니다.
 
     Raises:
-        ValueError: If flag is not one of the supported types.
+        ValueError: flag가 지원되는 타입 중 하나가 아닌 경우 발생합니다.
 
     !!! note
-        The tuple case is handled by the caller through exception type checking,
-        not by this function directly.
+        tuple 케이스는 이 함수가 직접 처리하지 않고 예외 타입 검사를 통해
+        호출자가 처리합니다.
     """
     if isinstance(flag, (bool, tuple)) or (isinstance(flag, type) and issubclass(flag, Exception)):
         content = TOOL_CALL_ERROR_TEMPLATE.format(error=repr(e))
@@ -397,33 +391,33 @@ def _handle_tool_error(
 
 
 def _infer_handled_types(handler: Callable[..., str]) -> tuple[type[Exception], ...]:
-    """Infer exception types handled by a custom error handler function.
+    """사용자 정의 오류 처리기 함수가 처리하는 예외 타입을 추론합니다.
 
-    This function analyzes the type annotations of a custom error handler to determine
-    which exception types it's designed to handle. This enables type-safe error handling
-    where only specific exceptions are caught and processed by the handler.
+    이 함수는 사용자 정의 오류 처리기의 타입 어노테이션을 분석하여 처리하도록 설계된
+    예외 타입을 결정합니다. 이를 통해 특정 예외만 포착되고 처리기에서 처리되는
+    타입 안전 오류 처리가 가능합니다.
 
     Args:
-        handler: A callable that takes an exception and returns an error message string.
-                The first parameter (after self/cls if present) should be type-annotated
-                with the exception type(s) to handle.
+        handler: 예외를 받아 오류 메시지 문자열을 반환하는 callable입니다.
+                첫 번째 매개변수(self/cls가 있는 경우 그 다음)는 처리할 예외 타입으로
+                타입 어노테이션되어야 합니다.
 
     Returns:
-        A tuple of exception types that the handler can process. Returns (Exception,)
-        if no specific type information is available for backward compatibility.
+        처리기가 처리할 수 있는 예외 타입의 튜플입니다. 이전 버전과의 호환성을 위해
+        특정 타입 정보를 사용할 수 없는 경우 (Exception,)을 반환합니다.
 
     Raises:
-        ValueError: If the handler's annotation contains non-Exception types or
-            if Union types contain non-Exception types.
+        ValueError: 처리기의 어노테이션에 Exception이 아닌 타입이 포함되어 있거나
+            Union 타입에 Exception이 아닌 타입이 포함된 경우 발생합니다.
 
     !!! note
-        This function supports both single exception types and Union types for
-        handlers that need to handle multiple exception types differently.
+        이 함수는 여러 예외 타입을 다르게 처리해야 하는 처리기를 위해 단일 예외 타입과
+        Union 타입을 모두 지원합니다.
     """
     sig = inspect.signature(handler)
     params = list(sig.parameters.values())
     if params:
-        # If it's a method, the first argument is typically 'self' or 'cls'
+        # 메서드인 경우 첫 번째 인수는 일반적으로 'self' 또는 'cls'입니다
         if params[0].name in ["self", "cls"] and len(params) == 2:
             first_param = params[1]
         else:
@@ -457,8 +451,8 @@ def _infer_handled_types(handler: Callable[..., str]) -> tuple[type[Exception], 
             )
             raise ValueError(msg)
 
-    # If no type information is available, return (Exception,)
-    # for backwards compatibility.
+    # 타입 정보를 사용할 수 없는 경우 이전 버전과의 호환성을 위해
+    # (Exception,)을 반환합니다.
     return (Exception,)
 
 
@@ -468,26 +462,25 @@ def _filter_validation_errors(
     tool_to_store_arg: str | None,
     tool_to_runtime_arg: str | None,
 ) -> list[ErrorDetails]:
-    """Filter validation errors to only include LLM-controlled arguments.
+    """LLM이 제어하는 인수만 포함하도록 검증 오류를 필터링합니다.
 
-    When a tool invocation fails validation, only errors for arguments that the LLM
-    controls should be included in error messages. This ensures the LLM receives
-    focused, actionable feedback about parameters it can actually fix. System-injected
-    arguments (state, store, runtime) are filtered out since the LLM has no control
-    over them.
+    도구 호출이 검증에 실패하면 LLM이 제어하는 인수에 대한 오류만 오류 메시지에
+    포함되어야 합니다. 이를 통해 LLM이 실제로 수정할 수 있는 매개변수에 대한
+    집중적이고 실행 가능한 피드백을 받을 수 있습니다. 시스템 주입 인수(state, store,
+    runtime)는 LLM이 제어할 수 없으므로 필터링됩니다.
 
-    This function also removes injected argument values from the `input` field in error
-    details, ensuring that only LLM-provided arguments appear in error messages.
+    이 함수는 또한 오류 세부 정보의 `input` 필드에서 주입된 인수 값을 제거하여
+    LLM이 제공한 인수만 오류 메시지에 나타나도록 합니다.
 
     Args:
-        validation_error: The Pydantic ValidationError raised during tool invocation.
-        tool_to_state_args: Mapping of state argument names to state field names.
-        tool_to_store_arg: Name of the store argument, if any.
-        tool_to_runtime_arg: Name of the runtime argument, if any.
+        validation_error: 도구 호출 중 발생한 Pydantic ValidationError입니다.
+        tool_to_state_args: 상태 인수 이름을 상태 필드 이름에 매핑합니다.
+        tool_to_store_arg: 스토어 인수의 이름입니다(있는 경우).
+        tool_to_runtime_arg: 런타임 인수의 이름입니다(있는 경우).
 
     Returns:
-        List of ErrorDetails containing only errors for LLM-controlled arguments,
-        with system-injected argument values removed from the input field.
+        LLM이 제어하는 인수에 대한 오류만 포함하는 ErrorDetails 목록으로,
+        입력 필드에서 시스템 주입 인수 값이 제거됩니다.
     """
     injected_args = set(tool_to_state_args.keys())
     if tool_to_store_arg:
@@ -497,89 +490,88 @@ def _filter_validation_errors(
 
     filtered_errors: list[ErrorDetails] = []
     for error in validation_error.errors():
-        # Check if error location contains any injected argument
-        # error['loc'] is a tuple like ('field_name',) or ('field_name', 'nested_field')
+        # 오류 위치에 주입된 인수가 포함되어 있는지 확인합니다
+        # error['loc']는 ('field_name',) 또는 ('field_name', 'nested_field')와 같은 튜플입니다
         if error["loc"] and error["loc"][0] not in injected_args:
-            # Create a copy of the error dict to avoid mutating the original
+            # 원본 변경을 방지하기 위해 오류 딕셔너리의 복사본을 생성합니다
             error_copy: dict[str, Any] = {**error}
 
-            # Remove injected arguments from input_value if it's a dict
+            # dict인 경우 input_value에서 주입된 인수를 제거합니다
             if isinstance(error_copy.get("input"), dict):
                 input_dict = error_copy["input"]
                 input_copy = {k: v for k, v in input_dict.items() if k not in injected_args}
                 error_copy["input"] = input_copy
 
-            # Cast is safe because ErrorDetails is a TypedDict compatible with this structure
+            # ErrorDetails는 이 구조와 호환되는 TypedDict이므로 캐스트가 안전합니다
             filtered_errors.append(error_copy)  # type: ignore[arg-type]
 
     return filtered_errors
 
 
 class _ToolNode(RunnableCallable):
-    """A node for executing tools in LangGraph workflows.
+    """LangGraph 워크플로에서 도구를 실행하기 위한 노드입니다.
 
-    Handles tool execution patterns including function calls, state injection,
-    persistent storage, and control flow. Manages parallel execution,
-    error handling.
+    함수 호출, 상태 주입, 영구 스토리지 및 제어 흐름을 포함한 도구 실행 패턴을
+    처리합니다. 병렬 실행 및 오류 처리를 관리합니다.
 
-    Input Formats:
-        1. Graph state with `messages` key that has a list of messages:
-            - Common representation for agentic workflows
-            - Supports custom messages key via `messages_key` parameter
+    입력 형식:
+        1. 메시지 목록이 있는 `messages` 키가 있는 그래프 상태:
+            - 에이전트 워크플로의 일반적인 표현
+            - `messages_key` 매개변수를 통한 사용자 정의 메시지 키 지원
 
-        2. **Message List**: `[AIMessage(..., tool_calls=[...])]`
-            - List of messages with tool calls in the last AIMessage
+        2. **메시지 목록**: `[AIMessage(..., tool_calls=[...])]`
+            - 마지막 AIMessage에 도구 호출이 있는 메시지 목록
 
-        3. **Direct Tool Calls**: `[{"name": "tool", "args": {...}, "id": "1", "type": "tool_call"}]`
-            - Bypasses message parsing for direct tool execution
-            - For programmatic tool invocation and testing
+        3. **직접 도구 호출**: `[{"name": "tool", "args": {...}, "id": "1", "type": "tool_call"}]`
+            - 직접 도구 실행을 위한 메시지 파싱 우회
+            - 프로그래밍 방식 도구 호출 및 테스트용
 
-    Output Formats:
-        Output format depends on input type and tool behavior:
+    출력 형식:
+        출력 형식은 입력 타입 및 도구 동작에 따라 다릅니다:
 
-        **For Regular tools**:
-        - Dict input → `{"messages": [ToolMessage(...)]}`
-        - List input → `[ToolMessage(...)]`
+        **일반 도구의 경우**:
+        - 딕셔너리 입력 → `{"messages": [ToolMessage(...)]}`
+        - 리스트 입력 → `[ToolMessage(...)]`
 
-        **For Command tools**:
-        - Returns `[Command(...)]` or mixed list with regular tool outputs
-        - Commands can update state, trigger navigation, or send messages
+        **명령 도구의 경우**:
+        - `[Command(...)]` 또는 일반 도구 출력과 혼합된 리스트 반환
+        - 명령은 상태 업데이트, 탐색 트리거 또는 메시지 전송 가능
 
     Args:
-        tools: A sequence of tools that can be invoked by this node. Supports:
-            - **BaseTool instances**: Tools with schemas and metadata
-            - **Plain functions**: Automatically converted to tools with inferred schemas
-        name: The name identifier for this node in the graph. Used for debugging
-            and visualization. Defaults to "tools".
-        tags: Optional metadata tags to associate with the node for filtering
-            and organization. Defaults to `None`.
-        handle_tool_errors: Configuration for error handling during tool execution.
-            Supports multiple strategies:
+        tools: 이 노드에서 호출할 수 있는 도구의 시퀀스입니다. 지원:
+            - **BaseTool 인스턴스**: 스키마 및 메타데이터가 있는 도구
+            - **일반 함수**: 추론된 스키마로 자동 변환되는 도구
+        name: 그래프에서 이 노드의 이름 식별자입니다. 디버깅 및
+            시각화에 사용됩니다. 기본값은 "tools"입니다.
+        tags: 필터링 및 구성을 위해 노드와 연결할 선택적 메타데이터 태그입니다.
+            기본값은 `None`입니다.
+        handle_tool_errors: 도구 실행 중 오류 처리 구성입니다.
+            여러 전략을 지원합니다:
 
-            - **True**: Catch all errors and return a ToolMessage with the default
-                error template containing the exception details.
-            - **str**: Catch all errors and return a ToolMessage with this custom
-                error message string.
-            - **type[Exception]**: Only catch exceptions with the specified type and
-                return the default error message for it.
-            - **tuple[type[Exception], ...]**: Only catch exceptions with the specified
-                types and return default error messages for them.
-            - **Callable[..., str]**: Catch exceptions matching the callable's signature
-                and return the string result of calling it with the exception.
-            - **False**: Disable error handling entirely, allowing exceptions to
-                propagate.
+            - **True**: 모든 오류를 포착하고 예외 세부 정보가 포함된 기본
+                오류 템플릿으로 ToolMessage를 반환합니다.
+            - **str**: 모든 오류를 포착하고 이 사용자 정의
+                오류 메시지 문자열로 ToolMessage를 반환합니다.
+            - **type[Exception]**: 지정된 타입의 예외만 포착하고
+                기본 오류 메시지를 반환합니다.
+            - **tuple[type[Exception], ...]**: 지정된
+                타입의 예외만 포착하고 기본 오류 메시지를 반환합니다.
+            - **Callable[..., str]**: callable의 시그니처와 일치하는 예외를 포착하고
+                예외로 호출한 문자열 결과를 반환합니다.
+            - **False**: 오류 처리를 완전히 비활성화하여 예외를
+                전파할 수 있습니다.
 
-            Defaults to a callable that:
-                - catches tool invocation errors (due to invalid arguments provided by the model) and returns a descriptive error message
-                - ignores tool execution errors (they will be re-raised)
+            기본값은 다음을 수행하는 callable입니다:
+                - 도구 호출 오류를 포착하고(모델이 제공한 잘못된 인수로 인해) 설명 오류 메시지를 반환합니다
+                - 도구 실행 오류를 무시합니다(재발생됨)
 
-        messages_key: The key in the state dictionary that contains the message list.
-            This same key will be used for the output `ToolMessage` objects.
-            Defaults to "messages".
-            Allows custom state schemas with different message field names.
+        messages_key: 메시지 목록을 포함하는 상태 딕셔너리의 키입니다.
+            출력 `ToolMessage` 객체에도 동일한 키가 사용됩니다.
+            기본값은 "messages"입니다.
+            다른 메시지 필드 이름을 가진 사용자 정의 상태 스키마를 허용합니다.
 
     Examples:
-        Basic usage:
+        기본 사용법:
 
         ```python
         from langchain.tools import ToolNode
@@ -587,13 +579,13 @@ class _ToolNode(RunnableCallable):
 
         @tool
         def calculator(a: int, b: int) -> int:
-            \"\"\"Add two numbers.\"\"\"
+            \"\"\"두 숫자를 더합니다.\"\"\"
             return a + b
 
         tool_node = ToolNode([calculator])
         ```
 
-        State injection:
+        상태 주입:
 
         ```python
         from typing_extensions import Annotated
@@ -601,13 +593,13 @@ class _ToolNode(RunnableCallable):
 
         @tool
         def context_tool(query: str, state: Annotated[dict, InjectedState]) -> str:
-            \"\"\"Some tool that uses state.\"\"\"
+            \"\"\"상태를 사용하는 일부 도구입니다.\"\"\"
             return f"Query: {query}, Messages: {len(state['messages'])}"
 
         tool_node = ToolNode([context_tool])
         ```
 
-        Error handling:
+        오류 처리:
 
         ```python
         def handle_errors(e: ValueError) -> str:
@@ -635,19 +627,19 @@ class _ToolNode(RunnableCallable):
         wrap_tool_call: ToolCallWrapper | None = None,
         awrap_tool_call: AsyncToolCallWrapper | None = None,
     ) -> None:
-        """Initialize `ToolNode` with tools and configuration.
+        """도구 및 구성으로 `ToolNode`를 초기화합니다.
 
         Args:
-            tools: Sequence of tools to make available for execution.
-            name: Node name for graph identification.
-            tags: Optional metadata tags.
-            handle_tool_errors: Error handling configuration.
-            messages_key: State key containing messages.
-            wrap_tool_call: Sync wrapper function to intercept tool execution. Receives
-                ToolCallRequest and execute callable, returns ToolMessage or Command.
-                Enables retries, caching, request modification, and control flow.
-            awrap_tool_call: Async wrapper function to intercept tool execution.
-                If not provided, falls back to wrap_tool_call for async execution.
+            tools: 실행을 위해 사용할 수 있는 도구의 시퀀스입니다.
+            name: 그래프 식별을 위한 노드 이름입니다.
+            tags: 선택적 메타데이터 태그입니다.
+            handle_tool_errors: 오류 처리 구성입니다.
+            messages_key: 메시지를 포함하는 상태 키입니다.
+            wrap_tool_call: 도구 실행을 가로채는 동기 래퍼 함수입니다. ToolCallRequest 및
+                execute callable을 받아 ToolMessage 또는 Command를 반환합니다.
+                재시도, 캐싱, 요청 수정 및 제어 흐름을 활성화합니다.
+            awrap_tool_call: 도구 실행을 가로채는 비동기 래퍼 함수입니다.
+                제공되지 않으면 비동기 실행을 위해 wrap_tool_call로 대체됩니다.
         """
         super().__init__(self._func, self._afunc, name=name, tags=tags, trace=False)
         self._tools_by_name: dict[str, BaseTool] = {}
@@ -670,7 +662,7 @@ class _ToolNode(RunnableCallable):
 
     @property
     def tools_by_name(self) -> dict[str, BaseTool]:
-        """Mapping from tool name to BaseTool instance."""
+        """도구 이름에서 BaseTool 인스턴스로의 매핑입니다."""
         return self._tools_by_name
 
     def _func(
@@ -682,7 +674,7 @@ class _ToolNode(RunnableCallable):
         tool_calls, input_type = self._parse_input(input)
         config_list = get_config_list(config, len(tool_calls))
 
-        # Construct ToolRuntime instances at the top level for each tool call
+        # 각 도구 호출에 대해 최상위 수준에서 ToolRuntime 인스턴스를 구성합니다
         tool_runtimes = []
         for call, cfg in zip(tool_calls, config_list, strict=False):
             state = self._extract_state(input)
@@ -696,7 +688,7 @@ class _ToolNode(RunnableCallable):
             )
             tool_runtimes.append(tool_runtime)
 
-        # Pass original tool calls without injection
+        # 주입 없이 원래 도구 호출을 전달합니다
         input_types = [input_type] * len(tool_calls)
         with get_executor_for_config(config) as executor:
             outputs = list(executor.map(self._run_one, tool_calls, input_types, tool_runtimes))
@@ -712,7 +704,7 @@ class _ToolNode(RunnableCallable):
         tool_calls, input_type = self._parse_input(input)
         config_list = get_config_list(config, len(tool_calls))
 
-        # Construct ToolRuntime instances at the top level for each tool call
+        # 각 도구 호출에 대해 최상위 수준에서 ToolRuntime 인스턴스를 구성합니다
         tool_runtimes = []
         for call, cfg in zip(tool_calls, config_list, strict=False):
             state = self._extract_state(input)
@@ -726,7 +718,7 @@ class _ToolNode(RunnableCallable):
             )
             tool_runtimes.append(tool_runtime)
 
-        # Pass original tool calls without injection
+        # 주입 없이 원래 도구 호출을 전달합니다
         coros = []
         for call, tool_runtime in zip(tool_calls, tool_runtimes, strict=False):
             coros.append(self._arun_one(call, input_type, tool_runtime))  # type: ignore[arg-type]
@@ -739,17 +731,15 @@ class _ToolNode(RunnableCallable):
         outputs: list[ToolMessage | Command],
         input_type: Literal["list", "dict", "tool_calls"],
     ) -> list[Command | list[ToolMessage] | dict[str, list[ToolMessage]]]:
-        # preserve existing behavior for non-command tool outputs for backwards
-        # compatibility
+        # 이전 버전과의 호환성을 위해 명령이 아닌 도구 출력에 대한 기존 동작을 유지합니다
         if not any(isinstance(output, Command) for output in outputs):
-            # TypedDict, pydantic, dataclass, etc. should all be able to load from dict
+            # TypedDict, pydantic, dataclass 등은 모두 dict에서 로드할 수 있어야 합니다
             return outputs if input_type == "list" else {self._messages_key: outputs}  # type: ignore[return-value, return-value]
 
-        # LangGraph will automatically handle list of Command and non-command node
-        # updates
+        # LangGraph는 Command 및 명령이 아닌 노드 업데이트의 리스트를 자동으로 처리합니다
         combined_outputs: list[Command | list[ToolMessage] | dict[str, list[ToolMessage]]] = []
 
-        # combine all parent commands with goto into a single parent command
+        # goto가 있는 모든 부모 명령을 단일 부모 명령으로 결합합니다
         parent_command: Command | None = None
         for output in outputs:
             if isinstance(output, Command):
@@ -782,31 +772,31 @@ class _ToolNode(RunnableCallable):
         input_type: Literal["list", "dict", "tool_calls"],
         config: RunnableConfig,
     ) -> ToolMessage | Command:
-        """Execute tool call with configured error handling.
+        """구성된 오류 처리와 함께 도구 호출을 실행합니다.
 
         Args:
-            request: Tool execution request.
-            input_type: Input format.
-            config: Runnable configuration.
+            request: 도구 실행 요청입니다.
+            input_type: 입력 형식입니다.
+            config: Runnable 구성입니다.
 
         Returns:
-            ToolMessage or Command.
+            ToolMessage 또는 Command입니다.
 
         Raises:
-            Exception: If tool fails and handle_tool_errors is False.
+            Exception: 도구가 실패하고 handle_tool_errors가 False인 경우 발생합니다.
         """
         call = request.tool_call
         tool = request.tool
 
-        # Validate tool exists when we actually need to execute it
+        # 실제로 실행해야 할 때 도구가 존재하는지 검증합니다
         if tool is None:
             if invalid_tool_message := self._validate_tool_call(call):
                 return invalid_tool_message
-            # This should never happen if validation works correctly
+            # 검증이 올바르게 작동한다면 이런 일은 절대 발생하지 않아야 합니다
             msg = f"Tool {call['name']} is not registered with ToolNode"
             raise TypeError(msg)
 
-        # Inject state, store, and runtime right before invocation
+        # 호출 직전에 상태, 스토어 및 런타임을 주입합니다
         injected_call = self._inject_tool_args(call, request.runtime)
         call_args = {**injected_call, "type": "tool_call"}
 
@@ -814,29 +804,28 @@ class _ToolNode(RunnableCallable):
             try:
                 response = tool.invoke(call_args, config)
             except ValidationError as exc:
-                # Filter out errors for injected arguments
+                # 주입된 인수에 대한 오류를 필터링합니다
                 filtered_errors = _filter_validation_errors(
                     exc,
                     self._tool_to_state_args.get(call["name"], {}),
                     self._tool_to_store_arg.get(call["name"]),
                     self._tool_to_runtime_arg.get(call["name"]),
                 )
-                # Use original call["args"] without injected values for error reporting
+                # 오류 보고를 위해 주입된 값이 없는 원래 call["args"]를 사용합니다
                 raise ToolInvocationError(call["name"], exc, call["args"], filtered_errors) from exc
 
-        # GraphInterrupt is a special exception that will always be raised.
-        # It can be triggered in the following scenarios,
-        # Where GraphInterrupt(GraphBubbleUp) is raised from an `interrupt` invocation
-        # most commonly:
-        # (1) a GraphInterrupt is raised inside a tool
-        # (2) a GraphInterrupt is raised inside a graph node for a graph called as a tool
-        # (3) a GraphInterrupt is raised when a subgraph is interrupted inside a graph
-        #     called as a tool
-        # (2 and 3 can happen in a "supervisor w/ tools" multi-agent architecture)
+        # GraphInterrupt는 항상 발생하는 특수한 예외입니다.
+        # 다음과 같은 시나리오에서 트리거될 수 있으며,
+        # 가장 일반적으로 `interrupt` 호출에서 GraphInterrupt(GraphBubbleUp)가 발생하는 경우입니다:
+        # (1) 도구 내부에서 GraphInterrupt가 발생한 경우
+        # (2) 도구로 호출된 그래프의 그래프 노드 내부에서 GraphInterrupt가 발생한 경우
+        # (3) 도구로 호출된 그래프 내부에서 서브그래프가 중단될 때 GraphInterrupt가
+        #     발생한 경우
+        # (2와 3은 "도구가 있는 슈퍼바이저" 멀티 에이전트 아키텍처에서 발생할 수 있습니다)
         except GraphBubbleUp:
             raise
         except Exception as e:
-            # Determine which exception types are handled
+            # 처리되는 예외 타입을 결정합니다
             handled_types: tuple[type[Exception], ...]
             if isinstance(self._handle_tool_errors, type) and issubclass(
                 self._handle_tool_errors, Exception
@@ -849,14 +838,14 @@ class _ToolNode(RunnableCallable):
             ):
                 handled_types = _infer_handled_types(self._handle_tool_errors)
             else:
-                # default behavior is catching all exceptions
+                # 기본 동작은 모든 예외를 포착하는 것입니다
                 handled_types = (Exception,)
 
-            # Check if this error should be handled
+            # 이 오류를 처리해야 하는지 확인합니다
             if not self._handle_tool_errors or not isinstance(e, handled_types):
                 raise
 
-            # Error is handled - create error ToolMessage
+            # 오류가 처리됨 - 오류 ToolMessage를 생성합니다
             content = _handle_tool_error(e, flag=self._handle_tool_errors)
             return ToolMessage(
                 content=content,
@@ -865,9 +854,9 @@ class _ToolNode(RunnableCallable):
                 status="error",
             )
 
-        # Process successful response
+        # 성공적인 응답을 처리합니다
         if isinstance(response, Command):
-            # Validate Command before returning to handler
+            # 핸들러에 반환하기 전에 Command를 검증합니다
             return self._validate_tool_command(response, request.tool_call, input_type)
         if isinstance(response, ToolMessage):
             response.content = cast("str | list", msg_content_output(response.content))
@@ -882,21 +871,21 @@ class _ToolNode(RunnableCallable):
         input_type: Literal["list", "dict", "tool_calls"],
         tool_runtime: ToolRuntime,
     ) -> ToolMessage | Command:
-        """Execute single tool call with wrap_tool_call wrapper if configured.
+        """구성된 경우 wrap_tool_call 래퍼와 함께 단일 도구 호출을 실행합니다.
 
         Args:
-            call: Tool call dict.
-            input_type: Input format.
-            tool_runtime: Tool runtime.
+            call: 도구 호출 딕셔너리입니다.
+            input_type: 입력 형식입니다.
+            tool_runtime: 도구 런타임입니다.
 
         Returns:
-            ToolMessage or Command.
+            ToolMessage 또는 Command입니다.
         """
-        # Validation is deferred to _execute_tool_sync to allow interceptors
-        # to short-circuit requests for unregistered tools
+        # 인터셉터가 등록되지 않은 도구에 대한 요청을 단락시킬 수 있도록
+        # 검증은 _execute_tool_sync로 연기됩니다
         tool = self.tools_by_name.get(call["name"])
 
-        # Create the tool request with state and runtime
+        # 상태 및 런타임과 함께 도구 요청을 생성합니다
         tool_request = ToolCallRequest(
             tool_call=call,
             tool=tool,
@@ -907,22 +896,22 @@ class _ToolNode(RunnableCallable):
         config = tool_runtime.config
 
         if self._wrap_tool_call is None:
-            # No wrapper - execute directly
+            # 래퍼 없음 - 직접 실행합니다
             return self._execute_tool_sync(tool_request, input_type, config)
 
-        # Define execute callable that can be called multiple times
+        # 여러 번 호출할 수 있는 execute callable을 정의합니다
         def execute(req: ToolCallRequest) -> ToolMessage | Command:
-            """Execute tool with given request. Can be called multiple times."""
+            """주어진 요청으로 도구를 실행합니다. 여러 번 호출할 수 있습니다."""
             return self._execute_tool_sync(req, input_type, config)
 
-        # Call wrapper with request and execute callable
+        # 요청 및 execute callable과 함께 래퍼를 호출합니다
         try:
             return self._wrap_tool_call(tool_request, execute)
         except Exception as e:
-            # Wrapper threw an exception
+            # 래퍼가 예외를 발생시켰습니다
             if not self._handle_tool_errors:
                 raise
-            # Convert to error message
+            # 오류 메시지로 변환합니다
             content = _handle_tool_error(e, flag=self._handle_tool_errors)
             return ToolMessage(
                 content=content,
@@ -937,31 +926,31 @@ class _ToolNode(RunnableCallable):
         input_type: Literal["list", "dict", "tool_calls"],
         config: RunnableConfig,
     ) -> ToolMessage | Command:
-        """Execute tool call asynchronously with configured error handling.
+        """구성된 오류 처리와 함께 비동기적으로 도구 호출을 실행합니다.
 
         Args:
-            request: Tool execution request.
-            input_type: Input format.
-            config: Runnable configuration.
+            request: 도구 실행 요청입니다.
+            input_type: 입력 형식입니다.
+            config: Runnable 구성입니다.
 
         Returns:
-            ToolMessage or Command.
+            ToolMessage 또는 Command입니다.
 
         Raises:
-            Exception: If tool fails and handle_tool_errors is False.
+            Exception: 도구가 실패하고 handle_tool_errors가 False인 경우 발생합니다.
         """
         call = request.tool_call
         tool = request.tool
 
-        # Validate tool exists when we actually need to execute it
+        # 실제로 실행해야 할 때 도구가 존재하는지 검증합니다
         if tool is None:
             if invalid_tool_message := self._validate_tool_call(call):
                 return invalid_tool_message
-            # This should never happen if validation works correctly
+            # 검증이 올바르게 작동한다면 이런 일은 절대 발생하지 않아야 합니다
             msg = f"Tool {call['name']} is not registered with ToolNode"
             raise TypeError(msg)
 
-        # Inject state, store, and runtime right before invocation
+        # 호출 직전에 상태, 스토어 및 런타임을 주입합니다
         injected_call = self._inject_tool_args(call, request.runtime)
         call_args = {**injected_call, "type": "tool_call"}
 
@@ -969,29 +958,28 @@ class _ToolNode(RunnableCallable):
             try:
                 response = await tool.ainvoke(call_args, config)
             except ValidationError as exc:
-                # Filter out errors for injected arguments
+                # 주입된 인수에 대한 오류를 필터링합니다
                 filtered_errors = _filter_validation_errors(
                     exc,
                     self._tool_to_state_args.get(call["name"], {}),
                     self._tool_to_store_arg.get(call["name"]),
                     self._tool_to_runtime_arg.get(call["name"]),
                 )
-                # Use original call["args"] without injected values for error reporting
+                # 오류 보고를 위해 주입된 값이 없는 원래 call["args"]를 사용합니다
                 raise ToolInvocationError(call["name"], exc, call["args"], filtered_errors) from exc
 
-        # GraphInterrupt is a special exception that will always be raised.
-        # It can be triggered in the following scenarios,
-        # Where GraphInterrupt(GraphBubbleUp) is raised from an `interrupt` invocation
-        # most commonly:
-        # (1) a GraphInterrupt is raised inside a tool
-        # (2) a GraphInterrupt is raised inside a graph node for a graph called as a tool
-        # (3) a GraphInterrupt is raised when a subgraph is interrupted inside a graph
-        #     called as a tool
-        # (2 and 3 can happen in a "supervisor w/ tools" multi-agent architecture)
+        # GraphInterrupt는 항상 발생하는 특수한 예외입니다.
+        # 다음과 같은 시나리오에서 트리거될 수 있으며,
+        # 가장 일반적으로 `interrupt` 호출에서 GraphInterrupt(GraphBubbleUp)가 발생하는 경우입니다:
+        # (1) 도구 내부에서 GraphInterrupt가 발생한 경우
+        # (2) 도구로 호출된 그래프의 그래프 노드 내부에서 GraphInterrupt가 발생한 경우
+        # (3) 도구로 호출된 그래프 내부에서 서브그래프가 중단될 때 GraphInterrupt가
+        #     발생한 경우
+        # (2와 3은 "도구가 있는 슈퍼바이저" 멀티 에이전트 아키텍처에서 발생할 수 있습니다)
         except GraphBubbleUp:
             raise
         except Exception as e:
-            # Determine which exception types are handled
+            # 처리되는 예외 타입을 결정합니다
             handled_types: tuple[type[Exception], ...]
             if isinstance(self._handle_tool_errors, type) and issubclass(
                 self._handle_tool_errors, Exception
@@ -1004,14 +992,14 @@ class _ToolNode(RunnableCallable):
             ):
                 handled_types = _infer_handled_types(self._handle_tool_errors)
             else:
-                # default behavior is catching all exceptions
+                # 기본 동작은 모든 예외를 포착하는 것입니다
                 handled_types = (Exception,)
 
-            # Check if this error should be handled
+            # 이 오류를 처리해야 하는지 확인합니다
             if not self._handle_tool_errors or not isinstance(e, handled_types):
                 raise
 
-            # Error is handled - create error ToolMessage
+            # 오류가 처리됨 - 오류 ToolMessage를 생성합니다
             content = _handle_tool_error(e, flag=self._handle_tool_errors)
             return ToolMessage(
                 content=content,
@@ -1020,9 +1008,9 @@ class _ToolNode(RunnableCallable):
                 status="error",
             )
 
-        # Process successful response
+        # 성공적인 응답을 처리합니다
         if isinstance(response, Command):
-            # Validate Command before returning to handler
+            # 핸들러에 반환하기 전에 Command를 검증합니다
             return self._validate_tool_command(response, request.tool_call, input_type)
         if isinstance(response, ToolMessage):
             response.content = cast("str | list", msg_content_output(response.content))
@@ -1037,21 +1025,21 @@ class _ToolNode(RunnableCallable):
         input_type: Literal["list", "dict", "tool_calls"],
         tool_runtime: ToolRuntime,
     ) -> ToolMessage | Command:
-        """Execute single tool call asynchronously with awrap_tool_call wrapper if configured.
+        """구성된 경우 awrap_tool_call 래퍼와 함께 비동기적으로 단일 도구 호출을 실행합니다.
 
         Args:
-            call: Tool call dict.
-            input_type: Input format.
-            tool_runtime: Tool runtime.
+            call: 도구 호출 딕셔너리입니다.
+            input_type: 입력 형식입니다.
+            tool_runtime: 도구 런타임입니다.
 
         Returns:
-            ToolMessage or Command.
+            ToolMessage 또는 Command입니다.
         """
-        # Validation is deferred to _execute_tool_async to allow interceptors
-        # to short-circuit requests for unregistered tools
+        # 인터셉터가 등록되지 않은 도구에 대한 요청을 단락시킬 수 있도록
+        # 검증은 _execute_tool_async로 연기됩니다
         tool = self.tools_by_name.get(call["name"])
 
-        # Create the tool request with state and runtime
+        # 상태 및 런타임과 함께 도구 요청을 생성합니다
         tool_request = ToolCallRequest(
             tool_call=call,
             tool=tool,
@@ -1062,30 +1050,30 @@ class _ToolNode(RunnableCallable):
         config = tool_runtime.config
 
         if self._awrap_tool_call is None and self._wrap_tool_call is None:
-            # No wrapper - execute directly
+            # 래퍼 없음 - 직접 실행합니다
             return await self._execute_tool_async(tool_request, input_type, config)
 
-        # Define async execute callable that can be called multiple times
+        # 여러 번 호출할 수 있는 async execute callable을 정의합니다
         async def execute(req: ToolCallRequest) -> ToolMessage | Command:
-            """Execute tool with given request. Can be called multiple times."""
+            """주어진 요청으로 도구를 실행합니다. 여러 번 호출할 수 있습니다."""
             return await self._execute_tool_async(req, input_type, config)
 
         def _sync_execute(req: ToolCallRequest) -> ToolMessage | Command:
-            """Sync execute fallback for sync wrapper."""
+            """동기 래퍼를 위한 동기 실행 대체입니다."""
             return self._execute_tool_sync(req, input_type, config)
 
-        # Call wrapper with request and execute callable
+        # 요청 및 execute callable과 함께 래퍼를 호출합니다
         try:
             if self._awrap_tool_call is not None:
                 return await self._awrap_tool_call(tool_request, execute)
-            # None check was performed above already
+            # None 체크는 이미 위에서 수행되었습니다
             self._wrap_tool_call = cast("ToolCallWrapper", self._wrap_tool_call)
             return self._wrap_tool_call(tool_request, _sync_execute)
         except Exception as e:
-            # Wrapper threw an exception
+            # 래퍼가 예외를 발생시켰습니다
             if not self._handle_tool_errors:
                 raise
-            # Convert to error message
+            # 오류 메시지로 변환합니다
             content = _handle_tool_error(e, flag=self._handle_tool_errors)
             return ToolMessage(
                 content=content,
@@ -1107,17 +1095,17 @@ class _ToolNode(RunnableCallable):
             input_type = "list"
             messages = input
         elif isinstance(input, dict) and input.get("__type") == "tool_call_with_context":
-            # Handle ToolCallWithContext from Send API
-            # mypy will not be able to type narrow correctly since the signature
-            # for input contains dict[str, Any]. We'd need to narrow dict[str, Any]
-            # before we can apply correct typing.
+            # Send API의 ToolCallWithContext를 처리합니다
+            # input의 시그니처에 dict[str, Any]가 포함되어 있기 때문에 mypy가
+            # 타입을 올바르게 좁힐 수 없습니다. 올바른 타입을 적용하려면 먼저
+            # dict[str, Any]를 좁혀야 합니다.
             input_with_ctx = cast("ToolCallWithContext", input)
             input_type = "tool_calls"
             return [input_with_ctx["tool_call"]], input_type
         elif isinstance(input, dict) and (messages := input.get(self._messages_key, [])):
             input_type = "dict"
         elif messages := getattr(input, self._messages_key, []):
-            # Assume dataclass-like state that can coerce from dict
+            # dict에서 강제 변환할 수 있는 dataclass와 같은 상태로 가정합니다
             input_type = "dict"
         else:
             msg = "No message found in input"
@@ -1148,13 +1136,13 @@ class _ToolNode(RunnableCallable):
     def _extract_state(
         self, input: list[AnyMessage] | dict[str, Any] | BaseModel
     ) -> list[AnyMessage] | dict[str, Any] | BaseModel:
-        """Extract state from input, handling ToolCallWithContext if present.
+        """입력에서 상태를 추출하며, ToolCallWithContext가 있는 경우 처리합니다.
 
         Args:
-            input: The input which may be raw state or ToolCallWithContext.
+            input: 원시 상태 또는 ToolCallWithContext일 수 있는 입력입니다.
 
         Returns:
-            The actual state to pass to wrap_tool_call wrappers.
+            wrap_tool_call 래퍼에 전달할 실제 상태입니다.
         """
         if isinstance(input, dict) and input.get("__type") == "tool_call_with_context":
             return input["state"]
@@ -1219,14 +1207,14 @@ class _ToolNode(RunnableCallable):
         return tool_call
 
     def _inject_runtime(self, tool_call: ToolCall, tool_runtime: ToolRuntime) -> ToolCall:
-        """Inject ToolRuntime into tool call arguments.
+        """도구 호출 인수에 ToolRuntime을 주입합니다.
 
         Args:
-            tool_call: The tool call to inject runtime into.
-            tool_runtime: The ToolRuntime instance to inject.
+            tool_call: 런타임을 주입할 도구 호출입니다.
+            tool_runtime: 주입할 ToolRuntime 인스턴스입니다.
 
         Returns:
-            The tool call with runtime injected if needed.
+            필요한 경우 런타임이 주입된 도구 호출입니다.
         """
         runtime_arg = self._tool_to_runtime_arg.get(tool_call["name"])
         if not runtime_arg:
@@ -1243,35 +1231,34 @@ class _ToolNode(RunnableCallable):
         tool_call: ToolCall,
         tool_runtime: ToolRuntime,
     ) -> ToolCall:
-        """Inject graph state, store, and runtime into tool call arguments.
+        """도구 호출 인수에 그래프 상태, 스토어 및 런타임을 주입합니다.
 
-        This is an internal method that enables tools to access graph context that
-        should not be controlled by the model. Tools can declare dependencies on graph
-        state, persistent storage, or runtime context using InjectedState, InjectedStore,
-        and ToolRuntime annotations. This method automatically identifies these
-        dependencies and injects the appropriate values.
+        이것은 모델에 의해 제어되어서는 안 되는 그래프 컨텍스트에 도구가 액세스할 수 있도록
+        하는 내부 메서드입니다. 도구는 InjectedState, InjectedStore 및 ToolRuntime
+        어노테이션을 사용하여 그래프 상태, 영구 스토리지 또는 런타임 컨텍스트에 대한 종속성을
+        선언할 수 있습니다. 이 메서드는 이러한 종속성을 자동으로 식별하고 적절한 값을 주입합니다.
 
-        The injection process preserves the original tool call structure while adding
-        the necessary context arguments. This allows tools to be both model-callable
-        and context-aware without exposing internal state management to the model.
+        주입 프로세스는 필요한 컨텍스트 인수를 추가하면서 원래 도구 호출 구조를 유지합니다.
+        이를 통해 도구는 모델에 내부 상태 관리를 노출하지 않고도 모델에서 호출 가능하고
+        컨텍스트를 인식할 수 있습니다.
 
         Args:
-            tool_call: The tool call dictionary to augment with injected arguments.
-                Must contain 'name', 'args', 'id', and 'type' fields.
-            tool_runtime: The ToolRuntime instance containing all runtime context
-                (state, config, store, context, stream_writer) to inject into tools.
+            tool_call: 주입된 인수로 확장할 도구 호출 딕셔너리입니다.
+                'name', 'args', 'id' 및 'type' 필드를 포함해야 합니다.
+            tool_runtime: 도구에 주입할 모든 런타임 컨텍스트
+                (state, config, store, context, stream_writer)를 포함하는 ToolRuntime 인스턴스입니다.
 
         Returns:
-            A new ToolCall dictionary with the same structure as the input but with
-            additional arguments injected based on the tool's annotation requirements.
+            입력과 동일한 구조를 가지지만 도구의 어노테이션 요구 사항에 따라
+            추가 인수가 주입된 새 ToolCall 딕셔너리입니다.
 
         Raises:
-            ValueError: If a tool requires store injection but no store is provided,
-                or if state injection requirements cannot be satisfied.
+            ValueError: 도구에 스토어 주입이 필요하지만 스토어가 제공되지 않았거나
+                상태 주입 요구 사항을 충족할 수 없는 경우 발생합니다.
 
         !!! note
-            This method is called automatically during tool execution. It should not
-            be called from outside the `ToolNode`.
+            이 메서드는 도구 실행 중에 자동으로 호출됩니다. `ToolNode` 외부에서
+            호출해서는 안 됩니다.
         """
         if tool_call["name"] not in self.tools_by_name:
             return tool_call
@@ -1288,13 +1275,13 @@ class _ToolNode(RunnableCallable):
         input_type: Literal["list", "dict", "tool_calls"],
     ) -> Command:
         if isinstance(command.update, dict):
-            # input type is dict when ToolNode is invoked with a dict input
-            # (e.g. {"messages": [AIMessage(..., tool_calls=[...])]})
+            # input type은 ToolNode가 dict 입력으로 호출될 때 dict입니다
+            # (예: {"messages": [AIMessage(..., tool_calls=[...])]})
             if input_type not in ("dict", "tool_calls"):
                 msg = (
-                    "Tools can provide a dict in Command.update only when using dict "
-                    f"with '{self._messages_key}' key as ToolNode input, "
-                    f"got: {command.update} for tool '{call['name']}'"
+                    "도구는 ToolNode 입력으로 '{self._messages_key}' 키가 있는 dict를 사용할 때만 "
+                    f"Command.update에 dict를 제공할 수 있습니다, "
+                    f"받음: {command.update} for tool '{call['name']}'"
                 )
                 raise ValueError(msg)
 
@@ -1302,13 +1289,13 @@ class _ToolNode(RunnableCallable):
             state_update = cast("dict[str, Any]", updated_command.update) or {}
             messages_update = state_update.get(self._messages_key, [])
         elif isinstance(command.update, list):
-            # Input type is list when ToolNode is invoked with a list input
-            # (e.g. [AIMessage(..., tool_calls=[...])])
+            # Input type은 ToolNode가 list 입력으로 호출될 때 list입니다
+            # (예: [AIMessage(..., tool_calls=[...])])
             if input_type != "list":
                 msg = (
-                    "Tools can provide a list of messages in Command.update "
-                    "only when using list of messages as ToolNode input, "
-                    f"got: {command.update} for tool '{call['name']}'"
+                    "도구는 ToolNode 입력으로 메시지 리스트를 사용할 때만 "
+                    "Command.update에 메시지 리스트를 제공할 수 있습니다, "
+                    f"받음: {command.update} for tool '{call['name']}'"
                 )
                 raise ValueError(msg)
 
@@ -1317,10 +1304,10 @@ class _ToolNode(RunnableCallable):
         else:
             return command
 
-        # convert to message objects if updates are in a dict format
+        # 업데이트가 dict 형식인 경우 메시지 객체로 변환합니다
         messages_update = convert_to_messages(messages_update)
 
-        # no validation needed if all messages are being removed
+        # 모든 메시지가 제거되는 경우 검증이 필요하지 않습니다
         if messages_update == [RemoveMessage(id=REMOVE_ALL_MESSAGES)]:
             return updated_command
 
@@ -1333,8 +1320,8 @@ class _ToolNode(RunnableCallable):
                 message.name = call["name"]
                 has_matching_tool_message = True
 
-        # validate that we always have a ToolMessage matching the tool call in
-        # Command.update if command is sent to the CURRENT graph
+        # 명령이 CURRENT 그래프로 전송되는 경우 Command.update에
+        # 도구 호출과 일치하는 ToolMessage가 항상 있는지 검증합니다
         if updated_command.graph is None and not has_matching_tool_message:
             example_update = (
                 '`Command(update={"messages": '
@@ -1358,34 +1345,33 @@ def tools_condition(
     state: list[AnyMessage] | dict[str, Any] | BaseModel,
     messages_key: str = "messages",
 ) -> Literal["tools", "__end__"]:
-    """Conditional routing function for tool-calling workflows.
+    """도구 호출 워크플로를 위한 조건부 라우팅 함수입니다.
 
-    This utility function implements the standard conditional logic for ReAct-style
-    agents: if the last AI message contains tool calls, route to the tool execution
-    node; otherwise, end the workflow. This pattern is fundamental to most tool-calling
-    agent architectures.
+    이 유틸리티 함수는 ReAct 스타일 에이전트를 위한 표준 조건부 로직을 구현합니다:
+    마지막 AI 메시지에 도구 호출이 포함되어 있으면 도구 실행 노드로 라우팅하고,
+    그렇지 않으면 워크플로를 종료합니다. 이 패턴은 대부분의 도구 호출
+    에이전트 아키텍처의 기본입니다.
 
-    The function handles multiple state formats commonly used in LangGraph applications,
-    making it flexible for different graph designs while maintaining consistent behavior.
+    이 함수는 LangGraph 애플리케이션에서 일반적으로 사용되는 여러 상태 형식을
+    처리하여 일관된 동작을 유지하면서 다양한 그래프 디자인에 유연하게 대응합니다.
 
     Args:
-        state: The current graph state to examine for tool calls. Supported formats:
-            - Dictionary containing a messages key (for StateGraph)
-            - BaseModel instance with a messages attribute
-        messages_key: The key or attribute name containing the message list in the state.
-            This allows customization for graphs using different state schemas.
-            Defaults to "messages".
+        state: 도구 호출을 확인할 현재 그래프 상태입니다. 지원되는 형식:
+            - messages 키를 포함하는 딕셔너리(StateGraph용)
+            - messages 속성이 있는 BaseModel 인스턴스
+        messages_key: 상태에서 메시지 목록을 포함하는 키 또는 속성 이름입니다.
+            이를 통해 다른 상태 스키마를 사용하는 그래프에 대한 사용자 정의가 가능합니다.
+            기본값은 "messages"입니다.
 
     Returns:
-        Either "tools" if tool calls are present in the last AI message, or "__end__"
-        to terminate the workflow. These are the standard routing destinations for
-        tool-calling conditional edges.
+        마지막 AI 메시지에 도구 호출이 있으면 "tools", 워크플로를 종료하려면 "__end__"입니다.
+        이들은 도구 호출 조건부 엣지의 표준 라우팅 대상입니다.
 
     Raises:
-        ValueError: If no messages can be found in the provided state format.
+        ValueError: 제공된 상태 형식에서 메시지를 찾을 수 없는 경우 발생합니다.
 
     Example:
-        Basic usage in a ReAct agent:
+        ReAct 에이전트의 기본 사용법:
 
         ```python
         from langgraph.graph import StateGraph
@@ -1403,12 +1389,12 @@ def tools_condition(
         graph.add_node("tools", ToolNode([my_tool]))
         graph.add_conditional_edges(
             "llm",
-            tools_condition,  # Routes to "tools" or "__end__"
+            tools_condition,  # "tools" 또는 "__end__"로 라우팅
             {"tools": "tools", "__end__": "__end__"},
         )
         ```
 
-        Custom messages key:
+        사용자 정의 messages 키:
 
         ```python
         def custom_condition(state):
@@ -1416,10 +1402,9 @@ def tools_condition(
         ```
 
     !!! note
-        This function is designed to work seamlessly with `ToolNode` and standard
-        LangGraph patterns. It expects the last message to be an `AIMessage` when
-        tool calls are present, which is the standard output format for tool-calling
-        language models.
+        이 함수는 `ToolNode` 및 표준 LangGraph 패턴과 원활하게 작동하도록 설계되었습니다.
+        도구 호출이 있을 때 마지막 메시지가 `AIMessage`일 것으로 예상하며, 이는
+        도구 호출 언어 모델의 표준 출력 형식입니다.
     """
     if isinstance(state, list):
         ai_message = state[-1]
@@ -1437,21 +1422,20 @@ def tools_condition(
 
 @dataclass
 class ToolRuntime(_DirectlyInjectedToolArg, Generic[ContextT, StateT]):
-    """Runtime context automatically injected into tools.
+    """도구에 자동으로 주입되는 런타임 컨텍스트입니다.
 
-    When a tool function has a parameter named `tool_runtime` with type hint
-    `ToolRuntime`, the tool execution system will automatically inject an instance
-    containing:
+    도구 함수에 `ToolRuntime` 타입 힌트가 있는 `tool_runtime`이라는 매개변수가 있으면
+    도구 실행 시스템은 다음을 포함하는 인스턴스를 자동으로 주입합니다:
 
-    - `state`: The current graph state
-    - `tool_call_id`: The ID of the current tool call
-    - `config`: `RunnableConfig` for the current execution
-    - `context`: Runtime context (from langgraph `Runtime`)
-    - `store`: `BaseStore` instance for persistent storage (from langgraph `Runtime`)
-    - `stream_writer`: `StreamWriter` for streaming output (from langgraph `Runtime`)
+    - `state`: 현재 그래프 상태
+    - `tool_call_id`: 현재 도구 호출의 ID
+    - `config`: 현재 실행을 위한 `RunnableConfig`
+    - `context`: 런타임 컨텍스트(langgraph `Runtime`에서)
+    - `store`: 영구 스토리지를 위한 `BaseStore` 인스턴스(langgraph `Runtime`에서)
+    - `stream_writer`: 스트리밍 출력을 위한 `StreamWriter`(langgraph `Runtime`에서)
 
-    No `Annotated` wrapper is needed - just use `runtime: ToolRuntime`
-    as a parameter.
+    `Annotated` 래퍼가 필요하지 않습니다 - 매개변수로 `runtime: ToolRuntime`만
+    사용하면 됩니다.
 
     Example:
         ```python
@@ -1460,31 +1444,31 @@ class ToolRuntime(_DirectlyInjectedToolArg, Generic[ContextT, StateT]):
 
         @tool
         def my_tool(x: int, runtime: ToolRuntime) -> str:
-            \"\"\"Tool that accesses runtime context.\"\"\"
-            # Access state
+            \"\"\"런타임 컨텍스트에 액세스하는 도구입니다.\"\"\"
+            # 상태 액세스
             messages = tool_runtime.state["messages"]
 
-            # Access tool_call_id
+            # tool_call_id 액세스
             print(f"Tool call ID: {tool_runtime.tool_call_id}")
 
-            # Access config
+            # config 액세스
             print(f"Run ID: {tool_runtime.config.get('run_id')}")
 
-            # Access runtime context
+            # 런타임 컨텍스트 액세스
             user_id = tool_runtime.context.get("user_id")
 
-            # Access store
+            # 스토어 액세스
             tool_runtime.store.put(("metrics",), "count", 1)
 
-            # Stream output
+            # 출력 스트리밍
             tool_runtime.stream_writer.write("Processing...")
 
             return f"Processed {x}"
         ```
 
     !!! note
-        This is a marker class used for type checking and detection.
-        The actual runtime object will be constructed during tool execution.
+        이것은 타입 검사 및 탐지에 사용되는 마커 클래스입니다.
+        실제 런타임 객체는 도구 실행 중에 생성됩니다.
     """
 
     state: StateT
@@ -1496,18 +1480,18 @@ class ToolRuntime(_DirectlyInjectedToolArg, Generic[ContextT, StateT]):
 
 
 class InjectedState(InjectedToolArg):
-    """Annotation for injecting graph state into tool arguments.
+    """그래프 상태를 도구 인수에 주입하기 위한 어노테이션입니다.
 
-    This annotation enables tools to access graph state without exposing state
-    management details to the language model. Tools annotated with `InjectedState`
-    receive state data automatically during execution while remaining invisible
-    to the model's tool-calling interface.
+    이 어노테이션을 사용하면 도구가 상태 관리 세부 정보를 언어 모델에 노출하지 않고
+    그래프 상태에 액세스할 수 있습니다. `InjectedState`로 어노테이션된 도구는
+    모델의 도구 호출 인터페이스에 보이지 않으면서 실행 중에 자동으로 상태 데이터를
+    받습니다.
 
     Args:
-        field: Optional key to extract from the state dictionary. If `None`, the entire
-            state is injected. If specified, only that field's value is injected.
-            This allows tools to request specific state components rather than
-            processing the full state structure.
+        field: 상태 딕셔너리에서 추출할 선택적 키입니다. `None`인 경우 전체
+            상태가 주입됩니다. 지정된 경우 해당 필드의 값만 주입됩니다.
+            이를 통해 도구가 전체 상태 구조를 처리하는 대신 특정 상태 구성 요소를
+            요청할 수 있습니다.
 
     Example:
         ```python
@@ -1525,7 +1509,7 @@ class InjectedState(InjectedToolArg):
 
         @tool
         def state_tool(x: int, state: Annotated[dict, InjectedState]) -> str:
-            '''Do something with state.'''
+            '''상태로 무언가를 수행합니다.'''
             if len(state["messages"]) > 2:
                 return state["foo"] + str(x)
             else:
@@ -1534,7 +1518,7 @@ class InjectedState(InjectedToolArg):
 
         @tool
         def foo_tool(x: int, foo: Annotated[str, InjectedState("foo")]) -> str:
-            '''Do something else with state.'''
+            '''상태로 다른 작업을 수행합니다.'''
             return foo + str(x + 1)
 
 
@@ -1557,34 +1541,31 @@ class InjectedState(InjectedToolArg):
         ```
 
     !!! note
-        - `InjectedState` arguments are automatically excluded from tool schemas
-            presented to language models
-        - `ToolNode` handles the injection process during execution
-        - Tools can mix regular arguments (controlled by the model) with injected
-            arguments (controlled by the system)
-        - State injection occurs after the model generates tool calls but before
-            tool execution
+        - `InjectedState` 인수는 언어 모델에 제시되는 도구 스키마에서 자동으로 제외됩니다
+        - `ToolNode`는 실행 중에 주입 프로세스를 처리합니다
+        - 도구는 일반 인수(모델이 제어)와 주입된 인수(시스템이 제어)를 혼합할 수 있습니다
+        - 상태 주입은 모델이 도구 호출을 생성한 후 도구 실행 전에 발생합니다
     """
 
     def __init__(self, field: str | None = None) -> None:
-        """Initialize the `InjectedState` annotation."""
+        """`InjectedState` 어노테이션을 초기화합니다."""
         self.field = field
 
 
 class InjectedStore(InjectedToolArg):
-    """Annotation for injecting persistent store into tool arguments.
+    """영구 스토어를 도구 인수에 주입하기 위한 어노테이션입니다.
 
-    This annotation enables tools to access LangGraph's persistent storage system
-    without exposing storage details to the language model. Tools annotated with
-    InjectedStore receive the store instance automatically during execution while
-    remaining invisible to the model's tool-calling interface.
+    이 어노테이션을 사용하면 도구가 스토리지 세부 정보를 언어 모델에 노출하지 않고
+    LangGraph의 영구 스토리지 시스템에 액세스할 수 있습니다. InjectedStore로 어노테이션된
+    도구는 모델의 도구 호출 인터페이스에 보이지 않으면서 실행 중에 자동으로 스토어
+    인스턴스를 받습니다.
 
-    The store provides persistent, cross-session data storage that tools can use
-    for maintaining context, user preferences, or any other data that needs to
-    persist beyond individual workflow executions.
+    스토어는 도구가 개별 워크플로 실행을 넘어 지속되어야 하는 컨텍스트, 사용자 기본 설정
+    또는 기타 데이터를 유지하는 데 사용할 수 있는 영구적인 세션 간 데이터 스토리지를
+    제공합니다.
 
     !!! warning
-        `InjectedStore` annotation requires `langchain-core >= 0.3.8`
+        `InjectedStore` 어노테이션은 `langchain-core >= 0.3.8`이 필요합니다
 
     Example:
         ```python
@@ -1598,7 +1579,7 @@ class InjectedStore(InjectedToolArg):
             value: str,
             store: Annotated[Any, InjectedStore()]
         ) -> str:
-            \"\"\"Save user preference to persistent storage.\"\"\"
+            \"\"\"사용자 기본 설정을 영구 스토리지에 저장합니다.\"\"\"
             store.put(("preferences",), key, value)
             return f"Saved {key} = {value}"
 
@@ -1607,12 +1588,12 @@ class InjectedStore(InjectedToolArg):
             key: str,
             store: Annotated[Any, InjectedStore()]
         ) -> str:
-            \"\"\"Retrieve user preference from persistent storage.\"\"\"
+            \"\"\"영구 스토리지에서 사용자 기본 설정을 검색합니다.\"\"\"
             result = store.get(("preferences",), key)
             return result.value if result else "Not found"
         ```
 
-        Usage with `ToolNode` and graph compilation:
+        `ToolNode` 및 그래프 컴파일과 함께 사용:
 
         ```python
         from langgraph.graph import StateGraph
@@ -1623,26 +1604,25 @@ class InjectedStore(InjectedToolArg):
 
         graph = StateGraph(State)
         graph.add_node("tools", tool_node)
-        compiled_graph = graph.compile(store=store)  # Store is injected automatically
+        compiled_graph = graph.compile(store=store)  # 스토어가 자동으로 주입됩니다
         ```
 
-        Cross-session persistence:
+        세션 간 지속성:
 
         ```python
-        # First session
+        # 첫 번째 세션
         result1 = graph.invoke({"messages": [HumanMessage("Save my favorite color as blue")]})
 
-        # Later session - data persists
+        # 나중 세션 - 데이터가 지속됩니다
         result2 = graph.invoke({"messages": [HumanMessage("What's my favorite color?")]})
         ```
 
     !!! note
-        - `InjectedStore` arguments are automatically excluded from tool schemas
-            presented to language models
-        - The store instance is automatically injected by `ToolNode` during execution
-        - Tools can access namespaced storage using the store's get/put methods
-        - Store injection requires the graph to be compiled with a store instance
-        - Multiple tools can share the same store instance for data consistency
+        - `InjectedStore` 인수는 언어 모델에 제시되는 도구 스키마에서 자동으로 제외됩니다
+        - 스토어 인스턴스는 실행 중에 `ToolNode`에 의해 자동으로 주입됩니다
+        - 도구는 스토어의 get/put 메서드를 사용하여 네임스페이스 스토리지에 액세스할 수 있습니다
+        - 스토어 주입에는 스토어 인스턴스로 그래프를 컴파일해야 합니다
+        - 여러 도구가 데이터 일관성을 위해 동일한 스토어 인스턴스를 공유할 수 있습니다
     """
 
 
@@ -1650,18 +1630,18 @@ def _is_injection(
     type_arg: Any,
     injection_type: type[InjectedState | InjectedStore | ToolRuntime],
 ) -> bool:
-    """Check if a type argument represents an injection annotation.
+    """타입 인수가 주입 어노테이션을 나타내는지 확인합니다.
 
-    This utility function determines whether a type annotation indicates that
-    an argument should be injected with state or store data. It handles both
-    direct annotations and nested annotations within Union or Annotated types.
+    이 유틸리티 함수는 타입 어노테이션이 인수가 상태 또는 스토어 데이터와 함께 주입되어야
+    함을 나타내는지 여부를 결정합니다. 직접 어노테이션과 Union 또는 Annotated 타입 내의
+    중첩 어노테이션을 모두 처리합니다.
 
     Args:
-        type_arg: The type argument to check for injection annotations.
-        injection_type: The injection type to look for (InjectedState or InjectedStore).
+        type_arg: 주입 어노테이션을 확인할 타입 인수입니다.
+        injection_type: 찾을 주입 타입입니다 (InjectedState 또는 InjectedStore).
 
     Returns:
-        True if the type argument contains the specified injection annotation.
+        타입 인수에 지정된 주입 어노테이션이 포함된 경우 True입니다.
     """
     if isinstance(type_arg, injection_type) or (
         isinstance(type_arg, type) and issubclass(type_arg, injection_type)
@@ -1674,18 +1654,18 @@ def _is_injection(
 
 
 def _get_state_args(tool: BaseTool) -> dict[str, str | None]:
-    """Extract state injection mappings from tool annotations.
+    """도구 어노테이션에서 상태 주입 매핑을 추출합니다.
 
-    This function analyzes a tool's input schema to identify arguments that should
-    be injected with graph state. It processes InjectedState annotations to build
-    a mapping of tool argument names to state field names.
+    이 함수는 도구의 입력 스키마를 분석하여 그래프 상태와 함께 주입되어야 하는
+    인수를 식별합니다. InjectedState 어노테이션을 처리하여 도구 인수 이름에서
+    상태 필드 이름으로의 매핑을 구축합니다.
 
     Args:
-        tool: The tool to analyze for state injection requirements.
+        tool: 상태 주입 요구 사항을 분석할 도구입니다.
 
     Returns:
-        A dictionary mapping tool argument names to state field names. If a field
-        name is None, the entire state should be injected for that argument.
+        도구 인수 이름을 상태 필드 이름에 매핑하는 딕셔너리입니다. 필드 이름이
+        None인 경우 해당 인수에 전체 상태가 주입되어야 합니다.
     """
     full_schema = tool.get_input_schema()
     tool_args_to_state_fields: dict = {}
@@ -1712,21 +1692,20 @@ def _get_state_args(tool: BaseTool) -> dict[str, str | None]:
 
 
 def _get_store_arg(tool: BaseTool) -> str | None:
-    """Extract store injection argument from tool annotations.
+    """도구 어노테이션에서 스토어 주입 인수를 추출합니다.
 
-    This function analyzes a tool's input schema to identify the argument that
-    should be injected with the graph store. Only one store argument is supported
-    per tool.
+    이 함수는 도구의 입력 스키마를 분석하여 그래프 스토어와 함께 주입되어야 하는
+    인수를 식별합니다. 도구당 하나의 스토어 인수만 지원됩니다.
 
     Args:
-        tool: The tool to analyze for store injection requirements.
+        tool: 스토어 주입 요구 사항을 분석할 도구입니다.
 
     Returns:
-        The name of the argument that should receive the store injection, or None
-        if no store injection is required.
+        스토어 주입을 받아야 하는 인수의 이름이거나, 스토어 주입이 필요하지 않은 경우
+        None입니다.
 
     Raises:
-        ValueError: If a tool argument has multiple InjectedStore annotations.
+        ValueError: 도구 인수에 여러 InjectedStore 어노테이션이 있는 경우 발생합니다.
     """
     full_schema = tool.get_input_schema()
     for name, type_ in get_all_basemodel_annotations(full_schema).items():
@@ -1746,31 +1725,30 @@ def _get_store_arg(tool: BaseTool) -> str | None:
 
 
 def _get_runtime_arg(tool: BaseTool) -> str | None:
-    """Extract runtime injection argument from tool annotations.
+    """도구 어노테이션에서 런타임 주입 인수를 추출합니다.
 
-    This function analyzes a tool's input schema to identify the argument that
-    should be injected with the ToolRuntime instance. Only one runtime argument
-    is supported per tool.
+    이 함수는 도구의 입력 스키마를 분석하여 ToolRuntime 인스턴스와 함께 주입되어야 하는
+    인수를 식별합니다. 도구당 하나의 런타임 인수만 지원됩니다.
 
     Args:
-        tool: The tool to analyze for runtime injection requirements.
+        tool: 런타임 주입 요구 사항을 분석할 도구입니다.
 
     Returns:
-        The name of the argument that should receive the runtime injection, or None
-        if no runtime injection is required.
+        런타임 주입을 받아야 하는 인수의 이름이거나, 런타임 주입이 필요하지 않은 경우
+        None입니다.
 
     Raises:
-        ValueError: If a tool argument has multiple ToolRuntime annotations.
+        ValueError: 도구 인수에 여러 ToolRuntime 어노테이션이 있는 경우 발생합니다.
     """
     full_schema = tool.get_input_schema()
     for name, type_ in get_all_basemodel_annotations(full_schema).items():
-        # Check if the parameter name is "runtime" (regardless of type)
+        # 매개변수 이름이 "runtime"인지 확인합니다 (타입과 관계없이)
         if name == "runtime":
             return name
-        # Check if the type itself is ToolRuntime (direct usage)
+        # 타입 자체가 ToolRuntime인지 확인합니다 (직접 사용)
         if _is_injection(type_, ToolRuntime):
             return name
-        # Check if ToolRuntime is in Annotated args
+        # ToolRuntime이 Annotated args에 있는지 확인합니다
         injections = [
             type_arg for type_arg in get_args(type_) if _is_injection(type_arg, ToolRuntime)
         ]

@@ -1,4 +1,4 @@
-"""Tools unit tests."""
+"""도구 유닛 테스트."""
 
 from __future__ import annotations
 
@@ -14,35 +14,34 @@ from langchain_tests.base import BaseStandardTests
 
 
 class ToolsTests(BaseStandardTests):
-    """Base class for testing tools.
+    """도구 테스트를 위한 기본 클래스.
 
-    This won't show in the documentation, but the docstrings will be inherited by
-    subclasses.
+    이는 문서에 표시되지 않지만 docstring은 서브클래스에 상속됩니다.
     """
 
     @property
     @abstractmethod
     def tool_constructor(self) -> type[BaseTool] | BaseTool:
-        """Returns a class or instance of a tool to be tested."""
+        """테스트할 도구의 클래스 또는 인스턴스를 반환합니다."""
         ...
 
     @property
     def tool_constructor_params(self) -> dict:
-        """Returns a dictionary of parameters to pass to the tool constructor."""
+        """도구 생성자에 전달할 매개변수 딕셔너리를 반환합니다."""
         return {}
 
     @property
     def tool_invoke_params_example(self) -> dict:
-        """Returns a dictionary representing the "args" of an example tool call.
+        """예제 도구 호출의 "args"를 나타내는 딕셔너리를 반환합니다.
 
-        This should NOT be a `ToolCall` dict - it should not have
-        `{"name", "id", "args"}` keys.
+        이것은 `ToolCall` 딕셔너리가 아니어야 합니다 - `{"name", "id", "args"}` 키를
+        가져서는 안 됩니다.
         """
         return {}
 
     @pytest.fixture
     def tool(self) -> BaseTool:
-        """Tool fixture."""
+        """도구 픽스처."""
         if isinstance(self.tool_constructor, BaseTool):
             if self.tool_constructor_params != {}:
                 msg = (
@@ -55,23 +54,23 @@ class ToolsTests(BaseStandardTests):
 
 
 class ToolsUnitTests(ToolsTests):
-    """Base class for tools unit tests."""
+    """도구 유닛 테스트를 위한 기본 클래스."""
 
     @property
     def init_from_env_params(self) -> tuple[dict, dict, dict]:
-        """Init from env params.
+        """환경 변수로부터의 초기화 매개변수.
 
-        Return env vars, init args, and expected instance attrs for initializing
-        from env vars.
+        환경 변수로부터 초기화하기 위한 환경 변수, 초기화 인수, 예상 인스턴스 속성을
+        반환합니다.
         """
         return {}, {}, {}
 
     def test_init(self) -> None:
-        """Test init.
+        """초기화를 테스트합니다.
 
-        Test that the tool can be initialized with `tool_constructor` and
-        `tool_constructor_params`. If this fails, check that the
-        keyword args defined in `tool_constructor_params` are valid.
+        `tool_constructor` 및 `tool_constructor_params`로 도구를 초기화할 수 있는지
+        테스트합니다. 이 테스트가 실패하면 `tool_constructor_params`에 정의된
+        키워드 인수가 유효한지 확인하세요.
         """
         if isinstance(self.tool_constructor, BaseTool):
             tool = self.tool_constructor
@@ -80,7 +79,7 @@ class ToolsUnitTests(ToolsTests):
         assert tool is not None
 
     def test_init_from_env(self) -> None:
-        """Test that the tool can be initialized from environment variables."""
+        """환경 변수로부터 도구를 초기화할 수 있는지 테스트합니다."""
         env_params, tools_params, expected_attrs = self.init_from_env_params
         if env_params:
             with mock.patch.dict(os.environ, env_params):
@@ -93,29 +92,28 @@ class ToolsUnitTests(ToolsTests):
                 assert actual == expected
 
     def test_has_name(self, tool: BaseTool) -> None:
-        """Tests that the tool has a name attribute to pass to chat models.
+        """도구가 채팅 모델에 전달할 name 속성을 가지고 있는지 테스트합니다.
 
-        If this fails, add a `name` parameter to your tool.
+        이 테스트가 실패하면 도구에 `name` 매개변수를 추가하세요.
         """
         assert tool.name
 
     def test_has_input_schema(self, tool: BaseTool) -> None:
-        """Tests that the tool has an input schema.
+        """도구가 입력 스키마를 가지고 있는지 테스트합니다.
 
-        If this fails, add an `args_schema` to your tool.
+        이 테스트가 실패하면 도구에 `args_schema`를 추가하세요.
 
-        See
-        [this guide](https://python.langchain.com/docs/how_to/custom_tools/#subclass-basetool)
-        and see how `CalculatorInput` is configured in the
-        `CustomCalculatorTool.args_schema` attribute
+        [이 가이드](https://python.langchain.com/docs/how_to/custom_tools/#subclass-basetool)를
+        참조하고 `CustomCalculatorTool.args_schema` 속성에서 `CalculatorInput`이 어떻게
+        구성되는지 확인하세요.
         """
         assert tool.get_input_schema()
 
     def test_input_schema_matches_invoke_params(self, tool: BaseTool) -> None:
-        """Tests that the provided example params match the declared input schema.
+        """제공된 예제 매개변수가 선언된 입력 스키마와 일치하는지 테스트합니다.
 
-        If this fails, update the `tool_invoke_params_example` attribute to match
-        the input schema (`args_schema`) of the tool.
+        이 테스트가 실패하면 도구의 입력 스키마(`args_schema`)와 일치하도록
+        `tool_invoke_params_example` 속성을 업데이트하세요.
         """
         # This will be a Pydantic object
         input_schema = tool.get_input_schema()

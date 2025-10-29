@@ -1,16 +1,15 @@
-"""Analyze git diffs to determine which directories need to be tested.
+"""git diff를 분석하여 어떤 디렉토리를 테스트해야 하는지 결정합니다.
 
-Intelligently determines which LangChain packages and directories need to be tested,
-linted, or built based on the changes. Handles dependency relationships between
-packages, maps file changes to appropriate CI job configurations, and outputs JSON
-configurations for GitHub Actions.
+변경 사항을 기반으로 어떤 LangChain 패키지 및 디렉토리를 테스트, 린트 또는 빌드해야 하는지
+지능적으로 결정합니다. 패키지 간 의존성 관계를 처리하고, 파일 변경 사항을 적절한 CI 작업
+구성에 매핑하며, GitHub Actions를 위한 JSON 구성을 출력합니다.
 
-- Maps changed files to affected package directories (libs/core, libs/partners/*, etc.)
-- Builds dependency graph to include dependent packages when core components change
-- Generates test matrix configurations with appropriate Python versions
-- Handles special cases for Pydantic version testing and performance benchmarks
+- 변경된 파일을 영향을 받는 패키지 디렉토리에 매핑(libs/core, libs/partners/*, 등)
+- 핵심 컴포넌트가 변경될 때 의존 패키지를 포함하도록 의존성 그래프 구축
+- 적절한 Python 버전으로 테스트 매트릭스 구성 생성
+- Pydantic 버전 테스트 및 성능 벤치마크에 대한 특별 케이스 처리
 
-Used as part of the check_diffs workflow.
+check_diffs 워크플로의 일부로 사용됩니다.
 """
 
 import glob
@@ -32,20 +31,19 @@ LANGCHAIN_DIRS = [
     "libs/langchain_v1",
 ]
 
-# When set to True, we are ignoring core dependents
-# in order to be able to get CI to pass for each individual
-# package that depends on core
-# e.g. if you touch core, we don't then add textsplitters/etc to CI
+# True로 설정하면 core 의존성을 무시합니다
+# core에 의존하는 각 개별 패키지의 CI를 통과시킬 수 있도록
+# 예: core를 건드리면 textsplitters 등을 CI에 추가하지 않습니다
 IGNORE_CORE_DEPENDENTS = False
 
-# ignored partners are removed from dependents
-# but still run if directly edited
+# 무시된 파트너는 의존성에서 제거되지만
+# 직접 편집된 경우에는 여전히 실행됩니다
 IGNORED_PARTNERS = [
-    # remove huggingface from dependents because of CI instability
-    # specifically in huggingface jobs
+    # CI 불안정성으로 인해 의존성에서 huggingface 제거
+    # 특히 huggingface 작업에서
     # https://github.com/langchain-ai/langchain/issues/25558
     "huggingface",
-    # prompty exhibiting issues with numpy for Python 3.13
+    # prompty는 Python 3.13에서 numpy 문제 발생
     # https://github.com/langchain-ai/langchain/actions/runs/12651104685/job/35251034969?pr=29065
     "prompty",
 ]
@@ -60,9 +58,9 @@ def all_package_dirs() -> Set[str]:
 
 
 def dependents_graph() -> dict:
-    """Construct a mapping of package -> dependents
+    """패키지 -> 의존성의 매핑을 구성합니다
 
-    Done such that we can run tests on all dependents of a package when a change is made.
+    패키지가 변경될 때 해당 패키지의 모든 의존성에 대해 테스트를 실행할 수 있도록 합니다.
     """
     dependents = defaultdict(set)
 
@@ -70,7 +68,7 @@ def dependents_graph() -> dict:
         if "template" in path:
             continue
 
-        # load regular and test deps from pyproject.toml
+        # pyproject.toml에서 정규 및 테스트 의존성 로드
         with open(path, "rb") as f:
             pyproject = tomllib.load(f)
 
@@ -85,7 +83,7 @@ def dependents_graph() -> dict:
                 dependents[package_name].add(pkg_dir)
                 continue
 
-        # load extended deps from extended_testing_deps.txt
+        # extended_testing_deps.txt에서 확장 의존성 로드
         package_path = Path(path).parent
         extended_requirement_path = package_path / "extended_testing_deps.txt"
         if extended_requirement_path.exists():
@@ -93,9 +91,9 @@ def dependents_graph() -> dict:
                 extended_deps = f.read().splitlines()
                 for depline in extended_deps:
                     if depline.startswith("-e "):
-                        # editable dependency
+                        # 편집 가능한 의존성
                         assert depline.startswith("-e ../partners/"), (
-                            "Extended test deps should only editable install partner packages"
+                            "확장 테스트 의존성은 파트너 패키지만 편집 가능하게 설치해야 합니다"
                         )
                         partner = depline.split("partners/")[1]
                         dep = f"langchain-{partner}"
@@ -115,7 +113,7 @@ def dependents_graph() -> dict:
 def add_dependents(dirs_to_eval: Set[str], dependents: dict) -> List[str]:
     updated = set()
     for dir_ in dirs_to_eval:
-        # handle core manually because it has so many dependents
+        # core는 의존성이 매우 많으므로 수동으로 처리
         if "core" in dir_:
             updated.add(dir_)
             continue
@@ -133,7 +131,7 @@ def _get_configs_for_single_dir(job: str, dir_: str) -> List[Dict[str, str]]:
         py_versions = ["3.13"]
     elif dir_ == "libs/core":
         py_versions = ["3.10", "3.11", "3.12", "3.13", "3.14"]
-    # custom logic for specific directories
+    # 특정 디렉토리에 대한 커스텀 로직
     elif dir_ in {"libs/partners/chroma", "libs/partners/nomic"}:
         py_versions = ["3.10", "3.13"]
     else:
@@ -214,7 +212,7 @@ def _get_configs_for_multi_dirs(
     elif job == "codspeed":
         dirs = list(dirs_to_run["codspeed"])
     else:
-        raise ValueError(f"Unknown job: {job}")
+        raise ValueError(f"알 수 없는 작업: {job}")
 
     return [
         config for dir_ in dirs for config in _get_configs_for_single_dir(job, dir_)
@@ -233,7 +231,7 @@ if __name__ == "__main__":
     docs_edited = False
 
     if len(files) >= 300:
-        # max diff length is 300 files - there are likely files missing
+        # 최대 diff 길이는 300개 파일 - 누락된 파일이 있을 가능성이 있습니다
         dirs_to_run["lint"] = all_package_dirs()
         dirs_to_run["test"] = all_package_dirs()
         dirs_to_run["extended-test"] = set(LANGCHAIN_DIRS)
@@ -248,22 +246,23 @@ if __name__ == "__main__":
                 ".github/scripts/check_diff.py",
             )
         ):
-            # Infrastructure changes (workflows, actions, CI scripts) trigger tests on
-            # all core packages as a safety measure. This ensures that changes to CI/CD
-            # infrastructure don't inadvertently break package testing, even if the change
-            # appears unrelated (e.g., documentation build workflows). This is intentionally
-            # conservative to catch unexpected side effects from workflow modifications.
+            # 인프라 변경 사항(워크플로, 액션, CI 스크립트)은 안전 조치로
+            # 모든 핵심 패키지에 대한 테스트를 트리거합니다. 이는 CI/CD
+            # 인프라 변경이 변경 사항이 무관해 보이더라도(예: 문서 빌드 워크플로)
+            # 패키지 테스트를 실수로 중단하지 않도록 보장합니다. 이는 의도적으로
+            # 보수적이며 워크플로 수정으로 인한 예상치 못한 부작용을 포착합니다.
             #
-            # Example: A PR modifying .github/workflows/api_doc_build.yml will trigger
-            # lint/test jobs for libs/core, libs/text-splitters, libs/langchain, and
-            # libs/langchain_v1, even though the workflow may only affect documentation.
+            # 예시: .github/workflows/api_doc_build.yml을 수정하는 PR은
+            # libs/core, libs/text-splitters, libs/langchain 및
+            # libs/langchain_v1에 대한 lint/test 작업을 트리거합니다.
+            # 워크플로가 문서에만 영향을 미칠 수 있더라도.
             dirs_to_run["extended-test"].update(LANGCHAIN_DIRS)
 
         if file.startswith("libs/core"):
             dirs_to_run["codspeed"].add("libs/core")
         if any(file.startswith(dir_) for dir_ in LANGCHAIN_DIRS):
-            # add that dir and all dirs after in LANGCHAIN_DIRS
-            # for extended testing
+            # 해당 디렉토리와 LANGCHAIN_DIRS의 모든 디렉토리를
+            # 확장 테스트에 추가
 
             found = False
             for dir_ in LANGCHAIN_DIRS:
@@ -275,8 +274,8 @@ if __name__ == "__main__":
                 if found:
                     dirs_to_run["extended-test"].add(dir_)
         elif file.startswith("libs/standard-tests"):
-            # TODO: update to include all packages that rely on standard-tests (all partner packages)
-            # Note: won't run on external repo partners
+            # TODO: standard-tests에 의존하는 모든 패키지를 포함하도록 업데이트(모든 파트너 패키지)
+            # 참고: 외부 저장소 파트너에서는 실행되지 않습니다
             dirs_to_run["lint"].add("libs/standard-tests")
             dirs_to_run["test"].add("libs/standard-tests")
             dirs_to_run["test"].add("libs/partners/mistralai")
@@ -297,30 +296,30 @@ if __name__ == "__main__":
                 if not filename.startswith(".")
             ] != ["README.md"]:
                 dirs_to_run["test"].add(f"libs/partners/{partner_dir}")
-                # Skip codspeed for partners without benchmarks or in IGNORED_PARTNERS
+                # IGNORED_PARTNERS에 있거나 벤치마크가 없는 파트너는 codspeed 건너뛰기
                 if partner_dir not in IGNORED_PARTNERS:
                     dirs_to_run["codspeed"].add(f"libs/partners/{partner_dir}")
-            # Skip if the directory was deleted or is just a tombstone readme
+            # 디렉토리가 삭제되었거나 tombstone readme만 있는 경우 건너뛰기
         elif file.startswith("libs/"):
-            # Check if this is a root-level file in libs/ (e.g., libs/README.md)
+            # libs/의 루트 수준 파일인지 확인(예: libs/README.md)
             file_parts = file.split("/")
             if len(file_parts) == 2:
-                # Root-level file in libs/, skip it (no tests needed)
+                # libs/의 루트 수준 파일, 건너뛰기(테스트 불필요)
                 continue
             raise ValueError(
-                f"Unknown lib: {file}. check_diff.py likely needs "
-                "an update for this new library!"
+                f"알 수 없는 lib: {file}. check_diff.py는 "
+                "이 새로운 라이브러리에 대한 업데이트가 필요할 수 있습니다!"
             )
         elif file in [
             "pyproject.toml",
             "uv.lock",
-        ]:  # root uv files
+        ]:  # 루트 uv 파일
             docs_edited = True
 
     dependents = dependents_graph()
 
-    # we now have dirs_by_job
-    # todo: clean this up
+    # 이제 dirs_by_job이 있습니다
+    # todo: 이것을 정리해야 합니다
     map_job_to_configs = {
         job: _get_configs_for_multi_dirs(job, dirs_to_run, dependents)
         for job in [

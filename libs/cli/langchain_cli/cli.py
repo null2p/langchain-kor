@@ -71,7 +71,7 @@ def serve(
         typer.Option(help="The host to run the server on"),
     ] = None,
 ) -> None:
-    """Start the LangServe app, whether it's a template or an app."""
+    """템플릿이든 앱이든 LangServe 앱을 시작합니다."""
     try:
         project_dir = get_package_root()
         pyproject = project_dir / "pyproject.toml"

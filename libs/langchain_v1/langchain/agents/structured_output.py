@@ -1,4 +1,4 @@
-"""Types for setting agent response formats."""
+"""에이전트 응답 형식을 설정하기 위한 타입입니다."""
 
 from __future__ import annotations
 
@@ -32,17 +32,17 @@ SchemaKind = Literal["pydantic", "dataclass", "typeddict", "json_schema"]
 
 
 class StructuredOutputError(Exception):
-    """Base class for structured output errors."""
+    """구조화된 출력 오류의 기본 클래스입니다."""
 
 
 class MultipleStructuredOutputsError(StructuredOutputError):
-    """Raised when model returns multiple structured output tool calls when only one is expected."""
+    """모델이 하나만 예상되는데 여러 구조화된 출력 도구 호출을 반환할 때 발생합니다."""
 
     def __init__(self, tool_names: list[str]) -> None:
-        """Initialize `MultipleStructuredOutputsError`.
+        """`MultipleStructuredOutputsError`를 초기화합니다.
 
         Args:
-            tool_names: The names of the tools called for structured output.
+            tool_names: 구조화된 출력을 위해 호출된 도구의 이름입니다.
         """
         self.tool_names = tool_names
 
@@ -53,14 +53,14 @@ class MultipleStructuredOutputsError(StructuredOutputError):
 
 
 class StructuredOutputValidationError(StructuredOutputError):
-    """Raised when structured output tool call arguments fail to parse according to the schema."""
+    """구조화된 출력 도구 호출 인수가 스키마에 따라 파싱에 실패할 때 발생합니다."""
 
     def __init__(self, tool_name: str, source: Exception) -> None:
-        """Initialize `StructuredOutputValidationError`.
+        """`StructuredOutputValidationError`를 초기화합니다.
 
         Args:
-            tool_name: The name of the tool that failed.
-            source: The exception that occurred.
+            tool_name: 실패한 도구의 이름입니다.
+            source: 발생한 예외입니다.
         """
         self.tool_name = tool_name
         self.source = source
@@ -70,19 +70,19 @@ class StructuredOutputValidationError(StructuredOutputError):
 def _parse_with_schema(
     schema: type[SchemaT] | dict, schema_kind: SchemaKind, data: dict[str, Any]
 ) -> Any:
-    """Parse data using for any supported schema type.
+    """지원되는 모든 스키마 타입을 사용하여 데이터를 파싱합니다.
 
     Args:
-        schema: The schema type (Pydantic model, `dataclass`, or `TypedDict`)
-        schema_kind: One of `"pydantic"`, `"dataclass"`, `"typeddict"`, or
-            `"json_schema"`
-        data: The data to parse
+        schema: 스키마 타입(Pydantic 모델, `dataclass` 또는 `TypedDict`)입니다.
+        schema_kind: `"pydantic"`, `"dataclass"`, `"typeddict"` 또는
+            `"json_schema"` 중 하나입니다.
+        data: 파싱할 데이터입니다.
 
     Returns:
-        The parsed instance according to the schema type
+        스키마 타입에 따라 파싱된 인스턴스입니다.
 
     Raises:
-        ValueError: If parsing fails
+        ValueError: 파싱이 실패한 경우 발생합니다.
     """
     if schema_kind == "json_schema":
         return data
@@ -97,33 +97,32 @@ def _parse_with_schema(
 
 @dataclass(init=False)
 class _SchemaSpec(Generic[SchemaT]):
-    """Describes a structured output schema."""
+    """구조화된 출력 스키마를 설명합니다."""
 
     schema: type[SchemaT]
-    """The schema for the response, can be a Pydantic model, `dataclass`, `TypedDict`,
-    or JSON schema dict."""
+    """응답의 스키마로, Pydantic 모델, `dataclass`, `TypedDict` 또는
+    JSON 스키마 딕셔너리일 수 있습니다."""
 
     name: str
-    """Name of the schema, used for tool calling.
+    """도구 호출에 사용되는 스키마의 이름입니다.
 
-    If not provided, the name will be the model name or `"response_format"` if it's a
-    JSON schema.
+    제공되지 않으면 모델 이름이 되거나 JSON 스키마인 경우 `"response_format"`이 됩니다.
     """
 
     description: str
-    """Custom description of the schema.
+    """스키마의 사용자 정의 설명입니다.
 
-    If not provided, provided will use the model's docstring.
+    제공되지 않으면 모델의 docstring을 사용합니다.
     """
 
     schema_kind: SchemaKind
-    """The kind of schema."""
+    """스키마의 종류입니다."""
 
     json_schema: dict[str, Any]
-    """JSON schema associated with the schema."""
+    """스키마와 연결된 JSON 스키마입니다."""
 
     strict: bool = False
-    """Whether to enforce strict validation of the schema."""
+    """스키마의 엄격한 검증을 강제할지 여부입니다."""
 
     def __init__(
         self,
@@ -133,7 +132,7 @@ class _SchemaSpec(Generic[SchemaT]):
         description: str | None = None,
         strict: bool = False,
     ) -> None:
-        """Initialize SchemaSpec with schema and optional parameters."""
+        """스키마와 선택적 매개변수로 SchemaSpec을 초기화합니다."""
         self.schema = schema
 
         if name:
@@ -173,30 +172,28 @@ class _SchemaSpec(Generic[SchemaT]):
 
 @dataclass(init=False)
 class ToolStrategy(Generic[SchemaT]):
-    """Use a tool calling strategy for model responses."""
+    """모델 응답에 도구 호출 전략을 사용합니다."""
 
     schema: type[SchemaT]
-    """Schema for the tool calls."""
+    """도구 호출의 스키마입니다."""
 
     schema_specs: list[_SchemaSpec[SchemaT]]
-    """Schema specs for the tool calls."""
+    """도구 호출의 스키마 사양입니다."""
 
     tool_message_content: str | None
-    """The content of the tool message to be returned when the model calls
-    an artificial structured output tool."""
+    """모델이 인위적인 구조화된 출력 도구를 호출할 때 반환될 도구 메시지의 내용입니다."""
 
     handle_errors: (
         bool | str | type[Exception] | tuple[type[Exception], ...] | Callable[[Exception], str]
     )
-    """Error handling strategy for structured output via `ToolStrategy`.
+    """`ToolStrategy`를 통한 구조화된 출력에 대한 오류 처리 전략입니다.
 
-    - `True`: Catch all errors with default error template
-    - `str`: Catch all errors with this custom message
-    - `type[Exception]`: Only catch this exception type with default message
-    - `tuple[type[Exception], ...]`: Only catch these exception types with default
-        message
-    - `Callable[[Exception], str]`: Custom function that returns error message
-    - `False`: No retry, let exceptions propagate
+    - `True`: 기본 오류 템플릿으로 모든 오류를 포착합니다
+    - `str`: 이 사용자 정의 메시지로 모든 오류를 포착합니다
+    - `type[Exception]`: 기본 메시지로 이 예외 타입만 포착합니다
+    - `tuple[type[Exception], ...]`: 기본 메시지로 이러한 예외 타입만 포착합니다
+    - `Callable[[Exception], str]`: 오류 메시지를 반환하는 사용자 정의 함수입니다
+    - `False`: 재시도 없이 예외를 전파합니다
     """
 
     def __init__(
@@ -210,10 +207,9 @@ class ToolStrategy(Generic[SchemaT]):
         | tuple[type[Exception], ...]
         | Callable[[Exception], str] = True,
     ) -> None:
-        """Initialize `ToolStrategy`.
+        """`ToolStrategy`를 초기화합니다.
 
-        Initialize `ToolStrategy` with schemas, tool message content, and error handling
-        strategy.
+        스키마, 도구 메시지 내용 및 오류 처리 전략으로 `ToolStrategy`를 초기화합니다.
         """
         self.schema = schema
         self.tool_message_content = tool_message_content
@@ -238,24 +234,24 @@ class ToolStrategy(Generic[SchemaT]):
 
 @dataclass(init=False)
 class ProviderStrategy(Generic[SchemaT]):
-    """Use the model provider's native structured output method."""
+    """모델 제공자의 기본 구조화된 출력 방법을 사용합니다."""
 
     schema: type[SchemaT]
-    """Schema for native mode."""
+    """기본 모드의 스키마입니다."""
 
     schema_spec: _SchemaSpec[SchemaT]
-    """Schema spec for native mode."""
+    """기본 모드의 스키마 사양입니다."""
 
     def __init__(
         self,
         schema: type[SchemaT],
     ) -> None:
-        """Initialize ProviderStrategy with schema."""
+        """스키마로 ProviderStrategy를 초기화합니다."""
         self.schema = schema
         self.schema_spec = _SchemaSpec(schema)
 
     def to_model_kwargs(self) -> dict[str, Any]:
-        """Convert to kwargs to bind to a model to force structured output."""
+        """구조화된 출력을 강제하기 위해 모델에 바인딩할 kwargs로 변환합니다."""
         # OpenAI:
         # - see https://platform.openai.com/docs/guides/structured-outputs
         response_format = {
@@ -270,32 +266,32 @@ class ProviderStrategy(Generic[SchemaT]):
 
 @dataclass
 class OutputToolBinding(Generic[SchemaT]):
-    """Information for tracking structured output tool metadata.
+    """구조화된 출력 도구 메타데이터를 추적하기 위한 정보입니다.
 
-    This contains all necessary information to handle structured responses
-    generated via tool calls, including the original schema, its type classification,
-    and the corresponding tool implementation used by the tools strategy.
+    여기에는 도구 호출을 통해 생성된 구조화된 응답을 처리하는 데 필요한 모든 정보가
+    포함되어 있으며, 원본 스키마, 타입 분류 및 도구 전략에서 사용하는 해당 도구 구현이
+    포함됩니다.
     """
 
     schema: type[SchemaT]
-    """The original schema provided for structured output
-    (Pydantic model, dataclass, TypedDict, or JSON schema dict)."""
+    """구조화된 출력을 위해 제공된 원본 스키마입니다
+    (Pydantic 모델, dataclass, TypedDict 또는 JSON 스키마 딕셔너리)."""
 
     schema_kind: SchemaKind
-    """Classification of the schema type for proper response construction."""
+    """적절한 응답 구성을 위한 스키마 타입의 분류입니다."""
 
     tool: BaseTool
-    """LangChain tool instance created from the schema for model binding."""
+    """모델 바인딩을 위해 스키마에서 생성된 LangChain 도구 인스턴스입니다."""
 
     @classmethod
     def from_schema_spec(cls, schema_spec: _SchemaSpec[SchemaT]) -> Self:
-        """Create an `OutputToolBinding` instance from a `SchemaSpec`.
+        """`SchemaSpec`에서 `OutputToolBinding` 인스턴스를 생성합니다.
 
         Args:
-            schema_spec: The `SchemaSpec` to convert
+            schema_spec: 변환할 `SchemaSpec`입니다.
 
         Returns:
-            An `OutputToolBinding` instance with the appropriate tool created
+            적절한 도구가 생성된 `OutputToolBinding` 인스턴스입니다.
         """
         return cls(
             schema=schema_spec.schema,
@@ -308,45 +304,45 @@ class OutputToolBinding(Generic[SchemaT]):
         )
 
     def parse(self, tool_args: dict[str, Any]) -> SchemaT:
-        """Parse tool arguments according to the schema.
+        """스키마에 따라 도구 인수를 파싱합니다.
 
         Args:
-            tool_args: The arguments from the tool call
+            tool_args: 도구 호출의 인수입니다.
 
         Returns:
-            The parsed response according to the schema type
+            스키마 타입에 따라 파싱된 응답입니다.
 
         Raises:
-            ValueError: If parsing fails
+            ValueError: 파싱이 실패한 경우 발생합니다.
         """
         return _parse_with_schema(self.schema, self.schema_kind, tool_args)
 
 
 @dataclass
 class ProviderStrategyBinding(Generic[SchemaT]):
-    """Information for tracking native structured output metadata.
+    """기본 구조화된 출력 메타데이터를 추적하기 위한 정보입니다.
 
-    This contains all necessary information to handle structured responses
-    generated via native provider output, including the original schema,
-    its type classification, and parsing logic for provider-enforced JSON.
+    여기에는 기본 제공자 출력을 통해 생성된 구조화된 응답을 처리하는 데 필요한 모든
+    정보가 포함되어 있으며, 원본 스키마, 타입 분류 및 제공자가 강제하는 JSON에 대한
+    파싱 로직이 포함됩니다.
     """
 
     schema: type[SchemaT]
-    """The original schema provided for structured output
-    (Pydantic model, `dataclass`, `TypedDict`, or JSON schema dict)."""
+    """구조화된 출력을 위해 제공된 원본 스키마입니다
+    (Pydantic 모델, `dataclass`, `TypedDict` 또는 JSON 스키마 딕셔너리)."""
 
     schema_kind: SchemaKind
-    """Classification of the schema type for proper response construction."""
+    """적절한 응답 구성을 위한 스키마 타입의 분류입니다."""
 
     @classmethod
     def from_schema_spec(cls, schema_spec: _SchemaSpec[SchemaT]) -> Self:
-        """Create a `ProviderStrategyBinding` instance from a `SchemaSpec`.
+        """`SchemaSpec`에서 `ProviderStrategyBinding` 인스턴스를 생성합니다.
 
         Args:
-            schema_spec: The `SchemaSpec` to convert
+            schema_spec: 변환할 `SchemaSpec`입니다.
 
         Returns:
-            A `ProviderStrategyBinding` instance for parsing native structured output
+            기본 구조화된 출력을 파싱하기 위한 `ProviderStrategyBinding` 인스턴스입니다.
         """
         return cls(
             schema=schema_spec.schema,
@@ -354,16 +350,16 @@ class ProviderStrategyBinding(Generic[SchemaT]):
         )
 
     def parse(self, response: AIMessage) -> SchemaT:
-        """Parse `AIMessage` content according to the schema.
+        """스키마에 따라 `AIMessage` 내용을 파싱합니다.
 
         Args:
-            response: The `AIMessage` containing the structured output
+            response: 구조화된 출력을 포함하는 `AIMessage`입니다.
 
         Returns:
-            The parsed response according to the schema
+            스키마에 따라 파싱된 응답입니다.
 
         Raises:
-            ValueError: If text extraction, JSON parsing or schema validation fails
+            ValueError: 텍스트 추출, JSON 파싱 또는 스키마 검증이 실패한 경우 발생합니다.
         """
         # Extract text content from AIMessage and parse as JSON
         raw_text = self._extract_text_content_from_message(response)
@@ -384,13 +380,13 @@ class ProviderStrategyBinding(Generic[SchemaT]):
         return _parse_with_schema(self.schema, self.schema_kind, data)
 
     def _extract_text_content_from_message(self, message: AIMessage) -> str:
-        """Extract text content from an AIMessage.
+        """AIMessage에서 텍스트 내용을 추출합니다.
 
         Args:
-            message: The AI message to extract text from
+            message: 텍스트를 추출할 AI 메시지입니다.
 
         Returns:
-            The extracted text content
+            추출된 텍스트 내용입니다.
         """
         content = message.content
         if isinstance(content, str):
@@ -410,16 +406,16 @@ class ProviderStrategyBinding(Generic[SchemaT]):
 
 
 class AutoStrategy(Generic[SchemaT]):
-    """Automatically select the best strategy for structured output."""
+    """구조화된 출력에 대한 최상의 전략을 자동으로 선택합니다."""
 
     schema: type[SchemaT]
-    """Schema for automatic mode."""
+    """자동 모드의 스키마입니다."""
 
     def __init__(
         self,
         schema: type[SchemaT],
     ) -> None:
-        """Initialize AutoStrategy with schema."""
+        """스키마로 AutoStrategy를 초기화합니다."""
         self.schema = schema
 
 

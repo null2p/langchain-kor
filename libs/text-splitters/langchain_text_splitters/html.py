@@ -1,4 +1,4 @@
-"""HTML text splitters."""
+"""HTML 텍스트 분할기."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ except ImportError:
 
 
 class ElementType(TypedDict):
-    """Element type as typed dict."""
+    """타입이 지정된 딕셔너리로서의 요소 타입."""
 
     url: str
     xpath: str
@@ -82,21 +82,21 @@ def _find_all_tags(
 
 
 class HTMLHeaderTextSplitter:
-    """Split HTML content into structured Documents based on specified headers.
+    """지정된 헤더를 기반으로 HTML 콘텐츠를 구조화된 Document로 분할합니다.
 
-    Splits HTML content by detecting specified header tags and creating hierarchical
-    `Document` objects that reflect the semantic structure of the original content. For
-    each identified section, the splitter associates the extracted text with metadata
-    corresponding to the encountered headers.
+    지정된 헤더 태그를 감지하여 HTML 콘텐츠를 분할하고
+    원본 콘텐츠의 의미론적 구조를 반영하는 계층적 `Document` 객체를 생성합니다.
+    식별된 각 섹션에 대해 분할기는 추출된 텍스트를
+    발견된 헤더에 해당하는 메타데이터와 연결합니다.
 
-    If no specified headers are found, the entire content is returned as a single
-    `Document`. This allows for flexible handling of HTML input, ensuring that
-    information is organized according to its semantic headers.
+    지정된 헤더가 없는 경우 전체 콘텐츠가 단일 `Document`로 반환됩니다.
+    이를 통해 HTML 입력을 유연하게 처리하여
+    정보가 의미론적 헤더에 따라 구성되도록 합니다.
 
-    The splitter provides the option to return each HTML element as a separate
-    `Document` or aggregate them into semantically meaningful chunks. It also
-    gracefully handles multiple levels of nested headers, creating a rich,
-    hierarchical representation of the content.
+    분할기는 각 HTML 요소를 별도의 `Document`로 반환하거나
+    의미론적으로 의미 있는 청크로 집계하는 옵션을 제공합니다. 또한
+    여러 수준의 중첩된 헤더를 우아하게 처리하여
+    콘텐츠의 풍부하고 계층적인 표현을 생성합니다.
 
     Example:
         ```python
@@ -148,18 +148,18 @@ class HTMLHeaderTextSplitter:
         headers_to_split_on: list[tuple[str, str]],
         return_each_element: bool = False,  # noqa: FBT001,FBT002
     ) -> None:
-        """Initialize with headers to split on.
+        """분할할 헤더로 초기화합니다.
 
         Args:
-            headers_to_split_on: A list of `(header_tag,
-                header_name)` pairs representing the headers that define splitting
-                boundaries. For example, `[("h1", "Header 1"), ("h2", "Header 2")]`
-                will split content by `h1` and `h2` tags, assigning their textual
-                content to the `Document` metadata.
-            return_each_element: If `True`, every HTML element encountered
-                (including headers, paragraphs, etc.) is returned as a separate
-                `Document`. If `False`, content under the same header hierarchy is
-                aggregated into fewer `Document` objects.
+            headers_to_split_on: 분할 경계를 정의하는 헤더를 나타내는
+                `(header_tag, header_name)` 쌍의 목록. 예를 들어,
+                `[("h1", "Header 1"), ("h2", "Header 2")]`는
+                `h1` 및 `h2` 태그로 콘텐츠를 분할하고
+                텍스트 내용을 `Document` 메타데이터에 할당합니다.
+            return_each_element: `True`인 경우 발견된 모든 HTML 요소
+                (헤더, 단락 등 포함)가 별도의 `Document`로 반환됩니다.
+                `False`인 경우 동일한 헤더 계층 구조 아래의 콘텐츠가
+                더 적은 수의 `Document` 객체로 집계됩니다.
         """
         # Sort headers by their numeric level so that h1 < h2 < h3...
         self.headers_to_split_on = sorted(
@@ -170,50 +170,50 @@ class HTMLHeaderTextSplitter:
         self.return_each_element = return_each_element
 
     def split_text(self, text: str) -> list[Document]:
-        """Split the given text into a list of `Document` objects.
+        """주어진 텍스트를 `Document` 객체 목록으로 분할합니다.
 
         Args:
-            text: The HTML text to split.
+            text: 분할할 HTML 텍스트.
 
         Returns:
-            A list of split Document objects. Each `Document` contains
-                `page_content` holding the extracted text and `metadata` that maps
-                the header hierarchy to their corresponding titles.
+            분할된 Document 객체 목록. 각 `Document`에는
+                추출된 텍스트를 담고 있는 `page_content`와 헤더 계층 구조를
+                해당 제목에 매핑하는 `metadata`가 포함됩니다.
         """
         return self.split_text_from_file(StringIO(text))
 
     def split_text_from_url(
         self, url: str, timeout: int = 10, **kwargs: Any
     ) -> list[Document]:
-        """Fetch text content from a URL and split it into documents.
+        """URL에서 텍스트 콘텐츠를 가져와 문서로 분할합니다.
 
         Args:
-            url: The URL to fetch content from.
-            timeout: Timeout for the request.
-            **kwargs: Additional keyword arguments for the request.
+            url: 콘텐츠를 가져올 URL.
+            timeout: 요청에 대한 타임아웃.
+            **kwargs: 요청에 대한 추가 키워드 인수.
 
         Returns:
-            A list of split Document objects. Each `Document` contains
-                `page_content` holding the extracted text and `metadata` that maps
-                the header hierarchy to their corresponding titles.
+            분할된 Document 객체 목록. 각 `Document`에는
+                추출된 텍스트를 담고 있는 `page_content`와 헤더 계층 구조를
+                해당 제목에 매핑하는 `metadata`가 포함됩니다.
 
         Raises:
-            requests.RequestException: If the HTTP request fails.
+            `requests.RequestException`: HTTP 요청이 실패하는 경우.
         """
         response = requests.get(url, timeout=timeout, **kwargs)
         response.raise_for_status()
         return self.split_text(response.text)
 
     def split_text_from_file(self, file: str | IO[str]) -> list[Document]:
-        """Split HTML content from a file into a list of `Document` objects.
+        """파일에서 HTML 콘텐츠를 `Document` 객체 목록으로 분할합니다.
 
         Args:
-            file: A file path or a file-like object containing HTML content.
+            file: HTML 콘텐츠를 포함하는 파일 경로 또는 파일 유사 객체.
 
         Returns:
-            A list of split Document objects. Each `Document` contains
-                `page_content` holding the extracted text and `metadata` that maps
-                the header hierarchy to their corresponding titles.
+            분할된 Document 객체 목록. 각 `Document`에는
+                추출된 텍스트를 담고 있는 `page_content`와 헤더 계층 구조를
+                해당 제목에 매핑하는 `metadata`가 포함됩니다.
         """
         if isinstance(file, str):
             html_content = pathlib.Path(file).read_text(encoding="utf-8")
@@ -222,17 +222,16 @@ class HTMLHeaderTextSplitter:
         return list(self._generate_documents(html_content))
 
     def _generate_documents(self, html_content: str) -> Iterator[Document]:
-        """Private method that performs a DFS traversal over the DOM and yields.
+        """DOM에 대해 DFS 순회를 수행하고 생성하는 비공개 메서드.
 
-        Document objects on-the-fly. This approach maintains the same splitting
-        logic (headers vs. non-headers, chunking, etc.) while walking the DOM
-        explicitly in code.
+        Document 객체를 즉시 생성합니다. 이 접근 방식은 코드에서 명시적으로 DOM을 탐색하면서
+        동일한 분할 논리(헤더 대 비헤더, 청킹 등)를 유지합니다.
 
         Args:
-            html_content: The raw HTML content.
+            html_content: 원시 HTML 콘텐츠.
 
         Yields:
-            Document objects as they are created.
+            생성된 Document 객체.
         """
         if not _HAS_BS4:
             msg = (
@@ -337,9 +336,9 @@ class HTMLHeaderTextSplitter:
 
 
 class HTMLSectionSplitter:
-    """Splitting HTML files based on specified tag and font sizes.
+    """지정된 태그 및 글꼴 크기를 기반으로 HTML 파일을 분할합니다.
 
-    Requires `lxml` package.
+    `lxml` 패키지가 필요합니다.
     """
 
     def __init__(
@@ -347,13 +346,13 @@ class HTMLSectionSplitter:
         headers_to_split_on: list[tuple[str, str]],
         **kwargs: Any,
     ) -> None:
-        """Create a new `HTMLSectionSplitter`.
+        """새로운 `HTMLSectionSplitter`를 생성합니다.
 
         Args:
-            headers_to_split_on: list of tuples of headers we want to track mapped to
-                (arbitrary) keys for metadata. Allowed header values: `h1`, `h2`, `h3`,
-                `h4`, `h5`, `h6` e.g. `[("h1", "Header 1"), ("h2", "Header 2"]`.
-            **kwargs: Additional optional arguments for customizations.
+            headers_to_split_on: 추적하려는 헤더를 메타데이터의 (임의) 키에 매핑한 튜플 목록.
+                허용되는 헤더 값: `h1`, `h2`, `h3`, `h4`, `h5`, `h6`
+                예: `[("h1", "Header 1"), ("h2", "Header 2"]`.
+            **kwargs: 사용자 정의를 위한 추가 선택적 인수.
 
         """
         self.headers_to_split_on = dict(headers_to_split_on)
@@ -363,7 +362,7 @@ class HTMLSectionSplitter:
         self.kwargs = kwargs
 
     def split_documents(self, documents: Iterable[Document]) -> list[Document]:
-        """Split documents."""
+        """문서를 분할합니다."""
         texts, metadatas = [], []
         for doc in documents:
             texts.append(doc.page_content)
@@ -375,17 +374,17 @@ class HTMLSectionSplitter:
         return text_splitter.split_documents(results)
 
     def split_text(self, text: str) -> list[Document]:
-        """Split HTML text string.
+        """HTML 텍스트 문자열을 분할합니다.
 
         Args:
-            text: HTML text
+            text: HTML 텍스트
         """
         return self.split_text_from_file(StringIO(text))
 
     def create_documents(
         self, texts: list[str], metadatas: list[dict[Any, Any]] | None = None
     ) -> list[Document]:
-        """Create a list of `Document` objects from a list of texts."""
+        """텍스트 목록에서 `Document` 객체 목록을 생성합니다."""
         metadatas_ = metadatas or [{}] * len(texts)
         documents = []
         for i, text in enumerate(texts):
@@ -401,21 +400,21 @@ class HTMLSectionSplitter:
         return documents
 
     def split_html_by_headers(self, html_doc: str) -> list[dict[str, str | None]]:
-        """Split an HTML document into sections based on specified header tags.
+        """지정된 헤더 태그를 기반으로 HTML 문서를 섹션으로 분할합니다.
 
-        This method uses BeautifulSoup to parse the HTML content and divides it into
-        sections based on headers defined in `headers_to_split_on`. Each section
-        contains the header text, content under the header, and the tag name.
+        이 메서드는 BeautifulSoup을 사용하여 HTML 콘텐츠를 파싱하고
+        `headers_to_split_on`에 정의된 헤더를 기반으로 섹션으로 나눕니다. 각 섹션에는
+        헤더 텍스트, 헤더 아래의 콘텐츠 및 태그 이름이 포함됩니다.
 
         Args:
-            html_doc: The HTML document to be split into sections.
+            html_doc: 섹션으로 분할할 HTML 문서.
 
         Returns:
-            A list of dictionaries representing sections. Each dictionary contains:
+            섹션을 나타내는 딕셔너리 목록. 각 딕셔너리에는 다음이 포함됩니다:
 
-                * `'header'`: The header text or a default title for the first section.
-                * `'content'`: The content under the header.
-                * `'tag_name'`: The name of the header tag (e.g., `h1`, `h2`).
+                * `'header'`: 헤더 텍스트 또는 첫 번째 섹션의 기본 제목.
+                * `'content'`: 헤더 아래의 콘텐츠.
+                * `'tag_name'`: 헤더 태그 이름(예: `h1`, `h2`).
         """
         if not _HAS_BS4:
             msg = "Unable to import BeautifulSoup/PageElement, \
@@ -457,17 +456,17 @@ class HTMLSectionSplitter:
         return sections
 
     def convert_possible_tags_to_header(self, html_content: str) -> str:
-        """Convert specific HTML tags to headers using an XSLT transformation.
+        """XSLT 변환을 사용하여 특정 HTML 태그를 헤더로 변환합니다.
 
-        This method uses an XSLT file to transform the HTML content, converting
-        certain tags into headers for easier parsing. If no XSLT path is provided,
-        the HTML content is returned unchanged.
+        이 메서드는 XSLT 파일을 사용하여 HTML 콘텐츠를 변환하고
+        더 쉬운 파싱을 위해 특정 태그를 헤더로 변환합니다. XSLT 경로가 제공되지 않으면
+        HTML 콘텐츠가 변경되지 않고 반환됩니다.
 
         Args:
-            html_content: The HTML content to be transformed.
+            html_content: 변환할 HTML 콘텐츠.
 
         Returns:
-            The transformed HTML content as a string.
+            변환된 HTML 콘텐츠 문자열.
         """
         if not _HAS_LXML:
             msg = "Unable to import lxml, please install with `pip install lxml`."
@@ -491,13 +490,13 @@ class HTMLSectionSplitter:
         return str(result)
 
     def split_text_from_file(self, file: StringIO) -> list[Document]:
-        """Split HTML content from a file into a list of `Document` objects.
+        """파일에서 HTML 콘텐츠를 `Document` 객체 목록으로 분할합니다.
 
         Args:
-            file: A file path or a file-like object containing HTML content.
+            file: HTML 콘텐츠를 포함하는 파일 경로 또는 파일 유사 객체.
 
         Returns:
-            A list of split Document objects.
+            분할된 Document 객체 목록.
         """
         file_content = file.getvalue()
         file_content = self.convert_possible_tags_to_header(file_content)
@@ -518,16 +517,15 @@ class HTMLSectionSplitter:
 
 @beta()
 class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
-    """Split HTML content preserving semantic structure.
+    """의미론적 구조를 보존하면서 HTML 콘텐츠를 분할합니다.
 
-    Splits HTML content by headers into generalized chunks, preserving semantic
-    structure. If chunks exceed the maximum chunk size, it uses
-    RecursiveCharacterTextSplitter for further splitting.
+    의미론적 구조를 보존하면서 헤더별로 HTML 콘텐츠를 일반화된 청크로 분할합니다.
+    청크가 최대 청크 크기를 초과하면
+    추가 분할을 위해 RecursiveCharacterTextSplitter를 사용합니다.
 
-    The splitter preserves full HTML elements and converts links to Markdown-like links.
-    It can also preserve images, videos, and audio elements by converting them into
-    Markdown format. Note that some chunks may exceed the maximum size to maintain
-    semantic integrity.
+    분할기는 전체 HTML 요소를 보존하고 링크를 Markdown 유사 링크로 변환합니다.
+    이미지, 비디오 및 오디오 요소를 Markdown 형식으로 변환하여 보존할 수도 있습니다.
+    의미론적 무결성을 유지하기 위해 일부 청크가 최대 크기를 초과할 수 있습니다.
 
     !!! version-added "Added in version 0.3.5"
 
@@ -581,41 +579,40 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
         preserve_parent_metadata: bool = False,
         keep_separator: bool | Literal["start", "end"] = True,
     ) -> None:
-        """Initialize splitter.
+        """분할기를 초기화합니다.
 
         Args:
-            headers_to_split_on: HTML headers (e.g., `h1`, `h2`)
-                that define content sections.
-            max_chunk_size: Maximum size for each chunk, with allowance for
-                exceeding this limit to preserve semantics.
-            chunk_overlap: Number of characters to overlap between chunks to ensure
-                contextual continuity.
-            separators: Delimiters used by `RecursiveCharacterTextSplitter` for
-                further splitting.
-            elements_to_preserve: HTML tags (e.g., `table`, `ul`) to remain
-                intact during splitting.
-            preserve_links: Converts `a` tags to Markdown links (`[text](url)`).
-            preserve_images: Converts `img` tags to Markdown images (`![alt](src)`).
-            preserve_videos: Converts `video` tags to Markdown
-                video links (`![video](src)`).
-            preserve_audio: Converts `audio` tags to Markdown
-                audio links (`![audio](src)`).
-            custom_handlers: Optional custom handlers for
-                specific HTML tags, allowing tailored extraction or processing.
-            stopword_removal: Optionally remove stopwords from the text.
-            stopword_lang: The language of stopwords to remove.
-            normalize_text: Optionally normalize text
-                (e.g., lowercasing, removing punctuation).
-            external_metadata: Additional metadata to attach to
-                the Document objects.
-            allowlist_tags: Only these tags will be retained in
-                the HTML.
-            denylist_tags: These tags will be removed from the HTML.
-            preserve_parent_metadata: Whether to pass through parent document
-                metadata to split documents when calling
-                `transform_documents/atransform_documents()`.
-            keep_separator: Whether separators
-                should be at the beginning of a chunk, at the end, or not at all.
+            headers_to_split_on: 콘텐츠 섹션을 정의하는
+                HTML 헤더(예: `h1`, `h2`).
+            max_chunk_size: 각 청크의 최대 크기. 의미론을 보존하기 위해
+                이 제한을 초과할 수 있습니다.
+            chunk_overlap: 컨텍스트 연속성을 보장하기 위해
+                청크 간 중복되는 문자 수.
+            separators: 추가 분할을 위해 `RecursiveCharacterTextSplitter`가
+                사용하는 구분자.
+            elements_to_preserve: 분할 중 그대로 유지될
+                HTML 태그(예: `table`, `ul`).
+            preserve_links: `a` 태그를 Markdown 링크(`[text](url)`)로 변환합니다.
+            preserve_images: `img` 태그를 Markdown 이미지(`![alt](src)`)로 변환합니다.
+            preserve_videos: `video` 태그를 Markdown
+                비디오 링크(`![video](src)`)로 변환합니다.
+            preserve_audio: `audio` 태그를 Markdown
+                오디오 링크(`![audio](src)`)로 변환합니다.
+            custom_handlers: 맞춤형 추출 또는 처리를 허용하는
+                특정 HTML 태그에 대한 선택적 사용자 정의 핸들러.
+            stopword_removal: 선택적으로 텍스트에서 불용어를 제거합니다.
+            stopword_lang: 제거할 불용어의 언어.
+            normalize_text: 선택적으로 텍스트를 정규화합니다
+                (예: 소문자화, 구두점 제거).
+            external_metadata: Document 객체에 첨부할
+                추가 메타데이터.
+            allowlist_tags: HTML에서 이러한 태그만
+                유지됩니다.
+            denylist_tags: 이러한 태그는 HTML에서 제거됩니다.
+            preserve_parent_metadata: `transform_documents/atransform_documents()`를
+                호출할 때 상위 문서 메타데이터를 분할된 문서에 전달할지 여부.
+            keep_separator: 구분자가 청크의 시작, 끝 또는
+                전혀 없어야 하는지 여부.
         """
         if not _HAS_BS4:
             msg = (
@@ -674,13 +671,13 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
             self._stopwords = set(nltk.corpus.stopwords.words(self._stopword_lang))
 
     def split_text(self, text: str) -> list[Document]:
-        """Splits the provided HTML text into smaller chunks based on the configuration.
+        """구성에 따라 제공된 HTML 텍스트를 더 작은 청크로 분할합니다.
 
         Args:
-            text: The HTML content to be split.
+            text: 분할할 HTML 콘텐츠.
 
         Returns:
-            A list of `Document` objects containing the split content.
+            분할된 콘텐츠를 포함하는 `Document` 객체 목록.
         """
         soup = BeautifulSoup(text, "html.parser")
 
@@ -698,7 +695,7 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
     def transform_documents(
         self, documents: Sequence[Document], **kwargs: Any
     ) -> list[Document]:
-        """Transform sequence of documents by splitting them."""
+        """문서 시퀀스를 분할하여 변환합니다."""
         transformed = []
         for doc in documents:
             splits = self.split_text(doc.page_content)
@@ -714,13 +711,13 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
         return transformed
 
     def _process_media(self, soup: BeautifulSoup) -> None:
-        """Processes the media elements.
+        """미디어 요소를 처리합니다.
 
-        Process elements in the HTML content by wrapping them in a <media-wrapper> tag
-        and converting them to Markdown format.
+        HTML 콘텐츠의 요소를 <media-wrapper> 태그로 래핑하고
+        Markdown 형식으로 변환하여 처리합니다.
 
         Args:
-            soup: Parsed HTML content using BeautifulSoup.
+            soup: BeautifulSoup을 사용하여 파싱된 HTML 콘텐츠.
         """
         if self._preserve_images:
             for img_tag in _find_all_tags(soup, name="img"):
@@ -747,10 +744,10 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
                 audio_tag.replace_with(wrapper)
 
     def _process_links(self, soup: BeautifulSoup) -> None:
-        """Processes the links in the HTML content.
+        """HTML 콘텐츠의 링크를 처리합니다.
 
         Args:
-            soup: Parsed HTML content using BeautifulSoup.
+            soup: BeautifulSoup을 사용하여 파싱된 HTML 콘텐츠.
         """
         for a_tag in _find_all_tags(soup, name="a"):
             a_href = a_tag.get("href", "")
@@ -761,10 +758,10 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
             a_tag.replace_with(NavigableString(markdown_link))
 
     def _filter_tags(self, soup: BeautifulSoup) -> None:
-        """Filters the HTML content based on the allowlist and denylist tags.
+        """허용 목록 및 거부 목록 태그를 기반으로 HTML 콘텐츠를 필터링합니다.
 
         Args:
-            soup: Parsed HTML content using BeautifulSoup.
+            soup: BeautifulSoup을 사용하여 파싱된 HTML 콘텐츠.
         """
         if self._allowlist_tags:
             for tag in _find_all_tags(soup, name=True):
@@ -776,13 +773,13 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
                 tag.decompose()
 
     def _normalize_and_clean_text(self, text: str) -> str:
-        """Normalizes the text by removing extra spaces and newlines.
+        """추가 공백과 줄 바꿈을 제거하여 텍스트를 정규화합니다.
 
         Args:
-            text: The text to be normalized.
+            text: 정규화할 텍스트.
 
         Returns:
-            The normalized text.
+            정규화된 텍스트.
         """
         if self._normalize_text:
             text = text.lower()
@@ -797,13 +794,13 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
         return text
 
     def _process_html(self, soup: BeautifulSoup) -> list[Document]:
-        """Processes the HTML content using BeautifulSoup and splits it using headers.
+        """BeautifulSoup을 사용하여 HTML 콘텐츠를 처리하고 헤더를 사용하여 분할합니다.
 
         Args:
-            soup: Parsed HTML content using BeautifulSoup.
+            soup: BeautifulSoup을 사용하여 파싱된 HTML 콘텐츠.
 
         Returns:
-            A list of `Document` objects containing the split content.
+            분할된 콘텐츠를 포함하는 `Document` 객체 목록.
         """
         documents: list[Document] = []
         current_headers: dict[str, str] = {}
@@ -936,15 +933,15 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
     def _create_documents(
         self, headers: dict[str, str], content: str, preserved_elements: dict[str, str]
     ) -> list[Document]:
-        """Creates Document objects from the provided headers, content, and elements.
+        """제공된 헤더, 콘텐츠 및 요소에서 Document 객체를 생성합니다.
 
         Args:
-            headers: The headers to attach as metadata to the Document.
-            content: The content of the Document.
-            preserved_elements: Preserved elements to be reinserted into the content.
+            headers: Document에 메타데이터로 첨부할 헤더.
+            content: Document의 콘텐츠.
+            preserved_elements: 콘텐츠에 다시 삽입될 보존된 요소.
 
         Returns:
-            A list of `Document` objects.
+            `Document` 객체 목록.
         """
         content = re.sub(r"\s+", " ", content).strip()
 
@@ -960,15 +957,15 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
     def _further_split_chunk(
         self, content: str, metadata: dict[Any, Any], preserved_elements: dict[str, str]
     ) -> list[Document]:
-        """Further splits the content into smaller chunks.
+        """콘텐츠를 더 작은 청크로 추가 분할합니다.
 
         Args:
-            content: The content to be split.
-            metadata: Metadata to attach to each chunk.
-            preserved_elements: Preserved elements to be reinserted into each chunk.
+            content: 분할할 콘텐츠.
+            metadata: 각 청크에 첨부할 메타데이터.
+            preserved_elements: 각 청크에 다시 삽입될 보존된 요소.
 
         Returns:
-            A list of `Document` objects containing the split content.
+            분할된 콘텐츠를 포함하는 `Document` 객체 목록.
         """
         splits = self._recursive_splitter.split_text(content)
         result = []
@@ -990,14 +987,14 @@ class HTMLSemanticPreservingSplitter(BaseDocumentTransformer):
     def _reinsert_preserved_elements(
         self, content: str, preserved_elements: dict[str, str]
     ) -> str:
-        """Reinserts preserved elements into the content into their original positions.
+        """보존된 요소를 원래 위치의 콘텐츠에 다시 삽입합니다.
 
         Args:
-            content: The content where placeholders need to be replaced.
-            preserved_elements: Preserved elements to be reinserted.
+            content: 플레이스홀더를 교체해야 하는 콘텐츠.
+            preserved_elements: 다시 삽입될 보존된 요소.
 
         Returns:
-            The content with placeholders replaced by preserved elements.
+            플레이스홀더가 보존된 요소로 교체된 콘텐츠.
         """
         for placeholder, preserved_content in preserved_elements.items():
             content = content.replace(placeholder, preserved_content.strip())

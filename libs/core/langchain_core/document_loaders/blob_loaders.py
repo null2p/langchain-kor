@@ -1,8 +1,8 @@
-"""Schema for Blobs and Blob Loaders.
+"""Blob 및 Blob 로더를 위한 스키마.
 
-The goal is to facilitate decoupling of content loading from content parsing code.
+목표는 콘텐츠 로딩과 콘텐츠 파싱 코드의 분리를 용이하게 하는 것입니다.
 
-In addition, content loading code should provide a lazy loading interface by default.
+또한 콘텐츠 로딩 코드는 기본적으로 지연 로딩 인터페이스를 제공해야 합니다.
 """
 
 from __future__ import annotations
@@ -18,20 +18,20 @@ if TYPE_CHECKING:
 
 
 class BlobLoader(ABC):
-    """Abstract interface for blob loaders implementation.
+    """Blob 로더 구현을 위한 추상 인터페이스.
 
-    Implementer should be able to load raw content from a storage system according
-    to some criteria and return the raw content lazily as a stream of blobs.
+    구현자는 특정 기준에 따라 저장 시스템에서 원시 콘텐츠를 로드하고
+    Blob 스트림으로 원시 콘텐츠를 지연 방식으로 반환할 수 있어야 합니다.
     """
 
     @abstractmethod
     def yield_blobs(
         self,
     ) -> Iterable[Blob]:
-        """A lazy loader for raw data represented by LangChain's Blob object.
+        """LangChain의 Blob 객체로 표현되는 원시 데이터를 위한 지연 로더.
 
         Returns:
-            A generator over blobs
+            Blob에 대한 제너레이터
         """
 
 

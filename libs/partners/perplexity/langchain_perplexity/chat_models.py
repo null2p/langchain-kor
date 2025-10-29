@@ -1,4 +1,4 @@
-"""Wrapper around Perplexity APIs."""
+"""Perplexity API 래퍼."""
 
 from __future__ import annotations
 

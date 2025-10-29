@@ -1,4 +1,4 @@
-"""Runnables that can be dynamically configured."""
+"""동적으로 구성할 수 있는 Runnable입니다."""
 
 from __future__ import annotations
 
@@ -47,17 +47,17 @@ if TYPE_CHECKING:
 
 
 class DynamicRunnable(RunnableSerializable[Input, Output]):
-    """Serializable Runnable that can be dynamically configured.
+    """동적으로 구성할 수 있는 직렬화 가능한 Runnable입니다.
 
-    A DynamicRunnable should be initiated using the `configurable_fields` or
-    `configurable_alternatives` method of a Runnable.
+    DynamicRunnable은 Runnable의 `configurable_fields` 또는
+    `configurable_alternatives` 메서드를 사용하여 시작해야 합니다.
     """
 
     default: RunnableSerializable[Input, Output]
-    """The default Runnable to use."""
+    """사용할 기본 Runnable입니다."""
 
     config: RunnableConfig | None = None
-    """The configuration to use."""
+    """사용할 구성입니다."""
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -66,13 +66,13 @@ class DynamicRunnable(RunnableSerializable[Input, Output]):
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -120,13 +120,13 @@ class DynamicRunnable(RunnableSerializable[Input, Output]):
     def prepare(
         self, config: RunnableConfig | None = None
     ) -> tuple[Runnable[Input, Output], RunnableConfig]:
-        """Prepare the Runnable for invocation.
+        """호출을 위해 Runnable을 준비합니다.
 
         Args:
-            config: The configuration to use.
+            config: 사용할 구성입니다.
 
         Returns:
-            The prepared Runnable and configuration.
+            준비된 Runnable과 구성입니다.
         """
         runnable: Runnable[Input, Output] = self
         while isinstance(runnable, DynamicRunnable):
@@ -316,12 +316,12 @@ class DynamicRunnable(RunnableSerializable[Input, Output]):
 
 
 class RunnableConfigurableFields(DynamicRunnable[Input, Output]):
-    """Runnable that can be dynamically configured.
+    """동적으로 구성할 수 있는 Runnable입니다.
 
-    A RunnableConfigurableFields should be initiated using the
-    `configurable_fields` method of a Runnable.
+    RunnableConfigurableFields는 Runnable의 `configurable_fields` 메서드를
+    사용하여 시작해야 합니다.
 
-    Here is an example of using a RunnableConfigurableFields with LLMs:
+    다음은 LLM과 함께 RunnableConfigurableFields를 사용하는 예제입니다:
 
         ```python
         from langchain_core.prompts import PromptTemplate
@@ -348,7 +348,7 @@ class RunnableConfigurableFields(DynamicRunnable[Input, Output]):
         chain.invoke({"x": 0}, config={"configurable": {"temperature": 0.9}})
         ```
 
-    Here is an example of using a RunnableConfigurableFields with HubRunnables:
+    다음은 HubRunnable과 함께 RunnableConfigurableFields를 사용하는 예제입니다:
 
         ```python
         from langchain_core.prompts import PromptTemplate
@@ -376,14 +376,14 @@ class RunnableConfigurableFields(DynamicRunnable[Input, Output]):
     """
 
     fields: dict[str, AnyConfigurableField]
-    """The configurable fields to use."""
+    """사용할 구성 가능한 필드입니다."""
 
     @property
     def config_specs(self) -> list[ConfigurableFieldSpec]:
-        """Get the configuration specs for the RunnableConfigurableFields.
+        """RunnableConfigurableFields에 대한 구성 스펙을 가져옵니다.
 
         Returns:
-            The configuration specs.
+            구성 스펙입니다.
         """
         config_specs = []
 
@@ -461,7 +461,7 @@ class RunnableConfigurableFields(DynamicRunnable[Input, Output]):
 
 # Before Python 3.11 native StrEnum is not available
 class StrEnum(str, enum.Enum):
-    """String enum."""
+    """문자열 열거형입니다."""
 
 
 _enums_for_spec: WeakValueDictionary[
@@ -473,14 +473,12 @@ _enums_for_spec_lock = threading.Lock()
 
 
 class RunnableConfigurableAlternatives(DynamicRunnable[Input, Output]):
-    """Runnable that can be dynamically configured.
+    """동적으로 구성할 수 있는 Runnable입니다.
 
-    A RunnableConfigurableAlternatives should be initiated using the
-    `configurable_alternatives` method of a Runnable or can be
-    initiated directly as well.
+    RunnableConfigurableAlternatives는 Runnable의 `configurable_alternatives`
+    메서드를 사용하여 시작하거나 직접 시작할 수도 있습니다.
 
-    Here is an example of using a RunnableConfigurableAlternatives that uses
-    alternative prompts to illustrate its functionality:
+    다음은 기능을 설명하기 위해 대체 프롬프트를 사용하는 RunnableConfigurableAlternatives의 예제입니다:
 
         ```python
         from langchain_core.runnables import ConfigurableField
@@ -506,8 +504,8 @@ class RunnableConfigurableAlternatives(DynamicRunnable[Input, Output]):
         chain.with_config(configurable={"prompt": "poem"}).invoke({"topic": "bears"})
         ```
 
-    Equivalently, you can initialize RunnableConfigurableAlternatives directly
-    and use in LCEL in the same way:
+    동등하게, RunnableConfigurableAlternatives를 직접 초기화하고
+    LCEL에서 동일한 방식으로 사용할 수 있습니다:
 
         ```python
         from langchain_core.runnables import ConfigurableField
@@ -531,21 +529,20 @@ class RunnableConfigurableAlternatives(DynamicRunnable[Input, Output]):
     """
 
     which: ConfigurableField
-    """The ConfigurableField to use to choose between alternatives."""
+    """대안 중에서 선택하는 데 사용할 ConfigurableField입니다."""
 
     alternatives: dict[
         str,
         Runnable[Input, Output] | Callable[[], Runnable[Input, Output]],
     ]
-    """The alternatives to choose from."""
+    """선택할 대안들입니다."""
 
     default_key: str = "default"
-    """The enum value to use for the default option."""
+    """기본 옵션에 사용할 열거형 값입니다."""
 
     prefix_keys: bool
-    """Whether to prefix configurable fields of each alternative with a namespace
-    of the form <which.id>==<alternative_key>, eg. a key named "temperature" used by
-    the alternative named "gpt3" becomes "model==gpt3/temperature"."""
+    """각 대안의 구성 가능한 필드에 <which.id>==<alternative_key> 형식의 네임스페이스를 접두사로 붙일지 여부입니다.
+    예를 들어, "gpt3"라는 대안에서 사용하는 "temperature"라는 키는 "model==gpt3/temperature"가 됩니다."""
 
     @property
     @override
@@ -638,24 +635,24 @@ class RunnableConfigurableAlternatives(DynamicRunnable[Input, Output]):
 
 
 def _strremoveprefix(s: str, prefix: str) -> str:
-    """str.removeprefix() is only available in Python 3.9+."""
+    """str.removeprefix()는 Python 3.9+에서만 사용 가능합니다."""
     return s.replace(prefix, "", 1) if s.startswith(prefix) else s
 
 
 def prefix_config_spec(
     spec: ConfigurableFieldSpec, prefix: str
 ) -> ConfigurableFieldSpec:
-    """Prefix the id of a ConfigurableFieldSpec.
+    """ConfigurableFieldSpec의 ID에 접두사를 붙입니다.
 
-    This is useful when a RunnableConfigurableAlternatives is used as a
-    ConfigurableField of another RunnableConfigurableAlternatives.
+    이는 RunnableConfigurableAlternatives가 다른 RunnableConfigurableAlternatives의
+    ConfigurableField로 사용될 때 유용합니다.
 
     Args:
-        spec: The ConfigurableFieldSpec to prefix.
-        prefix: The prefix to add.
+        spec: 접두사를 붙일 ConfigurableFieldSpec입니다.
+        prefix: 추가할 접두사입니다.
 
     Returns:
-        The prefixed ConfigurableFieldSpec.
+        접두사가 붙은 ConfigurableFieldSpec입니다.
     """
     return (
         ConfigurableFieldSpec(
@@ -675,17 +672,17 @@ def make_options_spec(
     spec: ConfigurableFieldSingleOption | ConfigurableFieldMultiOption,
     description: str | None,
 ) -> ConfigurableFieldSpec:
-    """Make options spec.
+    """옵션 스펙을 만듭니다.
 
-    Make a ConfigurableFieldSpec for a ConfigurableFieldSingleOption or
-    ConfigurableFieldMultiOption.
+    ConfigurableFieldSingleOption 또는 ConfigurableFieldMultiOption에 대한
+    ConfigurableFieldSpec을 만듭니다.
 
     Args:
-        spec: The ConfigurableFieldSingleOption or ConfigurableFieldMultiOption.
-        description: The description to use if the spec does not have one.
+        spec: ConfigurableFieldSingleOption 또는 ConfigurableFieldMultiOption입니다.
+        description: 스펙에 설명이 없는 경우 사용할 설명입니다.
 
     Returns:
-        The ConfigurableFieldSpec.
+        ConfigurableFieldSpec입니다.
     """
     with _enums_for_spec_lock:
         if enum := _enums_for_spec.get(spec):

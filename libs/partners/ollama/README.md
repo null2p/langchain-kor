@@ -5,33 +5,33 @@
 [![PyPI - Downloads](https://img.shields.io/pepy/dt/langchain-ollama)](https://pypistats.org/packages/langchain-ollama)
 [![Twitter](https://img.shields.io/twitter/url/https/twitter.com/langchainai.svg?style=social&label=Follow%20%40LangChainAI)](https://twitter.com/langchainai)
 
-Looking for the JS/TS version? Check out [LangChain.js](https://github.com/langchain-ai/langchainjs).
+JS/TS 버전을 찾고 계신가요? [LangChain.js](https://github.com/langchain-ai/langchainjs)를 확인해보세요.
 
-## Quick Install
+## 빠른 설치
 
 ```bash
 pip install langchain-ollama
 ```
 
-## 🤔 What is this?
+## 🤔 이게 뭔가요?
 
-This package contains the LangChain integration with Ollama
+이 패키지는 Ollama와의 LangChain 통합을 포함하고 있습니다.
 
-## 📖 Documentation
+## 📖 문서
 
-View the [documentation](https://docs.langchain.com/oss/python/integrations/providers/ollama) for more details.
+자세한 내용은 [문서](https://docs.langchain.com/oss/python/integrations/providers/ollama)를 참조하세요.
 
-## Development
+## 개발
 
-### Running Tests
+### 테스트 실행
 
-To run integration tests (`make integration_tests`), you will need the following models installed in your Ollama server:
+통합 테스트(`make integration_tests`)를 실행하려면 Ollama 서버에 다음 모델이 설치되어 있어야 합니다:
 
 - `llama3.1`
 - `deepseek-r1:1.5b`
 - `gpt-oss:20b`
 
-Install these models by running:
+다음 명령으로 이러한 모델을 설치하세요:
 
 ```bash
 ollama pull <name-of-model>

@@ -1,28 +1,28 @@
-"""Migration as Grit file."""
+"""Grit 파일로 마이그레이션."""
 
 
 def split_package(package: str) -> tuple[str, str]:
-    """Split a package name into the containing package and the final name.
+    """패키지 이름을 포함하는 패키지와 최종 이름으로 분할합니다.
 
     Args:
-        package: The full package name.
+        package: 전체 패키지 이름.
 
     Returns:
-        A tuple of `(containing_package, final_name)`.
+        `(containing_package, final_name)`의 튜플.
     """
     parts = package.split(".")
     return ".".join(parts[:-1]), parts[-1]
 
 
 def dump_migrations_as_grit(name: str, migration_pairs: list[tuple[str, str]]) -> str:
-    """Dump the migration pairs as a Grit file.
+    """마이그레이션 쌍을 Grit 파일로 덤프합니다.
 
     Args:
-        name: The name of the migration.
-        migration_pairs: A list of tuples `(from_module, to_module)`.
+        name: 마이그레이션의 이름.
+        migration_pairs: `(from_module, to_module)` 튜플의 리스트.
 
     Returns:
-        The Grit file as a string.
+        문자열로 된 Grit 파일.
     """
     remapped = ",\n".join(
         [

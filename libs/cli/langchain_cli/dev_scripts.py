@@ -1,4 +1,4 @@
-"""Development Scripts for template packages."""
+"""템플릿 패키지를 위한 개발 스크립트."""
 
 from collections.abc import Sequence
 from typing import Literal
@@ -14,18 +14,18 @@ def create_demo_server(
     config_keys: Sequence[str] = (),
     playground_type: Literal["default", "chat"] = "default",
 ) -> FastAPI:
-    """Create a demo server for the current template.
+    """현재 템플릿을 위한 데모 서버를 생성합니다.
 
     Args:
-        config_keys: Optional sequence of config keys to expose in the playground.
-        playground_type: The type of playground to use.
+        config_keys: playground에 노출할 구성 키의 선택적 시퀀스.
+        playground_type: 사용할 playground 타입.
 
     Returns:
-        The demo server.
+        데모 서버.
 
     Raises:
-        KeyError: If the `pyproject.toml` file is missing required fields.
-        ImportError: If the module defined in `pyproject.toml` cannot be imported.
+        KeyError: `pyproject.toml` 파일에 필수 필드가 누락된 경우.
+        ImportError: `pyproject.toml`에 정의된 모듈을 가져올 수 없는 경우.
     """
     app = FastAPI()
     package_root = get_package_root()
@@ -53,18 +53,18 @@ def create_demo_server(
 
 
 def create_demo_server_configurable() -> FastAPI:
-    """Create a configurable demo server.
+    """구성 가능한 데모 서버를 생성합니다.
 
     Returns:
-        The configurable demo server.
+        구성 가능한 데모 서버.
     """
     return create_demo_server(config_keys=["configurable"])
 
 
 def create_demo_server_chat() -> FastAPI:
-    """Create a chat demo server.
+    """채팅 데모 서버를 생성합니다.
 
     Returns:
-        The chat demo server.
+        채팅 데모 서버.
     """
     return create_demo_server(playground_type="chat")

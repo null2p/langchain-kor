@@ -1,4 +1,4 @@
-"""Prompt schema definition."""
+"""프롬프트 스키마 정의."""
 
 from __future__ import annotations
 
@@ -22,26 +22,25 @@ if TYPE_CHECKING:
 
 
 class PromptTemplate(StringPromptTemplate):
-    """Prompt template for a language model.
+    """언어 모델용 프롬프트 템플릿.
 
-    A prompt template consists of a string template. It accepts a set of parameters
-    from the user that can be used to generate a prompt for a language model.
+    프롬프트 템플릿은 문자열 템플릿으로 구성됩니다. 사용자로부터 매개변수 집합을 받아
+    언어 모델용 프롬프트를 생성하는 데 사용할 수 있습니다.
 
-    The template can be formatted using either f-strings (default), jinja2,
-    or mustache syntax.
+    템플릿은 f-string(기본값), jinja2 또는 mustache 구문을 사용하여 포맷할 수 있습니다.
 
-    *Security warning*:
-        Prefer using `template_format="f-string"` instead of
-        `template_format="jinja2"`, or make sure to NEVER accept jinja2 templates
-        from untrusted sources as they may lead to arbitrary Python code execution.
+    *보안 경고*:
+        `template_format="jinja2"` 대신 `template_format="f-string"`을 사용하거나,
+        신뢰할 수 없는 출처의 jinja2 템플릿은 절대 허용하지 마세요.
+        임의의 Python 코드 실행으로 이어질 수 있습니다.
 
-        As of LangChain 0.0.329, Jinja2 templates will be rendered using
-        Jinja2's SandboxedEnvironment by default. This sand-boxing should
-        be treated as a best-effort approach rather than a guarantee of security,
-        as it is an opt-out rather than opt-in approach.
+        LangChain 0.0.329부터 Jinja2 템플릿은 기본적으로 Jinja2의
+        SandboxedEnvironment를 사용하여 렌더링됩니다. 이 샌드박싱은
+        보안을 보장하는 것이 아니라 최선의 노력으로 취급해야 하며,
+        옵트인 방식이 아닌 옵트아웃 방식입니다.
 
-        Despite the sand-boxing, we recommend to never use jinja2 templates
-        from untrusted sources.
+        샌드박싱에도 불구하고 신뢰할 수 없는 출처의 jinja2 템플릿은
+        절대 사용하지 않는 것을 권장합니다.
 
     Example:
         ```python
@@ -66,7 +65,7 @@ class PromptTemplate(StringPromptTemplate):
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "prompts", "prompt"]`
@@ -74,19 +73,19 @@ class PromptTemplate(StringPromptTemplate):
         return ["langchain", "prompts", "prompt"]
 
     template: str
-    """The prompt template."""
+    """프롬프트 템플릿."""
 
     template_format: PromptTemplateFormat = "f-string"
-    """The format of the prompt template.
-    Options are: 'f-string', 'mustache', 'jinja2'."""
+    """프롬프트 템플릿의 형식.
+    옵션: 'f-string', 'mustache', 'jinja2'."""
 
     validate_template: bool = False
-    """Whether or not to try validating the template."""
+    """템플릿 유효성 검사를 시도할지 여부."""
 
     @model_validator(mode="before")
     @classmethod
     def pre_init_validation(cls, values: dict) -> Any:
-        """Check that template and input variables are consistent."""
+        """템플릿과 입력 변수가 일치하는지 확인합니다."""
         if values.get("template") is None:
             # Will let pydantic fail with a ValidationError if template
             # is not provided.
@@ -123,13 +122,13 @@ class PromptTemplate(StringPromptTemplate):
 
     @override
     def get_input_schema(self, config: RunnableConfig | None = None) -> type[BaseModel]:
-        """Get the input schema for the prompt.
+        """프롬프트의 입력 스키마를 가져옵니다.
 
         Args:
-            config: The runnable configuration.
+            config: 실행 가능한 구성.
 
         Returns:
-            The input schema for the prompt.
+            프롬프트의 입력 스키마.
         """
         if self.template_format != "mustache":
             return super().get_input_schema(config)
@@ -137,15 +136,14 @@ class PromptTemplate(StringPromptTemplate):
         return mustache_schema(self.template)
 
     def __add__(self, other: Any) -> PromptTemplate:
-        """Override the + operator to allow for combining prompt templates.
+        """+ 연산자를 오버라이드하여 프롬프트 템플릿을 결합할 수 있게 합니다.
 
         Raises:
-            ValueError: If the template formats are not f-string or if there are
-                conflicting partial variables.
-            NotImplementedError: If the other object is not a `PromptTemplate` or str.
+            ValueError: 템플릿 형식이 f-string이 아니거나 부분 변수가 충돌하는 경우.
+            NotImplementedError: 다른 객체가 `PromptTemplate` 또는 문자열이 아닌 경우.
 
         Returns:
-            A new `PromptTemplate` that is the combination of the two.
+            두 템플릿을 결합한 새로운 `PromptTemplate`.
         """
         # Allow for easy combining
         if isinstance(other, PromptTemplate):
@@ -182,17 +180,17 @@ class PromptTemplate(StringPromptTemplate):
 
     @property
     def _prompt_type(self) -> str:
-        """Return the prompt type key."""
+        """프롬프트 타입 키를 반환합니다."""
         return "prompt"
 
     def format(self, **kwargs: Any) -> str:
-        """Format the prompt with the inputs.
+        """입력값으로 프롬프트를 포맷합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달될 모든 인수.
 
         Returns:
-            A formatted string.
+            포맷된 문자열.
         """
         kwargs = self._merge_partial_and_user_variables(**kwargs)
         return DEFAULT_FORMATTER_MAPPING[self.template_format](self.template, **kwargs)
@@ -207,23 +205,19 @@ class PromptTemplate(StringPromptTemplate):
         prefix: str = "",
         **kwargs: Any,
     ) -> PromptTemplate:
-        """Take examples in list format with prefix and suffix to create a prompt.
+        """접두사 및 접미사와 함께 리스트 형식의 예제를 받아 프롬프트를 생성합니다.
 
-        Intended to be used as a way to dynamically create a prompt from examples.
+        예제에서 동적으로 프롬프트를 생성하는 방법으로 사용하기 위한 것입니다.
 
         Args:
-            examples: List of examples to use in the prompt.
-            suffix: String to go after the list of examples. Should generally
-                set up the user's input.
-            input_variables: A list of variable names the final prompt template
-                will expect.
-            example_separator: The separator to use in between examples. Defaults
-                to two new line characters.
-            prefix: String that should go before any examples. Generally includes
-                examples.
+            examples: 프롬프트에 사용할 예제 리스트.
+            suffix: 예제 리스트 뒤에 올 문자열. 일반적으로 사용자 입력을 설정합니다.
+            input_variables: 최종 프롬프트 템플릿이 기대할 변수 이름 리스트.
+            example_separator: 예제 사이에 사용할 구분자.
+            prefix: 예제 앞에 올 문자열. 일반적으로 예제를 포함합니다.
 
         Returns:
-            The final prompt generated.
+            생성된 최종 프롬프트.
         """
         template = example_separator.join([prefix, *examples, suffix])
         return cls(input_variables=input_variables, template=template, **kwargs)
@@ -235,15 +229,15 @@ class PromptTemplate(StringPromptTemplate):
         encoding: str | None = None,
         **kwargs: Any,
     ) -> PromptTemplate:
-        """Load a prompt from a file.
+        """파일에서 프롬프트를 로드합니다.
 
         Args:
-            template_file: The path to the file containing the prompt template.
-            encoding: The encoding system for opening the template file.
-                If not provided, will use the OS default.
+            template_file: 프롬프트 템플릿이 포함된 파일의 경로.
+            encoding: 템플릿 파일을 열 때 사용할 인코딩 시스템.
+                제공되지 않으면 OS 기본값을 사용합니다.
 
         Returns:
-            The prompt loaded from the file.
+            파일에서 로드된 프롬프트.
         """
         template = Path(template_file).read_text(encoding=encoding)
         return cls.from_template(template=template, **kwargs)
@@ -257,34 +251,32 @@ class PromptTemplate(StringPromptTemplate):
         partial_variables: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> PromptTemplate:
-        """Load a prompt template from a template.
+        """템플릿에서 프롬프트 템플릿을 로드합니다.
 
-        *Security warning*:
-            Prefer using `template_format="f-string"` instead of
-            `template_format="jinja2"`, or make sure to NEVER accept jinja2 templates
-            from untrusted sources as they may lead to arbitrary Python code execution.
+        *보안 경고*:
+            `template_format="jinja2"` 대신 `template_format="f-string"`을 사용하거나,
+            신뢰할 수 없는 출처의 jinja2 템플릿은 절대 허용하지 마세요.
+            임의의 Python 코드 실행으로 이어질 수 있습니다.
 
-            As of LangChain 0.0.329, Jinja2 templates will be rendered using
-            Jinja2's SandboxedEnvironment by default. This sand-boxing should
-            be treated as a best-effort approach rather than a guarantee of security,
-            as it is an opt-out rather than opt-in approach.
+            LangChain 0.0.329부터 Jinja2 템플릿은 기본적으로 Jinja2의
+            SandboxedEnvironment를 사용하여 렌더링됩니다. 이 샌드박싱은
+            보안을 보장하는 것이 아니라 최선의 노력으로 취급해야 하며,
+            옵트인 방식이 아닌 옵트아웃 방식입니다.
 
-            Despite the sand-boxing, we recommend never using jinja2 templates
-            from untrusted sources.
+            샌드박싱에도 불구하고 신뢰할 수 없는 출처의 jinja2 템플릿은
+            절대 사용하지 않는 것을 권장합니다.
 
         Args:
-            template: The template to load.
-            template_format: The format of the template. Use `jinja2` for jinja2,
-                `mustache` for mustache, and `f-string` for f-strings.
-            partial_variables: A dictionary of variables that can be used to partially
-                fill in the template. For example, if the template is
-                `"{variable1} {variable2}"`, and `partial_variables` is
-                `{"variable1": "foo"}`, then the final prompt will be
-                `"foo {variable2}"`.
-            **kwargs: Any other arguments to pass to the prompt template.
+            template: 로드할 템플릿.
+            template_format: 템플릿의 형식. jinja2는 `jinja2`, mustache는 `mustache`,
+                f-string은 `f-string`을 사용합니다.
+            partial_variables: 템플릿을 부분적으로 채우는 데 사용할 수 있는 변수 딕셔너리.
+                예를 들어, 템플릿이 `"{variable1} {variable2}"`이고 `partial_variables`가
+                `{"variable1": "foo"}`이면 최종 프롬프트는 `"foo {variable2}"`가 됩니다.
+            **kwargs: 프롬프트 템플릿에 전달할 기타 인수.
 
         Returns:
-            The prompt template loaded from the template.
+            템플릿에서 로드된 프롬프트 템플릿.
         """
         input_variables = get_template_variables(template, template_format)
         partial_variables_ = partial_variables or {}

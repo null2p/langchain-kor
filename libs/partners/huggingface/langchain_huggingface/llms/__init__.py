@@ -1,3 +1,5 @@
+"""HuggingFace LLM."""
+
 from langchain_huggingface.llms.huggingface_endpoint import (
     HuggingFaceEndpoint,  # type: ignore[import-not-found]
 )

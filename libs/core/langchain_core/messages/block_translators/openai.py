@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from OpenAI content."""
+"""OpenAI 콘텐츠로부터 표준 콘텐츠 블록 변환."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 
 def convert_to_openai_image_block(block: dict[str, Any]) -> dict:
-    """Convert `ImageContentBlock` to format expected by OpenAI Chat Completions."""
+    """`ImageContentBlock`을 OpenAI Chat Completions에서 예상하는 형식으로 변환합니다."""
     if "url" in block:
         return {
             "type": "image_url",
@@ -45,10 +45,11 @@ def convert_to_openai_image_block(block: dict[str, Any]) -> dict:
 def convert_to_openai_data_block(
     block: dict, api: Literal["chat/completions", "responses"] = "chat/completions"
 ) -> dict:
-    """Format standard data content block to format expected by OpenAI.
+    """표준 데이터 콘텐츠 블록을 OpenAI에서 예상하는 형식으로 포맷합니다.
 
-    "Standard data content block" can include old-style LangChain v0 blocks
-    (URLContentBlock, Base64ContentBlock, IDContentBlock) or new ones.
+    "표준 데이터 콘텐츠 블록"은 이전 스타일의 LangChain v0 블록
+    (URLContentBlock, Base64ContentBlock, IDContentBlock) 또는 새로운 블록을
+    포함할 수 있습니다.
     """
     if block["type"] == "image":
         chat_completions_block = convert_to_openai_image_block(block)
@@ -980,7 +981,7 @@ def _convert_to_v1_from_responses(message: AIMessage) -> list[types.ContentBlock
 
 
 def translate_content(message: AIMessage) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message with OpenAI content."""
+    """OpenAI 콘텐츠가 포함된 메시지로부터 표준 콘텐츠 블록을 추출합니다."""
     if isinstance(message.content, str):
         return _convert_to_v1_from_chat_completions(message)
     message = _convert_from_v03_ai_message(message)
@@ -988,7 +989,7 @@ def translate_content(message: AIMessage) -> list[types.ContentBlock]:
 
 
 def translate_content_chunk(message: AIMessageChunk) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message chunk with OpenAI content."""
+    """OpenAI 콘텐츠가 포함된 메시지 청크로부터 표준 콘텐츠 블록을 추출합니다."""
     if isinstance(message.content, str):
         return _convert_to_v1_from_chat_completions_chunk(message)
     message = _convert_from_v03_ai_message(message)  # type: ignore[assignment]
@@ -996,9 +997,9 @@ def translate_content_chunk(message: AIMessageChunk) -> list[types.ContentBlock]
 
 
 def _register_openai_translator() -> None:
-    """Register the OpenAI translator with the central registry.
+    """중앙 레지스트리에 OpenAI 변환기를 등록합니다.
 
-    Run automatically when the module is imported.
+    모듈이 임포트될 때 자동으로 실행됩니다.
     """
     from langchain_core.messages.block_translators import (  # noqa: PLC0415
         register_translator,

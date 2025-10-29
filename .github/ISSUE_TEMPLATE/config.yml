@@ -1,9 +1,9 @@
 blank_issues_enabled: false
 version: 2.1
 contact_links:
-  - name: 📚 Documentation
+  - name: 📚 문서
     url: https://github.com/langchain-ai/docs/issues/new?template=langchain.yml
-    about: Report an issue related to the LangChain documentation
-  - name: 💬 LangChain Forum
+    about: LangChain 문서와 관련된 이슈를 보고합니다
+  - name: 💬 LangChain 포럼
     url:  https://forum.langchain.com/
-    about: General community discussions and support
+    about: 일반 커뮤니티 토론 및 지원

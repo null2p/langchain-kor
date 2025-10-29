@@ -1,4 +1,4 @@
-"""Chat Message."""
+"""채팅 메시지."""
 
 from typing import Any, Literal
 
@@ -13,23 +13,23 @@ from langchain_core.utils._merge import merge_dicts
 
 
 class ChatMessage(BaseMessage):
-    """Message that can be assigned an arbitrary speaker (i.e. role)."""
+    """임의의 발화자(즉, 역할)를 할당할 수 있는 메시지입니다."""
 
     role: str
-    """The speaker / role of the Message."""
+    """메시지의 발화자 / 역할입니다."""
 
     type: Literal["chat"] = "chat"
-    """The type of the message (used during serialization)."""
+    """메시지의 타입입니다 (직렬화 시 사용됨)."""
 
 
 class ChatMessageChunk(ChatMessage, BaseMessageChunk):
-    """Chat Message chunk."""
+    """채팅 메시지 청크입니다."""
 
     # Ignoring mypy re-assignment here since we're overriding the value
     # to make sure that the chunk variant can be discriminated from the
     # non-chunk variant.
     type: Literal["ChatMessageChunk"] = "ChatMessageChunk"  # type: ignore[assignment]
-    """The type of the message (used during serialization)."""
+    """메시지의 타입입니다 (직렬화 시 사용됨)."""
 
     @override
     def __add__(self, other: Any) -> BaseMessageChunk:  # type: ignore[override]

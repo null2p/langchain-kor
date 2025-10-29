@@ -1,4 +1,4 @@
-"""Spacy text splitter."""
+"""spaCy 텍스트 분할기."""
 
 from __future__ import annotations
 
@@ -18,12 +18,12 @@ except ImportError:
 
 
 class SpacyTextSplitter(TextSplitter):
-    """Splitting text using Spacy package.
+    """spaCy 패키지를 사용하여 텍스트를 분할합니다.
 
-    Per default, Spacy's `en_core_web_sm` model is used and
-    its default max_length is 1000000 (it is the length of maximum character
-    this model takes which can be increased for large files). For a faster, but
-    potentially less accurate splitting, you can use `pipeline='sentencizer'`.
+    기본적으로 spaCy의 `en_core_web_sm` 모델이 사용되며
+    기본 max_length는 1000000입니다(이 모델이 처리할 수 있는 최대 문자 길이이며
+    대용량 파일의 경우 증가시킬 수 있습니다). 더 빠르지만 정확도가 낮을 수 있는 분할을 위해
+    `pipeline='sentencizer'`를 사용할 수 있습니다.
     """
 
     def __init__(
@@ -35,7 +35,7 @@ class SpacyTextSplitter(TextSplitter):
         strip_whitespace: bool = True,
         **kwargs: Any,
     ) -> None:
-        """Initialize the spacy text splitter."""
+        """spaCy 텍스트 분할기를 초기화합니다."""
         super().__init__(**kwargs)
         self._tokenizer = _make_spacy_pipeline_for_splitting(
             pipeline, max_length=max_length
@@ -44,7 +44,7 @@ class SpacyTextSplitter(TextSplitter):
         self._strip_whitespace = strip_whitespace
 
     def split_text(self, text: str) -> list[str]:
-        """Split incoming text and return chunks."""
+        """입력 텍스트를 분할하고 청크를 반환합니다."""
         splits = (
             s.text if self._strip_whitespace else s.text_with_ws
             for s in self._tokenizer(text).sents

@@ -1,4 +1,4 @@
-"""Base callback handler for LangChain."""
+"""LangChain의 기본 콜백 핸들러입니다."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class RetrieverManagerMixin:
-    """Mixin for Retriever callbacks."""
+    """Retriever 콜백을 위한 Mixin 클래스입니다."""
 
     def on_retriever_error(
         self,
@@ -32,13 +32,13 @@ class RetrieverManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when Retriever errors.
+        """Retriever에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_retriever_end(
@@ -49,18 +49,18 @@ class RetrieverManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when Retriever ends running.
+        """Retriever 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            documents: The documents retrieved.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            documents: 검색된 문서들입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
 
 class LLMManagerMixin:
-    """Mixin for LLM callbacks."""
+    """LLM 콜백을 위한 Mixin 클래스입니다."""
 
     def on_llm_new_token(
         self,
@@ -71,16 +71,16 @@ class LLMManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run on new output token. Only available when streaming is enabled.
+        """새로운 출력 토큰이 생성될 때 실행됩니다. 스트리밍이 활성화된 경우에만 사용 가능합니다.
 
-        For both chat models and non-chat models (legacy LLMs).
+        채팅 모델과 일반 모델(레거시 LLM) 모두에 적용됩니다.
 
         Args:
-            token: The new token.
-            chunk: The new generated chunk, containing content and other information.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            token: 새로운 토큰입니다.
+            chunk: 새로 생성된 청크로, 내용 및 기타 정보를 포함합니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_llm_end(
@@ -91,13 +91,13 @@ class LLMManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when LLM ends running.
+        """LLM 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            response: The response which was generated.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            response: 생성된 응답입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_llm_error(
@@ -108,18 +108,18 @@ class LLMManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when LLM errors.
+        """LLM에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
 
 class ChainManagerMixin:
-    """Mixin for chain callbacks."""
+    """체인 콜백을 위한 Mixin 클래스입니다."""
 
     def on_chain_end(
         self,
@@ -129,13 +129,13 @@ class ChainManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when chain ends running.
+        """체인 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            outputs: The outputs of the chain.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            outputs: 체인의 출력 결과입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_chain_error(
@@ -146,13 +146,13 @@ class ChainManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when chain errors.
+        """체인에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_agent_action(
@@ -163,13 +163,13 @@ class ChainManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run on agent action.
+        """에이전트 액션이 실행될 때 호출됩니다.
 
         Args:
-            action: The agent action.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            action: 에이전트 액션입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_agent_finish(
@@ -180,18 +180,18 @@ class ChainManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run on the agent end.
+        """에이전트가 종료될 때 실행됩니다.
 
         Args:
-            finish: The agent finish.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            finish: 에이전트 종료 정보입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
 
 class ToolManagerMixin:
-    """Mixin for tool callbacks."""
+    """도구 콜백을 위한 Mixin 클래스입니다."""
 
     def on_tool_end(
         self,
@@ -201,13 +201,13 @@ class ToolManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when the tool ends running.
+        """도구 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            output: The output of the tool.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            output: 도구의 출력 결과입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_tool_error(
@@ -218,18 +218,18 @@ class ToolManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when tool errors.
+        """도구에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
 
 class CallbackManagerMixin:
-    """Mixin for callback manager."""
+    """콜백 매니저를 위한 Mixin 클래스입니다."""
 
     def on_llm_start(
         self,
@@ -242,21 +242,20 @@ class CallbackManagerMixin:
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when LLM starts running.
+        """LLM이 실행을 시작할 때 실행됩니다.
 
         !!! warning
-            This method is called for non-chat models (regular LLMs). If you're
-            implementing a handler for a chat model, you should use
-            `on_chat_model_start` instead.
+            이 메서드는 일반 모델(레거시 LLM)에 대해 호출됩니다. 채팅 모델에 대한
+            핸들러를 구현하는 경우 `on_chat_model_start`를 대신 사용해야 합니다.
 
         Args:
-            serialized: The serialized LLM.
-            prompts: The prompts.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 LLM입니다.
+            prompts: 프롬프트 목록입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_chat_model_start(
@@ -270,23 +269,23 @@ class CallbackManagerMixin:
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when a chat model starts running.
+        """채팅 모델이 실행을 시작할 때 실행됩니다.
 
         !!! warning
-            This method is called for chat models. If you're implementing a handler for
-            a non-chat model, you should use `on_llm_start` instead.
+            이 메서드는 채팅 모델에 대해 호출됩니다. 일반 모델에 대한 핸들러를
+            구현하는 경우 `on_llm_start`를 대신 사용해야 합니다.
 
         Args:
-            serialized: The serialized chat model.
-            messages: The messages.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 채팅 모델입니다.
+            messages: 메시지 목록입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
-        # NotImplementedError is thrown intentionally
-        # Callback handler will fall back to on_llm_start if this is exception is thrown
+        # NotImplementedError는 의도적으로 발생시킵니다
+        # 이 예외가 발생하면 콜백 핸들러는 on_llm_start로 대체됩니다
         msg = f"{self.__class__.__name__} does not implement `on_chat_model_start`"
         raise NotImplementedError(msg)
 
@@ -301,16 +300,16 @@ class CallbackManagerMixin:
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when the Retriever starts running.
+        """Retriever가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized Retriever.
-            query: The query.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 Retriever입니다.
+            query: 검색 쿼리입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_chain_start(
@@ -324,16 +323,16 @@ class CallbackManagerMixin:
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when a chain starts running.
+        """체인이 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized chain.
-            inputs: The inputs.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 체인입니다.
+            inputs: 입력 데이터입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_tool_start(
@@ -348,22 +347,22 @@ class CallbackManagerMixin:
         inputs: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when the tool starts running.
+        """도구가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized chain.
-            input_str: The input string.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            inputs: The inputs.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 체인입니다.
+            input_str: 입력 문자열입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            inputs: 입력 데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
 
 class RunManagerMixin:
-    """Mixin for run manager."""
+    """실행 매니저를 위한 Mixin 클래스입니다."""
 
     def on_text(
         self,
@@ -373,13 +372,13 @@ class RunManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run on an arbitrary text.
+        """임의의 텍스트에 대해 실행됩니다.
 
         Args:
-            text: The text.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            text: 텍스트입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_retry(
@@ -390,13 +389,13 @@ class RunManagerMixin:
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run on a retry event.
+        """재시도 이벤트가 발생할 때 실행됩니다.
 
         Args:
-            retry_state: The retry state.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            retry_state: 재시도 상태입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     def on_custom_event(
@@ -409,17 +408,17 @@ class RunManagerMixin:
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Override to define a handler for a custom event.
+        """커스텀 이벤트 핸들러를 정의하려면 이 메서드를 오버라이드하세요.
 
         Args:
-            name: The name of the custom event.
-            data: The data for the custom event. Format will match
-                the format specified by the user.
-            run_id: The ID of the run.
-            tags: The tags associated with the custom event
-                (includes inherited tags).
-            metadata: The metadata associated with the custom event
-                (includes inherited metadata).
+            name: 커스텀 이벤트의 이름입니다.
+            data: 커스텀 이벤트의 데이터입니다. 형식은 사용자가 지정한
+                형식과 일치합니다.
+            run_id: 실행 ID입니다.
+            tags: 커스텀 이벤트와 연결된 태그입니다
+                (상속된 태그 포함).
+            metadata: 커스텀 이벤트와 연결된 메타데이터입니다
+                (상속된 메타데이터 포함).
         """
 
 
@@ -431,52 +430,52 @@ class BaseCallbackHandler(
     CallbackManagerMixin,
     RunManagerMixin,
 ):
-    """Base callback handler for LangChain."""
+    """LangChain의 기본 콜백 핸들러입니다."""
 
     raise_error: bool = False
-    """Whether to raise an error if an exception occurs."""
+    """예외가 발생했을 때 오류를 발생시킬지 여부입니다."""
 
     run_inline: bool = False
-    """Whether to run the callback inline."""
+    """콜백을 인라인으로 실행할지 여부입니다."""
 
     @property
     def ignore_llm(self) -> bool:
-        """Whether to ignore LLM callbacks."""
+        """LLM 콜백을 무시할지 여부입니다."""
         return False
 
     @property
     def ignore_retry(self) -> bool:
-        """Whether to ignore retry callbacks."""
+        """재시도 콜백을 무시할지 여부입니다."""
         return False
 
     @property
     def ignore_chain(self) -> bool:
-        """Whether to ignore chain callbacks."""
+        """체인 콜백을 무시할지 여부입니다."""
         return False
 
     @property
     def ignore_agent(self) -> bool:
-        """Whether to ignore agent callbacks."""
+        """에이전트 콜백을 무시할지 여부입니다."""
         return False
 
     @property
     def ignore_retriever(self) -> bool:
-        """Whether to ignore retriever callbacks."""
+        """Retriever 콜백을 무시할지 여부입니다."""
         return False
 
     @property
     def ignore_chat_model(self) -> bool:
-        """Whether to ignore chat model callbacks."""
+        """채팅 모델 콜백을 무시할지 여부입니다."""
         return False
 
     @property
     def ignore_custom_event(self) -> bool:
-        """Ignore custom event."""
+        """커스텀 이벤트를 무시할지 여부입니다."""
         return False
 
 
 class AsyncCallbackHandler(BaseCallbackHandler):
-    """Async callback handler for LangChain."""
+    """LangChain의 비동기 콜백 핸들러입니다."""
 
     async def on_llm_start(
         self,
@@ -489,21 +488,20 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when the model starts running.
+        """모델이 실행을 시작할 때 실행됩니다.
 
         !!! warning
-            This method is called for non-chat models (regular LLMs). If you're
-            implementing a handler for a chat model, you should use
-            `on_chat_model_start` instead.
+            이 메서드는 일반 모델(레거시 LLM)에 대해 호출됩니다. 채팅 모델에 대한
+            핸들러를 구현하는 경우 `on_chat_model_start`를 대신 사용해야 합니다.
 
         Args:
-            serialized: The serialized LLM.
-            prompts: The prompts.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 LLM입니다.
+            prompts: 프롬프트 목록입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_chat_model_start(
@@ -517,23 +515,23 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run when a chat model starts running.
+        """채팅 모델이 실행을 시작할 때 실행됩니다.
 
         !!! warning
-            This method is called for chat models. If you're implementing a handler for
-            a non-chat model, you should use `on_llm_start` instead.
+            이 메서드는 채팅 모델에 대해 호출됩니다. 일반 모델에 대한 핸들러를
+            구현하는 경우 `on_llm_start`를 대신 사용해야 합니다.
 
         Args:
-            serialized: The serialized chat model.
-            messages: The messages.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 채팅 모델입니다.
+            messages: 메시지 목록입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
-        # NotImplementedError is thrown intentionally
-        # Callback handler will fall back to on_llm_start if this is exception is thrown
+        # NotImplementedError는 의도적으로 발생시킵니다
+        # 이 예외가 발생하면 콜백 핸들러는 on_llm_start로 대체됩니다
         msg = f"{self.__class__.__name__} does not implement `on_chat_model_start`"
         raise NotImplementedError(msg)
 
@@ -547,17 +545,17 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run on new output token. Only available when streaming is enabled.
+        """새로운 출력 토큰이 생성될 때 실행됩니다. 스트리밍이 활성화된 경우에만 사용 가능합니다.
 
-        For both chat models and non-chat models (legacy LLMs).
+        채팅 모델과 일반 모델(레거시 LLM) 모두에 적용됩니다.
 
         Args:
-            token: The new token.
-            chunk: The new generated chunk, containing content and other information.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            token: 새로운 토큰입니다.
+            chunk: 새로 생성된 청크로, 내용 및 기타 정보를 포함합니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_llm_end(
@@ -569,14 +567,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when the model ends running.
+        """모델 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            response: The response which was generated.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            response: 생성된 응답입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_llm_error(
@@ -588,16 +586,15 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when LLM errors.
+        """LLM에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
-                - response (LLMResult): The response which was generated before
-                    the error occurred.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
+                - response (LLMResult): 오류가 발생하기 전에 생성된 응답입니다.
         """
 
     async def on_chain_start(
@@ -611,16 +608,16 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when a chain starts running.
+        """체인이 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized chain.
-            inputs: The inputs.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 체인입니다.
+            inputs: 입력 데이터입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_chain_end(
@@ -632,14 +629,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when a chain ends running.
+        """체인 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            outputs: The outputs of the chain.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            outputs: 체인의 출력 결과입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_chain_error(
@@ -651,14 +648,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when chain errors.
+        """체인에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_tool_start(
@@ -673,17 +670,17 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         inputs: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when the tool starts running.
+        """도구가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized tool.
-            input_str: The input string.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            inputs: The inputs.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 도구입니다.
+            input_str: 입력 문자열입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            inputs: 입력 데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_tool_end(
@@ -695,14 +692,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when the tool ends running.
+        """도구 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            output: The output of the tool.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            output: 도구의 출력 결과입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_tool_error(
@@ -714,14 +711,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when tool errors.
+        """도구에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_text(
@@ -733,14 +730,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run on an arbitrary text.
+        """임의의 텍스트에 대해 실행됩니다.
 
         Args:
-            text: The text.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            text: 텍스트입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_retry(
@@ -751,13 +748,13 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Run on a retry event.
+        """재시도 이벤트가 발생할 때 실행됩니다.
 
         Args:
-            retry_state: The retry state.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            retry_state: 재시도 상태입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_agent_action(
@@ -769,14 +766,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run on agent action.
+        """에이전트 액션이 실행될 때 호출됩니다.
 
         Args:
-            action: The agent action.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            action: 에이전트 액션입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_agent_finish(
@@ -788,14 +785,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run on the agent end.
+        """에이전트가 종료될 때 실행됩니다.
 
         Args:
-            finish: The agent finish.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            finish: 에이전트 종료 정보입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_retriever_start(
@@ -809,16 +806,16 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run on the retriever start.
+        """Retriever가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized retriever.
-            query: The query.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            metadata: The metadata.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 Retriever입니다.
+            query: 검색 쿼리입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_retriever_end(
@@ -830,14 +827,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run on the retriever end.
+        """Retriever 실행이 완료되었을 때 실행됩니다.
 
         Args:
-            documents: The documents retrieved.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            documents: 검색된 문서들입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_retriever_error(
@@ -849,14 +846,14 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         tags: list[str] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run on retriever error.
+        """Retriever에서 오류가 발생했을 때 실행됩니다.
 
         Args:
-            error: The error that occurred.
-            run_id: The run ID. This is the ID of the current run.
-            parent_run_id: The parent run ID. This is the ID of the parent run.
-            tags: The tags.
-            **kwargs: Additional keyword arguments.
+            error: 발생한 오류입니다.
+            run_id: 실행 ID입니다. 현재 실행의 ID를 나타냅니다.
+            parent_run_id: 부모 실행 ID입니다. 부모 실행의 ID를 나타냅니다.
+            tags: 태그 목록입니다.
+            **kwargs: 추가 키워드 인자입니다.
         """
 
     async def on_custom_event(
@@ -869,22 +866,22 @@ class AsyncCallbackHandler(BaseCallbackHandler):
         metadata: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Override to define a handler for custom events.
+        """커스텀 이벤트 핸들러를 정의하려면 이 메서드를 오버라이드하세요.
 
         Args:
-            name: The name of the custom event.
-            data: The data for the custom event. Format will match
-                the format specified by the user.
-            run_id: The ID of the run.
-            tags: The tags associated with the custom event
-                (includes inherited tags).
-            metadata: The metadata associated with the custom event
-                (includes inherited metadata).
+            name: 커스텀 이벤트의 이름입니다.
+            data: 커스텀 이벤트의 데이터입니다. 형식은 사용자가 지정한
+                형식과 일치합니다.
+            run_id: 실행 ID입니다.
+            tags: 커스텀 이벤트와 연결된 태그입니다
+                (상속된 태그 포함).
+            metadata: 커스텀 이벤트와 연결된 메타데이터입니다
+                (상속된 메타데이터 포함).
         """
 
 
 class BaseCallbackManager(CallbackManagerMixin):
-    """Base callback manager for LangChain."""
+    """LangChain의 기본 콜백 매니저입니다."""
 
     def __init__(
         self,
@@ -897,16 +894,16 @@ class BaseCallbackManager(CallbackManagerMixin):
         metadata: dict[str, Any] | None = None,
         inheritable_metadata: dict[str, Any] | None = None,
     ) -> None:
-        """Initialize callback manager.
+        """콜백 매니저를 초기화합니다.
 
         Args:
-            handlers: The handlers.
-            inheritable_handlers: The inheritable handlers.
-            parent_run_id: The parent run ID.
-            tags: The tags.
-            inheritable_tags: The inheritable tags.
-            metadata: The metadata.
-            inheritable_metadata: The inheritable metadata.
+            handlers: 핸들러 목록입니다.
+            inheritable_handlers: 상속 가능한 핸들러 목록입니다.
+            parent_run_id: 부모 실행 ID입니다.
+            tags: 태그 목록입니다.
+            inheritable_tags: 상속 가능한 태그 목록입니다.
+            metadata: 메타데이터입니다.
+            inheritable_metadata: 상속 가능한 메타데이터입니다.
         """
         self.handlers: list[BaseCallbackHandler] = handlers
         self.inheritable_handlers: list[BaseCallbackHandler] = (
@@ -919,7 +916,7 @@ class BaseCallbackManager(CallbackManagerMixin):
         self.inheritable_metadata = inheritable_metadata or {}
 
     def copy(self) -> Self:
-        """Return a copy of the callback manager."""
+        """콜백 매니저의 복사본을 반환합니다."""
         return self.__class__(
             handlers=self.handlers.copy(),
             inheritable_handlers=self.inheritable_handlers.copy(),
@@ -931,15 +928,15 @@ class BaseCallbackManager(CallbackManagerMixin):
         )
 
     def merge(self, other: BaseCallbackManager) -> Self:
-        """Merge the callback manager with another callback manager.
+        """다른 콜백 매니저와 현재 콜백 매니저를 병합합니다.
 
-        May be overwritten in subclasses. Primarily used internally
-        within merge_configs.
+        서브클래스에서 오버라이드될 수 있습니다. 주로 merge_configs 내부에서
+        사용됩니다.
 
         Returns:
-            The merged callback manager of the same type as the current object.
+            현재 객체와 동일한 타입의 병합된 콜백 매니저입니다.
 
-        Example: Merging two callback managers.
+        Example: 두 콜백 매니저를 병합하는 예제입니다.
 
             ```python
             from langchain_core.callbacks.manager import (
@@ -985,7 +982,7 @@ class BaseCallbackManager(CallbackManagerMixin):
 
     @property
     def is_async(self) -> bool:
-        """Whether the callback manager is async."""
+        """콜백 매니저가 비동기인지 여부입니다."""
         return False
 
     def add_handler(
@@ -993,11 +990,11 @@ class BaseCallbackManager(CallbackManagerMixin):
         handler: BaseCallbackHandler,
         inherit: bool = True,  # noqa: FBT001,FBT002
     ) -> None:
-        """Add a handler to the callback manager.
+        """콜백 매니저에 핸들러를 추가합니다.
 
         Args:
-            handler: The handler to add.
-            inherit: Whether to inherit the handler.
+            handler: 추가할 핸들러입니다.
+            inherit: 핸들러를 상속할지 여부입니다.
         """
         if handler not in self.handlers:
             self.handlers.append(handler)
@@ -1005,10 +1002,10 @@ class BaseCallbackManager(CallbackManagerMixin):
             self.inheritable_handlers.append(handler)
 
     def remove_handler(self, handler: BaseCallbackHandler) -> None:
-        """Remove a handler from the callback manager.
+        """콜백 매니저에서 핸들러를 제거합니다.
 
         Args:
-            handler: The handler to remove.
+            handler: 제거할 핸들러입니다.
         """
         if handler in self.handlers:
             self.handlers.remove(handler)
@@ -1020,11 +1017,11 @@ class BaseCallbackManager(CallbackManagerMixin):
         handlers: list[BaseCallbackHandler],
         inherit: bool = True,  # noqa: FBT001,FBT002
     ) -> None:
-        """Set handlers as the only handlers on the callback manager.
+        """핸들러를 콜백 매니저의 유일한 핸들러로 설정합니다.
 
         Args:
-            handlers: The handlers to set.
-            inherit: Whether to inherit the handlers.
+            handlers: 설정할 핸들러 목록입니다.
+            inherit: 핸들러를 상속할지 여부입니다.
         """
         self.handlers = []
         self.inheritable_handlers = []
@@ -1036,11 +1033,11 @@ class BaseCallbackManager(CallbackManagerMixin):
         handler: BaseCallbackHandler,
         inherit: bool = True,  # noqa: FBT001,FBT002
     ) -> None:
-        """Set handler as the only handler on the callback manager.
+        """핸들러를 콜백 매니저의 유일한 핸들러로 설정합니다.
 
         Args:
-            handler: The handler to set.
-            inherit: Whether to inherit the handler.
+            handler: 설정할 핸들러입니다.
+            inherit: 핸들러를 상속할지 여부입니다.
         """
         self.set_handlers([handler], inherit=inherit)
 
@@ -1049,11 +1046,11 @@ class BaseCallbackManager(CallbackManagerMixin):
         tags: list[str],
         inherit: bool = True,  # noqa: FBT001,FBT002
     ) -> None:
-        """Add tags to the callback manager.
+        """콜백 매니저에 태그를 추가합니다.
 
         Args:
-            tags: The tags to add.
-            inherit: Whether to inherit the tags.
+            tags: 추가할 태그 목록입니다.
+            inherit: 태그를 상속할지 여부입니다.
         """
         for tag in tags:
             if tag in self.tags:
@@ -1063,10 +1060,10 @@ class BaseCallbackManager(CallbackManagerMixin):
             self.inheritable_tags.extend(tags)
 
     def remove_tags(self, tags: list[str]) -> None:
-        """Remove tags from the callback manager.
+        """콜백 매니저에서 태그를 제거합니다.
 
         Args:
-            tags: The tags to remove.
+            tags: 제거할 태그 목록입니다.
         """
         for tag in tags:
             if tag in self.tags:
@@ -1079,21 +1076,21 @@ class BaseCallbackManager(CallbackManagerMixin):
         metadata: dict[str, Any],
         inherit: bool = True,  # noqa: FBT001,FBT002
     ) -> None:
-        """Add metadata to the callback manager.
+        """콜백 매니저에 메타데이터를 추가합니다.
 
         Args:
-            metadata: The metadata to add.
-            inherit: Whether to inherit the metadata.
+            metadata: 추가할 메타데이터입니다.
+            inherit: 메타데이터를 상속할지 여부입니다.
         """
         self.metadata.update(metadata)
         if inherit:
             self.inheritable_metadata.update(metadata)
 
     def remove_metadata(self, keys: list[str]) -> None:
-        """Remove metadata from the callback manager.
+        """콜백 매니저에서 메타데이터를 제거합니다.
 
         Args:
-            keys: The keys to remove.
+            keys: 제거할 키 목록입니다.
         """
         for key in keys:
             self.metadata.pop(key, None)

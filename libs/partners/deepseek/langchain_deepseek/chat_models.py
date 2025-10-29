@@ -1,4 +1,4 @@
-"""DeepSeek chat models."""
+"""DeepSeek 채팅 모델."""
 
 from __future__ import annotations
 
@@ -27,33 +27,33 @@ _DictOrPydantic: TypeAlias = dict[str, Any] | BaseModel
 
 
 class ChatDeepSeek(BaseChatOpenAI):
-    """DeepSeek chat model integration to access models hosted in DeepSeek's API.
+    """DeepSeek API에서 호스팅되는 모델에 액세스하기 위한 DeepSeek 채팅 모델 통합.
 
     Setup:
-        Install `langchain-deepseek` and set environment variable `DEEPSEEK_API_KEY`.
+        `langchain-deepseek`을 설치하고 환경 변수 `DEEPSEEK_API_KEY`를 설정하세요.
 
         ```bash
         pip install -U langchain-deepseek
         export DEEPSEEK_API_KEY="your-api-key"
         ```
 
-    Key init args — completion params:
+    주요 초기화 인수 — 완성 매개변수:
         model:
-            Name of DeepSeek model to use, e.g. `"deepseek-chat"`.
+            사용할 DeepSeek 모델 이름 (예: `"deepseek-chat"`).
         temperature:
-            Sampling temperature.
+            샘플링 온도.
         max_tokens:
-            Max number of tokens to generate.
+            생성할 최대 토큰 수.
 
-    Key init args — client params:
+    주요 초기화 인수 — 클라이언트 매개변수:
         timeout:
-            Timeout for requests.
+            요청 타임아웃.
         max_retries:
-            Max number of retries.
+            최대 재시도 횟수.
         api_key:
-            DeepSeek API key. If not passed in will be read from env var `DEEPSEEK_API_KEY`.
+            DeepSeek API 키. 전달되지 않으면 환경 변수 `DEEPSEEK_API_KEY`에서 읽습니다.
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 초기화 인수의 전체 목록과 설명은 매개변수 섹션을 참조하세요.
 
     Instantiate:
         ```python

@@ -1,4 +1,4 @@
-"""Module contains logic for indexing documents into vector stores."""
+"""벡터 스토어에 문서를 인덱싱하는 로직을 포함하는 모듈입니다."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ T = TypeVar("T")
 
 
 def _hash_string_to_uuid(input_string: str) -> str:
-    """Hashes a string and returns the corresponding UUID."""
+    """문자열을 해시하고 해당하는 UUID를 반환합니다."""
     hash_value = hashlib.sha1(
         input_string.encode("utf-8"), usedforsecurity=False
     ).hexdigest()
@@ -50,7 +50,7 @@ _WARNED_ABOUT_SHA1: bool = False
 
 
 def _warn_about_sha1() -> None:
-    """Emit a one-time warning about SHA-1 collision weaknesses."""
+    """SHA-1 충돌 취약성에 대한 일회성 경고를 발생시킵니다."""
     # Global variable OK in this case
     global _WARNED_ABOUT_SHA1  # noqa: PLW0603
     if not _WARNED_ABOUT_SHA1:
@@ -70,7 +70,7 @@ def _warn_about_sha1() -> None:
 def _hash_string(
     input_string: str, *, algorithm: Literal["sha1", "sha256", "sha512", "blake2b"]
 ) -> uuid.UUID:
-    """Hash *input_string* to a deterministic UUID using the configured algorithm."""
+    """설정된 알고리즘을 사용하여 *input_string*을 결정론적 UUID로 해시합니다."""
     if algorithm == "sha1":
         _warn_about_sha1()
     hash_value = _calculate_hash(input_string, algorithm)
@@ -80,13 +80,13 @@ def _hash_string(
 def _hash_nested_dict(
     data: dict[Any, Any], *, algorithm: Literal["sha1", "sha256", "sha512", "blake2b"]
 ) -> uuid.UUID:
-    """Hash a nested dictionary to a UUID using the configured algorithm."""
+    """설정된 알고리즘을 사용하여 중첩된 딕셔너리를 UUID로 해시합니다."""
     serialized_data = json.dumps(data, sort_keys=True)
     return _hash_string(serialized_data, algorithm=algorithm)
 
 
 def _batch(size: int, iterable: Iterable[T]) -> Iterator[list[T]]:
-    """Utility batching function."""
+    """유틸리티 배치 함수입니다."""
     it = iter(iterable)
     while True:
         chunk = list(islice(it, size))
@@ -96,7 +96,7 @@ def _batch(size: int, iterable: Iterable[T]) -> Iterator[list[T]]:
 
 
 async def _abatch(size: int, iterable: AsyncIterable[T]) -> AsyncIterator[list[T]]:
-    """Utility batching function."""
+    """유틸리티 배치 함수입니다."""
     batch: list[T] = []
     async for element in iterable:
         if len(batch) < size:
@@ -113,7 +113,7 @@ async def _abatch(size: int, iterable: AsyncIterable[T]) -> AsyncIterator[list[T
 def _get_source_id_assigner(
     source_id_key: str | Callable[[Document], str] | None,
 ) -> Callable[[Document], str | None]:
-    """Get the source id from the document."""
+    """문서에서 소스 ID를 가져옵니다."""
     if source_id_key is None:
         return lambda _doc: None
     if isinstance(source_id_key, str):
@@ -130,7 +130,7 @@ def _get_source_id_assigner(
 def _deduplicate_in_order(
     hashed_documents: Iterable[Document],
 ) -> Iterator[Document]:
-    """Deduplicate a list of hashed documents while preserving order."""
+    """순서를 유지하면서 해시된 문서 목록에서 중복을 제거합니다."""
     seen: set[str] = set()
 
     for hashed_doc in hashed_documents:
@@ -142,13 +142,13 @@ def _deduplicate_in_order(
 
 
 class IndexingException(LangChainException):
-    """Raised when an indexing operation fails."""
+    """인덱싱 작업이 실패했을 때 발생합니다."""
 
 
 def _calculate_hash(
     text: str, algorithm: Literal["sha1", "sha256", "sha512", "blake2b"]
 ) -> str:
-    """Return a hexadecimal digest of *text* using *algorithm*."""
+    """*algorithm*을 사용하여 *text*의 16진수 다이제스트를 반환합니다."""
     if algorithm == "sha1":
         # Calculate the SHA-1 hash and return it as a UUID.
         digest = hashlib.sha1(text.encode("utf-8"), usedforsecurity=False).hexdigest()
@@ -169,30 +169,30 @@ def _get_document_with_hash(
     key_encoder: Callable[[Document], str]
     | Literal["sha1", "sha256", "sha512", "blake2b"],
 ) -> Document:
-    """Calculate a hash of the document, and assign it to the uid.
+    """문서의 해시를 계산하고 uid에 할당합니다.
 
-    When using one of the predefined hashing algorithms, the hash is calculated
-    by hashing the content and the metadata of the document.
+    사전 정의된 해싱 알고리즘 중 하나를 사용할 때, 해시는 문서의
+    콘텐츠와 메타데이터를 해싱하여 계산됩니다.
 
     Args:
-        document: Document to hash.
-        key_encoder: Hashing algorithm to use for hashing the document.
-            If not provided, a default encoder using SHA-1 will be used.
-            SHA-1 is not collision-resistant, and a motivated attacker
-            could craft two different texts that hash to the
-            same cache key.
+        document: 해시할 문서입니다.
+        key_encoder: 문서를 해싱하는 데 사용할 해싱 알고리즘입니다.
+            제공되지 않으면 SHA-1을 사용하는 기본 인코더가 사용됩니다.
+            SHA-1은 충돌에 강하지 않으며, 악의적인 공격자가
+            동일한 캐시 키로 해시되는 두 개의 다른 텍스트를
+            만들 수 있습니다.
 
-            New applications should use one of the alternative encoders
-            or provide a custom and strong key encoder function to avoid this risk.
+            새 애플리케이션은 이러한 위험을 피하기 위해 대체 인코더 중 하나를
+            사용하거나 사용자 정의 강력한 키 인코더 함수를 제공해야 합니다.
 
-            When changing the key encoder, you must change the
-            index as well to avoid duplicated documents in the cache.
+            키 인코더를 변경할 때 캐시에서 중복 문서를 피하기 위해
+            인덱스도 변경해야 합니다.
 
     Raises:
-        ValueError: If the metadata cannot be serialized using json.
+        ValueError: 메타데이터를 json으로 직렬화할 수 없는 경우 발생합니다.
 
     Returns:
-        Document with a unique identifier based on the hash of the content and metadata.
+        콘텐츠와 메타데이터의 해시를 기반으로 한 고유 식별자가 있는 문서입니다.
     """
     metadata: dict[str, Any] = dict(document.metadata or {})
 
@@ -225,7 +225,7 @@ def _get_document_with_hash(
 # we keep it here for backwards compatibility.
 class _HashedDocument:
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Raise an error if this class is instantiated."""
+        """이 클래스가 인스턴스화되면 오류를 발생시킵니다."""
         msg = (
             "_HashedDocument is an internal abstraction that was deprecated in "
             " langchain-core 0.3.63. This abstraction is marked as private and "
@@ -261,16 +261,16 @@ def _delete(
 
 
 class IndexingResult(TypedDict):
-    """Return a detailed a breakdown of the result of the indexing operation."""
+    """인덱싱 작업 결과에 대한 상세한 분석을 반환합니다."""
 
     num_added: int
-    """Number of added documents."""
+    """추가된 문서의 수입니다."""
     num_updated: int
-    """Number of updated documents because they were not up to date."""
+    """최신 상태가 아니어서 업데이트된 문서의 수입니다."""
     num_deleted: int
-    """Number of deleted documents."""
+    """삭제된 문서의 수입니다."""
     num_skipped: int
-    """Number of skipped documents because they were already up to date."""
+    """이미 최신 상태여서 건너뛴 문서의 수입니다."""
 
 
 def index(
@@ -287,100 +287,98 @@ def index(
     | Callable[[Document], str] = "sha1",
     upsert_kwargs: dict[str, Any] | None = None,
 ) -> IndexingResult:
-    """Index data from the loader into the vector store.
+    """로더에서 벡터 스토어로 데이터를 인덱싱합니다.
 
-    Indexing functionality uses a manager to keep track of which documents
-    are in the vector store.
+    인덱싱 기능은 관리자를 사용하여 벡터 스토어에 있는 문서를
+    추적합니다.
 
-    This allows us to keep track of which documents were updated, and which
-    documents were deleted, which documents should be skipped.
+    이를 통해 어떤 문서가 업데이트되었는지, 어떤 문서가 삭제되었는지,
+    어떤 문서를 건너뛰어야 하는지 추적할 수 있습니다.
 
-    For the time being, documents are indexed using their hashes, and users
-    are not able to specify the uid of the document.
+    현재로서는 문서가 해시를 사용하여 인덱싱되며, 사용자는
+    문서의 uid를 지정할 수 없습니다.
 
-    !!! warning "Behavior changed in 0.3.25"
-        Added `scoped_full` cleanup mode.
+    !!! warning "0.3.25에서 동작 변경됨"
+        `scoped_full` 정리 모드가 추가되었습니다.
 
     !!! warning
 
-        * In full mode, the loader should be returning
-          the entire dataset, and not just a subset of the dataset.
-          Otherwise, the auto_cleanup will remove documents that it is not
-          supposed to.
-        * In incremental mode, if documents associated with a particular
-          source id appear across different batches, the indexing API
-          will do some redundant work. This will still result in the
-          correct end state of the index, but will unfortunately not be
-          100% efficient. For example, if a given document is split into 15
-          chunks, and we index them using a batch size of 5, we'll have 3 batches
-          all with the same source id. In general, to avoid doing too much
-          redundant work select as big a batch size as possible.
-        * The `scoped_full` mode is suitable if determining an appropriate batch size
-          is challenging or if your data loader cannot return the entire dataset at
-          once. This mode keeps track of source IDs in memory, which should be fine
-          for most use cases. If your dataset is large (10M+ docs), you will likely
-          need to parallelize the indexing process regardless.
+        * full 모드에서는 로더가 데이터셋의 일부가 아닌
+          전체 데이터셋을 반환해야 합니다.
+          그렇지 않으면 auto_cleanup이 삭제하지 말아야 할 문서를
+          제거하게 됩니다.
+        * incremental 모드에서는 특정 소스 ID와 연결된 문서가
+          여러 배치에 나타나는 경우 인덱싱 API가 일부 중복 작업을 수행합니다.
+          이것은 여전히 인덱스의 올바른 최종 상태를 만들지만,
+          안타깝게도 100% 효율적이지는 않습니다. 예를 들어, 주어진 문서가
+          15개의 청크로 분할되고 배치 크기 5로 인덱싱하면 동일한 소스 ID를 가진
+          3개의 배치가 생깁니다. 일반적으로 너무 많은 중복 작업을 피하려면
+          가능한 한 큰 배치 크기를 선택하십시오.
+        * `scoped_full` 모드는 적절한 배치 크기를 결정하기 어렵거나
+          데이터 로더가 전체 데이터셋을 한 번에 반환할 수 없는 경우에 적합합니다.
+          이 모드는 메모리에서 소스 ID를 추적하며, 대부분의 사용 사례에는 문제가 없습니다.
+          데이터셋이 큰 경우(10M+ 문서), 어쨌든 인덱싱 프로세스를
+          병렬화해야 할 것입니다.
 
     Args:
-        docs_source: Data loader or iterable of documents to index.
-        record_manager: Timestamped set to keep track of which documents were
-            updated.
-        vector_store: VectorStore or DocumentIndex to index the documents into.
-        batch_size: Batch size to use when indexing.
-        cleanup: How to handle clean up of documents.
+        docs_source: 인덱싱할 문서의 데이터 로더 또는 이터러블입니다.
+        record_manager: 어떤 문서가 업데이트되었는지 추적하기 위한
+            타임스탬프 세트입니다.
+        vector_store: 문서를 인덱싱할 VectorStore 또는 DocumentIndex입니다.
+        batch_size: 인덱싱 시 사용할 배치 크기입니다.
+        cleanup: 문서 정리 처리 방법입니다.
 
-            - incremental: Cleans up all documents that haven't been updated AND
-              that are associated with source ids that were seen during indexing.
-              Clean up is done continuously during indexing helping to minimize the
-              probability of users seeing duplicated content.
-            - full: Delete all documents that have not been returned by the loader
-              during this run of indexing.
-              Clean up runs after all documents have been indexed.
-              This means that users may see duplicated content during indexing.
-            - scoped_full: Similar to Full, but only deletes all documents
-              that haven't been updated AND that are associated with
-              source ids that were seen during indexing.
-            - None: Do not delete any documents.
-        source_id_key: Optional key that helps identify the original source
-            of the document.
-        cleanup_batch_size: Batch size to use when cleaning up documents.
-        force_update: Force update documents even if they are present in the
-            record manager. Useful if you are re-indexing with updated embeddings.
-        key_encoder: Hashing algorithm to use for hashing the document content and
-            metadata. Options include "blake2b", "sha256", and "sha512".
+            - incremental: 업데이트되지 않았고 인덱싱 중 확인된
+              소스 ID와 연결된 모든 문서를 정리합니다.
+              정리는 인덱싱 중에 지속적으로 수행되어 사용자가 중복 콘텐츠를
+              볼 가능성을 최소화합니다.
+            - full: 이번 인덱싱 실행에서 로더가 반환하지 않은 모든 문서를
+              삭제합니다.
+              정리는 모든 문서가 인덱싱된 후 실행됩니다.
+              즉, 사용자가 인덱싱 중에 중복 콘텐츠를 볼 수 있습니다.
+            - scoped_full: Full과 유사하지만, 업데이트되지 않았고
+              인덱싱 중 확인된 소스 ID와 연결된 모든 문서만 삭제합니다.
+            - None: 어떤 문서도 삭제하지 않습니다.
+        source_id_key: 문서의 원본 소스를 식별하는 데 도움이 되는
+            선택적 키입니다.
+        cleanup_batch_size: 문서를 정리할 때 사용할 배치 크기입니다.
+        force_update: 레코드 관리자에 있는 경우에도 문서를 강제로 업데이트합니다.
+            업데이트된 임베딩으로 재인덱싱하는 경우 유용합니다.
+        key_encoder: 문서 콘텐츠와 메타데이터를 해싱하는 데 사용할 해싱 알고리즘입니다.
+            옵션에는 "blake2b", "sha256", "sha512"가 포함됩니다.
 
-            !!! version-added "Added in version 0.3.66"
+            !!! version-added "버전 0.3.66에 추가됨"
 
-        key_encoder: Hashing algorithm to use for hashing the document.
-            If not provided, a default encoder using SHA-1 will be used.
-            SHA-1 is not collision-resistant, and a motivated attacker
-            could craft two different texts that hash to the
-            same cache key.
+        key_encoder: 문서를 해싱하는 데 사용할 해싱 알고리즘입니다.
+            제공되지 않으면 SHA-1을 사용하는 기본 인코더가 사용됩니다.
+            SHA-1은 충돌에 강하지 않으며, 악의적인 공격자가
+            동일한 캐시 키로 해시되는 두 개의 다른 텍스트를
+            만들 수 있습니다.
 
-            New applications should use one of the alternative encoders
-            or provide a custom and strong key encoder function to avoid this risk.
+            새 애플리케이션은 이러한 위험을 피하기 위해 대체 인코더 중 하나를
+            사용하거나 사용자 정의 강력한 키 인코더 함수를 제공해야 합니다.
 
-            When changing the key encoder, you must change the
-            index as well to avoid duplicated documents in the cache.
-        upsert_kwargs: Additional keyword arguments to pass to the add_documents
-            method of the VectorStore or the upsert method of the DocumentIndex.
-            For example, you can use this to specify a custom vector_field:
+            키 인코더를 변경할 때 캐시에서 중복 문서를 피하기 위해
+            인덱스도 변경해야 합니다.
+        upsert_kwargs: VectorStore의 add_documents 메서드 또는
+            DocumentIndex의 upsert 메서드에 전달할 추가 키워드 인수입니다.
+            예를 들어, 사용자 정의 vector_field를 지정하는 데 사용할 수 있습니다:
             upsert_kwargs={"vector_field": "embedding"}
-            !!! version-added "Added in version 0.3.10"
+            !!! version-added "버전 0.3.10에 추가됨"
 
     Returns:
-        Indexing result which contains information about how many documents
-        were added, updated, deleted, or skipped.
+        추가, 업데이트, 삭제 또는 건너뛴 문서 수에 대한 정보를 포함하는
+        인덱싱 결과입니다.
 
     Raises:
-        ValueError: If cleanup mode is not one of 'incremental', 'full' or None
-        ValueError: If cleanup mode is incremental and source_id_key is None.
-        ValueError: If vectorstore does not have
-            "delete" and "add_documents" required methods.
-        ValueError: If source_id_key is not None, but is not a string or callable.
-        TypeError: If `vectorstore` is not a VectorStore or a DocumentIndex.
-        AssertionError: If `source_id` is None when cleanup mode is incremental.
-            (should be unreachable code).
+        ValueError: cleanup 모드가 'incremental', 'full' 또는 None 중 하나가 아닌 경우 발생합니다.
+        ValueError: cleanup 모드가 incremental이고 source_id_key가 None인 경우 발생합니다.
+        ValueError: vectorstore에 필수 메서드인 "delete" 및
+            "add_documents"가 없는 경우 발생합니다.
+        ValueError: source_id_key가 None이 아니지만 문자열 또는 호출 가능하지 않은 경우 발생합니다.
+        TypeError: `vectorstore`가 VectorStore 또는 DocumentIndex가 아닌 경우 발생합니다.
+        AssertionError: cleanup 모드가 incremental일 때 `source_id`가 None인 경우 발생합니다.
+            (도달할 수 없는 코드여야 합니다).
     """
     # Behavior is deprecated, but we keep it for backwards compatibility.
     # # Warn only once per process.
@@ -584,7 +582,7 @@ def index(
 
 # Define an asynchronous generator function
 async def _to_async_iterator(iterator: Iterable[T]) -> AsyncIterator[T]:
-    """Convert an iterable to an async iterator."""
+    """이터러블을 비동기 이터레이터로 변환합니다."""
     for item in iterator:
         yield item
 
@@ -625,100 +623,98 @@ async def aindex(
     | Callable[[Document], str] = "sha1",
     upsert_kwargs: dict[str, Any] | None = None,
 ) -> IndexingResult:
-    """Async index data from the loader into the vector store.
+    """로더에서 벡터 스토어로 데이터를 비동기적으로 인덱싱합니다.
 
-    Indexing functionality uses a manager to keep track of which documents
-    are in the vector store.
+    인덱싱 기능은 관리자를 사용하여 벡터 스토어에 있는 문서를
+    추적합니다.
 
-    This allows us to keep track of which documents were updated, and which
-    documents were deleted, which documents should be skipped.
+    이를 통해 어떤 문서가 업데이트되었는지, 어떤 문서가 삭제되었는지,
+    어떤 문서를 건너뛰어야 하는지 추적할 수 있습니다.
 
-    For the time being, documents are indexed using their hashes, and users
-    are not able to specify the uid of the document.
+    현재로서는 문서가 해시를 사용하여 인덱싱되며, 사용자는
+    문서의 uid를 지정할 수 없습니다.
 
-    !!! warning "Behavior changed in 0.3.25"
-        Added `scoped_full` cleanup mode.
+    !!! warning "0.3.25에서 동작 변경됨"
+        `scoped_full` 정리 모드가 추가되었습니다.
 
     !!! warning
 
-        * In full mode, the loader should be returning
-          the entire dataset, and not just a subset of the dataset.
-          Otherwise, the auto_cleanup will remove documents that it is not
-          supposed to.
-        * In incremental mode, if documents associated with a particular
-          source id appear across different batches, the indexing API
-          will do some redundant work. This will still result in the
-          correct end state of the index, but will unfortunately not be
-          100% efficient. For example, if a given document is split into 15
-          chunks, and we index them using a batch size of 5, we'll have 3 batches
-          all with the same source id. In general, to avoid doing too much
-          redundant work select as big a batch size as possible.
-        * The `scoped_full` mode is suitable if determining an appropriate batch size
-          is challenging or if your data loader cannot return the entire dataset at
-          once. This mode keeps track of source IDs in memory, which should be fine
-          for most use cases. If your dataset is large (10M+ docs), you will likely
-          need to parallelize the indexing process regardless.
+        * full 모드에서는 로더가 데이터셋의 일부가 아닌
+          전체 데이터셋을 반환해야 합니다.
+          그렇지 않으면 auto_cleanup이 삭제하지 말아야 할 문서를
+          제거하게 됩니다.
+        * incremental 모드에서는 특정 소스 ID와 연결된 문서가
+          여러 배치에 나타나는 경우 인덱싱 API가 일부 중복 작업을 수행합니다.
+          이것은 여전히 인덱스의 올바른 최종 상태를 만들지만,
+          안타깝게도 100% 효율적이지는 않습니다. 예를 들어, 주어진 문서가
+          15개의 청크로 분할되고 배치 크기 5로 인덱싱하면 동일한 소스 ID를 가진
+          3개의 배치가 생깁니다. 일반적으로 너무 많은 중복 작업을 피하려면
+          가능한 한 큰 배치 크기를 선택하십시오.
+        * `scoped_full` 모드는 적절한 배치 크기를 결정하기 어렵거나
+          데이터 로더가 전체 데이터셋을 한 번에 반환할 수 없는 경우에 적합합니다.
+          이 모드는 메모리에서 소스 ID를 추적하며, 대부분의 사용 사례에는 문제가 없습니다.
+          데이터셋이 큰 경우(10M+ 문서), 어쨌든 인덱싱 프로세스를
+          병렬화해야 할 것입니다.
 
     Args:
-        docs_source: Data loader or iterable of documents to index.
-        record_manager: Timestamped set to keep track of which documents were
-            updated.
-        vector_store: VectorStore or DocumentIndex to index the documents into.
-        batch_size: Batch size to use when indexing.
-        cleanup: How to handle clean up of documents.
+        docs_source: 인덱싱할 문서의 데이터 로더 또는 이터러블입니다.
+        record_manager: 어떤 문서가 업데이트되었는지 추적하기 위한
+            타임스탬프 세트입니다.
+        vector_store: 문서를 인덱싱할 VectorStore 또는 DocumentIndex입니다.
+        batch_size: 인덱싱 시 사용할 배치 크기입니다.
+        cleanup: 문서 정리 처리 방법입니다.
 
-            - incremental: Cleans up all documents that haven't been updated AND
-              that are associated with source ids that were seen during indexing.
-              Clean up is done continuously during indexing helping to minimize the
-              probability of users seeing duplicated content.
-            - full: Delete all documents that have not been returned by the loader
-              during this run of indexing.
-              Clean up runs after all documents have been indexed.
-              This means that users may see duplicated content during indexing.
-            - scoped_full: Similar to Full, but only deletes all documents
-              that haven't been updated AND that are associated with
-              source ids that were seen during indexing.
-            - None: Do not delete any documents.
-        source_id_key: Optional key that helps identify the original source
-            of the document.
-        cleanup_batch_size: Batch size to use when cleaning up documents.
-        force_update: Force update documents even if they are present in the
-            record manager. Useful if you are re-indexing with updated embeddings.
-        key_encoder: Hashing algorithm to use for hashing the document content and
-            metadata. Options include "blake2b", "sha256", and "sha512".
+            - incremental: 업데이트되지 않았고 인덱싱 중 확인된
+              소스 ID와 연결된 모든 문서를 정리합니다.
+              정리는 인덱싱 중에 지속적으로 수행되어 사용자가 중복 콘텐츠를
+              볼 가능성을 최소화합니다.
+            - full: 이번 인덱싱 실행에서 로더가 반환하지 않은 모든 문서를
+              삭제합니다.
+              정리는 모든 문서가 인덱싱된 후 실행됩니다.
+              즉, 사용자가 인덱싱 중에 중복 콘텐츠를 볼 수 있습니다.
+            - scoped_full: Full과 유사하지만, 업데이트되지 않았고
+              인덱싱 중 확인된 소스 ID와 연결된 모든 문서만 삭제합니다.
+            - None: 어떤 문서도 삭제하지 않습니다.
+        source_id_key: 문서의 원본 소스를 식별하는 데 도움이 되는
+            선택적 키입니다.
+        cleanup_batch_size: 문서를 정리할 때 사용할 배치 크기입니다.
+        force_update: 레코드 관리자에 있는 경우에도 문서를 강제로 업데이트합니다.
+            업데이트된 임베딩으로 재인덱싱하는 경우 유용합니다.
+        key_encoder: 문서 콘텐츠와 메타데이터를 해싱하는 데 사용할 해싱 알고리즘입니다.
+            옵션에는 "blake2b", "sha256", "sha512"가 포함됩니다.
 
-            !!! version-added "Added in version 0.3.66"
+            !!! version-added "버전 0.3.66에 추가됨"
 
-        key_encoder: Hashing algorithm to use for hashing the document.
-            If not provided, a default encoder using SHA-1 will be used.
-            SHA-1 is not collision-resistant, and a motivated attacker
-            could craft two different texts that hash to the
-            same cache key.
+        key_encoder: 문서를 해싱하는 데 사용할 해싱 알고리즘입니다.
+            제공되지 않으면 SHA-1을 사용하는 기본 인코더가 사용됩니다.
+            SHA-1은 충돌에 강하지 않으며, 악의적인 공격자가
+            동일한 캐시 키로 해시되는 두 개의 다른 텍스트를
+            만들 수 있습니다.
 
-            New applications should use one of the alternative encoders
-            or provide a custom and strong key encoder function to avoid this risk.
+            새 애플리케이션은 이러한 위험을 피하기 위해 대체 인코더 중 하나를
+            사용하거나 사용자 정의 강력한 키 인코더 함수를 제공해야 합니다.
 
-            When changing the key encoder, you must change the
-            index as well to avoid duplicated documents in the cache.
-        upsert_kwargs: Additional keyword arguments to pass to the add_documents
-            method of the VectorStore or the upsert method of the DocumentIndex.
-            For example, you can use this to specify a custom vector_field:
+            키 인코더를 변경할 때 캐시에서 중복 문서를 피하기 위해
+            인덱스도 변경해야 합니다.
+        upsert_kwargs: VectorStore의 add_documents 메서드 또는
+            DocumentIndex의 upsert 메서드에 전달할 추가 키워드 인수입니다.
+            예를 들어, 사용자 정의 vector_field를 지정하는 데 사용할 수 있습니다:
             upsert_kwargs={"vector_field": "embedding"}
-            !!! version-added "Added in version 0.3.10"
+            !!! version-added "버전 0.3.10에 추가됨"
 
     Returns:
-        Indexing result which contains information about how many documents
-        were added, updated, deleted, or skipped.
+        추가, 업데이트, 삭제 또는 건너뛴 문서 수에 대한 정보를 포함하는
+        인덱싱 결과입니다.
 
     Raises:
-        ValueError: If cleanup mode is not one of 'incremental', 'full' or None
-        ValueError: If cleanup mode is incremental and source_id_key is None.
-        ValueError: If vectorstore does not have
-            "adelete" and "aadd_documents" required methods.
-        ValueError: If source_id_key is not None, but is not a string or callable.
-        TypeError: If `vector_store` is not a VectorStore or DocumentIndex.
-        AssertionError: If `source_id_key` is None when cleanup mode is
-            incremental or `scoped_full` (should be unreachable).
+        ValueError: cleanup 모드가 'incremental', 'full' 또는 None 중 하나가 아닌 경우 발생합니다.
+        ValueError: cleanup 모드가 incremental이고 source_id_key가 None인 경우 발생합니다.
+        ValueError: vectorstore에 필수 메서드인 "adelete" 및
+            "aadd_documents"가 없는 경우 발생합니다.
+        ValueError: source_id_key가 None이 아니지만 문자열 또는 호출 가능하지 않은 경우 발생합니다.
+        TypeError: `vector_store`가 VectorStore 또는 DocumentIndex가 아닌 경우 발생합니다.
+        AssertionError: cleanup 모드가 incremental 또는 `scoped_full`일 때
+            `source_id_key`가 None인 경우 발생합니다 (도달할 수 없는 코드여야 합니다).
     """
     # Behavior is deprecated, but we keep it for backwards compatibility.
     # # Warn only once per process.

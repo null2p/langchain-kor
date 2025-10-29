@@ -1,4 +1,4 @@
-"""Unit tests for LangChain components."""
+"""LangChain 컴포넌트를 위한 유닛 테스트."""
 
 # ruff: noqa: E402
 import pytest

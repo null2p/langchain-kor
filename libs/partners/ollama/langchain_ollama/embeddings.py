@@ -1,4 +1,4 @@
-"""Ollama embeddings models."""
+"""Ollama 임베딩 모델."""
 
 from __future__ import annotations
 

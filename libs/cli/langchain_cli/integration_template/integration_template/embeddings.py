@@ -4,26 +4,26 @@ from langchain_core.embeddings import Embeddings
 
 
 class __ModuleName__Embeddings(Embeddings):
-    """__ModuleName__ embedding model integration.
+    """__ModuleName__ 임베딩 모델 통합.
 
-    # TODO: Replace with relevant packages, env vars.
+    # TODO: 관련 패키지, 환경 변수로 교체하세요.
     Setup:
-        Install `__package_name__` and set environment variable
-        `__MODULE_NAME___API_KEY`.
+        `__package_name__`을 설치하고 환경 변수
+        `__MODULE_NAME___API_KEY`를 설정합니다.
 
         ```bash
         pip install -U __package_name__
         export __MODULE_NAME___API_KEY="your-api-key"
         ```
 
-    # TODO: Populate with relevant params.
+    # TODO: 관련 매개변수로 채우세요.
     Key init args — completion params:
         model: str
-            Name of __ModuleName__ model to use.
+            사용할 __ModuleName__ 모델의 이름.
 
-    See full list of supported init args and their descriptions in the params section.
+    params 섹션에서 지원되는 초기화 인수 및 설명의 전체 목록을 참조하세요.
 
-    # TODO: Replace with relevant init params.
+    # TODO: 관련 초기화 매개변수로 교체하세요.
     Instantiate:
         ```python
         from __module_name__ import __ModuleName__Embeddings
@@ -42,10 +42,10 @@ class __ModuleName__Embeddings(Embeddings):
         ```
 
         ```python
-        # TODO: Example output.
+        # TODO: 예제 출력.
         ```
 
-    # TODO: Delete if token-level streaming isn't supported.
+    # TODO: 토큰 수준 스트리밍이 지원되지 않는 경우 삭제하세요.
     Embed multiple text:
         ```python
         input_texts = ["Document 1...", "Document 2..."]
@@ -53,10 +53,10 @@ class __ModuleName__Embeddings(Embeddings):
         ```
 
         ```python
-        # TODO: Example output.
+        # TODO: 예제 출력.
         ```
 
-    # TODO: Delete if native async isn't supported.
+    # TODO: 네이티브 async가 지원되지 않는 경우 삭제하세요.
     Async:
         ```python
         await embed.aembed_query(input_text)
@@ -66,7 +66,7 @@ class __ModuleName__Embeddings(Embeddings):
         ```
 
         ```python
-        # TODO: Example output.
+        # TODO: 예제 출력.
 
         ```
     """
@@ -75,22 +75,21 @@ class __ModuleName__Embeddings(Embeddings):
         self.model = model
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
-        """Embed search docs."""
+        """검색 문서를 임베딩합니다."""
         return [[0.5, 0.6, 0.7] for _ in texts]
 
     def embed_query(self, text: str) -> List[float]:
-        """Embed query text."""
+        """쿼리 텍스트를 임베딩합니다."""
         return self.embed_documents([text])[0]
 
-    # optional: add custom async implementations here
-    # you can also delete these, and the base class will
-    # use the default implementation, which calls the sync
-    # version in an async executor:
+    # optional: 여기에 사용자 정의 async 구현을 추가하세요
+    # 이것들을 삭제할 수도 있으며, 기본 클래스는
+    # async executor에서 동기 버전을 호출하는 기본 구현을 사용합니다:
 
     # async def aembed_documents(self, texts: List[str]) -> List[List[float]]:
-    #     """Asynchronous Embed search docs."""
+    #     """비동기적으로 검색 문서를 임베딩합니다."""
     #     ...
 
     # async def aembed_query(self, text: str) -> List[float]:
-    #     """Asynchronous Embed query text."""
+    #     """비동기적으로 쿼리 텍스트를 임베딩합니다."""
     #     ...

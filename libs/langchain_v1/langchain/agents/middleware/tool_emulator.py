@@ -1,4 +1,4 @@
-"""Tool emulator middleware for testing."""
+"""테스트를 위한 도구 에뮬레이터 미들웨어."""
 
 from __future__ import annotations
 
@@ -20,14 +20,14 @@ if TYPE_CHECKING:
 
 
 class LLMToolEmulator(AgentMiddleware):
-    """Middleware that emulates specified tools using an LLM instead of executing them.
+    """실제로 실행하는 대신 LLM을 사용하여 지정된 도구를 에뮬레이트하는 미들웨어.
 
-    This middleware allows selective emulation of tools for testing purposes.
-    By default (when tools=None), all tools are emulated. You can specify which
-    tools to emulate by passing a list of tool names or BaseTool instances.
+    이 미들웨어는 테스트 목적으로 도구의 선택적 에뮬레이션을 허용합니다.
+    기본적으로 (tools=None일 때) 모든 도구가 에뮬레이트됩니다. 도구 이름 목록이나
+    BaseTool 인스턴스를 전달하여 에뮬레이트할 도구를 지정할 수 있습니다.
 
     Examples:
-        Emulate all tools (default behavior):
+        모든 도구 에뮬레이트 (기본 동작):
         ```python
         from langchain.agents.middleware import LLMToolEmulator
 
@@ -40,19 +40,19 @@ class LLMToolEmulator(AgentMiddleware):
         )
         ```
 
-        Emulate specific tools by name:
+        이름으로 특정 도구 에뮬레이트:
         ```python
         middleware = LLMToolEmulator(tools=["get_weather", "get_user_location"])
         ```
 
-        Use a custom model for emulation:
+        에뮬레이션에 사용자 정의 모델 사용:
         ```python
         middleware = LLMToolEmulator(
             tools=["get_weather"], model="anthropic:claude-3-5-sonnet-latest"
         )
         ```
 
-        Emulate specific tools by passing tool instances:
+        도구 인스턴스를 전달하여 특정 도구 에뮬레이트:
         ```python
         middleware = LLMToolEmulator(tools=[get_weather, get_user_location])
         ```
@@ -64,20 +64,20 @@ class LLMToolEmulator(AgentMiddleware):
         tools: list[str | BaseTool] | None = None,
         model: str | BaseChatModel | None = None,
     ) -> None:
-        """Initialize the tool emulator.
+        """도구 에뮬레이터를 초기화합니다.
 
         Args:
-            tools: List of tool names (str) or BaseTool instances to emulate.
-                If None (default), ALL tools will be emulated.
-                If empty list, no tools will be emulated.
-            model: Model to use for emulation.
-                Defaults to "anthropic:claude-3-5-sonnet-latest".
-                Can be a model identifier string or BaseChatModel instance.
+            tools: 에뮬레이트할 도구 이름 (str) 또는 BaseTool 인스턴스의 목록.
+                None (기본값)이면 모든 도구가 에뮬레이트됩니다.
+                빈 리스트면 어떤 도구도 에뮬레이트되지 않습니다.
+            model: 에뮬레이션에 사용할 모델.
+                기본값은 "anthropic:claude-3-5-sonnet-latest"입니다.
+                모델 식별자 문자열 또는 BaseChatModel 인스턴스일 수 있습니다.
         """
         super().__init__()
 
-        # Extract tool names from tools
-        # None means emulate all tools
+        # tools에서 도구 이름 추출
+        # None은 모든 도구 에뮬레이트를 의미함
         self.emulate_all = tools is None
         self.tools_to_emulate: set[str] = set()
 
@@ -86,10 +86,10 @@ class LLMToolEmulator(AgentMiddleware):
                 if isinstance(tool, str):
                     self.tools_to_emulate.add(tool)
                 else:
-                    # Assume BaseTool with .name attribute
+                    # .name 속성을 가진 BaseTool로 가정
                     self.tools_to_emulate.add(tool.name)
 
-        # Initialize emulator model
+        # 에뮬레이터 모델 초기화
         if model is None:
             self.model = init_chat_model("anthropic:claude-3-5-sonnet-latest", temperature=1)
         elif isinstance(model, BaseChatModel):
@@ -102,45 +102,44 @@ class LLMToolEmulator(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], ToolMessage | Command],
     ) -> ToolMessage | Command:
-        """Emulate tool execution using LLM if tool should be emulated.
+        """도구가 에뮬레이트되어야 하는 경우 LLM을 사용하여 도구 실행을 에뮬레이트합니다.
 
         Args:
-            request: Tool call request to potentially emulate.
-            handler: Callback to execute the tool (can be called multiple times).
+            request: 잠재적으로 에뮬레이트할 도구 호출 요청.
+            handler: 도구를 실행할 콜백 (여러 번 호출될 수 있음).
 
         Returns:
-            ToolMessage with emulated response if tool should be emulated,
-            otherwise calls handler for normal execution.
+            도구가 에뮬레이트되어야 하는 경우 에뮬레이트된 응답이 포함된 ToolMessage,
+            그렇지 않으면 정상 실행을 위해 handler를 호출합니다.
         """
         tool_name = request.tool_call["name"]
 
-        # Check if this tool should be emulated
+        # 이 도구가 에뮬레이트되어야 하는지 확인
         should_emulate = self.emulate_all or tool_name in self.tools_to_emulate
 
         if not should_emulate:
-            # Let it execute normally by calling the handler
+            # handler를 호출하여 정상적으로 실행되도록 함
             return handler(request)
 
-        # Extract tool information for emulation
+        # 에뮬레이션을 위한 도구 정보 추출
         tool_args = request.tool_call["args"]
-        tool_description = request.tool.description if request.tool else "No description available"
+        tool_description = request.tool.description if request.tool else "설명이 제공되지 않음"
 
-        # Build prompt for emulator LLM
+        # 에뮬레이터 LLM을 위한 프롬프트 구축
         prompt = (
-            f"You are emulating a tool call for testing purposes.\n\n"
-            f"Tool: {tool_name}\n"
-            f"Description: {tool_description}\n"
-            f"Arguments: {tool_args}\n\n"
-            f"Generate a realistic response that this tool would return "
-            f"given these arguments.\n"
-            f"Return ONLY the tool's output, no explanation or preamble. "
-            f"Introduce variation into your responses."
+            f"테스트 목적으로 도구 호출을 에뮬레이트하고 있습니다.\n\n"
+            f"도구: {tool_name}\n"
+            f"설명: {tool_description}\n"
+            f"인자: {tool_args}\n\n"
+            f"이러한 인자가 주어졌을 때 이 도구가 반환할 현실적인 응답을 생성하세요.\n"
+            f"설명이나 서문 없이 도구의 출력만 반환하세요. "
+            f"응답에 변화를 도입하세요."
         )
 
-        # Get emulated response from LLM
+        # LLM에서 에뮬레이트된 응답 가져오기
         response = self.model.invoke([HumanMessage(prompt)])
 
-        # Short-circuit: return emulated result without executing real tool
+        # 단락: 실제 도구를 실행하지 않고 에뮬레이트된 결과 반환
         return ToolMessage(
             content=response.content,
             tool_call_id=request.tool_call["id"],
@@ -152,47 +151,46 @@ class LLMToolEmulator(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
     ) -> ToolMessage | Command:
-        """Async version of wrap_tool_call.
+        """wrap_tool_call의 비동기 버전.
 
-        Emulate tool execution using LLM if tool should be emulated.
+        도구가 에뮬레이트되어야 하는 경우 LLM을 사용하여 도구 실행을 에뮬레이트합니다.
 
         Args:
-            request: Tool call request to potentially emulate.
-            handler: Async callback to execute the tool (can be called multiple times).
+            request: 잠재적으로 에뮬레이트할 도구 호출 요청.
+            handler: 도구를 실행할 비동기 콜백 (여러 번 호출될 수 있음).
 
         Returns:
-            ToolMessage with emulated response if tool should be emulated,
-            otherwise calls handler for normal execution.
+            도구가 에뮬레이트되어야 하는 경우 에뮬레이트된 응답이 포함된 ToolMessage,
+            그렇지 않으면 정상 실행을 위해 handler를 호출합니다.
         """
         tool_name = request.tool_call["name"]
 
-        # Check if this tool should be emulated
+        # 이 도구가 에뮬레이트되어야 하는지 확인
         should_emulate = self.emulate_all or tool_name in self.tools_to_emulate
 
         if not should_emulate:
-            # Let it execute normally by calling the handler
+            # handler를 호출하여 정상적으로 실행되도록 함
             return await handler(request)
 
-        # Extract tool information for emulation
+        # 에뮬레이션을 위한 도구 정보 추출
         tool_args = request.tool_call["args"]
-        tool_description = request.tool.description if request.tool else "No description available"
+        tool_description = request.tool.description if request.tool else "설명이 제공되지 않음"
 
-        # Build prompt for emulator LLM
+        # 에뮬레이터 LLM을 위한 프롬프트 구축
         prompt = (
-            f"You are emulating a tool call for testing purposes.\n\n"
-            f"Tool: {tool_name}\n"
-            f"Description: {tool_description}\n"
-            f"Arguments: {tool_args}\n\n"
-            f"Generate a realistic response that this tool would return "
-            f"given these arguments.\n"
-            f"Return ONLY the tool's output, no explanation or preamble. "
-            f"Introduce variation into your responses."
+            f"테스트 목적으로 도구 호출을 에뮬레이트하고 있습니다.\n\n"
+            f"도구: {tool_name}\n"
+            f"설명: {tool_description}\n"
+            f"인자: {tool_args}\n\n"
+            f"이러한 인자가 주어졌을 때 이 도구가 반환할 현실적인 응답을 생성하세요.\n"
+            f"설명이나 서문 없이 도구의 출력만 반환하세요. "
+            f"응답에 변화를 도입하세요."
         )
 
-        # Get emulated response from LLM (using async invoke)
+        # LLM에서 에뮬레이트된 응답 가져오기 (비동기 invoke 사용)
         response = await self.model.ainvoke([HumanMessage(prompt)])
 
-        # Short-circuit: return emulated result without executing real tool
+        # 단락: 실제 도구를 실행하지 않고 에뮬레이트된 결과 반환
         return ToolMessage(
             content=response.content,
             tool_call_id=request.tool_call["id"],

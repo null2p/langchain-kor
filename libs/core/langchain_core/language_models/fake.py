@@ -1,4 +1,4 @@
-"""Fake LLMs for testing purposes."""
+"""테스트 목적의 가짜 LLM."""
 
 import asyncio
 import time
@@ -17,27 +17,27 @@ from langchain_core.runnables import RunnableConfig
 
 
 class FakeListLLM(LLM):
-    """Fake LLM for testing purposes."""
+    """테스트 목적의 가짜 LLM."""
 
     responses: list[str]
-    """List of responses to return in order."""
+    """순서대로 반환할 응답 목록입니다."""
     # This parameter should be removed from FakeListLLM since
     # it's only used by sub-classes.
     sleep: float | None = None
-    """Sleep time in seconds between responses.
+    """응답 간 대기 시간(초)입니다.
 
-    Ignored by FakeListLLM, but used by sub-classes.
+    FakeListLLM에서는 무시되지만 하위 클래스에서 사용됩니다.
     """
     i: int = 0
-    """Internally incremented after every model invocation.
+    """모든 모델 호출 후 내부적으로 증가합니다.
 
-    Useful primarily for testing purposes.
+    주로 테스트 목적으로 유용합니다.
     """
 
     @property
     @override
     def _llm_type(self) -> str:
-        """Return type of llm."""
+        """LLM 타입을 반환합니다."""
         return "fake-list"
 
     @override
@@ -48,7 +48,7 @@ class FakeListLLM(LLM):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> str:
-        """Return next response."""
+        """다음 응답을 반환합니다."""
         response = self.responses[self.i]
         if self.i < len(self.responses) - 1:
             self.i += 1
@@ -64,7 +64,7 @@ class FakeListLLM(LLM):
         run_manager: AsyncCallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> str:
-        """Return next response."""
+        """다음 응답을 반환합니다."""
         response = self.responses[self.i]
         if self.i < len(self.responses) - 1:
             self.i += 1
@@ -79,20 +79,19 @@ class FakeListLLM(LLM):
 
 
 class FakeListLLMError(Exception):
-    """Fake error for testing purposes."""
+    """테스트 목적의 가짜 오류."""
 
 
 class FakeStreamingListLLM(FakeListLLM):
-    """Fake streaming list LLM for testing purposes.
+    """테스트 목적의 가짜 스트리밍 리스트 LLM.
 
-    An LLM that will return responses from a list in order.
+    목록에서 순서대로 응답을 반환하는 LLM입니다.
 
-    This model also supports optionally sleeping between successive
-    chunks in a streaming implementation.
+    이 모델은 스트리밍 구현에서 연속된 청크 사이에 선택적으로 대기하는 것을 지원합니다.
     """
 
     error_on_chunk_number: int | None = None
-    """If set, will raise an exception on the specified chunk number."""
+    """설정된 경우, 지정된 청크 번호에서 예외를 발생시킵니다."""
 
     @override
     def stream(

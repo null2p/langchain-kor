@@ -1,6 +1,6 @@
-"""This is the langchain_chroma.vectorstores module.
+"""langchain_chroma.vectorstores 모듈.
 
-It contains the Chroma class which is a vector store for handling various tasks.
+다양한 작업을 처리하는 벡터 저장소인 Chroma 클래스를 포함합니다.
 """
 
 from __future__ import annotations
@@ -70,10 +70,10 @@ Matrix = list[list[float]], list[np.ndarray] | np.ndarray
 
 
 def cosine_similarity(X: Matrix, Y: Matrix) -> np.ndarray:  # type: ignore[valid-type]
-    """Row-wise cosine similarity between two equal-width matrices.
+    """동일한 너비를 가진 두 행렬 간의 행별 코사인 유사도.
 
     Raises:
-        ValueError: If the number of columns in X and Y are not the same.
+        ValueError: X와 Y의 열 수가 같지 않은 경우.
     """
     if len(X) == 0 or len(Y) == 0:
         return np.array([])
@@ -105,18 +105,17 @@ def maximal_marginal_relevance(
     lambda_mult: float = 0.5,
     k: int = 4,
 ) -> list[int]:
-    """Calculate maximal marginal relevance.
+    """최대 한계 관련성을 계산.
 
     Args:
-        query_embedding: Query embedding.
-        embedding_list: List of embeddings to select from.
-        lambda_mult: Number between `0` and `1` that determines the degree
-            of diversity among the results with `0` corresponding
-            to maximum diversity and `1` to minimum diversity.
-        k: Number of Documents to return.
+        query_embedding: 쿼리 임베딩.
+        embedding_list: 선택할 임베딩 목록.
+        lambda_mult: 결과 간의 다양성 정도를 결정하는 `0`과 `1` 사이의 숫자.
+            `0`은 최대 다양성, `1`은 최소 다양성에 해당합니다.
+        k: 반환할 문서 수.
 
     Returns:
-        List of indices of embeddings selected by maximal marginal relevance.
+        최대 한계 관련성에 의해 선택된 임베딩의 인덱스 목록.
     """
     if min(k, len(embedding_list)) <= 0:
         return []
@@ -146,7 +145,7 @@ def maximal_marginal_relevance(
 
 
 class Chroma(VectorStore):
-    """Chroma vector store integration.
+    """Chroma 벡터 저장소 통합.
 
     Setup:
         Install `chromadb`, `langchain-chroma` packages:

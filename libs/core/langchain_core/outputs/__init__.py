@@ -1,23 +1,22 @@
-"""Output classes.
+"""출력 클래스입니다.
 
-Used to represent the output of a language model call and the output of a chat.
+언어 모델 호출의 출력과 채팅의 출력을 표현하는 데 사용됩니다.
 
-The top container for information is the `LLMResult` object. `LLMResult` is used by both
-chat models and LLMs. This object contains the output of the language model and any
-additional information that the model provider wants to return.
+정보의 최상위 컨테이너는 `LLMResult` 객체입니다. `LLMResult`는 채팅 모델과 LLM 모두에서
+사용됩니다. 이 객체는 언어 모델의 출력과 모델 제공자가 반환하려는 모든 추가 정보를
+포함합니다.
 
-When invoking models via the standard runnable methods (e.g. invoke, batch, etc.):
+표준 실행 가능한 메서드(예: invoke, batch 등)를 통해 모델을 호출할 때:
 
-- Chat models will return `AIMessage` objects.
-- LLMs will return regular text strings.
+- 채팅 모델은 `AIMessage` 객체를 반환합니다.
+- LLM은 일반 텍스트 문자열을 반환합니다.
 
-In addition, users can access the raw output of either LLMs or chat models via
-callbacks. The `on_chat_model_end` and `on_llm_end` callbacks will return an
-LLMResult object containing the generated outputs and any additional information
-returned by the model provider.
+또한, 사용자는 콜백을 통해 LLM 또는 채팅 모델의 원시 출력에 접근할 수 있습니다.
+`on_chat_model_end`와 `on_llm_end` 콜백은 생성된 출력과 모델 제공자가 반환한
+모든 추가 정보를 포함하는 LLMResult 객체를 반환합니다.
 
-In general, if information is already available in the AIMessage object, it is
-recommended to access it from there rather than from the `LLMResult` object.
+일반적으로 정보가 이미 AIMessage 객체에서 사용 가능한 경우, `LLMResult` 객체보다는
+AIMessage 객체에서 접근하는 것이 권장됩니다.
 """
 
 from typing import TYPE_CHECKING

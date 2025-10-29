@@ -1,4 +1,4 @@
-"""Run managers."""
+"""실행 매니저."""
 
 from __future__ import annotations
 
@@ -72,33 +72,31 @@ def trace_as_chain_group(
     tags: list[str] | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> Generator[CallbackManagerForChainGroup, None, None]:
-    """Get a callback manager for a chain group in a context manager.
+    """컨텍스트 매니저에서 체인 그룹에 대한 콜백 매니저를 가져옵니다.
 
-    Useful for grouping different calls together as a single run even if
-    they aren't composed in a single chain.
+    단일 체인으로 구성되지 않았더라도 여러 호출을 단일 실행으로 그룹화하는 데 유용합니다.
 
     Args:
-        group_name: The name of the chain group.
-        callback_manager: The callback manager to use.
-        inputs: The inputs to the chain group.
-        project_name: The name of the project.
-        example_id: The ID of the example.
-        run_id: The ID of the run.
-        tags: The inheritable tags to apply to all runs.
-        metadata: The metadata to apply to all runs.
+        group_name: 체인 그룹의 이름.
+        callback_manager: 사용할 콜백 매니저.
+        inputs: 체인 그룹에 대한 입력.
+        project_name: 프로젝트 이름.
+        example_id: 예제 ID.
+        run_id: 실행 ID.
+        tags: 모든 실행에 적용할 상속 가능한 태그.
+        metadata: 모든 실행에 적용할 메타데이터.
 
     !!! note
-        Must have `LANGCHAIN_TRACING_V2` env var set to true to see the trace in
-        LangSmith.
+        LangSmith에서 추적을 보려면 `LANGCHAIN_TRACING_V2` 환경 변수를 true로 설정해야 합니다.
 
     Yields:
-        The callback manager for the chain group.
+        체인 그룹에 대한 콜백 매니저.
 
     Example:
         ```python
         llm_input = "Foo"
         with trace_as_chain_group("group_name", inputs={"input": llm_input}) as manager:
-            # Use the callback manager for the chain group
+            # 체인 그룹에 대한 콜백 매니저 사용
             res = llm.invoke(llm_input, {"callbacks": manager})
             manager.on_chain_end({"output": res})
         ```
@@ -147,28 +145,25 @@ async def atrace_as_chain_group(
     tags: list[str] | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> AsyncGenerator[AsyncCallbackManagerForChainGroup, None]:
-    """Get an async callback manager for a chain group in a context manager.
+    """컨텍스트 매니저에서 체인 그룹에 대한 비동기 콜백 매니저를 가져옵니다.
 
-    Useful for grouping different async calls together as a single run even if
-    they aren't composed in a single chain.
+    단일 체인으로 구성되지 않았더라도 여러 비동기 호출을 단일 실행으로 그룹화하는 데 유용합니다.
 
     Args:
-        group_name: The name of the chain group.
-        callback_manager: The async callback manager to use,
-            which manages tracing and other callback behavior.
-        inputs: The inputs to the chain group.
-        project_name: The name of the project.
-        example_id: The ID of the example.
-        run_id: The ID of the run.
-        tags: The inheritable tags to apply to all runs.
-        metadata: The metadata to apply to all runs.
+        group_name: 체인 그룹의 이름.
+        callback_manager: 사용할 비동기 콜백 매니저로, 추적 및 기타 콜백 동작을 관리합니다.
+        inputs: 체인 그룹에 대한 입력.
+        project_name: 프로젝트 이름.
+        example_id: 예제 ID.
+        run_id: 실행 ID.
+        tags: 모든 실행에 적용할 상속 가능한 태그.
+        metadata: 모든 실행에 적용할 메타데이터.
 
     Yields:
-        The async callback manager for the chain group.
+        체인 그룹에 대한 비동기 콜백 매니저.
 
     !!! note
-        Must have `LANGCHAIN_TRACING_V2` env var set to true to see the trace in
-        LangSmith.
+        LangSmith에서 추적을 보려면 `LANGCHAIN_TRACING_V2` 환경 변수를 true로 설정해야 합니다.
 
     Example:
         ```python
@@ -176,7 +171,7 @@ async def atrace_as_chain_group(
         async with atrace_as_chain_group(
             "group_name", inputs={"input": llm_input}
         ) as manager:
-            # Use the async callback manager for the chain group
+            # 체인 그룹에 대한 비동기 콜백 매니저 사용
             res = await llm.ainvoke(llm_input, {"callbacks": manager})
             await manager.on_chain_end({"output": res})
         ```
@@ -217,13 +212,13 @@ Func = TypeVar("Func", bound=Callable)
 
 
 def shielded(func: Func) -> Func:
-    """Makes so an awaitable method is always shielded from cancellation.
+    """awaitable 메서드가 항상 취소로부터 보호되도록 만듭니다.
 
     Args:
-        func: The function to shield.
+        func: 보호할 함수.
 
     Returns:
-        The shielded function
+        보호된 함수
 
     """
 
@@ -241,18 +236,18 @@ def handle_event(
     *args: Any,
     **kwargs: Any,
 ) -> None:
-    """Generic event handler for CallbackManager.
+    """CallbackManager를 위한 범용 이벤트 핸들러입니다.
 
     !!! note
-        This function is used by `LangServe` to handle events.
+        이 함수는 `LangServe`에서 이벤트를 처리하는 데 사용됩니다.
 
     Args:
-        handlers: The list of handlers that will handle the event.
-        event_name: The name of the event (e.g., `'on_llm_start'`).
-        ignore_condition_name: Name of the attribute defined on handler
-            that if True will cause the handler to be skipped for the given event.
-        *args: The arguments to pass to the event handler.
-        **kwargs: The keyword arguments to pass to the event handler
+        handlers: 이벤트를 처리할 핸들러 목록.
+        event_name: 이벤트 이름(예: `'on_llm_start'`).
+        ignore_condition_name: 핸들러에 정의된 속성 이름으로, True일 경우
+            해당 이벤트에 대해 핸들러를 건너뜁니다.
+        *args: 이벤트 핸들러에 전달할 인자.
+        **kwargs: 이벤트 핸들러에 전달할 키워드 인자
 
     """
     coros: list[Coroutine[Any, Any, Any]] = []
@@ -283,14 +278,14 @@ def handle_event(
                 else:
                     handler_name = handler.__class__.__name__
                     logger.warning(
-                        "NotImplementedError in %s.%s callback: %s",
+                        "%s.%s 콜백에서 NotImplementedError 발생: %s",
                         handler_name,
                         event_name,
                         repr(e),
                     )
             except Exception as e:
                 logger.warning(
-                    "Error in %s.%s callback: %s",
+                    "%s.%s 콜백에서 오류 발생: %s",
                     handler.__class__.__name__,
                     event_name,
                     repr(e),
@@ -300,53 +295,53 @@ def handle_event(
     finally:
         if coros:
             try:
-                # Raises RuntimeError if there is no current event loop.
+                # 현재 이벤트 루프가 없으면 RuntimeError를 발생시킵니다.
                 asyncio.get_running_loop()
                 loop_running = True
             except RuntimeError:
                 loop_running = False
 
             if loop_running:
-                # If we try to submit this coroutine to the running loop
-                # we end up in a deadlock, as we'd have gotten here from a
-                # running coroutine, which we cannot interrupt to run this one.
-                # The solution is to run the synchronous function on the globally shared
-                # thread pool executor to avoid blocking the main event loop.
+                # 실행 중인 루프에 이 코루틴을 제출하려고 하면
+                # 실행 중인 코루틴에서 여기에 도달했을 것이므로 데드락이 발생하며,
+                # 이 코루틴을 실행하기 위해 중단할 수 없습니다.
+                # 해결책은 전역 공유 스레드 풀 executor에서 동기 함수를 실행하여
+                # 메인 이벤트 루프의 차단을 방지하는 것입니다.
                 _executor().submit(
                     cast("Callable", copy_context().run), _run_coros, coros
                 ).result()
             else:
-                # If there's no running loop, we can run the coroutines directly.
+                # 실행 중인 루프가 없으면 코루틴을 직접 실행할 수 있습니다.
                 _run_coros(coros)
 
 
 def _run_coros(coros: list[Coroutine[Any, Any, Any]]) -> None:
     if hasattr(asyncio, "Runner"):
-        # Python 3.11+
-        # Run the coroutines in a new event loop, taking care to
-        # - install signal handlers
-        # - run pending tasks scheduled by `coros`
-        # - close asyncgens and executors
-        # - close the loop
+        # Python 3.11 이상
+        # 새 이벤트 루프에서 코루틴을 실행하며 다음을 처리합니다:
+        # - 신호 핸들러 설치
+        # - `coros`에 의해 예약된 대기 중인 작업 실행
+        # - asyncgens와 executors 종료
+        # - 루프 종료
         with asyncio.Runner() as runner:
-            # Run the coroutine, get the result
+            # 코루틴을 실행하고 결과를 가져옵니다
             for coro in coros:
                 try:
                     runner.run(coro)
                 except Exception as e:
-                    logger.warning("Error in callback coroutine: %s", repr(e))
+                    logger.warning("콜백 코루틴에서 오류 발생: %s", repr(e))
 
-            # Run pending tasks scheduled by coros until they are all done
+            # coros에 의해 예약된 대기 중인 작업이 모두 완료될 때까지 실행합니다
             while pending := asyncio.all_tasks(runner.get_loop()):
                 runner.run(asyncio.wait(pending))
     else:
-        # Before Python 3.11 we need to run each coroutine in a new event loop
-        # as the Runner api is not available.
+        # Python 3.11 이전 버전에서는 Runner API를 사용할 수 없으므로
+        # 각 코루틴을 새 이벤트 루프에서 실행해야 합니다.
         for coro in coros:
             try:
                 asyncio.run(coro)
             except Exception as e:
-                logger.warning("Error in callback coroutine: %s", repr(e))
+                logger.warning("콜백 코루틴에서 오류 발생: %s", repr(e))
 
 
 async def _ahandle_event_for_handler(
@@ -385,14 +380,14 @@ async def _ahandle_event_for_handler(
             )
         else:
             logger.warning(
-                "NotImplementedError in %s.%s callback: %s",
+                "%s.%s 콜백에서 NotImplementedError 발생: %s",
                 handler.__class__.__name__,
                 event_name,
                 repr(e),
             )
     except Exception as e:
         logger.warning(
-            "Error in %s.%s callback: %s",
+            "%s.%s 콜백에서 오류 발생: %s",
             handler.__class__.__name__,
             event_name,
             repr(e),
@@ -408,18 +403,18 @@ async def ahandle_event(
     *args: Any,
     **kwargs: Any,
 ) -> None:
-    """Async generic event handler for `AsyncCallbackManager`.
+    """`AsyncCallbackManager`를 위한 비동기 범용 이벤트 핸들러입니다.
 
     !!! note
-        This function is used by `LangServe` to handle events.
+        이 함수는 `LangServe`에서 이벤트를 처리하는 데 사용됩니다.
 
     Args:
-        handlers: The list of handlers that will handle the event.
-        event_name: The name of the event (e.g., `'on_llm_start'`).
-        ignore_condition_name: Name of the attribute defined on handler
-            that if True will cause the handler to be skipped for the given event.
-        *args: The arguments to pass to the event handler.
-        **kwargs: The keyword arguments to pass to the event handler.
+        handlers: 이벤트를 처리할 핸들러 목록.
+        event_name: 이벤트 이름(예: `'on_llm_start'`).
+        ignore_condition_name: 핸들러에 정의된 속성 이름으로, True일 경우
+            해당 이벤트에 대해 핸들러를 건너뜁니다.
+        *args: 이벤트 핸들러에 전달할 인자.
+        **kwargs: 이벤트 핸들러에 전달할 키워드 인자.
 
     """
     for handler in [h for h in handlers if h.run_inline]:
@@ -442,7 +437,7 @@ async def ahandle_event(
 
 
 class BaseRunManager(RunManagerMixin):
-    """Base class for run manager (a bound callback manager)."""
+    """실행 매니저의 기본 클래스(바인딩된 콜백 매니저)입니다."""
 
     def __init__(
         self,
@@ -456,17 +451,17 @@ class BaseRunManager(RunManagerMixin):
         metadata: dict[str, Any] | None = None,
         inheritable_metadata: dict[str, Any] | None = None,
     ) -> None:
-        """Initialize the run manager.
+        """실행 매니저를 초기화합니다.
 
         Args:
-            run_id: The ID of the run.
-            handlers: The list of handlers.
-            inheritable_handlers: The list of inheritable handlers.
-            parent_run_id: The ID of the parent run.
-            tags: The list of tags.
-            inheritable_tags: The list of inheritable tags.
-            metadata: The metadata.
-            inheritable_metadata: The inheritable metadata.
+            run_id: 실행 ID.
+            handlers: 핸들러 목록.
+            inheritable_handlers: 상속 가능한 핸들러 목록.
+            parent_run_id: 부모 실행 ID.
+            tags: 태그 목록.
+            inheritable_tags: 상속 가능한 태그 목록.
+            metadata: 메타데이터.
+            inheritable_metadata: 상속 가능한 메타데이터.
 
         """
         self.run_id = run_id
@@ -480,10 +475,10 @@ class BaseRunManager(RunManagerMixin):
 
     @classmethod
     def get_noop_manager(cls) -> Self:
-        """Return a manager that doesn't perform any operations.
+        """어떤 작업도 수행하지 않는 매니저를 반환합니다.
 
         Returns:
-            The noop manager.
+            noop 매니저.
 
         """
         return cls(
@@ -498,18 +493,18 @@ class BaseRunManager(RunManagerMixin):
 
 
 class RunManager(BaseRunManager):
-    """Sync Run Manager."""
+    """동기 실행 매니저."""
 
     def on_text(
         self,
         text: str,
         **kwargs: Any,
     ) -> None:
-        """Run when a text is received.
+        """텍스트가 수신되면 실행됩니다.
 
         Args:
-            text: The received text.
-            **kwargs: Additional keyword arguments.
+            text: 수신된 텍스트.
+            **kwargs: 추가 키워드 인자.
         """
         if not self.handlers:
             return
@@ -529,11 +524,11 @@ class RunManager(BaseRunManager):
         retry_state: RetryCallState,
         **kwargs: Any,
     ) -> None:
-        """Run when a retry is received.
+        """재시도가 수신되면 실행됩니다.
 
         Args:
-            retry_state: The retry state.
-            **kwargs: Additional keyword arguments.
+            retry_state: 재시도 상태.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -551,16 +546,16 @@ class RunManager(BaseRunManager):
 
 
 class ParentRunManager(RunManager):
-    """Sync Parent Run Manager."""
+    """동기 부모 실행 관리자."""
 
     def get_child(self, tag: str | None = None) -> CallbackManager:
-        """Get a child callback manager.
+        """자식 콜백 매니저를 가져옵니다.
 
         Args:
-            tag: The tag for the child callback manager.
+            tag: 자식 콜백 매니저의 태그.
 
         Returns:
-            The child callback manager.
+            자식 콜백 매니저.
 
         """
         manager = CallbackManager(handlers=[], parent_run_id=self.run_id)
@@ -573,14 +568,14 @@ class ParentRunManager(RunManager):
 
 
 class AsyncRunManager(BaseRunManager, ABC):
-    """Async Run Manager."""
+    """비동기 실행 관리자."""
 
     @abstractmethod
     def get_sync(self) -> RunManager:
-        """Get the equivalent sync RunManager.
+        """동등한 동기 RunManager를 가져옵니다.
 
         Returns:
-            The sync RunManager.
+            동기 RunManager.
 
         """
 
@@ -589,11 +584,11 @@ class AsyncRunManager(BaseRunManager, ABC):
         text: str,
         **kwargs: Any,
     ) -> None:
-        """Run when a text is received.
+        """텍스트가 수신되면 실행됩니다.
 
         Args:
-            text: The received text.
-            **kwargs: Additional keyword arguments.
+            text: 수신된 텍스트.
+            **kwargs: 추가 키워드 인자.
         """
         if not self.handlers:
             return
@@ -613,11 +608,11 @@ class AsyncRunManager(BaseRunManager, ABC):
         retry_state: RetryCallState,
         **kwargs: Any,
     ) -> None:
-        """Async run when a retry is received.
+        """재시도가 수신되면 비동기 실행됩니다.
 
         Args:
-            retry_state: The retry state.
-            **kwargs: Additional keyword arguments.
+            retry_state: 재시도 상태.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -635,16 +630,16 @@ class AsyncRunManager(BaseRunManager, ABC):
 
 
 class AsyncParentRunManager(AsyncRunManager):
-    """Async Parent Run Manager."""
+    """비동기 부모 실행 관리자."""
 
     def get_child(self, tag: str | None = None) -> AsyncCallbackManager:
-        """Get a child callback manager.
+        """자식 콜백 매니저를 가져옵니다.
 
         Args:
-            tag: The tag for the child callback manager.
+            tag: 자식 콜백 매니저의 태그.
 
         Returns:
-            The child callback manager.
+            자식 콜백 매니저.
 
         """
         manager = AsyncCallbackManager(handlers=[], parent_run_id=self.run_id)
@@ -657,7 +652,7 @@ class AsyncParentRunManager(AsyncRunManager):
 
 
 class CallbackManagerForLLMRun(RunManager, LLMManagerMixin):
-    """Callback manager for LLM run."""
+    """LLM 실행을 위한 콜백 관리자."""
 
     def on_llm_new_token(
         self,
@@ -666,12 +661,12 @@ class CallbackManagerForLLMRun(RunManager, LLMManagerMixin):
         chunk: GenerationChunk | ChatGenerationChunk | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when LLM generates a new token.
+        """LLM이 새 토큰을 생성할 때 실행됩니다.
 
         Args:
-            token: The new token.
-            chunk: The chunk.
-            **kwargs: Additional keyword arguments.
+            token: 새 토큰.
+            chunk: 청크.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -689,11 +684,11 @@ class CallbackManagerForLLMRun(RunManager, LLMManagerMixin):
         )
 
     def on_llm_end(self, response: LLMResult, **kwargs: Any) -> None:
-        """Run when LLM ends running.
+        """LLM이 실행을 종료할 때 실행됩니다.
 
         Args:
-            response: The LLM result.
-            **kwargs: Additional keyword arguments.
+            response: LLM 결과.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -714,13 +709,12 @@ class CallbackManagerForLLMRun(RunManager, LLMManagerMixin):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when LLM errors.
+        """LLM에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
-                - response (LLMResult): The response which was generated before
-                    the error occurred.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
+                - response (LLMResult): 오류가 발생하기 전에 생성된 응답.
         """
         if not self.handlers:
             return
@@ -737,13 +731,13 @@ class CallbackManagerForLLMRun(RunManager, LLMManagerMixin):
 
 
 class AsyncCallbackManagerForLLMRun(AsyncRunManager, LLMManagerMixin):
-    """Async callback manager for LLM run."""
+    """LLM 실행을 위한 비동기 콜백 관리자."""
 
     def get_sync(self) -> CallbackManagerForLLMRun:
-        """Get the equivalent sync RunManager.
+        """동등한 동기 RunManager를 가져옵니다.
 
         Returns:
-            The sync RunManager.
+            동기 RunManager.
 
         """
         return CallbackManagerForLLMRun(
@@ -764,12 +758,12 @@ class AsyncCallbackManagerForLLMRun(AsyncRunManager, LLMManagerMixin):
         chunk: GenerationChunk | ChatGenerationChunk | None = None,
         **kwargs: Any,
     ) -> None:
-        """Run when LLM generates a new token.
+        """LLM이 새 토큰을 생성할 때 실행됩니다.
 
         Args:
-            token: The new token.
-            chunk: The chunk.
-            **kwargs: Additional keyword arguments.
+            token: 새 토큰.
+            chunk: 청크.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -788,11 +782,11 @@ class AsyncCallbackManagerForLLMRun(AsyncRunManager, LLMManagerMixin):
 
     @shielded
     async def on_llm_end(self, response: LLMResult, **kwargs: Any) -> None:
-        """Run when LLM ends running.
+        """LLM이 실행을 종료할 때 실행됩니다.
 
         Args:
-            response: The LLM result.
-            **kwargs: Additional keyword arguments.
+            response: LLM 결과.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -814,13 +808,12 @@ class AsyncCallbackManagerForLLMRun(AsyncRunManager, LLMManagerMixin):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when LLM errors.
+        """LLM에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
-                - response (LLMResult): The response which was generated before
-                    the error occurred.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
+                - response (LLMResult): 오류가 발생하기 전에 생성된 응답.
 
 
 
@@ -840,14 +833,14 @@ class AsyncCallbackManagerForLLMRun(AsyncRunManager, LLMManagerMixin):
 
 
 class CallbackManagerForChainRun(ParentRunManager, ChainManagerMixin):
-    """Callback manager for chain run."""
+    """체인 실행을 위한 콜백 관리자."""
 
     def on_chain_end(self, outputs: dict[str, Any] | Any, **kwargs: Any) -> None:
-        """Run when chain ends running.
+        """체인이 실행을 종료할 때 실행됩니다.
 
         Args:
-            outputs: The outputs of the chain.
-            **kwargs: Additional keyword arguments.
+            outputs: 체인의 출력.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -868,11 +861,11 @@ class CallbackManagerForChainRun(ParentRunManager, ChainManagerMixin):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when chain errors.
+        """체인에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -889,11 +882,11 @@ class CallbackManagerForChainRun(ParentRunManager, ChainManagerMixin):
         )
 
     def on_agent_action(self, action: AgentAction, **kwargs: Any) -> None:
-        """Run when agent action is received.
+        """에이전트 동작이 수신되면 실행됩니다.
 
         Args:
-            action: The agent action.
-            **kwargs: Additional keyword arguments.
+            action: 에이전트 동작.
+            **kwargs: 추가 키워드 인자.
         """
         if not self.handlers:
             return
@@ -909,11 +902,11 @@ class CallbackManagerForChainRun(ParentRunManager, ChainManagerMixin):
         )
 
     def on_agent_finish(self, finish: AgentFinish, **kwargs: Any) -> None:
-        """Run when agent finish is received.
+        """에이전트 완료가 수신되면 실행됩니다.
 
         Args:
-            finish: The agent finish.
-            **kwargs: Additional keyword arguments.
+            finish: 에이전트 완료.
+            **kwargs: 추가 키워드 인자.
         """
         if not self.handlers:
             return
@@ -930,13 +923,13 @@ class CallbackManagerForChainRun(ParentRunManager, ChainManagerMixin):
 
 
 class AsyncCallbackManagerForChainRun(AsyncParentRunManager, ChainManagerMixin):
-    """Async callback manager for chain run."""
+    """체인 실행을 위한 비동기 콜백 관리자."""
 
     def get_sync(self) -> CallbackManagerForChainRun:
-        """Get the equivalent sync RunManager.
+        """동등한 동기 RunManager를 가져옵니다.
 
         Returns:
-            The sync RunManager.
+            동기 RunManager.
         """
         return CallbackManagerForChainRun(
             run_id=self.run_id,
@@ -951,11 +944,11 @@ class AsyncCallbackManagerForChainRun(AsyncParentRunManager, ChainManagerMixin):
 
     @shielded
     async def on_chain_end(self, outputs: dict[str, Any] | Any, **kwargs: Any) -> None:
-        """Run when a chain ends running.
+        """체인이 실행을 종료할 때 실행됩니다.
 
         Args:
-            outputs: The outputs of the chain.
-            **kwargs: Additional keyword arguments.
+            outputs: 체인의 출력.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -977,11 +970,11 @@ class AsyncCallbackManagerForChainRun(AsyncParentRunManager, ChainManagerMixin):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when chain errors.
+        """체인에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -998,11 +991,11 @@ class AsyncCallbackManagerForChainRun(AsyncParentRunManager, ChainManagerMixin):
         )
 
     async def on_agent_action(self, action: AgentAction, **kwargs: Any) -> None:
-        """Run when agent action is received.
+        """에이전트 동작이 수신될 때 실행됩니다.
 
         Args:
-            action: The agent action.
-            **kwargs: Additional keyword arguments.
+            action: 에이전트 동작.
+            **kwargs: 추가 키워드 인자.
         """
         if not self.handlers:
             return
@@ -1018,11 +1011,11 @@ class AsyncCallbackManagerForChainRun(AsyncParentRunManager, ChainManagerMixin):
         )
 
     async def on_agent_finish(self, finish: AgentFinish, **kwargs: Any) -> None:
-        """Run when agent finish is received.
+        """에이전트 완료가 수신될 때 실행됩니다.
 
         Args:
-            finish: The agent finish.
-            **kwargs: Additional keyword arguments.
+            finish: 에이전트 완료.
+            **kwargs: 추가 키워드 인자.
         """
         if not self.handlers:
             return
@@ -1039,18 +1032,18 @@ class AsyncCallbackManagerForChainRun(AsyncParentRunManager, ChainManagerMixin):
 
 
 class CallbackManagerForToolRun(ParentRunManager, ToolManagerMixin):
-    """Callback manager for tool run."""
+    """도구 실행을 위한 콜백 관리자."""
 
     def on_tool_end(
         self,
         output: Any,
         **kwargs: Any,
     ) -> None:
-        """Run when the tool ends running.
+        """도구가 실행을 종료할 때 실행됩니다.
 
         Args:
-            output: The output of the tool.
-            **kwargs: The keyword arguments to pass to the event handler
+            output: 도구의 출력.
+            **kwargs: 이벤트 핸들러에 전달할 키워드 인자
 
         """
         if not self.handlers:
@@ -1071,11 +1064,11 @@ class CallbackManagerForToolRun(ParentRunManager, ToolManagerMixin):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when tool errors.
+        """도구에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -1093,13 +1086,13 @@ class CallbackManagerForToolRun(ParentRunManager, ToolManagerMixin):
 
 
 class AsyncCallbackManagerForToolRun(AsyncParentRunManager, ToolManagerMixin):
-    """Async callback manager for tool run."""
+    """도구 실행을 위한 비동기 콜백 관리자."""
 
     def get_sync(self) -> CallbackManagerForToolRun:
-        """Get the equivalent sync RunManager.
+        """동등한 동기 RunManager를 가져옵니다.
 
         Returns:
-            The sync RunManager.
+            동기 RunManager.
         """
         return CallbackManagerForToolRun(
             run_id=self.run_id,
@@ -1113,11 +1106,11 @@ class AsyncCallbackManagerForToolRun(AsyncParentRunManager, ToolManagerMixin):
         )
 
     async def on_tool_end(self, output: Any, **kwargs: Any) -> None:
-        """Async run when the tool ends running.
+        """도구가 실행을 종료할 때 비동기 실행됩니다.
 
         Args:
-            output: The output of the tool.
-            **kwargs: Additional keyword arguments.
+            output: 도구의 출력.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -1138,11 +1131,11 @@ class AsyncCallbackManagerForToolRun(AsyncParentRunManager, ToolManagerMixin):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when tool errors.
+        """도구에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -1160,18 +1153,18 @@ class AsyncCallbackManagerForToolRun(AsyncParentRunManager, ToolManagerMixin):
 
 
 class CallbackManagerForRetrieverRun(ParentRunManager, RetrieverManagerMixin):
-    """Callback manager for retriever run."""
+    """리트리버 실행을 위한 콜백 관리자."""
 
     def on_retriever_end(
         self,
         documents: Sequence[Document],
         **kwargs: Any,
     ) -> None:
-        """Run when retriever ends running.
+        """리트리버가 실행을 종료할 때 실행됩니다.
 
         Args:
-            documents: The retrieved documents.
-            **kwargs: Additional keyword arguments.
+            documents: 검색된 문서.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -1192,11 +1185,11 @@ class CallbackManagerForRetrieverRun(ParentRunManager, RetrieverManagerMixin):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when retriever errors.
+        """리트리버에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -1217,13 +1210,13 @@ class AsyncCallbackManagerForRetrieverRun(
     AsyncParentRunManager,
     RetrieverManagerMixin,
 ):
-    """Async callback manager for retriever run."""
+    """리트리버 실행을 위한 비동기 콜백 관리자."""
 
     def get_sync(self) -> CallbackManagerForRetrieverRun:
-        """Get the equivalent sync RunManager.
+        """동등한 동기 RunManager를 가져옵니다.
 
         Returns:
-            The sync RunManager.
+            동기 RunManager.
 
         """
         return CallbackManagerForRetrieverRun(
@@ -1241,11 +1234,11 @@ class AsyncCallbackManagerForRetrieverRun(
     async def on_retriever_end(
         self, documents: Sequence[Document], **kwargs: Any
     ) -> None:
-        """Run when the retriever ends running.
+        """리트리버가 실행을 종료할 때 실행됩니다.
 
         Args:
-            documents: The retrieved documents.
-            **kwargs: Additional keyword arguments.
+            documents: 검색된 문서.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -1267,11 +1260,11 @@ class AsyncCallbackManagerForRetrieverRun(
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when retriever errors.
+        """리트리버에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
 
         """
         if not self.handlers:
@@ -1289,7 +1282,7 @@ class AsyncCallbackManagerForRetrieverRun(
 
 
 class CallbackManager(BaseCallbackManager):
-    """Callback manager for LangChain."""
+    """LangChain을 위한 콜백 관리자."""
 
     def on_llm_start(
         self,
@@ -1298,21 +1291,21 @@ class CallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> list[CallbackManagerForLLMRun]:
-        """Run when LLM starts running.
+        """LLM이 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized LLM.
-            prompts: The list of prompts.
-            run_id: The ID of the run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 LLM.
+            prompts: 프롬프트 목록.
+            run_id: 실행 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            A callback manager for each prompt as an LLM run.
+            LLM 실행으로서 각 프롬프트에 대한 콜백 관리자.
 
         """
         managers = []
         for i, prompt in enumerate(prompts):
-            # Can't have duplicate runs with the same run ID (if provided)
+            # 동일한 실행 ID를 가진 중복 실행을 가질 수 없습니다 (제공된 경우)
             run_id_ = run_id if i == 0 and run_id is not None else uuid.uuid4()
             handle_event(
                 self.handlers,
@@ -1349,16 +1342,16 @@ class CallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> list[CallbackManagerForLLMRun]:
-        """Run when chat model starts running.
+        """채팅 모델이 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized LLM.
-            messages: The list of messages.
-            run_id: The ID of the run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 LLM.
+            messages: 메시지 목록.
+            run_id: 실행 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            A callback manager for each list of messages as an LLM run.
+            LLM 실행으로서 각 메시지 목록에 대한 콜백 관리자.
 
         """
         managers = []
@@ -1403,16 +1396,16 @@ class CallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> CallbackManagerForChainRun:
-        """Run when chain starts running.
+        """체인이 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized chain.
-            inputs: The inputs to the chain.
-            run_id: The ID of the run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 체인.
+            inputs: 체인에 대한 입력.
+            run_id: 실행 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            The callback manager for the chain run.
+            체인 실행을 위한 콜백 관리자.
 
         """
         if run_id is None:
@@ -1451,23 +1444,22 @@ class CallbackManager(BaseCallbackManager):
         inputs: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> CallbackManagerForToolRun:
-        """Run when tool starts running.
+        """도구가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: Serialized representation of the tool.
-            input_str: The  input to the tool as a string.
-                Non-string inputs are cast to strings.
-            run_id: ID for the run.
-            parent_run_id: The ID of the parent run.
-            inputs: The original input to the tool if provided.
-                Recommended for usage instead of input_str when the original
-                input is needed.
-                If provided, the inputs are expected to be formatted as a dict.
-                The keys will correspond to the named-arguments in the tool.
-            **kwargs: The keyword arguments to pass to the event handler
+            serialized: 도구의 직렬화된 표현.
+            input_str: 문자열로서 도구에 대한 입력.
+                문자열이 아닌 입력은 문자열로 캐스트됩니다.
+            run_id: 실행 ID.
+            parent_run_id: 부모 실행 ID.
+            inputs: 제공된 경우 도구에 대한 원본 입력.
+                원본 입력이 필요한 경우 input_str 대신 사용을 권장합니다.
+                제공된 경우 입력은 딕셔너리로 형식화되어야 합니다.
+                키는 도구의 명명된 인수에 해당합니다.
+            **kwargs: 이벤트 핸들러에 전달할 키워드 인자
 
         Returns:
-            The callback manager for the tool run.
+            도구 실행을 위한 콜백 관리자.
 
         """
         if run_id is None:
@@ -1507,17 +1499,17 @@ class CallbackManager(BaseCallbackManager):
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> CallbackManagerForRetrieverRun:
-        """Run when the retriever starts running.
+        """리트리버가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized retriever.
-            query: The query.
-            run_id: The ID of the run.
-            parent_run_id: The ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 리트리버.
+            query: 쿼리.
+            run_id: 실행 ID.
+            parent_run_id: 부모 실행 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            The callback manager for the retriever run.
+            리트리버 실행을 위한 콜백 관리자.
         """
         if run_id is None:
             run_id = uuid.uuid4()
@@ -1553,27 +1545,27 @@ class CallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> None:
-        """Dispatch an adhoc event to the handlers (async version).
+        """핸들러에 임시 이벤트를 전달합니다 (비동기 버전).
 
-        This event should NOT be used in any internal LangChain code. The event
-        is meant specifically for users of the library to dispatch custom
-        events that are tailored to their application.
+        이 이벤트는 LangChain 내부 코드에서 사용되어서는 안 됩니다. 이 이벤트는
+        특별히 라이브러리 사용자가 애플리케이션에 맞춰진 사용자 정의
+        이벤트를 전달하기 위한 것입니다.
 
         Args:
-            name: The name of the adhoc event.
-            data: The data for the adhoc event.
-            run_id: The ID of the run.
+            name: 임시 이벤트의 이름.
+            data: 임시 이벤트의 데이터.
+            run_id: 실행 ID.
 
         Raises:
-            ValueError: If additional keyword arguments are passed.
+            ValueError: 추가 키워드 인자가 전달된 경우.
         """
         if not self.handlers:
             return
         if kwargs:
             msg = (
-                "The dispatcher API does not accept additional keyword arguments."
-                "Please do not pass any additional keyword arguments, instead "
-                "include them in the data field."
+                "dispatcher API는 추가 키워드 인자를 허용하지 않습니다. "
+                "추가 키워드 인자를 전달하지 말고 대신 "
+                "data 필드에 포함시켜 주세요."
             )
             raise ValueError(msg)
         if run_id is None:
@@ -1601,19 +1593,19 @@ class CallbackManager(BaseCallbackManager):
         inheritable_metadata: dict[str, Any] | None = None,
         local_metadata: dict[str, Any] | None = None,
     ) -> CallbackManager:
-        """Configure the callback manager.
+        """콜백 관리자를 구성합니다.
 
         Args:
-            inheritable_callbacks: The inheritable callbacks.
-            local_callbacks: The local callbacks.
-            verbose: Whether to enable verbose mode.
-            inheritable_tags: The inheritable tags.
-            local_tags: The local tags.
-            inheritable_metadata: The inheritable metadata.
-            local_metadata: The local metadata.
+            inheritable_callbacks: 상속 가능한 콜백.
+            local_callbacks: 로컬 콜백.
+            verbose: 상세 모드 활성화 여부.
+            inheritable_tags: 상속 가능한 태그.
+            local_tags: 로컬 태그.
+            inheritable_metadata: 상속 가능한 메타데이터.
+            local_metadata: 로컬 메타데이터.
 
         Returns:
-            The configured callback manager.
+            구성된 콜백 관리자.
         """
         return _configure(
             cls,
@@ -1628,7 +1620,7 @@ class CallbackManager(BaseCallbackManager):
 
 
 class CallbackManagerForChainGroup(CallbackManager):
-    """Callback manager for the chain group."""
+    """체인 그룹을 위한 콜백 관리자."""
 
     def __init__(
         self,
@@ -1639,14 +1631,14 @@ class CallbackManagerForChainGroup(CallbackManager):
         parent_run_manager: CallbackManagerForChainRun,
         **kwargs: Any,
     ) -> None:
-        """Initialize the callback manager.
+        """콜백 관리자를 초기화합니다.
 
         Args:
-            handlers: The list of handlers.
-            inheritable_handlers: The list of inheritable handlers.
-            parent_run_id: The ID of the parent run.
-            parent_run_manager: The parent run manager.
-            **kwargs: Additional keyword arguments.
+            handlers: 핸들러 목록.
+            inheritable_handlers: 상속 가능한 핸들러 목록.
+            parent_run_id: 부모 실행 ID.
+            parent_run_manager: 부모 실행 관리자.
+            **kwargs: 추가 키워드 인자.
 
         """
         super().__init__(
@@ -1674,17 +1666,15 @@ class CallbackManagerForChainGroup(CallbackManager):
     def merge(
         self: CallbackManagerForChainGroup, other: BaseCallbackManager
     ) -> CallbackManagerForChainGroup:
-        """Merge the group callback manager with another callback manager.
+        """그룹 콜백 관리자를 다른 콜백 관리자와 병합합니다.
 
-        Overwrites the merge method in the base class to ensure that the
-        parent run manager is preserved. Keeps the parent_run_manager
-        from the current object.
+        부모 실행 관리자가 보존되도록 기본 클래스의 병합 메서드를 덮어씁니다.
+        현재 객체의 parent_run_manager를 유지합니다.
 
         Returns:
-            A copy of the current object with the handlers, tags, and other attributes
-            merged from the other object.
+            다른 객체의 핸들러, 태그 및 기타 속성이 병합된 현재 객체의 복사본.
 
-        Example: Merging two callback managers.
+        Example: 두 콜백 관리자 병합하기.
 
             ```python
             from langchain_core.callbacks.manager import (
@@ -1733,11 +1723,11 @@ class CallbackManagerForChainGroup(CallbackManager):
         return manager
 
     def on_chain_end(self, outputs: dict[str, Any] | Any, **kwargs: Any) -> None:
-        """Run when traced chain group ends.
+        """추적된 체인 그룹이 종료될 때 실행됩니다.
 
         Args:
-            outputs: The outputs of the chain.
-            **kwargs: Additional keyword arguments.
+            outputs: 체인의 출력.
+            **kwargs: 추가 키워드 인자.
 
         """
         self.ended = True
@@ -1748,11 +1738,11 @@ class CallbackManagerForChainGroup(CallbackManager):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when chain errors.
+        """체인에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
 
         """
         self.ended = True
@@ -1760,11 +1750,11 @@ class CallbackManagerForChainGroup(CallbackManager):
 
 
 class AsyncCallbackManager(BaseCallbackManager):
-    """Async callback manager that handles callbacks from LangChain."""
+    """LangChain의 콜백을 처리하는 비동기 콜백 관리자."""
 
     @property
     def is_async(self) -> bool:
-        """Return whether the handler is async."""
+        """핸들러가 비동기인지 반환합니다."""
         return True
 
     async def on_llm_start(
@@ -1774,17 +1764,16 @@ class AsyncCallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> list[AsyncCallbackManagerForLLMRun]:
-        """Run when LLM starts running.
+        """LLM이 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized LLM.
-            prompts: The list of prompts.
-            run_id: The ID of the run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 LLM.
+            prompts: 프롬프트 목록.
+            run_id: 실행 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            The list of async callback managers, one for each LLM Run corresponding to
-            each prompt.
+            각 프롬프트에 해당하는 각 LLM 실행에 대한 비동기 콜백 관리자 목록.
         """
         inline_tasks = []
         non_inline_tasks = []
@@ -1845,11 +1834,11 @@ class AsyncCallbackManager(BaseCallbackManager):
                 )
             )
 
-        # Run inline tasks sequentially
+        # 인라인 작업을 순차적으로 실행합니다
         for inline_task in inline_tasks:
             await inline_task
 
-        # Run non-inline tasks concurrently
+        # 인라인이 아닌 작업을 동시에 실행합니다
         if non_inline_tasks:
             await asyncio.gather(*non_inline_tasks)
 
@@ -1862,17 +1851,16 @@ class AsyncCallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> list[AsyncCallbackManagerForLLMRun]:
-        """Async run when LLM starts running.
+        """LLM이 실행을 시작할 때 비동기 실행됩니다.
 
         Args:
-            serialized: The serialized LLM.
-            messages: The list of messages.
-            run_id: The ID of the run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 LLM.
+            messages: 메시지 목록.
+            run_id: 실행 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            The list of async callback managers, one for each LLM Run corresponding to
-            each inner  message list.
+            각 내부 메시지 목록에 해당하는 각 LLM 실행에 대한 비동기 콜백 관리자 목록.
         """
         inline_tasks = []
         non_inline_tasks = []
@@ -1916,11 +1904,11 @@ class AsyncCallbackManager(BaseCallbackManager):
                 )
             )
 
-        # Run inline tasks sequentially
+        # 인라인 작업을 순차적으로 실행합니다
         for task in inline_tasks:
             await task
 
-        # Run non-inline tasks concurrently
+        # 인라인이 아닌 작업을 동시에 실행합니다
         if non_inline_tasks:
             await asyncio.gather(*non_inline_tasks)
 
@@ -1933,16 +1921,16 @@ class AsyncCallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> AsyncCallbackManagerForChainRun:
-        """Async run when chain starts running.
+        """체인이 실행을 시작할 때 비동기 실행됩니다.
 
         Args:
-            serialized: The serialized chain.
-            inputs: The inputs to the chain.
-            run_id: The ID of the run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 체인.
+            inputs: 체인에 대한 입력.
+            run_id: 실행 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            The async callback manager for the chain run.
+            체인 실행을 위한 비동기 콜백 관리자.
         """
         if run_id is None:
             run_id = uuid.uuid4()
@@ -1980,17 +1968,17 @@ class AsyncCallbackManager(BaseCallbackManager):
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> AsyncCallbackManagerForToolRun:
-        """Run when the tool starts running.
+        """도구가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized tool.
-            input_str: The input to the tool.
-            run_id: The ID of the run.
-            parent_run_id: The ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 도구.
+            input_str: 도구에 대한 입력.
+            run_id: 실행 ID.
+            parent_run_id: 부모 실행의 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            The async callback manager for the tool run.
+            도구 실행을 위한 비동기 콜백 관리자.
         """
         if run_id is None:
             run_id = uuid.uuid4()
@@ -2026,19 +2014,19 @@ class AsyncCallbackManager(BaseCallbackManager):
         run_id: UUID | None = None,
         **kwargs: Any,
     ) -> None:
-        """Dispatch an adhoc event to the handlers (async version).
+        """핸들러에 임시 이벤트를 전송합니다 (비동기 버전).
 
-        This event should NOT be used in any internal LangChain code. The event
-        is meant specifically for users of the library to dispatch custom
-        events that are tailored to their application.
+        이 이벤트는 내부 LangChain 코드에서 사용되어서는 안 됩니다. 이 이벤트는
+        특히 라이브러리 사용자가 자신의 애플리케이션에 맞춤화된 사용자 정의
+        이벤트를 전송하기 위한 것입니다.
 
         Args:
-            name: The name of the adhoc event.
-            data: The data for the adhoc event.
-            run_id: The ID of the run.
+            name: 임시 이벤트의 이름.
+            data: 임시 이벤트의 데이터.
+            run_id: 실행 ID.
 
         Raises:
-            ValueError: If additional keyword arguments are passed.
+            ValueError: 추가 키워드 인자가 전달된 경우.
         """
         if not self.handlers:
             return
@@ -2047,9 +2035,9 @@ class AsyncCallbackManager(BaseCallbackManager):
 
         if kwargs:
             msg = (
-                "The dispatcher API does not accept additional keyword arguments."
-                "Please do not pass any additional keyword arguments, instead "
-                "include them in the data field."
+                "dispatcher API는 추가 키워드 인자를 허용하지 않습니다. "
+                "추가 키워드 인자를 전달하지 말고 대신 "
+                "data 필드에 포함시켜 주세요."
             )
             raise ValueError(msg)
         await ahandle_event(
@@ -2072,17 +2060,17 @@ class AsyncCallbackManager(BaseCallbackManager):
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> AsyncCallbackManagerForRetrieverRun:
-        """Run when the retriever starts running.
+        """리트리버가 실행을 시작할 때 실행됩니다.
 
         Args:
-            serialized: The serialized retriever.
-            query: The query.
-            run_id: The ID of the run.
-            parent_run_id: The ID of the parent run.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 리트리버.
+            query: 쿼리.
+            run_id: 실행 ID.
+            parent_run_id: 부모 실행의 ID.
+            **kwargs: 추가 키워드 인자.
 
         Returns:
-            The async callback manager for the retriever run.
+            리트리버 실행을 위한 비동기 콜백 관리자.
         """
         if run_id is None:
             run_id = uuid.uuid4()
@@ -2122,19 +2110,19 @@ class AsyncCallbackManager(BaseCallbackManager):
         inheritable_metadata: dict[str, Any] | None = None,
         local_metadata: dict[str, Any] | None = None,
     ) -> AsyncCallbackManager:
-        """Configure the async callback manager.
+        """비동기 콜백 관리자를 구성합니다.
 
         Args:
-            inheritable_callbacks: The inheritable callbacks.
-            local_callbacks: The local callbacks.
-            verbose: Whether to enable verbose mode.
-            inheritable_tags: The inheritable tags.
-            local_tags: The local tags.
-            inheritable_metadata: The inheritable metadata.
-            local_metadata: The local metadata.
+            inheritable_callbacks: 상속 가능한 콜백.
+            local_callbacks: 로컬 콜백.
+            verbose: verbose 모드 활성화 여부.
+            inheritable_tags: 상속 가능한 태그.
+            local_tags: 로컬 태그.
+            inheritable_metadata: 상속 가능한 메타데이터.
+            local_metadata: 로컬 메타데이터.
 
         Returns:
-            The configured async callback manager.
+            구성된 비동기 콜백 관리자.
         """
         return _configure(
             cls,
@@ -2149,7 +2137,7 @@ class AsyncCallbackManager(BaseCallbackManager):
 
 
 class AsyncCallbackManagerForChainGroup(AsyncCallbackManager):
-    """Async callback manager for the chain group."""
+    """체인 그룹을 위한 비동기 콜백 관리자."""
 
     def __init__(
         self,
@@ -2160,14 +2148,14 @@ class AsyncCallbackManagerForChainGroup(AsyncCallbackManager):
         parent_run_manager: AsyncCallbackManagerForChainRun,
         **kwargs: Any,
     ) -> None:
-        """Initialize the async callback manager.
+        """비동기 콜백 관리자를 초기화합니다.
 
         Args:
-            handlers: The list of handlers.
-            inheritable_handlers: The list of inheritable handlers.
-            parent_run_id: The ID of the parent run.
-            parent_run_manager: The parent run manager.
-            **kwargs: Additional keyword arguments.
+            handlers: 핸들러 목록.
+            inheritable_handlers: 상속 가능한 핸들러 목록.
+            parent_run_id: 부모 실행의 ID.
+            parent_run_manager: 부모 실행 관리자.
+            **kwargs: 추가 키워드 인자.
         """
         super().__init__(
             handlers,
@@ -2179,7 +2167,7 @@ class AsyncCallbackManagerForChainGroup(AsyncCallbackManager):
         self.ended = False
 
     def copy(self) -> AsyncCallbackManagerForChainGroup:
-        """Return a copy the async callback manager."""
+        """비동기 콜백 관리자의 복사본을 반환합니다."""
         return self.__class__(
             handlers=self.handlers.copy(),
             inheritable_handlers=self.inheritable_handlers.copy(),
@@ -2194,17 +2182,16 @@ class AsyncCallbackManagerForChainGroup(AsyncCallbackManager):
     def merge(
         self: AsyncCallbackManagerForChainGroup, other: BaseCallbackManager
     ) -> AsyncCallbackManagerForChainGroup:
-        """Merge the group callback manager with another callback manager.
+        """그룹 콜백 관리자를 다른 콜백 관리자와 병합합니다.
 
-        Overwrites the merge method in the base class to ensure that the
-        parent run manager is preserved. Keeps the parent_run_manager
-        from the current object.
+        부모 실행 관리자가 보존되도록 기본 클래스의 병합 메서드를 덮어씁니다.
+        현재 객체의 parent_run_manager를 유지합니다.
 
         Returns:
-            A copy of the current AsyncCallbackManagerForChainGroup
-            with the handlers, tags, etc. of the other callback manager merged in.
+            다른 콜백 관리자의 핸들러, 태그 등이 병합된 현재
+            AsyncCallbackManagerForChainGroup의 복사본.
 
-        Example: Merging two callback managers.
+        Example: 두 콜백 관리자 병합하기.
 
             ```python
             from langchain_core.callbacks.manager import (
@@ -2255,11 +2242,11 @@ class AsyncCallbackManagerForChainGroup(AsyncCallbackManager):
         return manager
 
     async def on_chain_end(self, outputs: dict[str, Any] | Any, **kwargs: Any) -> None:
-        """Run when traced chain group ends.
+        """추적된 체인 그룹이 종료될 때 실행됩니다.
 
         Args:
-            outputs: The outputs of the chain.
-            **kwargs: Additional keyword arguments.
+            outputs: 체인의 출력.
+            **kwargs: 추가 키워드 인자.
         """
         self.ended = True
         await self.parent_run_manager.on_chain_end(outputs, **kwargs)
@@ -2269,11 +2256,11 @@ class AsyncCallbackManagerForChainGroup(AsyncCallbackManager):
         error: BaseException,
         **kwargs: Any,
     ) -> None:
-        """Run when chain errors.
+        """체인에서 오류가 발생할 때 실행됩니다.
 
         Args:
-            error: The error.
-            **kwargs: Additional keyword arguments.
+            error: 오류.
+            **kwargs: 추가 키워드 인자.
         """
         self.ended = True
         await self.parent_run_manager.on_chain_error(error, **kwargs)
@@ -2293,23 +2280,23 @@ def _configure(
     *,
     verbose: bool = False,
 ) -> T:
-    """Configure the callback manager.
+    """콜백 관리자를 구성합니다.
 
     Args:
-        callback_manager_cls: The callback manager class.
-        inheritable_callbacks: The inheritable callbacks.
-        local_callbacks: The local callbacks.
-        inheritable_tags: The inheritable tags.
-        local_tags: The local tags.
-        inheritable_metadata: The inheritable metadata.
-        local_metadata: The local metadata.
-        verbose: Whether to enable verbose mode.
+        callback_manager_cls: 콜백 관리자 클래스.
+        inheritable_callbacks: 상속 가능한 콜백.
+        local_callbacks: 로컬 콜백.
+        inheritable_tags: 상속 가능한 태그.
+        local_tags: 로컬 태그.
+        inheritable_metadata: 상속 가능한 메타데이터.
+        local_metadata: 로컬 메타데이터.
+        verbose: verbose 모드 활성화 여부.
 
     Raises:
-        RuntimeError: If `LANGCHAIN_TRACING` is set but `LANGCHAIN_TRACING_V2` is not.
+        RuntimeError: `LANGCHAIN_TRACING`은 설정되었지만 `LANGCHAIN_TRACING_V2`는 설정되지 않은 경우.
 
     Returns:
-        The configured callback manager.
+        구성된 콜백 관리자.
     """
     tracing_context = get_tracing_context()
     tracing_metadata = tracing_context["metadata"]
@@ -2330,17 +2317,16 @@ def _configure(
             )
         else:
             parent_run_id_ = inheritable_callbacks.parent_run_id
-            # Break ties between the external tracing context and inherited context
+            # 외부 추적 컨텍스트와 상속된 컨텍스트 간의 연결을 끊습니다
             if parent_run_id is not None and (
                 parent_run_id_ is None
-                # If the LC parent has already been reflected
-                # in the run tree, we know the run_tree is either the
-                # same parent or a child of the parent.
+                # LC 부모가 이미 실행 트리에 반영된 경우,
+                # run_tree가 동일한 부모이거나 부모의 자식임을 알 수 있습니다.
                 or (run_tree and str(parent_run_id_) in run_tree.dotted_order)
             ):
                 parent_run_id_ = parent_run_id
-                # Otherwise, we assume the LC context has progressed
-                # beyond the run tree and we should not inherit the parent.
+                # 그렇지 않으면 LC 컨텍스트가 실행 트리를 넘어 진행되었으며
+                # 부모를 상속하지 않아야 한다고 가정합니다.
             callback_manager = callback_manager_cls(
                 handlers=inheritable_callbacks.handlers.copy(),
                 inheritable_handlers=inheritable_callbacks.inheritable_handlers.copy(),
@@ -2376,11 +2362,10 @@ def _configure(
     tracing_v2_enabled_ = _tracing_v2_is_enabled()
 
     if v1_tracing_enabled_ and not tracing_v2_enabled_:
-        # if both are enabled, can silently ignore the v1 tracer
+        # 둘 다 활성화된 경우 v1 추적기를 무시할 수 있습니다
         msg = (
-            "Tracing using LangChainTracerV1 is no longer supported. "
-            "Please set the LANGCHAIN_TRACING_V2 environment variable to enable "
-            "tracing instead."
+            "LangChainTracerV1을 사용한 추적은 더 이상 지원되지 않습니다. "
+            "대신 추적을 활성화하려면 LANGCHAIN_TRACING_V2 환경 변수를 설정하세요."
         )
         raise RuntimeError(msg)
 
@@ -2420,9 +2405,9 @@ def _configure(
                     callback_manager.add_handler(handler)
                 except Exception as e:
                     logger.warning(
-                        "Unable to load requested LangChainTracer."
-                        " To disable this warning,"
-                        " unset the LANGCHAIN_TRACING_V2 environment variables.\n"
+                        "요청된 LangChainTracer를 로드할 수 없습니다. "
+                        "이 경고를 비활성화하려면 "
+                        "LANGCHAIN_TRACING_V2 환경 변수를 설정 해제하세요.\n"
                         "%s",
                         repr(e),
                     )
@@ -2446,7 +2431,7 @@ def _configure(
             )
             if handler_class is None:
                 if not any(
-                    handler is var_handler  # direct pointer comparison
+                    handler is var_handler  # 직접 포인터 비교
                     for handler in callback_manager.handlers
                 ):
                     callback_manager.add_handler(var_handler, inheritable)
@@ -2461,18 +2446,17 @@ def _configure(
 async def adispatch_custom_event(
     name: str, data: Any, *, config: RunnableConfig | None = None
 ) -> None:
-    """Dispatch an adhoc event to the handlers.
+    """핸들러에 임시 이벤트를 전송합니다.
 
     Args:
-        name: The name of the adhoc event.
-        data: The data for the adhoc event. Free form data. Ideally should be
-            JSON serializable to avoid serialization issues downstream, but
-            this is not enforced.
-        config: Optional config object. Mirrors the async API but not strictly needed.
+        name: 임시 이벤트의 이름.
+        data: 임시 이벤트의 데이터. 자유 형식 데이터입니다. 이상적으로는
+            다운스트림의 직렬화 문제를 방지하기 위해 JSON 직렬화 가능해야 하지만,
+            이것은 강제되지 않습니다.
+        config: 선택적 config 객체. 비동기 API를 미러링하지만 반드시 필요하지는 않습니다.
 
     Raises:
-        RuntimeError: If there is no parent run ID available to associate
-            the event with.
+        RuntimeError: 이벤트와 연결할 부모 실행 ID가 없는 경우.
 
     Example:
         ```python
@@ -2493,7 +2477,7 @@ async def adispatch_custom_event(
                 metadata: dict[str, Any] | None = None,
                 **kwargs: Any,
             ) -> None:
-                print(f"Received custom event: {name} with data: {data}")
+                print(f"커스텀 이벤트 수신: {name}, 데이터: {data}")
 
         callback = CustomCallbackManager()
 
@@ -2505,7 +2489,7 @@ async def adispatch_custom_event(
         await foo_.ainvoke({"a": "1"}, {"callbacks": [CustomCallbackManager()]})
         ```
 
-    Example: Use with astream events
+    Example: astream 이벤트와 함께 사용
 
         ```python
         from langchain_core.callbacks import (
@@ -2525,7 +2509,7 @@ async def adispatch_custom_event(
                 metadata: dict[str, Any] | None = None,
                 **kwargs: Any,
             ) -> None:
-                print(f"Received custom event: {name} with data: {data}")
+                print(f"커스텀 이벤트 수신: {name}, 데이터: {data}")
 
         callback = CustomCallbackManager()
 
@@ -2545,13 +2529,12 @@ async def adispatch_custom_event(
         ```
 
     !!! warning
-        If using python <= 3.10 and async, you MUST
-        specify the `config` parameter or the function will raise an error.
-        This is due to a limitation in asyncio for python <= 3.10 that prevents
-        LangChain from automatically propagating the config object on the user's
-        behalf.
+        python <= 3.10을 사용하고 비동기를 사용하는 경우, `config` 매개변수를
+        반드시 지정해야 하며 그렇지 않으면 함수가 오류를 발생시킵니다.
+        이는 python <= 3.10의 asyncio 제한 사항 때문이며, 이로 인해 LangChain이
+        사용자를 대신하여 config 객체를 자동으로 전파하는 것을 방지합니다.
     """
-    # Import locally to prevent circular imports.
+    # 순환 import를 방지하기 위해 로컬에서 import합니다.
     from langchain_core.runnables.config import (  # noqa: PLC0415
         ensure_config,
         get_async_callback_manager_for_config,
@@ -2559,17 +2542,17 @@ async def adispatch_custom_event(
 
     config = ensure_config(config)
     callback_manager = get_async_callback_manager_for_config(config)
-    # We want to get the callback manager for the parent run.
-    # This is a work-around for now to be able to dispatch adhoc events from
-    # within a tool or a lambda and have the metadata events associated
-    # with the parent run rather than have a new run id generated for each.
+    # 부모 실행을 위한 콜백 관리자를 가져오려고 합니다.
+    # 이것은 도구나 람다 내에서 임시 이벤트를 전송하고 메타데이터 이벤트가
+    # 각각에 대해 새 실행 ID가 생성되는 대신 부모 실행과 연결되도록 하기 위한
+    # 현재의 임시 해결책입니다.
     if callback_manager.parent_run_id is None:
         msg = (
-            "Unable to dispatch an adhoc event without a parent run id."
-            "This function can only be called from within an existing run (e.g.,"
-            "inside a tool or a RunnableLambda or a RunnableGenerator.)"
-            "If you are doing that and still seeing this error, try explicitly"
-            "passing the config parameter to this function."
+            "부모 실행 ID 없이는 임시 이벤트를 전송할 수 없습니다. "
+            "이 함수는 기존 실행 내에서만 호출할 수 있습니다(예: "
+            "도구 내부, RunnableLambda 또는 RunnableGenerator 내부). "
+            "이미 그렇게 하고 있는데도 이 오류가 표시되면 "
+            "config 매개변수를 명시적으로 전달해 보세요."
         )
         raise RuntimeError(msg)
 
@@ -2583,18 +2566,17 @@ async def adispatch_custom_event(
 def dispatch_custom_event(
     name: str, data: Any, *, config: RunnableConfig | None = None
 ) -> None:
-    """Dispatch an adhoc event.
+    """임시 이벤트를 전송합니다.
 
     Args:
-        name: The name of the adhoc event.
-        data: The data for the adhoc event. Free form data. Ideally should be
-            JSON serializable to avoid serialization issues downstream, but
-            this is not enforced.
-        config: Optional config object. Mirrors the async API but not strictly needed.
+        name: 임시 이벤트의 이름.
+        data: 임시 이벤트의 데이터. 자유 형식 데이터입니다. 이상적으로는
+            다운스트림의 직렬화 문제를 방지하기 위해 JSON 직렬화 가능해야 하지만,
+            이것은 강제되지 않습니다.
+        config: 선택적 config 객체. 비동기 API를 미러링하지만 반드시 필요하지는 않습니다.
 
     Raises:
-        RuntimeError: If there is no parent run ID available to associate
-            the event with.
+        RuntimeError: 이벤트와 연결할 부모 실행 ID가 없는 경우.
 
     Example:
         ```python
@@ -2613,7 +2595,7 @@ def dispatch_custom_event(
                 metadata: dict[str, Any] | None = None,
                 **kwargs: Any,
             ) -> None:
-                print(f"Received custom event: {name} with data: {data}")
+                print(f"커스텀 이벤트 수신: {name}, 데이터: {data}")
 
         def foo(inputs):
             dispatch_custom_event("my_event", {"bar": "buzz})
@@ -2623,7 +2605,7 @@ def dispatch_custom_event(
         foo_.invoke({"a": "1"}, {"callbacks": [CustomCallbackManager()]})
         ```
     """
-    # Import locally to prevent circular imports.
+    # 순환 import를 방지하기 위해 로컬에서 import합니다.
     from langchain_core.runnables.config import (  # noqa: PLC0415
         ensure_config,
         get_callback_manager_for_config,
@@ -2631,17 +2613,17 @@ def dispatch_custom_event(
 
     config = ensure_config(config)
     callback_manager = get_callback_manager_for_config(config)
-    # We want to get the callback manager for the parent run.
-    # This is a work-around for now to be able to dispatch adhoc events from
-    # within a tool or a lambda and have the metadata events associated
-    # with the parent run rather than have a new run id generated for each.
+    # 부모 실행을 위한 콜백 관리자를 가져오려고 합니다.
+    # 이것은 도구나 람다 내에서 임시 이벤트를 전송하고 메타데이터 이벤트가
+    # 각각에 대해 새 실행 ID가 생성되는 대신 부모 실행과 연결되도록 하기 위한
+    # 현재의 임시 해결책입니다.
     if callback_manager.parent_run_id is None:
         msg = (
-            "Unable to dispatch an adhoc event without a parent run id."
-            "This function can only be called from within an existing run (e.g.,"
-            "inside a tool or a RunnableLambda or a RunnableGenerator.)"
-            "If you are doing that and still seeing this error, try explicitly"
-            "passing the config parameter to this function."
+            "부모 실행 ID 없이는 임시 이벤트를 전송할 수 없습니다. "
+            "이 함수는 기존 실행 내에서만 호출할 수 있습니다(예: "
+            "도구 내부, RunnableLambda 또는 RunnableGenerator 내부). "
+            "이미 그렇게 하고 있는데도 이 오류가 표시되면 "
+            "config 매개변수를 명시적으로 전달해 보세요."
         )
         raise RuntimeError(msg)
     callback_manager.on_custom_event(
@@ -2653,15 +2635,13 @@ def dispatch_custom_event(
 
 @functools.lru_cache(maxsize=1)
 def _executor() -> ThreadPoolExecutor:
-    # If the user is specifying ASYNC callback handlers to be run from a
-    # SYNC context, and an event loop is already running,
-    # we cannot submit the coroutine to the running loop, because it
-    # would result in a deadlock. Instead we have to schedule them
-    # on a background thread. To avoid creating & shutting down
-    # a new executor every time, we use a lazily-created, shared
-    # executor. If you're using regular langgchain parallelism (batch, etc.)
-    # you'd only ever need 1 worker, but we permit more for now to reduce the chance
-    # of slowdown if you are mixing with your own executor.
+    # 사용자가 SYNC 컨텍스트에서 실행할 ASYNC 콜백 핸들러를 지정하고
+    # 이벤트 루프가 이미 실행 중인 경우, 데드락이 발생할 수 있으므로
+    # 실행 중인 루프에 코루틴을 제출할 수 없습니다. 대신 백그라운드 스레드에서
+    # 스케줄링해야 합니다. 매번 새 executor를 생성하고 종료하는 것을 피하기 위해
+    # 지연 생성되는 공유 executor를 사용합니다. 일반적인 langchain 병렬 처리
+    # (batch 등)를 사용하는 경우 1개의 워커만 필요하지만, 자체 executor와
+    # 혼합하여 사용할 때 속도 저하 가능성을 줄이기 위해 지금은 더 많이 허용합니다.
     cutie = ThreadPoolExecutor(max_workers=10)
     atexit.register(cutie.shutdown, wait=True)
     return cutie

@@ -1,4 +1,4 @@
-"""Tracers that print to the console."""
+"""콘솔에 출력하는 tracer입니다."""
 
 import json
 from collections.abc import Callable
@@ -12,14 +12,14 @@ MILLISECONDS_IN_SECOND = 1000
 
 
 def try_json_stringify(obj: Any, fallback: str) -> str:
-    """Try to stringify an object to JSON.
+    """객체를 JSON으로 문자열화하려고 시도합니다.
 
     Args:
-        obj: Object to stringify.
-        fallback: Fallback string to return if the object cannot be stringified.
+        obj: 문자열화할 객체.
+        fallback: 객체를 문자열화할 수 없는 경우 반환할 대체 문자열.
 
     Returns:
-        A JSON string if the object can be stringified, otherwise the fallback string.
+        객체를 문자열화할 수 있으면 JSON 문자열, 그렇지 않으면 대체 문자열.
     """
     try:
         return json.dumps(obj, indent=2, ensure_ascii=False)
@@ -28,14 +28,14 @@ def try_json_stringify(obj: Any, fallback: str) -> str:
 
 
 def elapsed(run: Any) -> str:
-    """Get the elapsed time of a run.
+    """실행의 경과 시간을 가져옵니다.
 
     Args:
-        run: any object with a start_time and end_time attribute.
+        run: start_time 및 end_time 속성이 있는 모든 객체.
 
     Returns:
-        A string with the elapsed time in seconds or
-            milliseconds if time is less than a second.
+        경과 시간을 초 단위로 나타내는 문자열 또는
+            시간이 1초 미만인 경우 밀리초 단위.
 
     """
     elapsed_time = run.end_time - run.start_time
@@ -46,16 +46,16 @@ def elapsed(run: Any) -> str:
 
 
 class FunctionCallbackHandler(BaseTracer):
-    """Tracer that calls a function with a single str parameter."""
+    """단일 문자열 매개변수로 함수를 호출하는 tracer입니다."""
 
     name: str = "function_callback_handler"
-    """The name of the tracer. This is used to identify the tracer in the logs."""
+    """Tracer의 이름. 로그에서 tracer를 식별하는 데 사용됩니다."""
 
     def __init__(self, function: Callable[[str], None], **kwargs: Any) -> None:
-        """Create a FunctionCallbackHandler.
+        """FunctionCallbackHandler를 생성합니다.
 
         Args:
-            function: The callback function to call.
+            function: 호출할 콜백 함수.
         """
         super().__init__(**kwargs)
         self.function_callback = function
@@ -64,13 +64,13 @@ class FunctionCallbackHandler(BaseTracer):
         pass
 
     def get_parents(self, run: Run) -> list[Run]:
-        """Get the parents of a run.
+        """실행의 부모를 가져옵니다.
 
         Args:
-            run: The run to get the parents of.
+            run: 부모를 가져올 실행.
 
         Returns:
-            A list of parent runs.
+            부모 실행의 리스트.
         """
         parents = []
         current_run = run
@@ -84,13 +84,13 @@ class FunctionCallbackHandler(BaseTracer):
         return parents
 
     def get_breadcrumbs(self, run: Run) -> str:
-        """Get the breadcrumbs of a run.
+        """실행의 경로를 가져옵니다.
 
         Args:
-            run: The run to get the breadcrumbs of.
+            run: 경로를 가져올 실행.
 
         Returns:
-            A string with the breadcrumbs of the run.
+            실행의 경로가 포함된 문자열.
         """
         parents = self.get_parents(run)[::-1]
         return " > ".join(
@@ -193,10 +193,10 @@ class FunctionCallbackHandler(BaseTracer):
 
 
 class ConsoleCallbackHandler(FunctionCallbackHandler):
-    """Tracer that prints to the console."""
+    """콘솔에 출력하는 tracer입니다."""
 
     name: str = "console_callback_handler"
 
     def __init__(self, **kwargs: Any) -> None:
-        """Create a ConsoleCallbackHandler."""
+        """ConsoleCallbackHandler를 생성합니다."""
         super().__init__(function=print, **kwargs)

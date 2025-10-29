@@ -1,12 +1,12 @@
-# Label PRs based on changed files.
+# 변경된 파일을 기반으로 PR에 라벨을 지정합니다.
 #
-# See `.github/pr-file-labeler.yml` to see rules for each label/directory.
+# 각 라벨/디렉토리의 규칙은 `.github/pr-file-labeler.yml`을 참조하세요.
 
-name: "🏷️ Pull Request Labeler"
+name: "🏷️ Pull Request 라벨러"
 
 on:
-  # Safe since we're not checking out or running the PR's code
-  # Never check out the PR's head in a pull_request_target job
+  # PR의 코드를 체크아웃하거나 실행하지 않으므로 안전합니다
+  # pull_request_target 작업에서 PR의 head를 절대 체크아웃하지 마세요
   pull_request_target:
     types: [opened, synchronize, reopened, edited]
 
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Label Pull Request
+      - name: Pull Request 라벨 지정
         uses: actions/labeler@v6
         with:
           repo-token: "${{ secrets.GITHUB_TOKEN }}"

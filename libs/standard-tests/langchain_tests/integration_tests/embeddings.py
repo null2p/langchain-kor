@@ -1,4 +1,4 @@
-"""Integration tests for embeddings."""
+"""임베딩을 위한 통합 테스트."""
 
 from langchain_core.embeddings import Embeddings
 
@@ -6,11 +6,11 @@ from langchain_tests.unit_tests.embeddings import EmbeddingsTests
 
 
 class EmbeddingsIntegrationTests(EmbeddingsTests):
-    """Base class for embeddings integration tests.
+    """임베딩 통합 테스트를 위한 기본 클래스.
 
-    Test subclasses must implement the `embeddings_class` property to specify the
-    embeddings model to be tested. You can also override the
-    `embedding_model_params` property to specify initialization parameters.
+    테스트 서브클래스는 테스트할 임베딩 모델을 지정하기 위해 `embeddings_class` 속성을
+    구현해야 합니다. 초기화 매개변수를 지정하기 위해 `embedding_model_params` 속성을
+    오버라이드할 수도 있습니다.
 
     ```python
     from typing import Type
@@ -22,30 +22,29 @@ class EmbeddingsIntegrationTests(EmbeddingsTests):
     class TestMyEmbeddingsModelIntegration(EmbeddingsIntegrationTests):
         @property
         def embeddings_class(self) -> Type[MyEmbeddingsModel]:
-            # Return the embeddings model class to test here
+            # 여기에서 테스트할 임베딩 모델 클래스를 반환합니다
             return MyEmbeddingsModel
 
         @property
         def embedding_model_params(self) -> dict:
-            # Return initialization parameters for the model.
+            # 모델에 대한 초기화 매개변수를 반환합니다.
             return {"model": "model-001"}
     ```
 
     !!! note
-        API references for individual test methods include troubleshooting tips.
+        개별 테스트 메서드에 대한 API 참조에는 문제 해결 팁이 포함되어 있습니다.
 
     """
 
     def test_embed_query(self, model: Embeddings) -> None:
-        """Test embedding a string query.
+        """문자열 쿼리를 임베딩하는 것을 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that:
+            이 테스트가 실패하면 다음을 확인하세요:
 
-            1. The model will generate a list of floats when calling `.embed_query`
-                on a string.
-            2. The length of the list is consistent across different inputs.
+            1. 모델이 문자열에 대해 `.embed_query`를 호출할 때 float 리스트를 생성하는지 확인합니다.
+            2. 리스트의 길이가 다른 입력에 대해 일관성이 있는지 확인합니다.
         """
         embedding_1 = model.embed_query("foo")
 
@@ -58,15 +57,14 @@ class EmbeddingsIntegrationTests(EmbeddingsTests):
         assert len(embedding_1) == len(embedding_2)
 
     def test_embed_documents(self, model: Embeddings) -> None:
-        """Test embedding a list of strings.
+        """문자열 리스트를 임베딩하는 것을 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that:
+            이 테스트가 실패하면 다음을 확인하세요:
 
-            1. The model will generate a list of lists of floats when calling
-                `.embed_documents` on a list of strings.
-            2. The length of each list is the same.
+            1. 모델이 문자열 리스트에 대해 `.embed_documents`를 호출할 때 float 리스트의 리스트를 생성하는지 확인합니다.
+            2. 각 리스트의 길이가 동일한지 확인합니다.
         """
         documents = ["foo", "bar", "baz"]
         embeddings = model.embed_documents(documents)
@@ -78,15 +76,14 @@ class EmbeddingsIntegrationTests(EmbeddingsTests):
         assert all(len(embedding) == len(embeddings[0]) for embedding in embeddings)
 
     async def test_aembed_query(self, model: Embeddings) -> None:
-        """Test embedding a string query async.
+        """비동기로 문자열 쿼리를 임베딩하는 것을 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that:
+            이 테스트가 실패하면 다음을 확인하세요:
 
-            1. The model will generate a list of floats when calling `.aembed_query`
-                on a string.
-            2. The length of the list is consistent across different inputs.
+            1. 모델이 문자열에 대해 `.aembed_query`를 호출할 때 float 리스트를 생성하는지 확인합니다.
+            2. 리스트의 길이가 다른 입력에 대해 일관성이 있는지 확인합니다.
         """
         embedding_1 = await model.aembed_query("foo")
 
@@ -99,15 +96,14 @@ class EmbeddingsIntegrationTests(EmbeddingsTests):
         assert len(embedding_1) == len(embedding_2)
 
     async def test_aembed_documents(self, model: Embeddings) -> None:
-        """Test embedding a list of strings async.
+        """비동기로 문자열 리스트를 임베딩하는 것을 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that:
+            이 테스트가 실패하면 다음을 확인하세요:
 
-            1. The model will generate a list of lists of floats when calling
-                `.aembed_documents` on a list of strings.
-            2. The length of each list is the same.
+            1. 모델이 문자열 리스트에 대해 `.aembed_documents`를 호출할 때 float 리스트의 리스트를 생성하는지 확인합니다.
+            2. 각 리스트의 길이가 동일한지 확인합니다.
         """
         documents = ["foo", "bar", "baz"]
         embeddings = await model.aembed_documents(documents)

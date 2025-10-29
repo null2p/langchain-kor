@@ -1,4 +1,4 @@
-"""Retriever using Exa Search API."""
+"""Exa Search API를 사용하는 리트리버."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from langchain_exa._utilities import initialize_client
 
 
 def _get_metadata(result: Any) -> dict[str, Any]:
-    """Get the metadata from a result object."""
+    """결과 객체에서 메타데이터를 가져옴."""
     metadata = {
         "title": result.title,
         "url": result.url,
@@ -37,37 +37,36 @@ def _get_metadata(result: Any) -> dict[str, Any]:
 
 
 class ExaSearchRetriever(BaseRetriever):
-    """Exa Search retriever."""
+    """Exa Search 리트리버."""
 
     k: int = 10  # num_results
-    """The number of search results to return (1 to 100)."""
+    """반환할 검색 결과 수 (1에서 100 사이)."""
     include_domains: list[str] | None = None
-    """A list of domains to include in the search."""
+    """검색에 포함할 도메인 목록."""
     exclude_domains: list[str] | None = None
-    """A list of domains to exclude from the search."""
+    """검색에서 제외할 도메인 목록."""
     start_crawl_date: str | None = None
-    """The start date for the crawl (in YYYY-MM-DD format)."""
+    """크롤링 시작 날짜 (YYYY-MM-DD 형식)."""
     end_crawl_date: str | None = None
-    """The end date for the crawl (in YYYY-MM-DD format)."""
+    """크롤링 종료 날짜 (YYYY-MM-DD 형식)."""
     start_published_date: str | None = None
-    """The start date for when the document was published (in YYYY-MM-DD format)."""
+    """문서 게시 시작 날짜 (YYYY-MM-DD 형식)."""
     end_published_date: str | None = None
-    """The end date for when the document was published (in YYYY-MM-DD format)."""
+    """문서 게시 종료 날짜 (YYYY-MM-DD 형식)."""
     use_autoprompt: bool | None = None
-    """Whether to use autoprompt for the search."""
+    """검색에 자동 프롬프트를 사용할지 여부."""
     type: str = "neural"
-    """The type of search, 'keyword', 'neural', or 'auto'. Default: neural"""
+    """검색 유형: 'keyword', 'neural', 또는 'auto'. 기본값: neural"""
     highlights: HighlightsContentsOptions | bool | None = None
-    """Whether to set the page content to the highlights of the results."""
+    """페이지 콘텐츠를 결과의 하이라이트로 설정할지 여부."""
     text_contents_options: TextContentsOptions | dict[str, Any] | Literal[True] = True
-    """How to set the page content of the results. Can be True or a dict with options
-    like max_characters."""
+    """결과의 페이지 콘텐츠를 설정하는 방법. True 또는 max_characters와 같은
+    옵션이 있는 딕셔너리일 수 있습니다."""
     livecrawl: Literal["always", "fallback", "never"] | None = None
-    """Option to crawl live webpages if content is not in the index. Options: "always",
-    "fallback", "never"."""
+    """콘텐츠가 인덱스에 없는 경우 라이브 웹페이지를 크롤링하는 옵션.
+    옵션: "always", "fallback", "never"."""
     summary: bool | dict[str, str] | None = None
-    """Whether to include a summary of the content. Can be a boolean or a dict with a
-    custom query."""
+    """콘텐츠 요약을 포함할지 여부. 부울 또는 사용자 정의 쿼리가 있는 딕셔너리일 수 있습니다."""
 
     client: Exa = Field(default=None)  # type: ignore[assignment]
     exa_api_key: SecretStr = Field(default=SecretStr(""))
@@ -76,7 +75,7 @@ class ExaSearchRetriever(BaseRetriever):
     @model_validator(mode="before")
     @classmethod
     def validate_environment(cls, values: dict) -> Any:
-        """Validate the environment."""
+        """환경을 검증."""
         return initialize_client(values)
 
     def _get_relevant_documents(

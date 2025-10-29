@@ -1,4 +1,4 @@
-"""__ModuleName__ vector stores."""
+"""__ModuleName__ 벡터 저장소."""
 
 from __future__ import annotations
 
@@ -24,11 +24,11 @@ VST = TypeVar("VST", bound=VectorStore)
 
 class __ModuleName__VectorStore(VectorStore):
     # TODO: Replace all TODOs in docstring.
-    """__ModuleName__ vector store integration.
+    """__ModuleName__ 벡터 저장소 통합.
 
     # TODO: Replace with relevant packages, env vars.
-    Setup:
-        Install `__package_name__` and set environment variable `__MODULE_NAME___API_KEY`.
+    설정:
+        `__package_name__`을 설치하고 환경 변수 `__MODULE_NAME___API_KEY`를 설정하세요.
 
         ```bash
         pip install -U __package_name__
@@ -36,21 +36,21 @@ class __ModuleName__VectorStore(VectorStore):
         ```
 
     # TODO: Populate with relevant params.
-    Key init args — indexing params:
+    주요 초기화 인자 — 인덱싱 매개변수:
         collection_name:
-            Name of the collection.
+            컬렉션 이름.
         embedding_function:
-            Embedding function to use.
+            사용할 임베딩 함수.
 
     # TODO: Populate with relevant params.
-    Key init args — client params:
+    주요 초기화 인자 — 클라이언트 매개변수:
         client:
-            Client to use.
+            사용할 클라이언트.
         connection_args:
-            Connection arguments.
+            연결 인자.
 
     # TODO: Replace with relevant init params.
-    Instantiate:
+    인스턴스화:
         ```python
         from __module_name__.vectorstores import __ModuleName__VectorStore
         from langchain_openai import OpenAIEmbeddings
@@ -64,7 +64,7 @@ class __ModuleName__VectorStore(VectorStore):
         ```
 
     # TODO: Populate with relevant variables.
-    Add Documents:
+    문서 추가:
         ```python
         from langchain_core.documents import Document
 
@@ -78,13 +78,13 @@ class __ModuleName__VectorStore(VectorStore):
         ```
 
     # TODO: Populate with relevant variables.
-    Delete Documents:
+    문서 삭제:
         ```python
         vector_store.delete(ids=["3"])
         ```
 
     # TODO: Fill out with relevant variables and example output.
-    Search:
+    검색:
         ```python
         results = vector_store.similarity_search(query="thud",k=1)
         for doc in results:
@@ -96,7 +96,7 @@ class __ModuleName__VectorStore(VectorStore):
         ```
 
     # TODO: Fill out with relevant variables and example output.
-    Search with filter:
+    필터를 사용한 검색:
         ```python
         results = vector_store.similarity_search(query="thud",k=1,filter={"bar": "baz"})
         for doc in results:
@@ -108,7 +108,7 @@ class __ModuleName__VectorStore(VectorStore):
         ```
 
     # TODO: Fill out with relevant variables and example output.
-    Search with score:
+    점수를 포함한 검색:
         ```python
         results = vector_store.similarity_search_with_score(query="qux",k=1)
         for doc, score in results:
@@ -120,7 +120,7 @@ class __ModuleName__VectorStore(VectorStore):
         ```
 
     # TODO: Fill out with relevant variables and example output.
-    Async:
+    비동기:
         ```python
         # add documents
         # await vector_store.aadd_documents(documents=documents, ids=ids)
@@ -142,7 +142,7 @@ class __ModuleName__VectorStore(VectorStore):
         ```
 
     # TODO: Fill out with relevant variables and example output.
-    Use as Retriever:
+    검색기로 사용:
         ```python
         retriever = vector_store.as_retriever(
             search_type="mmr",
@@ -158,10 +158,10 @@ class __ModuleName__VectorStore(VectorStore):
     """  # noqa: E501
 
     def __init__(self, embedding: Embeddings) -> None:
-        """Initialize with the given embedding function.
+        """주어진 임베딩 함수로 초기화.
 
         Args:
-            embedding: embedding function to use.
+            embedding: 사용할 임베딩 함수.
         """
         self._database: dict[str, dict[str, Any]] = {}
         self.embedding = embedding
@@ -203,7 +203,7 @@ class __ModuleName__VectorStore(VectorStore):
         ids: list[str] | None = None,
         **kwargs: Any,
     ) -> List[str]:
-        """Add documents to the store."""
+        """저장소에 문서 추가."""
         texts = [doc.page_content for doc in documents]
         vectors = self.embedding.embed_documents(texts)
 
@@ -254,13 +254,13 @@ class __ModuleName__VectorStore(VectorStore):
     #     raise NotImplementedError
 
     def get_by_ids(self, ids: Sequence[str], /) -> list[Document]:
-        """Get documents by their ids.
+        """ID로 문서 가져오기.
 
         Args:
-            ids: The ids of the documents to get.
+            ids: 가져올 문서의 ID.
 
         Returns:
-            A list of Document objects.
+            Document 객체 목록.
         """
         documents = []
 

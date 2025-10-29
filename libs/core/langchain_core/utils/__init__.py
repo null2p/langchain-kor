@@ -1,6 +1,6 @@
-"""Utility functions for LangChain.
+"""LangChain 유틸리티 함수.
 
-These functions do not depend on any other LangChain module.
+이 함수들은 다른 LangChain 모듈에 의존하지 않습니다.
 """
 
 from typing import TYPE_CHECKING

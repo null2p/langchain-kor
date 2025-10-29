@@ -1,4 +1,4 @@
-"""LangChain DeepSeek integration."""
+"""LangChain DeepSeek 통합."""
 
 from importlib import metadata
 

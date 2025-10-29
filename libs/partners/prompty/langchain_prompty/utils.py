@@ -1,3 +1,5 @@
+"""Prompty 유틸리티."""
+
 import traceback
 from pathlib import Path
 from typing import Any

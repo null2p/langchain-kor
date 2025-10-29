@@ -1,4 +1,4 @@
-"""Generate migrations utilities."""
+"""마이그레이션 생성 유틸리티."""
 
 import ast
 import inspect
@@ -19,10 +19,10 @@ PARTNER_PKGS = PKGS_ROOT / "partners"
 
 
 class ImportExtractor(ast.NodeVisitor):
-    """Import extractor."""
+    """Import 추출기."""
 
     def __init__(self, *, from_package: str | None = None) -> None:
-        """Extract all imports from the given code, optionally filtering by package."""
+        """주어진 코드에서 모든 import를 추출하며, 선택적으로 패키지별로 필터링합니다."""
         self.imports: list[tuple[str, str]] = []
         self.package = from_package
 
@@ -58,14 +58,14 @@ def _get_class_names(code: str) -> list[str]:
 
 
 def is_subclass(class_obj: type, classes_: list[type]) -> bool:
-    """Check if the given class object is a subclass of any class in list classes.
+    """주어진 클래스 객체가 리스트의 클래스 중 하나의 하위 클래스인지 확인합니다.
 
     Args:
-        class_obj: The class to check.
-        classes_: A list of classes to check against.
+        class_obj: 확인할 클래스.
+        classes_: 확인할 클래스의 리스트.
 
     Returns:
-        True if `class_obj` is a subclass of any class in `classes_`, `False` otherwise.
+        `class_obj`가 `classes_`의 클래스 중 하나의 하위 클래스이면 `True`, 아니면 `False`.
     """
     return any(
         issubclass(class_obj, kls)
@@ -75,14 +75,14 @@ def is_subclass(class_obj: type, classes_: list[type]) -> bool:
 
 
 def find_subclasses_in_module(module: ModuleType, classes_: list[type]) -> list[str]:
-    """Find all classes in the module that inherit from one of the classes.
+    """클래스 중 하나를 상속받는 모듈의 모든 클래스를 찾습니다.
 
     Args:
-        module: The module to inspect.
-        classes_: A list of classes to check against.
+        module: 검사할 모듈.
+        classes_: 확인할 클래스의 리스트.
 
     Returns:
-        A list of class names that are subclasses of any class in `classes_`.
+        `classes_`의 클래스 중 하나의 하위 클래스인 클래스 이름의 리스트.
     """
     subclasses = []
     # Iterate over all attributes of the module that are classes
@@ -106,32 +106,32 @@ def identify_all_imports_in_file(
     *,
     from_package: str | None = None,
 ) -> list[tuple[str, str]]:
-    """Identify all the imports in the given file.
+    """주어진 파일의 모든 import를 식별합니다.
 
     Args:
-        file: The file to analyze.
-        from_package: If provided, only return imports from this package.
+        file: 분석할 파일.
+        from_package: 제공된 경우, 이 패키지의 import만 반환합니다.
 
     Returns:
-        A list of tuples `(module, name)` representing the imports found in the file.
+        파일에서 찾은 import를 나타내는 `(module, name)` 튜플의 리스트.
     """
     code = Path(file).read_text(encoding="utf-8")
     return find_imports_from_package(code, from_package=from_package)
 
 
 def identify_pkg_source(pkg_root: str) -> pathlib.Path:
-    """Identify the source of the package.
+    """패키지의 소스를 식별합니다.
 
     Args:
-        pkg_root: the root of the package. This contains source + tests, and other
-            things like pyproject.toml, lock files etc
+        pkg_root: 패키지의 루트. 소스 + 테스트, 그리고 pyproject.toml, 락 파일 등을
+            포함합니다.
 
     Returns:
-        Returns the path to the source code for the package.
+        패키지의 소스 코드 경로를 반환합니다.
 
     Raises:
-        ValueError: If there is not exactly one directory starting with `'langchain_'`
-            in the package root.
+        ValueError: 패키지 루트에 `'langchain_'`로 시작하는 디렉토리가 정확히
+            하나가 아닌 경우.
     """
     dirs = [d for d in Path(pkg_root).iterdir() if d.is_dir()]
     matching_dirs = [d for d in dirs if d.name.startswith("langchain_")]
@@ -142,14 +142,14 @@ def identify_pkg_source(pkg_root: str) -> pathlib.Path:
 
 
 def list_classes_by_package(pkg_root: str) -> list[tuple[str, str]]:
-    """List all classes in a package.
+    """패키지의 모든 클래스를 나열합니다.
 
     Args:
-        pkg_root: the root of the package.
+        pkg_root: 패키지의 루트.
 
     Returns:
-        A list of tuples `(module, class_name)` representing all classes found in the
-        package, excluding test files.
+        테스트 파일을 제외하고 패키지에서 찾은 모든 클래스를 나타내는
+        `(module, class_name)` 튜플의 리스트.
     """
     module_classes = []
     pkg_source = identify_pkg_source(pkg_root)
@@ -164,14 +164,13 @@ def list_classes_by_package(pkg_root: str) -> list[tuple[str, str]]:
 
 
 def list_init_imports_by_package(pkg_root: str) -> list[tuple[str, str]]:
-    """List all the things that are being imported in a package by module.
+    """모듈별로 패키지에서 import되고 있는 모든 것을 나열합니다.
 
     Args:
-        pkg_root: the root of the package.
+        pkg_root: 패키지의 루트.
 
     Returns:
-        A list of tuples `(module, name)` representing the imports found in
-        `__init__.py` files.
+        `__init__.py` 파일에서 찾은 import를 나타내는 `(module, name)` 튜플의 리스트.
     """
     imports = []
     pkg_source = identify_pkg_source(pkg_root)
@@ -192,14 +191,14 @@ def find_imports_from_package(
     *,
     from_package: str | None = None,
 ) -> list[tuple[str, str]]:
-    """Find imports in code.
+    """코드에서 import를 찾습니다.
 
     Args:
-        code: The code to analyze.
-        from_package: If provided, only return imports from this package.
+        code: 분석할 코드.
+        from_package: 제공된 경우, 이 패키지의 import만 반환합니다.
 
     Returns:
-        A list of tuples `(module, name)` representing the imports found.
+        찾은 import를 나타내는 `(module, name)` 튜플의 리스트.
     """
     # Parse the code into an AST
     tree = ast.parse(code)

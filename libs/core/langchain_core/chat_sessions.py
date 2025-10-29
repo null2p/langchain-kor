@@ -1,4 +1,4 @@
-"""**Chat Sessions** are a collection of messages and function calls."""
+"""**채팅 세션**은 메시지와 함수 호출의 모음입니다."""
 
 from collections.abc import Sequence
 from typing import TypedDict
@@ -7,12 +7,12 @@ from langchain_core.messages import BaseMessage
 
 
 class ChatSession(TypedDict, total=False):
-    """Chat Session.
+    """채팅 세션입니다.
 
-    Chat Session represents a single conversation, channel, or other group of messages.
+    채팅 세션은 단일 대화, 채널 또는 기타 메시지 그룹을 나타냅니다.
     """
 
     messages: Sequence[BaseMessage]
-    """A sequence of the LangChain chat messages loaded from the source."""
+    """소스에서 로드한 LangChain 채팅 메시지의 시퀀스입니다."""
     functions: Sequence[dict]
-    """A sequence of the function calling specs for the messages."""
+    """메시지에 대한 함수 호출 사양의 시퀀스입니다."""

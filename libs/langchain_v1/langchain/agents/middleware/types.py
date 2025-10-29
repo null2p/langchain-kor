@@ -1,4 +1,4 @@
-"""Types for middleware and agents."""
+"""미들웨어 및 에이전트를 위한 타입."""
 
 from __future__ import annotations
 
@@ -55,13 +55,13 @@ __all__ = [
 ]
 
 JumpTo = Literal["tools", "model", "end"]
-"""Destination to jump to when a middleware node returns."""
+"""미들웨어 노드가 반환할 때 점프할 대상."""
 
 ResponseT = TypeVar("ResponseT")
 
 
 class _ModelRequestOverrides(TypedDict, total=False):
-    """Possible overrides for ModelRequest.override() method."""
+    """ModelRequest.override() 메서드에 대한 가능한 오버라이드."""
 
     model: BaseChatModel
     system_prompt: str | None
@@ -74,11 +74,11 @@ class _ModelRequestOverrides(TypedDict, total=False):
 
 @dataclass
 class ModelRequest:
-    """Model request information for the agent."""
+    """에이전트를 위한 모델 요청 정보."""
 
     model: BaseChatModel
     system_prompt: str | None
-    messages: list[AnyMessage]  # excluding system prompt
+    messages: list[AnyMessage]  # 시스템 프롬프트 제외
     tool_choice: Any | None
     tools: list[BaseTool | dict]
     response_format: ResponseFormat | None
@@ -87,30 +87,30 @@ class ModelRequest:
     model_settings: dict[str, Any] = field(default_factory=dict)
 
     def override(self, **overrides: Unpack[_ModelRequestOverrides]) -> ModelRequest:
-        """Replace the request with a new request with the given overrides.
+        """주어진 오버라이드로 요청을 새 요청으로 대체합니다.
 
-        Returns a new `ModelRequest` instance with the specified attributes replaced.
-        This follows an immutable pattern, leaving the original request unchanged.
+        지정된 속성이 교체된 새 `ModelRequest` 인스턴스를 반환합니다.
+        이는 불변 패턴을 따르며 원본 요청은 변경되지 않습니다.
 
         Args:
-            **overrides: Keyword arguments for attributes to override. Supported keys:
-                - model: BaseChatModel instance
-                - system_prompt: Optional system prompt string
-                - messages: List of messages
-                - tool_choice: Tool choice configuration
-                - tools: List of available tools
-                - response_format: Response format specification
-                - model_settings: Additional model settings
+            **overrides: 오버라이드할 속성의 키워드 인자. 지원되는 키:
+                - model: BaseChatModel 인스턴스
+                - system_prompt: 선택적 시스템 프롬프트 문자열
+                - messages: 메시지 목록
+                - tool_choice: 도구 선택 구성
+                - tools: 사용 가능한 도구 목록
+                - response_format: 응답 형식 사양
+                - model_settings: 추가 모델 설정
 
         Returns:
-            New ModelRequest instance with specified overrides applied.
+            지정된 오버라이드가 적용된 새 ModelRequest 인스턴스.
 
         Examples:
             ```python
-            # Create a new request with different model
+            # 다른 모델로 새 요청 생성
             new_request = request.override(model=different_model)
 
-            # Override multiple attributes
+            # 여러 속성 오버라이드
             new_request = request.override(system_prompt="New instructions", tool_choice="auto")
             ```
         """
@@ -119,52 +119,52 @@ class ModelRequest:
 
 @dataclass
 class ModelResponse:
-    """Response from model execution including messages and optional structured output.
+    """메시지와 선택적 구조화된 출력을 포함한 모델 실행의 응답.
 
-    The result will usually contain a single AIMessage, but may include
-    an additional ToolMessage if the model used a tool for structured output.
+    결과는 일반적으로 단일 AIMessage를 포함하지만, 모델이 구조화된 출력을 위해
+    도구를 사용한 경우 추가 ToolMessage를 포함할 수 있습니다.
     """
 
     result: list[BaseMessage]
-    """List of messages from model execution."""
+    """모델 실행의 메시지 목록."""
 
     structured_response: Any = None
-    """Parsed structured output if response_format was specified, None otherwise."""
+    """response_format이 지정된 경우 파싱된 구조화된 출력, 그렇지 않으면 None."""
 
 
-# Type alias for middleware return type - allows returning either full response or just AIMessage
+# 미들웨어 반환 타입의 타입 별칭 - 전체 응답 또는 AIMessage만 반환 가능
 ModelCallResult: TypeAlias = "ModelResponse | AIMessage"
-"""Type alias for model call handler return value.
+"""모델 호출 핸들러 반환값의 타입 별칭.
 
-Middleware can return either:
-- ModelResponse: Full response with messages and optional structured output
-- AIMessage: Simplified return for simple use cases
+미들웨어는 다음 중 하나를 반환할 수 있습니다:
+- ModelResponse: 메시지와 선택적 구조화된 출력을 포함한 전체 응답
+- AIMessage: 단순한 사용 사례를 위한 간소화된 반환
 """
 
 
 @dataclass
 class OmitFromSchema:
-    """Annotation used to mark state attributes as omitted from input or output schemas."""
+    """입력 또는 출력 스키마에서 상태 속성을 생략하는 것으로 표시하는 데 사용되는 어노테이션."""
 
     input: bool = True
-    """Whether to omit the attribute from the input schema."""
+    """입력 스키마에서 속성을 생략할지 여부."""
 
     output: bool = True
-    """Whether to omit the attribute from the output schema."""
+    """출력 스키마에서 속성을 생략할지 여부."""
 
 
 OmitFromInput = OmitFromSchema(input=True, output=False)
-"""Annotation used to mark state attributes as omitted from input schema."""
+"""입력 스키마에서 상태 속성을 생략하는 것으로 표시하는 데 사용되는 어노테이션."""
 
 OmitFromOutput = OmitFromSchema(input=False, output=True)
-"""Annotation used to mark state attributes as omitted from output schema."""
+"""출력 스키마에서 상태 속성을 생략하는 것으로 표시하는 데 사용되는 어노테이션."""
 
 PrivateStateAttr = OmitFromSchema(input=True, output=True)
-"""Annotation used to mark state attributes as purely internal for a given middleware."""
+"""주어진 미들웨어에 대해 순수하게 내부용으로 상태 속성을 표시하는 데 사용되는 어노테이션."""
 
 
 class AgentState(TypedDict, Generic[ResponseT]):
-    """State schema for the agent."""
+    """에이전트를 위한 상태 스키마."""
 
     messages: Required[Annotated[list[AnyMessage], add_messages]]
     jump_to: NotRequired[Annotated[JumpTo | None, EphemeralValue, PrivateStateAttr]]
@@ -172,13 +172,13 @@ class AgentState(TypedDict, Generic[ResponseT]):
 
 
 class _InputAgentState(TypedDict):  # noqa: PYI049
-    """Input state schema for the agent."""
+    """에이전트를 위한 입력 상태 스키마."""
 
     messages: Required[Annotated[list[AnyMessage | dict], add_messages]]
 
 
 class _OutputAgentState(TypedDict, Generic[ResponseT]):  # noqa: PYI049
-    """Output state schema for the agent."""
+    """에이전트를 위한 출력 상태 스키마."""
 
     messages: Required[Annotated[list[AnyMessage], add_messages]]
     structured_response: NotRequired[ResponseT]
@@ -189,73 +189,73 @@ StateT_contra = TypeVar("StateT_contra", bound=AgentState, contravariant=True)
 
 
 class AgentMiddleware(Generic[StateT, ContextT]):
-    """Base middleware class for an agent.
+    """에이전트를 위한 기본 미들웨어 클래스.
 
-    Subclass this and implement any of the defined methods to customize agent behavior
-    between steps in the main agent loop.
+    이를 서브클래스화하고 정의된 메서드 중 하나를 구현하여 주요 에이전트 루프의
+    단계 사이에서 에이전트 동작을 커스터마이즈합니다.
     """
 
     state_schema: type[StateT] = cast("type[StateT]", AgentState)
-    """The schema for state passed to the middleware nodes."""
+    """미들웨어 노드에 전달되는 상태의 스키마."""
 
     tools: list[BaseTool]
-    """Additional tools registered by the middleware."""
+    """미들웨어에 의해 등록된 추가 도구."""
 
     @property
     def name(self) -> str:
-        """The name of the middleware instance.
+        """미들웨어 인스턴스의 이름.
 
-        Defaults to the class name, but can be overridden for custom naming.
+        기본적으로 클래스 이름이지만, 커스텀 이름 지정을 위해 오버라이드할 수 있습니다.
         """
         return self.__class__.__name__
 
     def before_agent(self, state: StateT, runtime: Runtime[ContextT]) -> dict[str, Any] | None:
-        """Logic to run before the agent execution starts."""
+        """에이전트 실행이 시작되기 전에 실행할 로직."""
 
     async def abefore_agent(
         self, state: StateT, runtime: Runtime[ContextT]
     ) -> dict[str, Any] | None:
-        """Async logic to run before the agent execution starts."""
+        """에이전트 실행이 시작되기 전에 실행할 비동기 로직."""
 
     def before_model(self, state: StateT, runtime: Runtime[ContextT]) -> dict[str, Any] | None:
-        """Logic to run before the model is called."""
+        """모델이 호출되기 전에 실행할 로직."""
 
     async def abefore_model(
         self, state: StateT, runtime: Runtime[ContextT]
     ) -> dict[str, Any] | None:
-        """Async logic to run before the model is called."""
+        """모델이 호출되기 전에 실행할 비동기 로직."""
 
     def after_model(self, state: StateT, runtime: Runtime[ContextT]) -> dict[str, Any] | None:
-        """Logic to run after the model is called."""
+        """모델이 호출된 후 실행할 로직."""
 
     async def aafter_model(
         self, state: StateT, runtime: Runtime[ContextT]
     ) -> dict[str, Any] | None:
-        """Async logic to run after the model is called."""
+        """모델이 호출된 후 실행할 비동기 로직."""
 
     def wrap_model_call(
         self,
         request: ModelRequest,
         handler: Callable[[ModelRequest], ModelResponse],
     ) -> ModelCallResult:
-        """Intercept and control model execution via handler callback.
+        """핸들러 콜백을 통해 모델 실행을 가로채고 제어합니다.
 
-        The handler callback executes the model request and returns a `ModelResponse`.
-        Middleware can call the handler multiple times for retry logic, skip calling
-        it to short-circuit, or modify the request/response. Multiple middleware
-        compose with first in list as outermost layer.
+        핸들러 콜백은 모델 요청을 실행하고 `ModelResponse`를 반환합니다.
+        미들웨어는 재시도 로직을 위해 핸들러를 여러 번 호출하거나, 단락(short-circuit)하기 위해
+        호출을 건너뛰거나, 요청/응답을 수정할 수 있습니다. 여러 미들웨어는
+        목록의 첫 번째가 가장 바깥쪽 레이어로 구성됩니다.
 
         Args:
-            request: Model request to execute (includes state and runtime).
-            handler: Callback that executes the model request and returns
-                `ModelResponse`. Call this to execute the model. Can be called multiple
-                times for retry logic. Can skip calling it to short-circuit.
+            request: 실행할 모델 요청 (상태와 런타임 포함).
+            handler: 모델 요청을 실행하고 `ModelResponse`를 반환하는 콜백.
+                모델을 실행하려면 이것을 호출합니다. 재시도 로직을 위해 여러 번
+                호출할 수 있습니다. 단락하려면 호출을 건너뛸 수 있습니다.
 
         Returns:
             `ModelCallResult`
 
         Examples:
-            Retry on error:
+            오류 시 재시도:
             ```python
             def wrap_model_call(self, request, handler):
                 for attempt in range(3):
@@ -266,7 +266,7 @@ class AgentMiddleware(Generic[StateT, ContextT]):
                             raise
             ```
 
-            Rewrite response:
+            응답 재작성:
             ```python
             def wrap_model_call(self, request, handler):
                 response = handler(request)
@@ -277,7 +277,7 @@ class AgentMiddleware(Generic[StateT, ContextT]):
                 )
             ```
 
-            Error to fallback:
+            오류 시 폴백:
             ```python
             def wrap_model_call(self, request, handler):
                 try:
@@ -286,33 +286,33 @@ class AgentMiddleware(Generic[StateT, ContextT]):
                     return ModelResponse(result=[AIMessage(content="Service unavailable")])
             ```
 
-            Cache/short-circuit:
+            캐시/단락:
             ```python
             def wrap_model_call(self, request, handler):
                 if cached := get_cache(request):
-                    return cached  # Short-circuit with cached result
+                    return cached  # 캐시된 결과로 단락
                 response = handler(request)
                 save_cache(request, response)
                 return response
             ```
 
-            Simple AIMessage return (converted automatically):
+            간단한 AIMessage 반환 (자동 변환):
             ```python
             def wrap_model_call(self, request, handler):
                 response = handler(request)
-                # Can return AIMessage directly for simple cases
+                # 간단한 경우 AIMessage를 직접 반환할 수 있습니다
                 return AIMessage(content="Simplified response")
             ```
         """
         msg = (
-            "Synchronous implementation of wrap_model_call is not available. "
-            "You are likely encountering this error because you defined only the async version "
-            "(awrap_model_call) and invoked your agent in a synchronous context "
-            "(e.g., using `stream()` or `invoke()`). "
-            "To resolve this, either: "
-            "(1) subclass AgentMiddleware and implement the synchronous wrap_model_call method, "
-            "(2) use the @wrap_model_call decorator on a standalone sync function, or "
-            "(3) invoke your agent asynchronously using `astream()` or `ainvoke()`."
+            "wrap_model_call의 동기 구현을 사용할 수 없습니다. "
+            "비동기 버전(awrap_model_call)만 정의하고 동기 컨텍스트에서 "
+            "에이전트를 호출했기 때문에 이 오류가 발생한 것 같습니다 "
+            "(예: `stream()` 또는 `invoke()` 사용). "
+            "이를 해결하려면 다음 중 하나를 수행하세요: "
+            "(1) AgentMiddleware를 서브클래스화하고 동기 wrap_model_call 메서드를 구현하거나, "
+            "(2) 독립 실행형 동기 함수에 @wrap_model_call 데코레이터를 사용하거나, "
+            "(3) `astream()` 또는 `ainvoke()`를 사용하여 에이전트를 비동기적으로 호출하세요."
         )
         raise NotImplementedError(msg)
 
@@ -321,24 +321,24 @@ class AgentMiddleware(Generic[StateT, ContextT]):
         request: ModelRequest,
         handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
     ) -> ModelCallResult:
-        """Intercept and control async model execution via handler callback.
+        """핸들러 콜백을 통해 비동기 모델 실행을 가로채고 제어합니다.
 
-        The handler callback executes the model request and returns a `ModelResponse`.
-        Middleware can call the handler multiple times for retry logic, skip calling
-        it to short-circuit, or modify the request/response. Multiple middleware
-        compose with first in list as outermost layer.
+        핸들러 콜백은 모델 요청을 실행하고 `ModelResponse`를 반환합니다.
+        미들웨어는 재시도 로직을 위해 핸들러를 여러 번 호출하거나, 단락하기 위해
+        호출을 건너뛰거나, 요청/응답을 수정할 수 있습니다. 여러 미들웨어는
+        목록의 첫 번째가 가장 바깥쪽 레이어로 구성됩니다.
 
         Args:
-            request: Model request to execute (includes state and runtime).
-            handler: Async callback that executes the model request and returns
-                `ModelResponse`. Call this to execute the model. Can be called multiple
-                times for retry logic. Can skip calling it to short-circuit.
+            request: 실행할 모델 요청 (상태와 런타임 포함).
+            handler: 모델 요청을 실행하고 `ModelResponse`를 반환하는 비동기 콜백.
+                모델을 실행하려면 이것을 호출합니다. 재시도 로직을 위해 여러 번
+                호출할 수 있습니다. 단락하려면 호출을 건너뛸 수 있습니다.
 
         Returns:
             ModelCallResult
 
         Examples:
-            Retry on error:
+            오류 시 재시도:
             ```python
             async def awrap_model_call(self, request, handler):
                 for attempt in range(3):
@@ -350,48 +350,48 @@ class AgentMiddleware(Generic[StateT, ContextT]):
             ```
         """
         msg = (
-            "Asynchronous implementation of awrap_model_call is not available. "
-            "You are likely encountering this error because you defined only the sync version "
-            "(wrap_model_call) and invoked your agent in an asynchronous context "
-            "(e.g., using `astream()` or `ainvoke()`). "
-            "To resolve this, either: "
-            "(1) subclass AgentMiddleware and implement the asynchronous awrap_model_call method, "
-            "(2) use the @wrap_model_call decorator on a standalone async function, or "
-            "(3) invoke your agent synchronously using `stream()` or `invoke()`."
+            "awrap_model_call의 비동기 구현을 사용할 수 없습니다. "
+            "동기 버전(wrap_model_call)만 정의하고 비동기 컨텍스트에서 "
+            "에이전트를 호출했기 때문에 이 오류가 발생한 것 같습니다 "
+            "(예: `astream()` 또는 `ainvoke()` 사용). "
+            "이를 해결하려면 다음 중 하나를 수행하세요: "
+            "(1) AgentMiddleware를 서브클래스화하고 비동기 awrap_model_call 메서드를 구현하거나, "
+            "(2) 독립 실행형 비동기 함수에 @wrap_model_call 데코레이터를 사용하거나, "
+            "(3) `stream()` 또는 `invoke()`를 사용하여 에이전트를 동기적으로 호출하세요."
         )
         raise NotImplementedError(msg)
 
     def after_agent(self, state: StateT, runtime: Runtime[ContextT]) -> dict[str, Any] | None:
-        """Logic to run after the agent execution completes."""
+        """에이전트 실행이 완료된 후 실행할 로직."""
 
     async def aafter_agent(
         self, state: StateT, runtime: Runtime[ContextT]
     ) -> dict[str, Any] | None:
-        """Async logic to run after the agent execution completes."""
+        """에이전트 실행이 완료된 후 실행할 비동기 로직."""
 
     def wrap_tool_call(
         self,
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], ToolMessage | Command],
     ) -> ToolMessage | Command:
-        """Intercept tool execution for retries, monitoring, or modification.
+        """재시도, 모니터링 또는 수정을 위해 도구 실행을 가로챕니다.
 
-        Multiple middleware compose automatically (first defined = outermost).
-        Exceptions propagate unless `handle_tool_errors` is configured on `ToolNode`.
+        여러 미들웨어는 자동으로 구성됩니다 (첫 번째 정의 = 가장 바깥쪽).
+        예외는 `ToolNode`에 `handle_tool_errors`가 구성되지 않는 한 전파됩니다.
 
         Args:
-            request: Tool call request with call `dict`, `BaseTool`, state, and runtime.
-                Access state via `request.state` and runtime via `request.runtime`.
-            handler: Callable to execute the tool (can be called multiple times).
+            request: 호출 `dict`, `BaseTool`, 상태 및 런타임이 포함된 도구 호출 요청.
+                `request.state`를 통해 상태에 액세스하고 `request.runtime`을 통해 런타임에 액세스합니다.
+            handler: 도구를 실행하는 호출 가능 객체 (여러 번 호출할 수 있음).
 
         Returns:
-            `ToolMessage` or `Command` (the final result).
+            `ToolMessage` 또는 `Command` (최종 결과).
 
-        The handler callable can be invoked multiple times for retry logic.
-        Each call to handler is independent and stateless.
+        핸들러 호출 가능 객체는 재시도 로직을 위해 여러 번 호출할 수 있습니다.
+        핸들러에 대한 각 호출은 독립적이고 상태 비저장입니다.
 
         Examples:
-            Modify request before execution:
+            실행 전 요청 수정:
 
             ```python
             def wrap_tool_call(self, request, handler):
@@ -399,7 +399,7 @@ class AgentMiddleware(Generic[StateT, ContextT]):
                 return handler(request)
             ```
 
-            Retry on error (call handler multiple times):
+            오류 시 재시도 (핸들러를 여러 번 호출):
 
             ```python
             def wrap_tool_call(self, request, handler):
@@ -414,7 +414,7 @@ class AgentMiddleware(Generic[StateT, ContextT]):
                 return result
             ```
 
-            Conditional retry based on response:
+            응답 기반 조건부 재시도:
 
             ```python
             def wrap_tool_call(self, request, handler):
@@ -428,14 +428,14 @@ class AgentMiddleware(Generic[StateT, ContextT]):
             ```
         """
         msg = (
-            "Synchronous implementation of wrap_tool_call is not available. "
-            "You are likely encountering this error because you defined only the async version "
-            "(awrap_tool_call) and invoked your agent in a synchronous context "
-            "(e.g., using `stream()` or `invoke()`). "
-            "To resolve this, either: "
-            "(1) subclass AgentMiddleware and implement the synchronous wrap_tool_call method, "
-            "(2) use the @wrap_tool_call decorator on a standalone sync function, or "
-            "(3) invoke your agent asynchronously using `astream()` or `ainvoke()`."
+            "wrap_tool_call의 동기 구현을 사용할 수 없습니다. "
+            "비동기 버전(awrap_tool_call)만 정의하고 동기 컨텍스트에서 "
+            "에이전트를 호출했기 때문에 이 오류가 발생한 것 같습니다 "
+            "(예: `stream()` 또는 `invoke()` 사용). "
+            "이를 해결하려면 다음 중 하나를 수행하세요: "
+            "(1) AgentMiddleware를 서브클래스화하고 동기 wrap_tool_call 메서드를 구현하거나, "
+            "(2) 독립 실행형 동기 함수에 @wrap_tool_call 데코레이터를 사용하거나, "
+            "(3) `astream()` 또는 `ainvoke()`를 사용하여 에이전트를 비동기적으로 호출하세요."
         )
         raise NotImplementedError(msg)
 
@@ -444,28 +444,28 @@ class AgentMiddleware(Generic[StateT, ContextT]):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
     ) -> ToolMessage | Command:
-        """Intercept and control async tool execution via handler callback.
+        """핸들러 콜백을 통해 비동기 도구 실행을 가로채고 제어합니다.
 
-        The handler callback executes the tool call and returns a `ToolMessage` or
-        `Command`. Middleware can call the handler multiple times for retry logic, skip
-        calling it to short-circuit, or modify the request/response. Multiple middleware
-        compose with first in list as outermost layer.
+        핸들러 콜백은 도구 호출을 실행하고 `ToolMessage` 또는 `Command`를 반환합니다.
+        미들웨어는 재시도 로직을 위해 핸들러를 여러 번 호출하거나, 단락하기 위해
+        호출을 건너뛰거나, 요청/응답을 수정할 수 있습니다. 여러 미들웨어는
+        목록의 첫 번째가 가장 바깥쪽 레이어로 구성됩니다.
 
         Args:
-            request: Tool call request with call `dict`, `BaseTool`, state, and runtime.
-                Access state via `request.state` and runtime via `request.runtime`.
-            handler: Async callable to execute the tool and returns `ToolMessage` or
-                `Command`. Call this to execute the tool. Can be called multiple times
-                for retry logic. Can skip calling it to short-circuit.
+            request: 호출 `dict`, `BaseTool`, 상태 및 런타임이 포함된 도구 호출 요청.
+                `request.state`를 통해 상태에 액세스하고 `request.runtime`을 통해 런타임에 액세스합니다.
+            handler: 도구를 실행하고 `ToolMessage` 또는 `Command`를 반환하는 비동기 호출 가능 객체.
+                도구를 실행하려면 이것을 호출합니다. 재시도 로직을 위해 여러 번
+                호출할 수 있습니다. 단락하려면 호출을 건너뛸 수 있습니다.
 
         Returns:
-            `ToolMessage` or `Command` (the final result).
+            `ToolMessage` 또는 `Command` (최종 결과).
 
-        The handler callable can be invoked multiple times for retry logic.
-        Each call to handler is independent and stateless.
+        핸들러 호출 가능 객체는 재시도 로직을 위해 여러 번 호출할 수 있습니다.
+        핸들러에 대한 각 호출은 독립적이고 상태 비저장입니다.
 
         Examples:
-            Async retry on error:
+            오류 시 비동기 재시도:
             ```python
             async def awrap_tool_call(self, request, handler):
                 for attempt in range(3):
@@ -489,41 +489,41 @@ class AgentMiddleware(Generic[StateT, ContextT]):
             ```
         """
         msg = (
-            "Asynchronous implementation of awrap_tool_call is not available. "
-            "You are likely encountering this error because you defined only the sync version "
-            "(wrap_tool_call) and invoked your agent in an asynchronous context "
-            "(e.g., using `astream()` or `ainvoke()`). "
-            "To resolve this, either: "
-            "(1) subclass AgentMiddleware and implement the asynchronous awrap_tool_call method, "
-            "(2) use the @wrap_tool_call decorator on a standalone async function, or "
-            "(3) invoke your agent synchronously using `stream()` or `invoke()`."
+            "awrap_tool_call의 비동기 구현을 사용할 수 없습니다. "
+            "동기 버전(wrap_tool_call)만 정의하고 비동기 컨텍스트에서 "
+            "에이전트를 호출했기 때문에 이 오류가 발생한 것 같습니다 "
+            "(예: `astream()` 또는 `ainvoke()` 사용). "
+            "이를 해결하려면 다음 중 하나를 수행하세요: "
+            "(1) AgentMiddleware를 서브클래스화하고 비동기 awrap_tool_call 메서드를 구현하거나, "
+            "(2) 독립 실행형 비동기 함수에 @wrap_tool_call 데코레이터를 사용하거나, "
+            "(3) `stream()` 또는 `invoke()`를 사용하여 에이전트를 동기적으로 호출하세요."
         )
         raise NotImplementedError(msg)
 
 
 class _CallableWithStateAndRuntime(Protocol[StateT_contra, ContextT]):
-    """Callable with `AgentState` and `Runtime` as arguments."""
+    """`AgentState`와 `Runtime`을 인자로 받는 호출 가능 객체."""
 
     def __call__(
         self, state: StateT_contra, runtime: Runtime[ContextT]
     ) -> dict[str, Any] | Command | None | Awaitable[dict[str, Any] | Command | None]:
-        """Perform some logic with the state and runtime."""
+        """상태와 런타임으로 일부 로직을 수행합니다."""
         ...
 
 
 class _CallableReturningPromptString(Protocol[StateT_contra, ContextT]):  # type: ignore[misc]
-    """Callable that returns a prompt string given `ModelRequest` (contains state and runtime)."""
+    """`ModelRequest`(상태와 런타임 포함)가 주어지면 프롬프트 문자열을 반환하는 호출 가능 객체."""
 
     def __call__(self, request: ModelRequest) -> str | Awaitable[str]:
-        """Generate a system prompt string based on the request."""
+        """요청을 기반으로 시스템 프롬프트 문자열을 생성합니다."""
         ...
 
 
 class _CallableReturningModelResponse(Protocol[StateT_contra, ContextT]):  # type: ignore[misc]
-    """Callable for model call interception with handler callback.
+    """핸들러 콜백을 사용한 모델 호출 가로채기를 위한 호출 가능 객체.
 
-    Receives handler callback to execute model and returns `ModelResponse` or
-    `AIMessage`.
+    모델을 실행하기 위한 핸들러 콜백을 받고 `ModelResponse` 또는
+    `AIMessage`를 반환합니다.
     """
 
     def __call__(
@@ -531,15 +531,15 @@ class _CallableReturningModelResponse(Protocol[StateT_contra, ContextT]):  # typ
         request: ModelRequest,
         handler: Callable[[ModelRequest], ModelResponse],
     ) -> ModelCallResult:
-        """Intercept model execution via handler callback."""
+        """핸들러 콜백을 통해 모델 실행을 가로챕니다."""
         ...
 
 
 class _CallableReturningToolResponse(Protocol):
-    """Callable for tool call interception with handler callback.
+    """핸들러 콜백을 사용한 도구 호출 가로채기를 위한 호출 가능 객체.
 
-    Receives handler callback to execute tool and returns final `ToolMessage` or
-    `Command`.
+    도구를 실행하기 위한 핸들러 콜백을 받고 최종 `ToolMessage` 또는
+    `Command`를 반환합니다.
     """
 
     def __call__(
@@ -547,7 +547,7 @@ class _CallableReturningToolResponse(Protocol):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], ToolMessage | Command],
     ) -> ToolMessage | Command:
-        """Intercept tool execution via handler callback."""
+        """핸들러 콜백을 통해 도구 실행을 가로챕니다."""
         ...
 
 
@@ -558,23 +558,23 @@ def hook_config(
     *,
     can_jump_to: list[JumpTo] | None = None,
 ) -> Callable[[CallableT], CallableT]:
-    """Decorator to configure hook behavior in middleware methods.
+    """미들웨어 메서드에서 훅 동작을 구성하는 데코레이터.
 
-    Use this decorator on `before_model` or `after_model` methods in middleware classes
-    to configure their behavior. Currently supports specifying which destinations they
-    can jump to, which establishes conditional edges in the agent graph.
+    미들웨어 클래스의 `before_model` 또는 `after_model` 메서드에 이 데코레이터를 사용하여
+    동작을 구성합니다. 현재 에이전트 그래프에서 조건부 엣지를 설정하는
+    점프할 수 있는 대상을 지정할 수 있습니다.
 
     Args:
-        can_jump_to: Optional list of valid jump destinations. Can be:
-            - "tools": Jump to the tools node
-            - "model": Jump back to the model node
-            - "end": Jump to the end of the graph
+        can_jump_to: 유효한 점프 대상의 선택적 목록. 다음이 가능합니다:
+            - "tools": 도구 노드로 점프
+            - "model": 모델 노드로 다시 점프
+            - "end": 그래프의 끝으로 점프
 
     Returns:
-        Decorator function that marks the method with configuration metadata.
+        구성 메타데이터로 메서드를 표시하는 데코레이터 함수.
 
     Examples:
-        Using decorator on a class method:
+        클래스 메서드에 데코레이터 사용:
         ```python
         class MyMiddleware(AgentMiddleware):
             @hook_config(can_jump_to=["end", "model"])
@@ -584,7 +584,7 @@ def hook_config(
                 return None
         ```
 
-        Alternative: Use the `can_jump_to` parameter in `before_model`/`after_model` decorators:
+        대안: `before_model`/`after_model` 데코레이터에서 `can_jump_to` 매개변수 사용:
         ```python
         @before_model(can_jump_to=["end"])
         def conditional_middleware(state: AgentState) -> dict[str, Any] | None:
@@ -632,37 +632,37 @@ def before_model(
     Callable[[_CallableWithStateAndRuntime[StateT, ContextT]], AgentMiddleware[StateT, ContextT]]
     | AgentMiddleware[StateT, ContextT]
 ):
-    """Decorator used to dynamically create a middleware with the `before_model` hook.
+    """`before_model` 훅을 사용하여 미들웨어를 동적으로 생성하는 데 사용되는 데코레이터.
 
     Args:
-        func: The function to be decorated. Must accept:
-            `state: StateT, runtime: Runtime[ContextT]` - State and runtime context
-        state_schema: Optional custom state schema type. If not provided, uses the default
-            `AgentState` schema.
-        tools: Optional list of additional tools to register with this middleware.
-        can_jump_to: Optional list of valid jump destinations for conditional edges.
-            Valid values are: `"tools"`, `"model"`, `"end"`
-        name: Optional name for the generated middleware class. If not provided,
-            uses the decorated function's name.
+        func: 데코레이트할 함수. 다음을 받아야 합니다:
+            `state: StateT, runtime: Runtime[ContextT]` - 상태와 런타임 컨텍스트
+        state_schema: 선택적 커스텀 상태 스키마 타입. 제공되지 않으면 기본
+            `AgentState` 스키마를 사용합니다.
+        tools: 이 미들웨어에 등록할 추가 도구의 선택적 목록.
+        can_jump_to: 조건부 엣지를 위한 유효한 점프 대상의 선택적 목록.
+            유효한 값: `"tools"`, `"model"`, `"end"`
+        name: 생성된 미들웨어 클래스의 선택적 이름. 제공되지 않으면
+            데코레이트된 함수의 이름을 사용합니다.
 
     Returns:
-        Either an `AgentMiddleware` instance (if func is provided directly) or a
-        decorator function that can be applied to a function it is wrapping.
+        `AgentMiddleware` 인스턴스 (func가 직접 제공된 경우) 또는
+        래핑하는 함수에 적용할 수 있는 데코레이터 함수.
 
-    The decorated function should return:
-        - `dict[str, Any]` - State updates to merge into the agent state
-        - `Command` - A command to control flow (e.g., jump to different node)
-        - `None` - No state updates or flow control
+    데코레이트된 함수는 다음을 반환해야 합니다:
+        - `dict[str, Any]` - 에이전트 상태에 병합할 상태 업데이트
+        - `Command` - 흐름을 제어하는 명령 (예: 다른 노드로 점프)
+        - `None` - 상태 업데이트 또는 흐름 제어 없음
 
     Examples:
-        Basic usage:
+        기본 사용법:
         ```python
         @before_model
         def log_before_model(state: AgentState, runtime: Runtime) -> None:
             print(f"About to call model with {len(state['messages'])} messages")
         ```
 
-        With conditional jumping:
+        조건부 점프와 함께:
         ```python
         @before_model(can_jump_to=["end"])
         def conditional_before_model(state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
@@ -671,7 +671,7 @@ def before_model(
             return None
         ```
 
-        With custom state schema:
+        커스텀 상태 스키마와 함께:
         ```python
         @before_model(state_schema=MyCustomState)
         def custom_before_model(state: MyCustomState, runtime: Runtime) -> dict[str, Any]:
@@ -774,37 +774,37 @@ def after_model(
     Callable[[_CallableWithStateAndRuntime[StateT, ContextT]], AgentMiddleware[StateT, ContextT]]
     | AgentMiddleware[StateT, ContextT]
 ):
-    """Decorator used to dynamically create a middleware with the `after_model` hook.
+    """`after_model` 훅을 사용하여 미들웨어를 동적으로 생성하는 데 사용되는 데코레이터.
 
     Args:
-        func: The function to be decorated. Must accept:
-            `state: StateT, runtime: Runtime[ContextT]` - State and runtime context
-        state_schema: Optional custom state schema type. If not provided, uses the
-            default `AgentState` schema.
-        tools: Optional list of additional tools to register with this middleware.
-        can_jump_to: Optional list of valid jump destinations for conditional edges.
-            Valid values are: `"tools"`, `"model"`, `"end"`
-        name: Optional name for the generated middleware class. If not provided,
-            uses the decorated function's name.
+        func: 데코레이트할 함수. 다음을 받아야 합니다:
+            `state: StateT, runtime: Runtime[ContextT]` - 상태와 런타임 컨텍스트
+        state_schema: 선택적 커스텀 상태 스키마 타입. 제공되지 않으면
+            기본 `AgentState` 스키마를 사용합니다.
+        tools: 이 미들웨어에 등록할 추가 도구의 선택적 목록.
+        can_jump_to: 조건부 엣지를 위한 유효한 점프 대상의 선택적 목록.
+            유효한 값: `"tools"`, `"model"`, `"end"`
+        name: 생성된 미들웨어 클래스의 선택적 이름. 제공되지 않으면
+            데코레이트된 함수의 이름을 사용합니다.
 
     Returns:
-        Either an `AgentMiddleware` instance (if func is provided) or a decorator
-        function that can be applied to a function.
+        `AgentMiddleware` 인스턴스 (func가 제공된 경우) 또는
+        함수에 적용할 수 있는 데코레이터 함수.
 
-    The decorated function should return:
-        - `dict[str, Any]` - State updates to merge into the agent state
-        - `Command` - A command to control flow (e.g., jump to different node)
-        - `None` - No state updates or flow control
+    데코레이트된 함수는 다음을 반환해야 합니다:
+        - `dict[str, Any]` - 에이전트 상태에 병합할 상태 업데이트
+        - `Command` - 흐름을 제어하는 명령 (예: 다른 노드로 점프)
+        - `None` - 상태 업데이트 또는 흐름 제어 없음
 
     Examples:
-        Basic usage for logging model responses:
+        모델 응답 로깅을 위한 기본 사용법:
         ```python
         @after_model
         def log_latest_message(state: AgentState, runtime: Runtime) -> None:
             print(state["messages"][-1].content)
         ```
 
-        With custom state schema:
+        커스텀 상태 스키마와 함께:
         ```python
         @after_model(state_schema=MyCustomState, name="MyAfterModelMiddleware")
         def custom_after_model(state: MyCustomState, runtime: Runtime) -> dict[str, Any]:
@@ -905,37 +905,37 @@ def before_agent(
     Callable[[_CallableWithStateAndRuntime[StateT, ContextT]], AgentMiddleware[StateT, ContextT]]
     | AgentMiddleware[StateT, ContextT]
 ):
-    """Decorator used to dynamically create a middleware with the `before_agent` hook.
+    """`before_agent` 훅을 사용하여 미들웨어를 동적으로 생성하는 데 사용되는 데코레이터.
 
     Args:
-        func: The function to be decorated. Must accept:
-            `state: StateT, runtime: Runtime[ContextT]` - State and runtime context
-        state_schema: Optional custom state schema type. If not provided, uses the
-            default `AgentState` schema.
-        tools: Optional list of additional tools to register with this middleware.
-        can_jump_to: Optional list of valid jump destinations for conditional edges.
-            Valid values are: `"tools"`, `"model"`, `"end"`
-        name: Optional name for the generated middleware class. If not provided,
-            uses the decorated function's name.
+        func: 데코레이트할 함수. 다음을 받아야 합니다:
+            `state: StateT, runtime: Runtime[ContextT]` - 상태와 런타임 컨텍스트
+        state_schema: 선택적 커스텀 상태 스키마 타입. 제공되지 않으면
+            기본 `AgentState` 스키마를 사용합니다.
+        tools: 이 미들웨어에 등록할 추가 도구의 선택적 목록.
+        can_jump_to: 조건부 엣지를 위한 유효한 점프 대상의 선택적 목록.
+            유효한 값: `"tools"`, `"model"`, `"end"`
+        name: 생성된 미들웨어 클래스의 선택적 이름. 제공되지 않으면
+            데코레이트된 함수의 이름을 사용합니다.
 
     Returns:
-        Either an `AgentMiddleware` instance (if func is provided directly) or a
-        decorator function that can be applied to a function it is wrapping.
+        `AgentMiddleware` 인스턴스 (func가 직접 제공된 경우) 또는
+        래핑하는 함수에 적용할 수 있는 데코레이터 함수.
 
-    The decorated function should return:
-        - `dict[str, Any]` - State updates to merge into the agent state
-        - `Command` - A command to control flow (e.g., jump to different node)
-        - `None` - No state updates or flow control
+    데코레이트된 함수는 다음을 반환해야 합니다:
+        - `dict[str, Any]` - 에이전트 상태에 병합할 상태 업데이트
+        - `Command` - 흐름을 제어하는 명령 (예: 다른 노드로 점프)
+        - `None` - 상태 업데이트 또는 흐름 제어 없음
 
     Examples:
-        Basic usage:
+        기본 사용법:
         ```python
         @before_agent
         def log_before_agent(state: AgentState, runtime: Runtime) -> None:
             print(f"Starting agent with {len(state['messages'])} messages")
         ```
 
-        With conditional jumping:
+        조건부 점프와 함께:
         ```python
         @before_agent(can_jump_to=["end"])
         def conditional_before_agent(state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
@@ -944,7 +944,7 @@ def before_agent(
             return None
         ```
 
-        With custom state schema:
+        커스텀 상태 스키마와 함께:
         ```python
         @before_agent(state_schema=MyCustomState)
         def custom_before_agent(state: MyCustomState, runtime: Runtime) -> dict[str, Any]:
@@ -1047,37 +1047,37 @@ def after_agent(
     Callable[[_CallableWithStateAndRuntime[StateT, ContextT]], AgentMiddleware[StateT, ContextT]]
     | AgentMiddleware[StateT, ContextT]
 ):
-    """Decorator used to dynamically create a middleware with the `after_agent` hook.
+    """`after_agent` 훅을 사용하여 미들웨어를 동적으로 생성하는 데 사용되는 데코레이터.
 
     Args:
-        func: The function to be decorated. Must accept:
-            `state: StateT, runtime: Runtime[ContextT]` - State and runtime context
-        state_schema: Optional custom state schema type. If not provided, uses the
-            default `AgentState` schema.
-        tools: Optional list of additional tools to register with this middleware.
-        can_jump_to: Optional list of valid jump destinations for conditional edges.
-            Valid values are: `"tools"`, `"model"`, `"end"`
-        name: Optional name for the generated middleware class. If not provided,
-            uses the decorated function's name.
+        func: 데코레이트할 함수. 다음을 받아야 합니다:
+            `state: StateT, runtime: Runtime[ContextT]` - 상태와 런타임 컨텍스트
+        state_schema: 선택적 커스텀 상태 스키마 타입. 제공되지 않으면
+            기본 `AgentState` 스키마를 사용합니다.
+        tools: 이 미들웨어에 등록할 추가 도구의 선택적 목록.
+        can_jump_to: 조건부 엣지를 위한 유효한 점프 대상의 선택적 목록.
+            유효한 값: `"tools"`, `"model"`, `"end"`
+        name: 생성된 미들웨어 클래스의 선택적 이름. 제공되지 않으면
+            데코레이트된 함수의 이름을 사용합니다.
 
     Returns:
-        Either an `AgentMiddleware` instance (if func is provided) or a decorator
-        function that can be applied to a function.
+        `AgentMiddleware` 인스턴스 (func가 제공된 경우) 또는
+        함수에 적용할 수 있는 데코레이터 함수.
 
-    The decorated function should return:
-        - `dict[str, Any]` - State updates to merge into the agent state
-        - `Command` - A command to control flow (e.g., jump to different node)
-        - `None` - No state updates or flow control
+    데코레이트된 함수는 다음을 반환해야 합니다:
+        - `dict[str, Any]` - 에이전트 상태에 병합할 상태 업데이트
+        - `Command` - 흐름을 제어하는 명령 (예: 다른 노드로 점프)
+        - `None` - 상태 업데이트 또는 흐름 제어 없음
 
     Examples:
-        Basic usage for logging agent completion:
+        에이전트 완료 로깅을 위한 기본 사용법:
         ```python
         @after_agent
         def log_completion(state: AgentState, runtime: Runtime) -> None:
             print(f"Agent completed with {len(state['messages'])} messages")
         ```
 
-        With custom state schema:
+        커스텀 상태 스키마와 함께:
         ```python
         @after_agent(state_schema=MyCustomState, name="MyAfterAgentMiddleware")
         def custom_after_agent(state: MyCustomState, runtime: Runtime) -> dict[str, Any]:
@@ -1172,25 +1172,25 @@ def dynamic_prompt(
     ]
     | AgentMiddleware[StateT, ContextT]
 ):
-    """Decorator used to dynamically generate system prompts for the model.
+    """모델을 위한 시스템 프롬프트를 동적으로 생성하는 데 사용되는 데코레이터.
 
-    This is a convenience decorator that creates middleware using `wrap_model_call`
-    specifically for dynamic prompt generation. The decorated function should return
-    a string that will be set as the system prompt for the model request.
+    이것은 특별히 동적 프롬프트 생성을 위해 `wrap_model_call`을 사용하여
+    미들웨어를 생성하는 편의 데코레이터입니다. 데코레이트된 함수는
+    모델 요청의 시스템 프롬프트로 설정될 문자열을 반환해야 합니다.
 
     Args:
-        func: The function to be decorated. Must accept:
-            `request: ModelRequest` - Model request (contains state and runtime)
+        func: 데코레이트할 함수. 다음을 받아야 합니다:
+            `request: ModelRequest` - 모델 요청 (상태와 런타임 포함)
 
     Returns:
-        Either an AgentMiddleware instance (if func is provided) or a decorator function
-        that can be applied to a function.
+        AgentMiddleware 인스턴스 (func가 제공된 경우) 또는
+        함수에 적용할 수 있는 데코레이터 함수.
 
-    The decorated function should return:
-        - `str` - The system prompt to use for the model request
+    데코레이트된 함수는 다음을 반환해야 합니다:
+        - `str` - 모델 요청에 사용할 시스템 프롬프트
 
     Examples:
-        Basic usage with dynamic content:
+        동적 콘텐츠를 사용한 기본 사용법:
         ```python
         @dynamic_prompt
         def my_prompt(request: ModelRequest) -> str:
@@ -1198,7 +1198,7 @@ def dynamic_prompt(
             return f"You are a helpful assistant helping {user_name}."
         ```
 
-        Using state to customize the prompt:
+        프롬프트 커스터마이즈에 상태 사용:
         ```python
         @dynamic_prompt
         def context_aware_prompt(request: ModelRequest) -> str:
@@ -1208,7 +1208,7 @@ def dynamic_prompt(
             return "You are a helpful assistant."
         ```
 
-        Using with agent:
+        에이전트와 함께 사용:
         ```python
         agent = create_agent(model, middleware=[my_prompt])
         ```
@@ -1311,24 +1311,24 @@ def wrap_model_call(
     ]
     | AgentMiddleware[StateT, ContextT]
 ):
-    """Create middleware with `wrap_model_call` hook from a function.
+    """함수로부터 `wrap_model_call` 훅을 사용하여 미들웨어를 생성합니다.
 
-    Converts a function with handler callback into middleware that can intercept
-    model calls, implement retry logic, handle errors, and rewrite responses.
+    핸들러 콜백이 있는 함수를 모델 호출을 가로채고, 재시도 로직을 구현하고,
+    오류를 처리하고, 응답을 재작성할 수 있는 미들웨어로 변환합니다.
 
     Args:
-        func: Function accepting (request, handler) that calls handler(request)
-            to execute the model and returns `ModelResponse` or `AIMessage`.
-            Request contains state and runtime.
-        state_schema: Custom state schema. Defaults to `AgentState`.
-        tools: Additional tools to register with this middleware.
-        name: Middleware class name. Defaults to function name.
+        func: handler(request)를 호출하여 모델을 실행하고 `ModelResponse` 또는
+            `AIMessage`를 반환하는 (request, handler)를 받는 함수.
+            요청에는 상태와 런타임이 포함됩니다.
+        state_schema: 커스텀 상태 스키마. 기본값은 `AgentState`.
+        tools: 이 미들웨어에 등록할 추가 도구.
+        name: 미들웨어 클래스 이름. 기본값은 함수 이름.
 
     Returns:
-        `AgentMiddleware` instance if func provided, otherwise a decorator.
+        func가 제공되면 `AgentMiddleware` 인스턴스, 그렇지 않으면 데코레이터.
 
     Examples:
-        Basic retry logic:
+        기본 재시도 로직:
         ```python
         @wrap_model_call
         def retry_on_error(request, handler):
@@ -1341,22 +1341,22 @@ def wrap_model_call(
                         raise
         ```
 
-        Model fallback:
+        모델 폴백:
         ```python
         @wrap_model_call
         def fallback_model(request, handler):
-            # Try primary model
+            # 기본 모델 시도
             try:
                 return handler(request)
             except Exception:
                 pass
 
-            # Try fallback model
+            # 폴백 모델 시도
             request.model = fallback_model_instance
             return handler(request)
         ```
 
-        Rewrite response content (full ModelResponse):
+        응답 콘텐츠 재작성 (전체 ModelResponse):
         ```python
         @wrap_model_call
         def uppercase_responses(request, handler):
@@ -1368,11 +1368,11 @@ def wrap_model_call(
             )
         ```
 
-        Simple AIMessage return (converted automatically):
+        간단한 AIMessage 반환 (자동 변환):
         ```python
         @wrap_model_call
         def simple_response(request, handler):
-            # AIMessage is automatically converted to ModelResponse
+            # AIMessage는 자동으로 ModelResponse로 변환됩니다
             return AIMessage(content="Simple response")
         ```
     """
@@ -1459,23 +1459,23 @@ def wrap_tool_call(
     ]
     | AgentMiddleware
 ):
-    """Create middleware with `wrap_tool_call` hook from a function.
+    """함수로부터 `wrap_tool_call` 훅을 사용하여 미들웨어를 생성합니다.
 
-    Converts a function with handler callback into middleware that can intercept
-    tool calls, implement retry logic, monitor execution, and modify responses.
+    핸들러 콜백이 있는 함수를 도구 호출을 가로채고, 재시도 로직을 구현하고,
+    실행을 모니터링하고, 응답을 수정할 수 있는 미들웨어로 변환합니다.
 
     Args:
-        func: Function accepting (request, handler) that calls
-            handler(request) to execute the tool and returns final `ToolMessage` or
-            `Command`. Can be sync or async.
-        tools: Additional tools to register with this middleware.
-        name: Middleware class name. Defaults to function name.
+        func: handler(request)를 호출하여 도구를 실행하고 최종 `ToolMessage` 또는
+            `Command`를 반환하는 (request, handler)를 받는 함수.
+            동기 또는 비동기일 수 있습니다.
+        tools: 이 미들웨어에 등록할 추가 도구.
+        name: 미들웨어 클래스 이름. 기본값은 함수 이름.
 
     Returns:
-        `AgentMiddleware` instance if func provided, otherwise a decorator.
+        func가 제공되면 `AgentMiddleware` 인스턴스, 그렇지 않으면 데코레이터.
 
     Examples:
-        Retry logic:
+        재시도 로직:
         ```python
         @wrap_tool_call
         def retry_on_error(request, handler):
@@ -1488,7 +1488,7 @@ def wrap_tool_call(
                         raise
         ```
 
-        Async retry logic:
+        비동기 재시도 로직:
         ```python
         @wrap_tool_call
         async def async_retry(request, handler):
@@ -1500,7 +1500,7 @@ def wrap_tool_call(
                         raise
         ```
 
-        Modify request:
+        요청 수정:
         ```python
         @wrap_tool_call
         def modify_args(request, handler):
@@ -1508,7 +1508,7 @@ def wrap_tool_call(
             return handler(request)
         ```
 
-        Short-circuit with cached result:
+        캐시된 결과로 단락:
         ```python
         @wrap_tool_call
         def with_cache(request, handler):

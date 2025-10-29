@@ -1,9 +1,8 @@
-"""Test suite to check index implementations.
+"""인덱스 구현을 검사하는 테스트 스위트.
 
-Standard tests for the DocumentIndex abstraction
+DocumentIndex 추상화를 위한 표준 테스트
 
-We don't recommend implementing externally managed DocumentIndex abstractions at this
-time.
+현재는 외부 관리 DocumentIndex 추상화를 구현하는 것을 권장하지 않습니다.
 """
 
 import inspect
@@ -17,26 +16,26 @@ from langchain_core.indexing.base import DocumentIndex
 
 
 class DocumentIndexerTestSuite(ABC):
-    """Test suite for checking the read-write of a document index.
+    """문서 인덱스의 읽기-쓰기를 검사하는 테스트 스위트.
 
-    Implementers should subclass this test suite and provide a fixture
-    that returns an empty index for each test.
+    구현자는 이 테스트 스위트를 서브클래싱하고 각 테스트마다
+    빈 인덱스를 반환하는 픽스처를 제공해야 합니다.
     """
 
     @abstractmethod
     @pytest.fixture
     def index(self) -> Generator[DocumentIndex, None, None]:
-        """Get the index."""
+        """인덱스를 가져옵니다."""
 
     def test_upsert_documents_has_no_ids(self, index: DocumentIndex) -> None:
-        """Verify that there is no parameter called ids in upsert."""
+        """upsert에 ids라는 매개변수가 없는지 확인합니다."""
         signature = inspect.signature(index.upsert)
         assert "ids" not in signature.parameters
 
     def test_upsert_no_ids(self, index: DocumentIndex) -> None:
-        """Upsert works with documents that do not have IDs.
+        """ID가 없는 문서로 upsert가 작동하는지 테스트합니다.
 
-        At the moment, the ID field in documents is optional.
+        현재 문서의 ID 필드는 선택 사항입니다.
         """
         documents = [
             Document(page_content="foo", metadata={"id": 1}),
@@ -65,7 +64,7 @@ class DocumentIndexerTestSuite(ABC):
             )
 
     def test_upsert_some_ids(self, index: DocumentIndex) -> None:
-        """Test an upsert where some docs have ids and some don't."""
+        """일부 문서는 ID가 있고 일부는 없는 upsert를 테스트합니다."""
         foo_uuid = str(uuid.UUID(int=7))
         documents = [
             Document(id=foo_uuid, page_content="foo", metadata={"id": 1}),
@@ -91,7 +90,7 @@ class DocumentIndexerTestSuite(ABC):
             ]
 
     def test_upsert_overwrites(self, index: DocumentIndex) -> None:
-        """Test that upsert overwrites existing content."""
+        """upsert가 기존 콘텐츠를 덮어쓰는지 테스트합니다."""
         foo_uuid = str(uuid.UUID(int=7))
         documents = [
             Document(id=foo_uuid, page_content="foo", metadata={"bar": 1}),
@@ -112,7 +111,7 @@ class DocumentIndexerTestSuite(ABC):
         ]
 
     def test_delete_missing_docs(self, index: DocumentIndex) -> None:
-        """Verify that we can delete docs that aren't there."""
+        """존재하지 않는 문서를 삭제할 수 있는지 확인합니다."""
         assert index.get(["1"]) == []  # Should be empty.
 
         delete_response = index.delete(["1"])
@@ -132,7 +131,7 @@ class DocumentIndexerTestSuite(ABC):
             assert delete_response["failed"] == []
 
     def test_delete_semantics(self, index: DocumentIndex) -> None:
-        """Test deletion of content has appropriate semantics."""
+        """콘텐츠 삭제가 적절한 의미를 갖는지 테스트합니다."""
         # Let's index a document first.
         foo_uuid = str(uuid.UUID(int=7))
         upsert_response = index.upsert(
@@ -158,7 +157,7 @@ class DocumentIndexerTestSuite(ABC):
             assert delete_response["failed"] == []
 
     def test_bulk_delete(self, index: DocumentIndex) -> None:
-        """Test that we can delete several documents at once."""
+        """여러 문서를 한 번에 삭제할 수 있는지 테스트합니다."""
         documents = [
             Document(id="1", page_content="foo", metadata={"id": 1}),
             Document(id="2", page_content="bar", metadata={"id": 2}),
@@ -172,17 +171,17 @@ class DocumentIndexerTestSuite(ABC):
         ]
 
     def test_delete_no_args(self, index: DocumentIndex) -> None:
-        """Test delete with no args raises ValueError."""
+        """인수 없이 delete를 호출하면 ValueError가 발생하는지 테스트합니다."""
         with pytest.raises(ValueError):  # noqa: PT011
             index.delete()
 
     def test_delete_missing_content(self, index: DocumentIndex) -> None:
-        """Deleting missing content should not raise an exception."""
+        """누락된 콘텐츠를 삭제해도 예외가 발생하지 않아야 합니다."""
         index.delete(["1"])
         index.delete(["1", "2", "3"])
 
     def test_get_with_missing_ids(self, index: DocumentIndex) -> None:
-        """Test get with missing IDs."""
+        """누락된 ID로 get을 호출하는 것을 테스트합니다."""
         documents = [
             Document(id="1", page_content="foo", metadata={"id": 1}),
             Document(id="2", page_content="bar", metadata={"id": 2}),
@@ -200,33 +199,33 @@ class DocumentIndexerTestSuite(ABC):
         ]
 
     def test_get_missing(self, index: DocumentIndex) -> None:
-        """Test get by IDs with missing IDs."""
+        """누락된 ID로 ID별 get을 테스트합니다."""
         # This should not raise an exception
         documents = index.get(["1", "2", "3"])
         assert documents == []
 
 
 class AsyncDocumentIndexTestSuite(ABC):
-    """Test suite for checking the read-write of a document index.
+    """문서 인덱스의 읽기-쓰기를 검사하는 테스트 스위트.
 
-    Implementers should subclass this test suite and provide a fixture
-    that returns an empty index for each test.
+    구현자는 이 테스트 스위트를 서브클래싱하고 각 테스트마다
+    빈 인덱스를 반환하는 픽스처를 제공해야 합니다.
     """
 
     @abstractmethod
     @pytest.fixture
     async def index(self) -> AsyncGenerator[DocumentIndex, None]:
-        """Get the index."""
+        """인덱스를 가져옵니다."""
 
     async def test_upsert_documents_has_no_ids(self, index: DocumentIndex) -> None:
-        """Verify that there is not parameter called ids in upsert."""
+        """upsert에 ids라는 매개변수가 없는지 확인합니다."""
         signature = inspect.signature(index.upsert)
         assert "ids" not in signature.parameters
 
     async def test_upsert_no_ids(self, index: DocumentIndex) -> None:
-        """Upsert works with documents that do not have IDs.
+        """ID가 없는 문서로 upsert가 작동하는지 테스트합니다.
 
-        At the moment, the ID field in documents is optional.
+        현재 문서의 ID 필드는 선택 사항입니다.
         """
         documents = [
             Document(page_content="foo", metadata={"id": 1}),
@@ -255,7 +254,7 @@ class AsyncDocumentIndexTestSuite(ABC):
             )
 
     async def test_upsert_some_ids(self, index: DocumentIndex) -> None:
-        """Test an upsert where some docs have ids and some don't."""
+        """일부 문서는 ID가 있고 일부는 없는 upsert를 테스트합니다."""
         foo_uuid = str(uuid.UUID(int=7))
         documents = [
             Document(id=foo_uuid, page_content="foo", metadata={"id": 1}),
@@ -281,7 +280,7 @@ class AsyncDocumentIndexTestSuite(ABC):
             ]
 
     async def test_upsert_overwrites(self, index: DocumentIndex) -> None:
-        """Test that upsert overwrites existing content."""
+        """upsert가 기존 콘텐츠를 덮어쓰는지 테스트합니다."""
         foo_uuid = str(uuid.UUID(int=7))
         documents = [
             Document(id=foo_uuid, page_content="foo", metadata={"bar": 1}),
@@ -304,7 +303,7 @@ class AsyncDocumentIndexTestSuite(ABC):
         ]
 
     async def test_delete_missing_docs(self, index: DocumentIndex) -> None:
-        """Verify that we can delete docs that aren't there."""
+        """존재하지 않는 문서를 삭제할 수 있는지 확인합니다."""
         assert await index.aget(["1"]) == []  # Should be empty.
 
         delete_response = await index.adelete(["1"])
@@ -324,7 +323,7 @@ class AsyncDocumentIndexTestSuite(ABC):
             assert delete_response["failed"] == []
 
     async def test_delete_semantics(self, index: DocumentIndex) -> None:
-        """Test deletion of content has appropriate semantics."""
+        """콘텐츠 삭제가 적절한 의미를 갖는지 테스트합니다."""
         # Let's index a document first.
         foo_uuid = str(uuid.UUID(int=7))
         upsert_response = await index.aupsert(
@@ -350,7 +349,7 @@ class AsyncDocumentIndexTestSuite(ABC):
             assert delete_response["failed"] == []
 
     async def test_bulk_delete(self, index: DocumentIndex) -> None:
-        """Test that we can delete several documents at once."""
+        """여러 문서를 한 번에 삭제할 수 있는지 테스트합니다."""
         documents = [
             Document(id="1", page_content="foo", metadata={"id": 1}),
             Document(id="2", page_content="bar", metadata={"id": 2}),
@@ -364,17 +363,17 @@ class AsyncDocumentIndexTestSuite(ABC):
         ]
 
     async def test_delete_no_args(self, index: DocumentIndex) -> None:
-        """Test delete with no args raises ValueError."""
+        """인수 없이 delete를 호출하면 ValueError가 발생하는지 테스트합니다."""
         with pytest.raises(ValueError):  # noqa: PT011
             await index.adelete()
 
     async def test_delete_missing_content(self, index: DocumentIndex) -> None:
-        """Deleting missing content should not raise an exception."""
+        """누락된 콘텐츠를 삭제해도 예외가 발생하지 않아야 합니다."""
         await index.adelete(["1"])
         await index.adelete(["1", "2", "3"])
 
     async def test_get_with_missing_ids(self, index: DocumentIndex) -> None:
-        """Test get with missing IDs."""
+        """누락된 ID로 get을 호출하는 것을 테스트합니다."""
         documents = [
             Document(id="1", page_content="foo", metadata={"id": 1}),
             Document(id="2", page_content="bar", metadata={"id": 2}),
@@ -392,7 +391,7 @@ class AsyncDocumentIndexTestSuite(ABC):
         ]
 
     async def test_get_missing(self, index: DocumentIndex) -> None:
-        """Test get by IDs with missing IDs."""
+        """누락된 ID로 ID별 get을 테스트합니다."""
         # This should not raise an exception
         documents = await index.aget(["1", "2", "3"])
         assert documents == []

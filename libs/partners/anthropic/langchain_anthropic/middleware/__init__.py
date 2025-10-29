@@ -1,4 +1,4 @@
-"""Middleware for Anthropic models."""
+"""Anthropic 모델을 위한 미들웨어."""
 
 from langchain_anthropic.middleware.anthropic_tools import (
     FilesystemClaudeMemoryMiddleware,

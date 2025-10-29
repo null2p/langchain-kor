@@ -1,11 +1,11 @@
-"""`langchain-core` defines the base abstractions for the LangChain ecosystem.
+"""`langchain-core`는 LangChain 생태계를 위한 기본 추상화를 정의합니다.
 
-The interfaces for core components like chat models, LLMs, vector stores, retrievers,
-and more are defined here. The universal invocation protocol (Runnables) along with
-a syntax for combining components (LangChain Expression Language) are also defined here.
+채팅 모델, LLM, 벡터 저장소, 리트리버 등의 핵심 컴포넌트를 위한 인터페이스가
+여기에 정의되어 있습니다. 범용 호출 프로토콜(Runnables)과
+컴포넌트를 결합하기 위한 문법(LangChain Expression Language)도 여기에 정의되어 있습니다.
 
-**No third-party integrations are defined here.** The dependencies are kept purposefully
-very lightweight.
+**서드파티 통합은 여기에 정의되지 않습니다.** 의존성은 의도적으로
+매우 가볍게 유지됩니다.
 """
 
 from langchain_core._api import (

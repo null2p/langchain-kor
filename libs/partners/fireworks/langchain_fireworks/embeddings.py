@@ -1,3 +1,5 @@
+"""Fireworks AI 임베딩."""
+
 from langchain_core.embeddings import Embeddings
 from langchain_core.utils import secret_from_env
 from openai import OpenAI

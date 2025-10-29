@@ -1,8 +1,8 @@
-"""**Vector store** stores embedded data and performs vector search.
+"""**벡터 스토어**는 임베딩된 데이터를 저장하고 벡터 검색을 수행합니다.
 
-One of the most common ways to store and search over unstructured data is to
-embed it and store the resulting embedding vectors, and then query the store
-and retrieve the data that are 'most similar' to the embedded query.
+비정형 데이터를 저장하고 검색하는 가장 일반적인 방법 중 하나는
+데이터를 임베딩하여 결과 임베딩 벡터를 저장한 다음, 스토어를 쿼리하여
+임베딩된 쿼리와 '가장 유사한' 데이터를 검색하는 것입니다.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ VST = TypeVar("VST", bound="VectorStore")
 
 
 class VectorStore(ABC):
-    """Interface for vector store."""
+    """벡터 스토어 인터페이스."""
 
     def add_texts(
         self,
@@ -52,27 +52,26 @@ class VectorStore(ABC):
         ids: list[str] | None = None,
         **kwargs: Any,
     ) -> list[str]:
-        """Run more texts through the embeddings and add to the `VectorStore`.
+        """텍스트들을 임베딩하여 `VectorStore`에 추가합니다.
 
         Args:
-            texts: Iterable of strings to add to the `VectorStore`.
-            metadatas: Optional list of metadatas associated with the texts.
-            ids: Optional list of IDs associated with the texts.
-            **kwargs: vectorstore specific parameters.
-                One of the kwargs should be `ids` which is a list of ids
-                associated with the texts.
+            texts: `VectorStore`에 추가할 문자열의 반복 가능 객체.
+            metadatas: 텍스트와 연결된 메타데이터의 선택적 리스트.
+            ids: 텍스트와 연결된 ID의 선택적 리스트.
+            **kwargs: 벡터스토어별 매개변수.
+                kwargs 중 하나는 텍스트와 연결된 ID 리스트인 `ids`여야 합니다.
 
         Returns:
-            List of ids from adding the texts into the `VectorStore`.
+            `VectorStore`에 텍스트를 추가한 후 반환된 ID 리스트.
 
         Raises:
-            ValueError: If the number of metadatas does not match the number of texts.
-            ValueError: If the number of ids does not match the number of texts.
+            ValueError: 메타데이터의 개수가 텍스트의 개수와 일치하지 않는 경우.
+            ValueError: ID의 개수가 텍스트의 개수와 일치하지 않는 경우.
         """
         if type(self).add_documents != VectorStore.add_documents:
-            # This condition is triggered if the subclass has provided
-            # an implementation of the upsert method.
-            # The existing add_texts
+            # 서브클래스가 upsert 메서드의 구현을 제공한 경우
+            # 이 조건이 트리거됩니다.
+            # 기존 add_texts
             texts_: Sequence[str] = (
                 texts if isinstance(texts, (list, tuple)) else list(texts)
             )
@@ -89,7 +88,7 @@ class VectorStore(ABC):
                 for text, metadata_, id_ in zip(texts, metadatas_, ids_, strict=False)
             ]
             if ids is not None:
-                # For backward compatibility
+                # 하위 호환성을 위해
                 kwargs["ids"] = ids
 
             return self.add_documents(docs, **kwargs)
@@ -98,85 +97,82 @@ class VectorStore(ABC):
 
     @property
     def embeddings(self) -> Embeddings | None:
-        """Access the query embedding object if available."""
+        """가능한 경우 쿼리 임베딩 객체에 접근합니다."""
         logger.debug(
-            "The embeddings property has not been implemented for %s",
+            "%s에 대해 embeddings 속성이 구현되지 않았습니다",
             self.__class__.__name__,
         )
         return None
 
     def delete(self, ids: list[str] | None = None, **kwargs: Any) -> bool | None:
-        """Delete by vector ID or other criteria.
+        """벡터 ID 또는 다른 기준으로 삭제합니다.
 
         Args:
-            ids: List of ids to delete. If `None`, delete all.
-            **kwargs: Other keyword arguments that subclasses might use.
+            ids: 삭제할 ID 리스트. `None`인 경우 모두 삭제합니다.
+            **kwargs: 서브클래스가 사용할 수 있는 기타 키워드 인수.
 
         Returns:
-            True if deletion is successful, False otherwise, None if not implemented.
+            삭제가 성공하면 True, 그렇지 않으면 False, 구현되지 않은 경우 None.
         """
         msg = "delete method must be implemented by subclass."
         raise NotImplementedError(msg)
 
     def get_by_ids(self, ids: Sequence[str], /) -> list[Document]:
-        """Get documents by their IDs.
+        """ID로 문서를 가져옵니다.
 
-        The returned documents are expected to have the ID field set to the ID of the
-        document in the vector store.
+        반환된 문서는 벡터 스토어의 문서 ID로 ID 필드가 설정되어 있어야 합니다.
 
-        Fewer documents may be returned than requested if some IDs are not found or
-        if there are duplicated IDs.
+        일부 ID를 찾을 수 없거나 중복된 ID가 있는 경우
+        요청한 것보다 적은 수의 문서가 반환될 수 있습니다.
 
-        Users should not assume that the order of the returned documents matches
-        the order of the input IDs. Instead, users should rely on the ID field of the
-        returned documents.
+        사용자는 반환된 문서의 순서가 입력 ID의 순서와 일치한다고
+        가정해서는 안 됩니다. 대신 반환된 문서의 ID 필드에 의존해야 합니다.
 
-        This method should **NOT** raise exceptions if no documents are found for
-        some IDs.
+        이 메서드는 일부 ID에 대한 문서를 찾지 못한 경우에도
+        예외를 발생시키지 **않아야** 합니다.
 
         Args:
-            ids: List of ids to retrieve.
+            ids: 검색할 ID 리스트.
 
         Returns:
-            List of Documents.
+            Document 리스트.
         """
         msg = f"{self.__class__.__name__} does not yet support get_by_ids."
         raise NotImplementedError(msg)
 
-    # Implementations should override this method to provide an async native version.
+    # 구현은 이 메서드를 재정의하여 비동기 네이티브 버전을 제공해야 합니다.
     async def aget_by_ids(self, ids: Sequence[str], /) -> list[Document]:
-        """Async get documents by their IDs.
+        """ID로 문서를 비동기적으로 가져옵니다.
 
-        The returned documents are expected to have the ID field set to the ID of the
-        document in the vector store.
+        반환된 문서는 벡터 스토어의 문서 ID로 ID 필드가 설정되어 있어야 합니다.
 
-        Fewer documents may be returned than requested if some IDs are not found or
-        if there are duplicated IDs.
+        일부 ID를 찾을 수 없거나 중복된 ID가 있는 경우
+        요청한 것보다 적은 수의 문서가 반환될 수 있습니다.
 
-        Users should not assume that the order of the returned documents matches
-        the order of the input IDs. Instead, users should rely on the ID field of the
-        returned documents.
+        사용자는 반환된 문서의 순서가 입력 ID의 순서와 일치한다고
+        가정해서는 안 됩니다. 대신 반환된 문서의 ID 필드에 의존해야 합니다.
 
-        This method should **NOT** raise exceptions if no documents are found for
-        some IDs.
+        이 메서드는 일부 ID에 대한 문서를 찾지 못한 경우에도
+        예외를 발생시키지 **않아야** 합니다.
 
         Args:
-            ids: List of ids to retrieve.
+            ids: 검색할 ID 리스트.
 
         Returns:
-            List of Documents.
+            Document 리스트.
         """
         return await run_in_executor(None, self.get_by_ids, ids)
 
+    # 구현은 이 메서드를 재정의하여 비동기 네이티브 버전을 제공해야 합니다.
     async def adelete(self, ids: list[str] | None = None, **kwargs: Any) -> bool | None:
-        """Async delete by vector ID or other criteria.
+        """벡터 ID 또는 다른 기준으로 비동기적으로 삭제합니다.
 
         Args:
-            ids: List of ids to delete. If `None`, delete all.
-            **kwargs: Other keyword arguments that subclasses might use.
+            ids: 삭제할 ID 리스트. `None`인 경우 모두 삭제합니다.
+            **kwargs: 서브클래스가 사용할 수 있는 기타 키워드 인수.
 
         Returns:
-            True if deletion is successful, False otherwise, None if not implemented.
+            삭제가 성공하면 True, 그렇지 않으면 False, 구현되지 않은 경우 None.
         """
         return await run_in_executor(None, self.delete, ids, **kwargs)
 
@@ -188,28 +184,28 @@ class VectorStore(ABC):
         ids: list[str] | None = None,
         **kwargs: Any,
     ) -> list[str]:
-        """Async run more texts through the embeddings and add to the `VectorStore`.
+        """텍스트들을 임베딩하여 `VectorStore`에 비동기적으로 추가합니다.
 
         Args:
-            texts: Iterable of strings to add to the `VectorStore`.
-            metadatas: Optional list of metadatas associated with the texts.
-            ids: Optional list
-            **kwargs: vectorstore specific parameters.
+            texts: `VectorStore`에 추가할 문자열의 반복 가능 객체.
+            metadatas: 텍스트와 연결된 메타데이터의 선택적 리스트.
+            ids: 선택적 리스트
+            **kwargs: 벡터스토어별 매개변수.
 
         Returns:
-            List of ids from adding the texts into the `VectorStore`.
+            `VectorStore`에 텍스트를 추가한 후 반환된 ID 리스트.
 
         Raises:
-            ValueError: If the number of metadatas does not match the number of texts.
-            ValueError: If the number of ids does not match the number of texts.
+            ValueError: 메타데이터의 개수가 텍스트의 개수와 일치하지 않는 경우.
+            ValueError: ID의 개수가 텍스트의 개수와 일치하지 않는 경우.
         """
         if ids is not None:
-            # For backward compatibility
+            # 하위 호환성을 위해
             kwargs["ids"] = ids
         if type(self).aadd_documents != VectorStore.aadd_documents:
-            # This condition is triggered if the subclass has provided
-            # an implementation of the upsert method.
-            # The existing add_texts
+            # 서브클래스가 upsert 메서드의 구현을 제공한 경우
+            # 이 조건이 트리거됩니다.
+            # 기존 add_texts
             texts_: Sequence[str] = (
                 texts if isinstance(texts, (list, tuple)) else list(texts)
             )
@@ -230,23 +226,23 @@ class VectorStore(ABC):
         return await run_in_executor(None, self.add_texts, texts, metadatas, **kwargs)
 
     def add_documents(self, documents: list[Document], **kwargs: Any) -> list[str]:
-        """Add or update documents in the vectorstore.
+        """벡터스토어에 문서를 추가하거나 업데이트합니다.
 
         Args:
-            documents: Documents to add to the `VectorStore`.
-            **kwargs: Additional keyword arguments.
-                if kwargs contains ids and documents contain ids,
-                the ids in the kwargs will receive precedence.
+            documents: `VectorStore`에 추가할 Document 객체들.
+            **kwargs: 추가 키워드 인수.
+                kwargs에 ids가 포함되어 있고 documents에도 ids가 포함되어 있는 경우,
+                kwargs의 ids가 우선합니다.
 
         Returns:
-            List of IDs of the added texts.
+            추가된 텍스트의 ID 리스트.
         """
         if type(self).add_texts != VectorStore.add_texts:
             if "ids" not in kwargs:
                 ids = [doc.id for doc in documents]
 
-                # If there's at least one valid ID, we'll assume that IDs
-                # should be used.
+                # 유효한 ID가 하나라도 있으면 ID를
+                # 사용해야 한다고 가정합니다.
                 if any(ids):
                     kwargs["ids"] = ids
 
@@ -262,22 +258,22 @@ class VectorStore(ABC):
     async def aadd_documents(
         self, documents: list[Document], **kwargs: Any
     ) -> list[str]:
-        """Async run more documents through the embeddings and add to the `VectorStore`.
+        """문서들을 임베딩하여 `VectorStore`에 비동기적으로 추가합니다.
 
         Args:
-            documents: Documents to add to the `VectorStore`.
-            **kwargs: Additional keyword arguments.
+            documents: `VectorStore`에 추가할 Document 객체들.
+            **kwargs: 추가 키워드 인수.
 
         Returns:
-            List of IDs of the added texts.
+            추가된 텍스트의 ID 리스트.
         """
-        # If the async method has been overridden, we'll use that.
+        # 비동기 메서드가 재정의된 경우 이를 사용합니다.
         if type(self).aadd_texts != VectorStore.aadd_texts:
             if "ids" not in kwargs:
                 ids = [doc.id for doc in documents]
 
-                # If there's at least one valid ID, we'll assume that IDs
-                # should be used.
+                # 유효한 ID가 하나라도 있으면 ID를
+                # 사용해야 한다고 가정합니다.
                 if any(ids):
                     kwargs["ids"] = ids
 
@@ -288,20 +284,20 @@ class VectorStore(ABC):
         return await run_in_executor(None, self.add_documents, documents, **kwargs)
 
     def search(self, query: str, search_type: str, **kwargs: Any) -> list[Document]:
-        """Return docs most similar to query using a specified search type.
+        """지정된 검색 유형을 사용하여 쿼리와 가장 유사한 문서를 반환합니다.
 
         Args:
-            query: Input text
-            search_type: Type of search to perform. Can be "similarity",
-                "mmr", or "similarity_score_threshold".
-            **kwargs: Arguments to pass to the search method.
+            query: 입력 텍스트
+            search_type: 수행할 검색 유형. "similarity",
+                "mmr" 또는 "similarity_score_threshold"일 수 있습니다.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects most similar to the query.
+            쿼리와 가장 유사한 `Document` 객체 리스트.
 
         Raises:
-            ValueError: If search_type is not one of "similarity",
-                "mmr", or "similarity_score_threshold".
+            ValueError: search_type이 "similarity",
+                "mmr" 또는 "similarity_score_threshold" 중 하나가 아닌 경우.
         """
         if search_type == "similarity":
             return self.similarity_search(query, **kwargs)
@@ -322,20 +318,20 @@ class VectorStore(ABC):
     async def asearch(
         self, query: str, search_type: str, **kwargs: Any
     ) -> list[Document]:
-        """Async return docs most similar to query using a specified search type.
+        """지정된 검색 유형을 사용하여 쿼리와 가장 유사한 문서를 비동기적으로 반환합니다.
 
         Args:
-            query: Input text.
-            search_type: Type of search to perform. Can be "similarity",
-                "mmr", or "similarity_score_threshold".
-            **kwargs: Arguments to pass to the search method.
+            query: 입력 텍스트.
+            search_type: 수행할 검색 유형. "similarity",
+                "mmr" 또는 "similarity_score_threshold"일 수 있습니다.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects most similar to the query.
+            쿼리와 가장 유사한 `Document` 객체 리스트.
 
         Raises:
-            ValueError: If search_type is not one of "similarity",
-                "mmr", or "similarity_score_threshold".
+            ValueError: search_type이 "similarity",
+                "mmr" 또는 "similarity_score_threshold" 중 하나가 아닌 경우.
         """
         if search_type == "similarity":
             return await self.asimilarity_search(query, **kwargs)
@@ -356,88 +352,87 @@ class VectorStore(ABC):
     def similarity_search(
         self, query: str, k: int = 4, **kwargs: Any
     ) -> list[Document]:
-        """Return docs most similar to query.
+        """쿼리와 가장 유사한 문서를 반환합니다.
 
         Args:
-            query: Input text.
-            k: Number of Documents to return.
-            **kwargs: Arguments to pass to the search method.
+            query: 입력 텍스트.
+            k: 반환할 Document 개수.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects most similar to the query.
+            쿼리와 가장 유사한 `Document` 객체 리스트.
         """
 
     @staticmethod
     def _euclidean_relevance_score_fn(distance: float) -> float:
-        """Return a similarity score on a scale [0, 1]."""
-        # The 'correct' relevance function
-        # may differ depending on a few things, including:
-        # - the distance / similarity metric used by the VectorStore
-        # - the scale of your embeddings (OpenAI's are unit normed. Many
-        #  others are not!)
-        # - embedding dimensionality
-        # - etc.
-        # This function converts the Euclidean norm of normalized embeddings
-        # (0 is most similar, sqrt(2) most dissimilar)
-        # to a similarity function (0 to 1)
+        """[0, 1] 범위의 유사도 점수를 반환합니다."""
+        # '올바른' 관련성 함수는 다음을 포함한 몇 가지 요인에 따라
+        # 달라질 수 있습니다:
+        # - VectorStore가 사용하는 거리 / 유사도 메트릭
+        # - 임베딩의 스케일 (OpenAI의 임베딩은 단위 정규화됨. 다른 많은 것들은 그렇지 않음!)
+        # - 임베딩 차원
+        # - 기타
+        # 이 함수는 정규화된 임베딩의 유클리드 노름
+        # (0이 가장 유사, sqrt(2)가 가장 비유사)을
+        # 유사도 함수(0에서 1)로 변환합니다
         return 1.0 - distance / math.sqrt(2)
 
     @staticmethod
     def _cosine_relevance_score_fn(distance: float) -> float:
-        """Normalize the distance to a score on a scale [0, 1]."""
+        """거리를 [0, 1] 범위의 점수로 정규화합니다."""
         return 1.0 - distance
 
     @staticmethod
     def _max_inner_product_relevance_score_fn(distance: float) -> float:
-        """Normalize the distance to a score on a scale [0, 1]."""
+        """거리를 [0, 1] 범위의 점수로 정규화합니다."""
         if distance > 0:
             return 1.0 - distance
 
         return -1.0 * distance
 
     def _select_relevance_score_fn(self) -> Callable[[float], float]:
-        """The 'correct' relevance function.
+        """'올바른' 관련성 함수.
 
-        may differ depending on a few things, including:
+        다음을 포함한 여러 요인에 따라 달라질 수 있습니다:
 
-        - the distance / similarity metric used by the VectorStore
-        - the scale of your embeddings (OpenAI's are unit normed. Many others are not!)
-        - embedding dimensionality
-        - etc.
+        - VectorStore가 사용하는 거리 / 유사도 메트릭
+        - 임베딩의 스케일 (OpenAI의 임베딩은 단위 정규화됨. 다른 많은 것들은 그렇지 않음!)
+        - 임베딩 차원
+        - 기타
 
-        Vectorstores should define their own selection-based method of relevance.
+        벡터스토어는 자체 선택 기반 관련성 메서드를 정의해야 합니다.
         """
         raise NotImplementedError
 
     def similarity_search_with_score(
         self, *args: Any, **kwargs: Any
     ) -> list[tuple[Document, float]]:
-        """Run similarity search with distance.
+        """거리를 포함한 유사도 검색을 실행합니다.
 
         Args:
-            *args: Arguments to pass to the search method.
-            **kwargs: Arguments to pass to the search method.
+            *args: 검색 메서드에 전달할 인수.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of Tuples of `(doc, similarity_score)`.
+            `(doc, similarity_score)` 튜플의 리스트.
         """
         raise NotImplementedError
 
     async def asimilarity_search_with_score(
         self, *args: Any, **kwargs: Any
     ) -> list[tuple[Document, float]]:
-        """Async run similarity search with distance.
+        """거리를 포함한 유사도 검색을 비동기적으로 실행합니다.
 
         Args:
-            *args: Arguments to pass to the search method.
-            **kwargs: Arguments to pass to the search method.
+            *args: 검색 메서드에 전달할 인수.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of Tuples of `(doc, similarity_score)`.
+            `(doc, similarity_score)` 튜플의 리스트.
         """
-        # This is a temporary workaround to make the similarity search
-        # asynchronous. The proper solution is to make the similarity search
-        # asynchronous in the vector store implementations.
+        # 이것은 유사도 검색을 비동기로 만들기 위한 임시 해결책입니다.
+        # 적절한 해결책은 벡터 스토어 구현에서 유사도 검색을
+        # 비동기로 만드는 것입니다.
         return await run_in_executor(
             None, self.similarity_search_with_score, *args, **kwargs
         )
@@ -448,22 +443,22 @@ class VectorStore(ABC):
         k: int = 4,
         **kwargs: Any,
     ) -> list[tuple[Document, float]]:
-        """Default similarity search with relevance scores.
+        """관련성 점수를 포함한 기본 유사도 검색.
 
-        Modify if necessary in subclass.
-        Return docs and relevance scores in the range `[0, 1]`.
+        필요한 경우 서브클래스에서 수정합니다.
+        `[0, 1]` 범위의 문서와 관련성 점수를 반환합니다.
 
-        `0` is dissimilar, `1` is most similar.
+        `0`은 유사하지 않음, `1`은 가장 유사함.
 
         Args:
-            query: Input text.
-            k: Number of Documents to return.
-            **kwargs: kwargs to be passed to similarity search. Should include
-                `score_threshold`, An optional floating point value between `0` to `1`
-                to filter the resulting set of retrieved docs
+            query: 입력 텍스트.
+            k: 반환할 Document 개수.
+            **kwargs: 유사도 검색에 전달될 kwargs. 검색된 문서 집합을 필터링하기 위한
+                `0`에서 `1` 사이의 선택적 부동 소수점 값인 `score_threshold`를
+                포함해야 합니다.
 
         Returns:
-            List of Tuples of `(doc, similarity_score)`
+            `(doc, similarity_score)` 튜플의 리스트
         """
         relevance_score_fn = self._select_relevance_score_fn()
         docs_and_scores = self.similarity_search_with_score(query, k, **kwargs)
@@ -475,22 +470,22 @@ class VectorStore(ABC):
         k: int = 4,
         **kwargs: Any,
     ) -> list[tuple[Document, float]]:
-        """Default similarity search with relevance scores.
+        """관련성 점수를 포함한 기본 유사도 검색.
 
-        Modify if necessary in subclass.
-        Return docs and relevance scores in the range `[0, 1]`.
+        필요한 경우 서브클래스에서 수정합니다.
+        `[0, 1]` 범위의 문서와 관련성 점수를 반환합니다.
 
-        `0` is dissimilar, `1` is most similar.
+        `0`은 유사하지 않음, `1`은 가장 유사함.
 
         Args:
-            query: Input text.
-            k: Number of Documents to return.
-            **kwargs: kwargs to be passed to similarity search. Should include
-                `score_threshold`, An optional floating point value between `0` to `1`
-                to filter the resulting set of retrieved docs
+            query: 입력 텍스트.
+            k: 반환할 Document 개수.
+            **kwargs: 유사도 검색에 전달될 kwargs. 검색된 문서 집합을 필터링하기 위한
+                `0`에서 `1` 사이의 선택적 부동 소수점 값인 `score_threshold`를
+                포함해야 합니다.
 
         Returns:
-            List of Tuples of `(doc, similarity_score)`
+            `(doc, similarity_score)` 튜플의 리스트
         """
         relevance_score_fn = self._select_relevance_score_fn()
         docs_and_scores = await self.asimilarity_search_with_score(query, k, **kwargs)
@@ -502,19 +497,19 @@ class VectorStore(ABC):
         k: int = 4,
         **kwargs: Any,
     ) -> list[tuple[Document, float]]:
-        """Return docs and relevance scores in the range `[0, 1]`.
+        """`[0, 1]` 범위의 문서와 관련성 점수를 반환합니다.
 
-        `0` is dissimilar, `1` is most similar.
+        `0`은 유사하지 않음, `1`은 가장 유사함.
 
         Args:
-            query: Input text.
-            k: Number of Documents to return.
-            **kwargs: kwargs to be passed to similarity search. Should include
-                `score_threshold`, An optional floating point value between `0` to `1`
-                to filter the resulting set of retrieved docs
+            query: 입력 텍스트.
+            k: 반환할 Document 개수.
+            **kwargs: 유사도 검색에 전달될 kwargs. 검색된 문서 집합을 필터링하기 위한
+                `0`에서 `1` 사이의 선택적 부동 소수점 값인 `score_threshold`를
+                포함해야 합니다.
 
         Returns:
-            List of Tuples of `(doc, similarity_score)`.
+            `(doc, similarity_score)` 튜플의 리스트.
         """
         score_threshold = kwargs.pop("score_threshold", None)
 
@@ -539,8 +534,7 @@ class VectorStore(ABC):
             ]
             if len(docs_and_similarities) == 0:
                 logger.warning(
-                    "No relevant docs were retrieved using the "
-                    "relevance score threshold %s",
+                    "관련성 점수 임계값 %s를 사용하여 관련 문서를 검색하지 못했습니다",
                     score_threshold,
                 )
         return docs_and_similarities
@@ -551,19 +545,19 @@ class VectorStore(ABC):
         k: int = 4,
         **kwargs: Any,
     ) -> list[tuple[Document, float]]:
-        """Async return docs and relevance scores in the range `[0, 1]`.
+        """`[0, 1]` 범위의 문서와 관련성 점수를 비동기적으로 반환합니다.
 
-        `0` is dissimilar, `1` is most similar.
+        `0`은 유사하지 않음, `1`은 가장 유사함.
 
         Args:
-            query: Input text.
-            k: Number of Documents to return.
-            **kwargs: kwargs to be passed to similarity search. Should include
-                `score_threshold`, An optional floating point value between `0` to `1`
-                to filter the resulting set of retrieved docs
+            query: 입력 텍스트.
+            k: 반환할 Document 개수.
+            **kwargs: 유사도 검색에 전달될 kwargs. 검색된 문서 집합을 필터링하기 위한
+                `0`에서 `1` 사이의 선택적 부동 소수점 값인 `score_threshold`를
+                포함해야 합니다.
 
         Returns:
-            List of Tuples of `(doc, similarity_score)`
+            `(doc, similarity_score)` 튜플의 리스트
         """
         score_threshold = kwargs.pop("score_threshold", None)
 
@@ -588,8 +582,7 @@ class VectorStore(ABC):
             ]
             if len(docs_and_similarities) == 0:
                 logger.warning(
-                    "No relevant docs were retrieved using the "
-                    "relevance score threshold %s",
+                    "관련성 점수 임계값 %s를 사용하여 관련 문서를 검색하지 못했습니다",
                     score_threshold,
                 )
         return docs_and_similarities
@@ -597,52 +590,52 @@ class VectorStore(ABC):
     async def asimilarity_search(
         self, query: str, k: int = 4, **kwargs: Any
     ) -> list[Document]:
-        """Async return docs most similar to query.
+        """쿼리와 가장 유사한 문서를 비동기적으로 반환합니다.
 
         Args:
-            query: Input text.
-            k: Number of Documents to return.
-            **kwargs: Arguments to pass to the search method.
+            query: 입력 텍스트.
+            k: 반환할 Document 개수.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects most similar to the query.
+            쿼리와 가장 유사한 `Document` 객체 리스트.
         """
-        # This is a temporary workaround to make the similarity search
-        # asynchronous. The proper solution is to make the similarity search
-        # asynchronous in the vector store implementations.
+        # 이것은 유사도 검색을 비동기로 만들기 위한 임시 해결책입니다.
+        # 적절한 해결책은 벡터 스토어 구현에서 유사도 검색을
+        # 비동기로 만드는 것입니다.
         return await run_in_executor(None, self.similarity_search, query, k=k, **kwargs)
 
     def similarity_search_by_vector(
         self, embedding: list[float], k: int = 4, **kwargs: Any
     ) -> list[Document]:
-        """Return docs most similar to embedding vector.
+        """임베딩 벡터와 가장 유사한 문서를 반환합니다.
 
         Args:
-            embedding: Embedding to look up documents similar to.
-            k: Number of Documents to return.
-            **kwargs: Arguments to pass to the search method.
+            embedding: 유사한 문서를 찾을 임베딩.
+            k: 반환할 Document 개수.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects most similar to the query vector.
+            쿼리 벡터와 가장 유사한 `Document` 객체 리스트.
         """
         raise NotImplementedError
 
     async def asimilarity_search_by_vector(
         self, embedding: list[float], k: int = 4, **kwargs: Any
     ) -> list[Document]:
-        """Async return docs most similar to embedding vector.
+        """임베딩 벡터와 가장 유사한 문서를 비동기적으로 반환합니다.
 
         Args:
-            embedding: Embedding to look up documents similar to.
-            k: Number of Documents to return.
-            **kwargs: Arguments to pass to the search method.
+            embedding: 유사한 문서를 찾을 임베딩.
+            k: 반환할 Document 개수.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects most similar to the query vector.
+            쿼리 벡터와 가장 유사한 `Document` 객체 리스트.
         """
-        # This is a temporary workaround to make the similarity search
-        # asynchronous. The proper solution is to make the similarity search
-        # asynchronous in the vector store implementations.
+        # 이것은 유사도 검색을 비동기로 만들기 위한 임시 해결책입니다.
+        # 적절한 해결책은 벡터 스토어 구현에서 유사도 검색을
+        # 비동기로 만드는 것입니다.
         return await run_in_executor(
             None, self.similarity_search_by_vector, embedding, k=k, **kwargs
         )
@@ -655,22 +648,21 @@ class VectorStore(ABC):
         lambda_mult: float = 0.5,
         **kwargs: Any,
     ) -> list[Document]:
-        """Return docs selected using the maximal marginal relevance.
+        """최대 한계 관련성을 사용하여 선택된 문서를 반환합니다.
 
-        Maximal marginal relevance optimizes for similarity to query AND diversity
-        among selected documents.
+        최대 한계 관련성은 쿼리와의 유사성과 선택된 문서 간의 다양성을
+        동시에 최적화합니다.
 
         Args:
-            query: Text to look up documents similar to.
-            k: Number of Documents to return.
-            fetch_k: Number of Documents to fetch to pass to MMR algorithm.
-            lambda_mult: Number between 0 and 1 that determines the degree
-                of diversity among the results with 0 corresponding
-                to maximum diversity and 1 to minimum diversity.
-            **kwargs: Arguments to pass to the search method.
+            query: 유사한 문서를 찾을 텍스트.
+            k: 반환할 Document 개수.
+            fetch_k: MMR 알고리즘에 전달하기 위해 가져올 Document 개수.
+            lambda_mult: 0과 1 사이의 숫자로 결과 간 다양성 정도를 결정하며,
+                0은 최대 다양성, 1은 최소 다양성에 해당합니다.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects selected by maximal marginal relevance.
+            최대 한계 관련성으로 선택된 `Document` 객체 리스트.
         """
         raise NotImplementedError
 
@@ -682,26 +674,25 @@ class VectorStore(ABC):
         lambda_mult: float = 0.5,
         **kwargs: Any,
     ) -> list[Document]:
-        """Async return docs selected using the maximal marginal relevance.
+        """최대 한계 관련성을 사용하여 선택된 문서를 비동기적으로 반환합니다.
 
-        Maximal marginal relevance optimizes for similarity to query AND diversity
-        among selected documents.
+        최대 한계 관련성은 쿼리와의 유사성과 선택된 문서 간의 다양성을
+        동시에 최적화합니다.
 
         Args:
-            query: Text to look up documents similar to.
-            k: Number of Documents to return.
-            fetch_k: Number of Documents to fetch to pass to MMR algorithm.
-            lambda_mult: Number between 0 and 1 that determines the degree
-                of diversity among the results with 0 corresponding
-                to maximum diversity and 1 to minimum diversity.
-            **kwargs: Arguments to pass to the search method.
+            query: 유사한 문서를 찾을 텍스트.
+            k: 반환할 Document 개수.
+            fetch_k: MMR 알고리즘에 전달하기 위해 가져올 Document 개수.
+            lambda_mult: 0과 1 사이의 숫자로 결과 간 다양성 정도를 결정하며,
+                0은 최대 다양성, 1은 최소 다양성에 해당합니다.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects selected by maximal marginal relevance.
+            최대 한계 관련성으로 선택된 `Document` 객체 리스트.
         """
-        # This is a temporary workaround to make the similarity search
-        # asynchronous. The proper solution is to make the similarity search
-        # asynchronous in the vector store implementations.
+        # 이것은 유사도 검색을 비동기로 만들기 위한 임시 해결책입니다.
+        # 적절한 해결책은 벡터 스토어 구현에서 유사도 검색을
+        # 비동기로 만드는 것입니다.
         return await run_in_executor(
             None,
             self.max_marginal_relevance_search,
@@ -720,22 +711,21 @@ class VectorStore(ABC):
         lambda_mult: float = 0.5,
         **kwargs: Any,
     ) -> list[Document]:
-        """Return docs selected using the maximal marginal relevance.
+        """최대 한계 관련성을 사용하여 선택된 문서를 반환합니다.
 
-        Maximal marginal relevance optimizes for similarity to query AND diversity
-        among selected documents.
+        최대 한계 관련성은 쿼리와의 유사성과 선택된 문서 간의 다양성을
+        동시에 최적화합니다.
 
         Args:
-            embedding: Embedding to look up documents similar to.
-            k: Number of Documents to return.
-            fetch_k: Number of Documents to fetch to pass to MMR algorithm.
-            lambda_mult: Number between 0 and 1 that determines the degree
-                of diversity among the results with 0 corresponding
-                to maximum diversity and 1 to minimum diversity.
-            **kwargs: Arguments to pass to the search method.
+            embedding: 유사한 문서를 찾을 임베딩.
+            k: 반환할 Document 개수.
+            fetch_k: MMR 알고리즘에 전달하기 위해 가져올 Document 개수.
+            lambda_mult: 0과 1 사이의 숫자로 결과 간 다양성 정도를 결정하며,
+                0은 최대 다양성, 1은 최소 다양성에 해당합니다.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects selected by maximal marginal relevance.
+            최대 한계 관련성으로 선택된 `Document` 객체 리스트.
         """
         raise NotImplementedError
 
@@ -747,22 +737,21 @@ class VectorStore(ABC):
         lambda_mult: float = 0.5,
         **kwargs: Any,
     ) -> list[Document]:
-        """Async return docs selected using the maximal marginal relevance.
+        """최대 한계 관련성을 사용하여 선택된 문서를 비동기적으로 반환합니다.
 
-        Maximal marginal relevance optimizes for similarity to query AND diversity
-        among selected documents.
+        최대 한계 관련성은 쿼리와의 유사성과 선택된 문서 간의 다양성을
+        동시에 최적화합니다.
 
         Args:
-            embedding: Embedding to look up documents similar to.
-            k: Number of Documents to return.
-            fetch_k: Number of Documents to fetch to pass to MMR algorithm.
-            lambda_mult: Number between 0 and 1 that determines the degree
-                of diversity among the results with 0 corresponding
-                to maximum diversity and 1 to minimum diversity.
-            **kwargs: Arguments to pass to the search method.
+            embedding: 유사한 문서를 찾을 임베딩.
+            k: 반환할 Document 개수.
+            fetch_k: MMR 알고리즘에 전달하기 위해 가져올 Document 개수.
+            lambda_mult: 0과 1 사이의 숫자로 결과 간 다양성 정도를 결정하며,
+                0은 최대 다양성, 1은 최소 다양성에 해당합니다.
+            **kwargs: 검색 메서드에 전달할 인수.
 
         Returns:
-            List of `Document` objects selected by maximal marginal relevance.
+            최대 한계 관련성으로 선택된 `Document` 객체 리스트.
         """
         return await run_in_executor(
             None,
@@ -781,15 +770,15 @@ class VectorStore(ABC):
         embedding: Embeddings,
         **kwargs: Any,
     ) -> Self:
-        """Return `VectorStore` initialized from documents and embeddings.
+        """문서와 임베딩으로 초기화된 `VectorStore`를 반환합니다.
 
         Args:
-            documents: List of `Document` objects to add to the `VectorStore`.
-            embedding: Embedding function to use.
-            **kwargs: Additional keyword arguments.
+            documents: `VectorStore`에 추가할 `Document` 객체 리스트.
+            embedding: 사용할 임베딩 함수.
+            **kwargs: 추가 키워드 인수.
 
         Returns:
-            `VectorStore` initialized from documents and embeddings.
+            문서와 임베딩으로 초기화된 `VectorStore`.
         """
         texts = [d.page_content for d in documents]
         metadatas = [d.metadata for d in documents]
@@ -797,8 +786,8 @@ class VectorStore(ABC):
         if "ids" not in kwargs:
             ids = [doc.id for doc in documents]
 
-            # If there's at least one valid ID, we'll assume that IDs
-            # should be used.
+            # 유효한 ID가 하나라도 있으면 ID를
+            # 사용해야 한다고 가정합니다.
             if any(ids):
                 kwargs["ids"] = ids
 
@@ -811,15 +800,15 @@ class VectorStore(ABC):
         embedding: Embeddings,
         **kwargs: Any,
     ) -> Self:
-        """Async return `VectorStore` initialized from documents and embeddings.
+        """문서와 임베딩으로 초기화된 `VectorStore`를 비동기적으로 반환합니다.
 
         Args:
-            documents: List of `Document` objects to add to the `VectorStore`.
-            embedding: Embedding function to use.
-            **kwargs: Additional keyword arguments.
+            documents: `VectorStore`에 추가할 `Document` 객체 리스트.
+            embedding: 사용할 임베딩 함수.
+            **kwargs: 추가 키워드 인수.
 
         Returns:
-            `VectorStore` initialized from documents and embeddings.
+            문서와 임베딩으로 초기화된 `VectorStore`.
         """
         texts = [d.page_content for d in documents]
         metadatas = [d.metadata for d in documents]
@@ -827,8 +816,8 @@ class VectorStore(ABC):
         if "ids" not in kwargs:
             ids = [doc.id for doc in documents]
 
-            # If there's at least one valid ID, we'll assume that IDs
-            # should be used.
+            # 유효한 ID가 하나라도 있으면 ID를
+            # 사용해야 한다고 가정합니다.
             if any(ids):
                 kwargs["ids"] = ids
 
@@ -845,17 +834,17 @@ class VectorStore(ABC):
         ids: list[str] | None = None,
         **kwargs: Any,
     ) -> VST:
-        """Return VectorStore initialized from texts and embeddings.
+        """텍스트와 임베딩으로 초기화된 VectorStore를 반환합니다.
 
         Args:
-            texts: Texts to add to the `VectorStore`.
-            embedding: Embedding function to use.
-            metadatas: Optional list of metadatas associated with the texts.
-            ids: Optional list of IDs associated with the texts.
-            **kwargs: Additional keyword arguments.
+            texts: `VectorStore`에 추가할 텍스트.
+            embedding: 사용할 임베딩 함수.
+            metadatas: 텍스트와 연결된 메타데이터의 선택적 리스트.
+            ids: 텍스트와 연결된 ID의 선택적 리스트.
+            **kwargs: 추가 키워드 인수.
 
         Returns:
-            VectorStore initialized from texts and embeddings.
+            텍스트와 임베딩으로 초기화된 VectorStore.
         """
 
     @classmethod
@@ -868,17 +857,17 @@ class VectorStore(ABC):
         ids: list[str] | None = None,
         **kwargs: Any,
     ) -> Self:
-        """Async return VectorStore initialized from texts and embeddings.
+        """텍스트와 임베딩으로 초기화된 VectorStore를 비동기적으로 반환합니다.
 
         Args:
-            texts: Texts to add to the `VectorStore`.
-            embedding: Embedding function to use.
-            metadatas: Optional list of metadatas associated with the texts.
-            ids: Optional list of IDs associated with the texts.
-            **kwargs: Additional keyword arguments.
+            texts: `VectorStore`에 추가할 텍스트.
+            embedding: 사용할 임베딩 함수.
+            metadatas: 텍스트와 연결된 메타데이터의 선택적 리스트.
+            ids: 텍스트와 연결된 ID의 선택적 리스트.
+            **kwargs: 추가 키워드 인수.
 
         Returns:
-            VectorStore initialized from texts and embeddings.
+            텍스트와 임베딩으로 초기화된 VectorStore.
         """
         if ids is not None:
             kwargs["ids"] = ids
@@ -887,58 +876,58 @@ class VectorStore(ABC):
         )
 
     def _get_retriever_tags(self) -> list[str]:
-        """Get tags for retriever."""
+        """리트리버를 위한 태그를 가져옵니다."""
         tags = [self.__class__.__name__]
         if self.embeddings:
             tags.append(self.embeddings.__class__.__name__)
         return tags
 
     def as_retriever(self, **kwargs: Any) -> VectorStoreRetriever:
-        """Return `VectorStoreRetriever` initialized from this `VectorStore`.
+        """이 `VectorStore`에서 초기화된 `VectorStoreRetriever`를 반환합니다.
 
         Args:
-            **kwargs: Keyword arguments to pass to the search function.
-                Can include:
-                search_type: Defines the type of search that the Retriever should
-                    perform. Can be "similarity" (default), "mmr", or
-                    "similarity_score_threshold".
-                search_kwargs: Keyword arguments to pass to the search function. Can
-                    include things like:
-                        k: Amount of documents to return (Default: 4)
-                        score_threshold: Minimum relevance threshold
-                            for similarity_score_threshold
-                        fetch_k: Amount of documents to pass to MMR algorithm
-                            (Default: 20)
-                        lambda_mult: Diversity of results returned by MMR;
-                            1 for minimum diversity and 0 for maximum. (Default: 0.5)
-                        filter: Filter by document metadata
+            **kwargs: 검색 함수에 전달할 키워드 인수.
+                다음을 포함할 수 있습니다:
+                search_type: 리트리버가 수행할 검색 유형을 정의합니다.
+                    "similarity" (기본값), "mmr" 또는
+                    "similarity_score_threshold"일 수 있습니다.
+                search_kwargs: 검색 함수에 전달할 키워드 인수.
+                    다음과 같은 것들을 포함할 수 있습니다:
+                        k: 반환할 문서 수 (기본값: 4)
+                        score_threshold: similarity_score_threshold를 위한
+                            최소 관련성 임계값
+                        fetch_k: MMR 알고리즘에 전달할 문서 수
+                            (기본값: 20)
+                        lambda_mult: MMR이 반환하는 결과의 다양성;
+                            1은 최소 다양성, 0은 최대 다양성 (기본값: 0.5)
+                        filter: 문서 메타데이터로 필터링
 
         Returns:
-            Retriever class for `VectorStore`.
+            `VectorStore`를 위한 Retriever 클래스.
 
         Examples:
         ```python
-        # Retrieve more documents with higher diversity
-        # Useful if your dataset has many similar documents
+        # 더 높은 다양성으로 더 많은 문서 검색
+        # 데이터셋에 유사한 문서가 많을 때 유용
         docsearch.as_retriever(
             search_type="mmr", search_kwargs={"k": 6, "lambda_mult": 0.25}
         )
 
-        # Fetch more documents for the MMR algorithm to consider
-        # But only return the top 5
+        # MMR 알고리즘이 고려할 더 많은 문서 가져오기
+        # 하지만 상위 5개만 반환
         docsearch.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 50})
 
-        # Only retrieve documents that have a relevance score
-        # Above a certain threshold
+        # 특정 임계값 이상의 관련성 점수를 가진
+        # 문서만 검색
         docsearch.as_retriever(
             search_type="similarity_score_threshold",
             search_kwargs={"score_threshold": 0.8},
         )
 
-        # Only get the single most similar document from the dataset
+        # 데이터셋에서 가장 유사한 단일 문서만 가져오기
         docsearch.as_retriever(search_kwargs={"k": 1})
 
-        # Use a filter to only retrieve documents from a specific paper
+        # 특정 논문의 문서만 검색하기 위해 필터 사용
         docsearch.as_retriever(
             search_kwargs={"filter": {"paper_title": "GPT-4 Technical Report"}}
         )
@@ -949,14 +938,14 @@ class VectorStore(ABC):
 
 
 class VectorStoreRetriever(BaseRetriever):
-    """Base Retriever class for VectorStore."""
+    """VectorStore를 위한 기본 Retriever 클래스."""
 
     vectorstore: VectorStore
-    """VectorStore to use for retrieval."""
+    """검색에 사용할 VectorStore."""
     search_type: str = "similarity"
-    """Type of search to perform. Defaults to "similarity"."""
+    """수행할 검색 유형. 기본값은 "similarity"."""
     search_kwargs: dict = Field(default_factory=dict)
-    """Keyword arguments to pass to the search function."""
+    """검색 함수에 전달할 키워드 인수."""
     allowed_search_types: ClassVar[Collection[str]] = (
         "similarity",
         "similarity_score_threshold",
@@ -970,17 +959,17 @@ class VectorStoreRetriever(BaseRetriever):
     @model_validator(mode="before")
     @classmethod
     def validate_search_type(cls, values: dict) -> Any:
-        """Validate search type.
+        """검색 유형을 검증합니다.
 
         Args:
-            values: Values to validate.
+            values: 검증할 값.
 
         Returns:
-            Validated values.
+            검증된 값.
 
         Raises:
-            ValueError: If search_type is not one of the allowed search types.
-            ValueError: If score_threshold is not specified with a float value(0~1)
+            ValueError: search_type이 허용된 검색 유형 중 하나가 아닌 경우.
+            ValueError: score_threshold가 부동 소수점 값(0~1)으로 지정되지 않은 경우
         """
         search_type = values.get("search_type", "similarity")
         if search_type not in cls.allowed_search_types:
@@ -1000,7 +989,7 @@ class VectorStoreRetriever(BaseRetriever):
         return values
 
     def _get_ls_params(self, **kwargs: Any) -> LangSmithRetrieverParams:
-        """Get standard params for tracing."""
+        """트레이싱을 위한 표준 매개변수를 가져옵니다."""
         kwargs_ = self.search_kwargs | kwargs
 
         ls_params = super()._get_ls_params(**kwargs_)
@@ -1068,27 +1057,27 @@ class VectorStoreRetriever(BaseRetriever):
         return docs
 
     def add_documents(self, documents: list[Document], **kwargs: Any) -> list[str]:
-        """Add documents to the `VectorStore`.
+        """`VectorStore`에 문서를 추가합니다.
 
         Args:
-            documents: Documents to add to the `VectorStore`.
-            **kwargs: Other keyword arguments that subclasses might use.
+            documents: `VectorStore`에 추가할 문서.
+            **kwargs: 서브클래스가 사용할 수 있는 기타 키워드 인수.
 
         Returns:
-            List of IDs of the added texts.
+            추가된 텍스트의 ID 리스트.
         """
         return self.vectorstore.add_documents(documents, **kwargs)
 
     async def aadd_documents(
         self, documents: list[Document], **kwargs: Any
     ) -> list[str]:
-        """Async add documents to the `VectorStore`.
+        """`VectorStore`에 문서를 비동기적으로 추가합니다.
 
         Args:
-            documents: Documents to add to the `VectorStore`.
-            **kwargs: Other keyword arguments that subclasses might use.
+            documents: `VectorStore`에 추가할 문서.
+            **kwargs: 서브클래스가 사용할 수 있는 기타 키워드 인수.
 
         Returns:
-            List of IDs of the added texts.
+            추가된 텍스트의 ID 리스트.
         """
         return await self.vectorstore.aadd_documents(documents, **kwargs)

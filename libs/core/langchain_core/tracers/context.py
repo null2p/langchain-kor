@@ -1,4 +1,4 @@
-"""Context management for tracers."""
+"""트레이서를 위한 컨텍스트 관리."""
 
 from __future__ import annotations
 
@@ -44,22 +44,22 @@ def tracing_v2_enabled(
     tags: list[str] | None = None,
     client: LangSmithClient | None = None,
 ) -> Generator[LangChainTracer, None, None]:
-    """Instruct LangChain to log all runs in context to LangSmith.
+    """컨텍스트 내의 모든 실행을 LangSmith에 로그하도록 LangChain에 지시합니다.
 
     Args:
-        project_name: The name of the project. Defaults to `'default'`.
-        example_id: The ID of the example.
-        tags: The tags to add to the run.
-        client: The client of the langsmith.
+        project_name: 프로젝트의 이름. 기본값은 `'default'`입니다.
+        example_id: 예제의 ID.
+        tags: 실행에 추가할 태그.
+        client: langsmith의 클라이언트.
 
     Yields:
-        The LangChain tracer.
+        LangChain 트레이서.
 
     Example:
         >>> with tracing_v2_enabled():
-        ...     # LangChain code will automatically be traced
+        ...     # LangChain 코드가 자동으로 추적됩니다
 
-        You can use this to fetch the LangSmith run URL:
+        LangSmith 실행 URL을 가져오는 데 사용할 수 있습니다:
 
         >>> with tracing_v2_enabled() as cb:
         ...     chain.invoke("foo")
@@ -82,10 +82,10 @@ def tracing_v2_enabled(
 
 @contextmanager
 def collect_runs() -> Generator[RunCollectorCallbackHandler, None, None]:
-    """Collect all run traces in context.
+    """컨텍스트 내의 모든 실행 추적을 수집합니다.
 
     Yields:
-        The run collector callback handler.
+        실행 수집기 콜백 핸들러.
 
     Example:
         >>> with collect_runs() as runs_cb:
@@ -172,17 +172,16 @@ def register_configure_hook(
     handle_class: type[BaseCallbackHandler] | None = None,
     env_var: str | None = None,
 ) -> None:
-    """Register a configure hook.
+    """설정 훅을 등록합니다.
 
     Args:
-        context_var: The context variable.
-        inheritable: Whether the context variable is inheritable.
-        handle_class: The callback handler class.
-        env_var: The environment variable.
+        context_var: 컨텍스트 변수.
+        inheritable: 컨텍스트 변수가 상속 가능한지 여부.
+        handle_class: 콜백 핸들러 클래스.
+        env_var: 환경 변수.
 
     Raises:
-        ValueError: If env_var is set, handle_class must also be set to a non-None
-            value.
+        ValueError: env_var가 설정된 경우, handle_class도 None이 아닌 값으로 설정되어야 함.
     """
     if env_var is not None and handle_class is None:
         msg = "If env_var is set, handle_class must also be set to a non-None value."

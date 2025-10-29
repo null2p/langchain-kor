@@ -1,4 +1,4 @@
-"""Configuration utilities for Runnables."""
+"""Runnable을 위한 설정 유틸리티입니다."""
 
 from __future__ import annotations
 
@@ -43,58 +43,55 @@ else:
 
 
 class EmptyDict(TypedDict, total=False):
-    """Empty dict type."""
+    """빈 딕셔너리 타입입니다."""
 
 
 class RunnableConfig(TypedDict, total=False):
-    """Configuration for a Runnable."""
+    """Runnable에 대한 설정입니다."""
 
     tags: list[str]
     """
-    Tags for this call and any sub-calls (eg. a Chain calling an LLM).
-    You can use these to filter calls.
+    이 호출 및 모든 하위 호출(예: LLM을 호출하는 Chain)에 대한 태그입니다.
+    이를 사용하여 호출을 필터링할 수 있습니다.
     """
 
     metadata: dict[str, Any]
     """
-    Metadata for this call and any sub-calls (eg. a Chain calling an LLM).
-    Keys should be strings, values should be JSON-serializable.
+    이 호출 및 모든 하위 호출(예: LLM을 호출하는 Chain)에 대한 메타데이터입니다.
+    키는 문자열이어야 하며, 값은 JSON 직렬화 가능해야 합니다.
     """
 
     callbacks: Callbacks
     """
-    Callbacks for this call and any sub-calls (eg. a Chain calling an LLM).
-    Tags are passed to all callbacks, metadata is passed to handle*Start callbacks.
+    이 호출 및 모든 하위 호출(예: LLM을 호출하는 Chain)에 대한 콜백입니다.
+    태그는 모든 콜백에 전달되며, 메타데이터는 handle*Start 콜백에 전달됩니다.
     """
 
     run_name: str
     """
-    Name for the tracer run for this call. Defaults to the name of the class.
+    이 호출에 대한 추적기 실행의 이름입니다. 기본값은 클래스의 이름입니다.
     """
 
     max_concurrency: int | None
     """
-    Maximum number of parallel calls to make. If not provided, defaults to
-    `ThreadPoolExecutor`'s default.
+    병렬 호출의 최대 수입니다. 제공되지 않으면 `ThreadPoolExecutor`의 기본값으로 설정됩니다.
     """
 
     recursion_limit: int
     """
-    Maximum number of times a call can recurse. If not provided, defaults to `25`.
+    호출이 재귀할 수 있는 최대 횟수입니다. 제공되지 않으면 기본값은 `25`입니다.
     """
 
     configurable: dict[str, Any]
     """
-    Runtime values for attributes previously made configurable on this `Runnable`,
-    or sub-Runnables, through `configurable_fields` or `configurable_alternatives`.
-    Check `output_schema` for a description of the attributes that have been made
-    configurable.
+    `configurable_fields` 또는 `configurable_alternatives`를 통해 이전에 이 `Runnable` 또는
+    하위 Runnable에서 구성 가능하게 만든 속성의 런타임 값입니다.
+    구성 가능하게 만든 속성에 대한 설명은 `output_schema`를 확인하세요.
     """
 
     run_id: uuid.UUID | None
     """
-    Unique identifier for the tracer run for this call. If not provided, a new UUID
-    will be generated.
+    이 호출에 대한 추적기 실행의 고유 식별자입니다. 제공되지 않으면 새 UUID가 생성됩니다.
     """
 
 
@@ -128,13 +125,13 @@ var_child_runnable_config: ContextVar[RunnableConfig | None] = ContextVar(
 def _set_config_context(
     config: RunnableConfig,
 ) -> tuple[Token[RunnableConfig | None], dict[str, Any] | None]:
-    """Set the child Runnable config + tracing context.
+    """자식 Runnable 설정 + 추적 컨텍스트를 설정합니다.
 
     Args:
-        config: The config to set.
+        config: 설정할 설정입니다.
 
     Returns:
-        The token to reset the config and the previous tracing context.
+        설정을 재설정할 토큰과 이전 추적 컨텍스트입니다.
     """
     config_token = var_child_runnable_config.set(config)
     current_context = None
@@ -162,13 +159,13 @@ def _set_config_context(
 
 @contextmanager
 def set_config_context(config: RunnableConfig) -> Generator[Context, None, None]:
-    """Set the child Runnable config + tracing context.
+    """자식 Runnable 설정 + 추적 컨텍스트를 설정합니다.
 
     Args:
-        config: The config to set.
+        config: 설정할 설정입니다.
 
     Yields:
-        The config context.
+        설정 컨텍스트입니다.
     """
     ctx = copy_context()
     config_token, _ = ctx.run(_set_config_context, config)
@@ -190,13 +187,13 @@ def set_config_context(config: RunnableConfig) -> Generator[Context, None, None]
 
 
 def ensure_config(config: RunnableConfig | None = None) -> RunnableConfig:
-    """Ensure that a config is a dict with all keys present.
+    """설정이 모든 키가 존재하는 딕셔너리인지 확인합니다.
 
     Args:
-        config: The config to ensure.
+        config: 확인할 설정입니다.
 
     Returns:
-        The ensured config.
+        확인된 설정입니다.
     """
     empty = RunnableConfig(
         tags=[],
@@ -245,19 +242,19 @@ def ensure_config(config: RunnableConfig | None = None) -> RunnableConfig:
 def get_config_list(
     config: RunnableConfig | Sequence[RunnableConfig] | None, length: int
 ) -> list[RunnableConfig]:
-    """Get a list of configs from a single config or a list of configs.
+    """단일 설정 또는 설정 목록에서 설정 목록을 가져옵니다.
 
-     It is useful for subclasses overriding batch() or abatch().
+     batch() 또는 abatch()를 재정의하는 서브클래스에 유용합니다.
 
     Args:
-        config: The config or list of configs.
-        length: The length of the list.
+        config: 설정 또는 설정 목록입니다.
+        length: 목록의 길이입니다.
 
     Returns:
-        The list of configs.
+        설정 목록입니다.
 
     Raises:
-        ValueError: If the length of the list is not equal to the length of the inputs.
+        ValueError: 목록의 길이가 입력의 길이와 같지 않은 경우입니다.
 
     """
     if length < 0:
@@ -297,18 +294,18 @@ def patch_config(
     run_name: str | None = None,
     configurable: dict[str, Any] | None = None,
 ) -> RunnableConfig:
-    """Patch a config with new values.
+    """새로운 값으로 설정을 패치합니다.
 
     Args:
-        config: The config to patch.
-        callbacks: The callbacks to set.
-        recursion_limit: The recursion limit to set.
-        max_concurrency: The max concurrency to set.
-        run_name: The run name to set.
-        configurable: The configurable to set.
+        config: 패치할 설정입니다.
+        callbacks: 설정할 콜백입니다.
+        recursion_limit: 설정할 재귀 제한입니다.
+        max_concurrency: 설정할 최대 동시성입니다.
+        run_name: 설정할 실행 이름입니다.
+        configurable: 설정할 구성 가능 항목입니다.
 
     Returns:
-        The patched config.
+        패치된 설정입니다.
     """
     config = ensure_config(config)
     if callbacks is not None:
@@ -331,13 +328,13 @@ def patch_config(
 
 
 def merge_configs(*configs: RunnableConfig | None) -> RunnableConfig:
-    """Merge multiple configs into one.
+    """여러 설정을 하나로 병합합니다.
 
     Args:
-        *configs: The configs to merge.
+        *configs: 병합할 설정들입니다.
 
     Returns:
-        The merged config.
+        병합된 설정입니다.
     """
     base: RunnableConfig = {}
     # Even though the keys aren't literals, this is correct
@@ -406,17 +403,17 @@ def call_func_with_variable_args(
     run_manager: CallbackManagerForChainRun | None = None,
     **kwargs: Any,
 ) -> Output:
-    """Call function that may optionally accept a run_manager and/or config.
+    """run_manager 및/또는 config를 선택적으로 받을 수 있는 함수를 호출합니다.
 
     Args:
-        func: The function to call.
-        input: The input to the function.
-        config: The config to pass to the function.
-        run_manager: The run manager to pass to the function.
-        **kwargs: The keyword arguments to pass to the function.
+        func: 호출할 함수입니다.
+        input: 함수에 전달할 입력입니다.
+        config: 함수에 전달할 설정입니다.
+        run_manager: 함수에 전달할 실행 관리자입니다.
+        **kwargs: 함수에 전달할 키워드 인수입니다.
 
     Returns:
-        The output of the function.
+        함수의 출력입니다.
     """
     if accepts_config(func):
         if run_manager is not None:
@@ -440,17 +437,17 @@ def acall_func_with_variable_args(
     run_manager: AsyncCallbackManagerForChainRun | None = None,
     **kwargs: Any,
 ) -> Awaitable[Output]:
-    """Async call function that may optionally accept a run_manager and/or config.
+    """run_manager 및/또는 config를 선택적으로 받을 수 있는 비동기 함수를 호출합니다.
 
     Args:
-        func: The function to call.
-        input: The input to the function.
-        config: The config to pass to the function.
-        run_manager: The run manager to pass to the function.
-        **kwargs: The keyword arguments to pass to the function.
+        func: 호출할 함수입니다.
+        input: 함수에 전달할 입력입니다.
+        config: 함수에 전달할 설정입니다.
+        run_manager: 함수에 전달할 실행 관리자입니다.
+        **kwargs: 함수에 전달할 키워드 인수입니다.
 
     Returns:
-        The output of the function.
+        함수의 출력입니다.
     """
     if accepts_config(func):
         if run_manager is not None:
@@ -463,13 +460,13 @@ def acall_func_with_variable_args(
 
 
 def get_callback_manager_for_config(config: RunnableConfig) -> CallbackManager:
-    """Get a callback manager for a config.
+    """설정에 대한 콜백 관리자를 가져옵니다.
 
     Args:
-        config: The config.
+        config: 설정입니다.
 
     Returns:
-        The callback manager.
+        콜백 관리자입니다.
     """
     return CallbackManager.configure(
         inheritable_callbacks=config.get("callbacks"),
@@ -481,13 +478,13 @@ def get_callback_manager_for_config(config: RunnableConfig) -> CallbackManager:
 def get_async_callback_manager_for_config(
     config: RunnableConfig,
 ) -> AsyncCallbackManager:
-    """Get an async callback manager for a config.
+    """설정에 대한 비동기 콜백 관리자를 가져옵니다.
 
     Args:
-        config: The config.
+        config: 설정입니다.
 
     Returns:
-        The async callback manager.
+        비동기 콜백 관리자입니다.
     """
     return AsyncCallbackManager.configure(
         inheritable_callbacks=config.get("callbacks"),
@@ -501,7 +498,7 @@ T = TypeVar("T")
 
 
 class ContextThreadPoolExecutor(ThreadPoolExecutor):
-    """ThreadPoolExecutor that copies the context to the child thread."""
+    """컨텍스트를 자식 스레드로 복사하는 ThreadPoolExecutor입니다."""
 
     def submit(  # type: ignore[override]
         self,
@@ -509,15 +506,15 @@ class ContextThreadPoolExecutor(ThreadPoolExecutor):
         *args: P.args,
         **kwargs: P.kwargs,
     ) -> Future[T]:
-        """Submit a function to the executor.
+        """실행기에 함수를 제출합니다.
 
         Args:
-            func: The function to submit.
-            *args: The positional arguments to the function.
-            **kwargs: The keyword arguments to the function.
+            func: 제출할 함수입니다.
+            *args: 함수에 전달할 위치 인수입니다.
+            **kwargs: 함수에 전달할 키워드 인수입니다.
 
         Returns:
-            The future for the function.
+            함수에 대한 퓨처입니다.
         """
         return super().submit(
             cast("Callable[..., T]", partial(copy_context().run, func, *args, **kwargs))
@@ -529,16 +526,16 @@ class ContextThreadPoolExecutor(ThreadPoolExecutor):
         *iterables: Iterable[Any],
         **kwargs: Any,
     ) -> Iterator[T]:
-        """Map a function to multiple iterables.
+        """여러 이터러블에 함수를 매핑합니다.
 
         Args:
-            fn: The function to map.
-            *iterables: The iterables to map over.
-            timeout: The timeout for the map.
-            chunksize: The chunksize for the map.
+            fn: 매핑할 함수입니다.
+            *iterables: 매핑할 이터러블입니다.
+            timeout: 매핑의 타임아웃입니다.
+            chunksize: 매핑의 청크 크기입니다.
 
         Returns:
-            The iterator for the mapped function.
+            매핑된 함수의 이터레이터입니다.
         """
         contexts = [copy_context() for _ in range(len(iterables[0]))]  # type: ignore[arg-type]
 
@@ -556,13 +553,13 @@ class ContextThreadPoolExecutor(ThreadPoolExecutor):
 def get_executor_for_config(
     config: RunnableConfig | None,
 ) -> Generator[Executor, None, None]:
-    """Get an executor for a config.
+    """설정에 대한 실행기를 가져옵니다.
 
     Args:
-        config: The config.
+        config: 설정입니다.
 
     Yields:
-        The executor.
+        실행기입니다.
     """
     config = config or {}
     with ContextThreadPoolExecutor(
@@ -577,16 +574,16 @@ async def run_in_executor(
     *args: P.args,
     **kwargs: P.kwargs,
 ) -> T:
-    """Run a function in an executor.
+    """실행기에서 함수를 실행합니다.
 
     Args:
-        executor_or_config: The executor or config to run in.
-        func: The function.
-        *args: The positional arguments to the function.
-        **kwargs: The keyword arguments to the function.
+        executor_or_config: 실행할 실행기 또는 설정입니다.
+        func: 함수입니다.
+        *args: 함수에 전달할 위치 인수입니다.
+        **kwargs: 함수에 전달할 키워드 인수입니다.
 
     Returns:
-        The output of the function.
+        함수의 출력입니다.
     """
 
     def wrapper() -> T:

@@ -1,4 +1,4 @@
-"""Methods for creating function specs in the style of OpenAI Functions."""
+"""OpenAI Functions 스타일의 함수 스펙을 생성하기 위한 메서드입니다."""
 
 from __future__ import annotations
 
@@ -46,37 +46,37 @@ PYTHON_TO_JSON_TYPES = {
 
 
 class FunctionDescription(TypedDict):
-    """Representation of a callable function to send to an LLM."""
+    """LLM에 전송할 호출 가능한 함수의 표현입니다."""
 
     name: str
-    """The name of the function."""
+    """함수의 이름"""
     description: str
-    """A description of the function."""
+    """함수의 설명"""
     parameters: dict
-    """The parameters of the function."""
+    """함수의 매개변수"""
 
 
 class ToolDescription(TypedDict):
-    """Representation of a callable function to the OpenAI API."""
+    """OpenAI API에 전송할 호출 가능한 함수의 표현입니다."""
 
     type: Literal["function"]
-    """The type of the tool."""
+    """도구의 타입"""
     function: FunctionDescription
-    """The function description."""
+    """함수 설명"""
 
 
 def _rm_titles(kv: dict, prev_key: str = "") -> dict:
-    """Recursively removes "title" fields from a JSON schema dictionary.
+    """JSON 스키마 딕셔너리에서 "title" 필드를 재귀적으로 제거합니다.
 
-    Remove "title" fields from the input JSON schema dictionary,
-    except when a "title" appears within a property definition under "properties".
+    입력 JSON 스키마 딕셔너리에서 "title" 필드를 제거합니다.
+    단, "properties" 아래의 속성 정의 내에서 나타나는 "title"은 제외합니다.
 
     Args:
-        kv: The input JSON schema as a dictionary.
-        prev_key: The key from the parent dictionary, used to identify context.
+        kv: 딕셔너리 형태의 입력 JSON 스키마
+        prev_key: 컨텍스트를 식별하는 데 사용되는 부모 딕셔너리의 키
 
     Returns:
-        A new dictionary with appropriate "title" fields removed.
+        적절한 "title" 필드가 제거된 새 딕셔너리
     """
     new_kv = {}
 
@@ -106,18 +106,16 @@ def _convert_json_schema_to_openai_function(
     description: str | None = None,
     rm_titles: bool = True,
 ) -> FunctionDescription:
-    """Converts a Pydantic model to a function description for the OpenAI API.
+    """Pydantic 모델을 OpenAI API용 함수 설명으로 변환합니다.
 
     Args:
-        schema: The JSON schema to convert.
-        name: The name of the function. If not provided, the title of the schema will be
-            used.
-        description: The description of the function. If not provided, the description
-            of the schema will be used.
-        rm_titles: Whether to remove titles from the schema.
+        schema: 변환할 JSON 스키마
+        name: 함수의 이름. 제공되지 않으면 스키마의 title이 사용됩니다.
+        description: 함수의 설명. 제공되지 않으면 스키마의 description이 사용됩니다.
+        rm_titles: 스키마에서 title을 제거할지 여부
 
     Returns:
-        The function description.
+        함수 설명
     """
     schema = dereference_refs(schema)
     if "definitions" in schema:  # pydantic 1
@@ -140,21 +138,19 @@ def _convert_pydantic_to_openai_function(
     description: str | None = None,
     rm_titles: bool = True,
 ) -> FunctionDescription:
-    """Converts a Pydantic model to a function description for the OpenAI API.
+    """Pydantic 모델을 OpenAI API용 함수 설명으로 변환합니다.
 
     Args:
-        model: The Pydantic model to convert.
-        name: The name of the function. If not provided, the title of the schema will be
-            used.
-        description: The description of the function. If not provided, the description
-            of the schema will be used.
-        rm_titles: Whether to remove titles from the schema.
+        model: 변환할 Pydantic 모델
+        name: 함수의 이름. 제공되지 않으면 스키마의 title이 사용됩니다.
+        description: 함수의 설명. 제공되지 않으면 스키마의 description이 사용됩니다.
+        rm_titles: 스키마에서 title을 제거할지 여부
 
     Raises:
-        TypeError: If the model is not a Pydantic model.
+        TypeError: 모델이 Pydantic 모델이 아닌 경우
 
     Returns:
-        The function description.
+        함수 설명
     """
     if hasattr(model, "model_json_schema"):
         schema = model.model_json_schema()  # Pydantic 2
@@ -169,24 +165,23 @@ def _convert_pydantic_to_openai_function(
 
 
 def _get_python_function_name(function: Callable) -> str:
-    """Get the name of a Python function."""
+    """Python 함수의 이름을 가져옵니다."""
     return function.__name__
 
 
 def _convert_python_function_to_openai_function(
     function: Callable,
 ) -> FunctionDescription:
-    """Convert a Python function to an OpenAI function-calling API compatible dict.
+    """Python 함수를 OpenAI function-calling API 호환 딕셔너리로 변환합니다.
 
-    Assumes the Python function has type hints and a docstring with a description. If
-        the docstring has Google Python style argument descriptions, these will be
-        included as well.
+    Python 함수가 타입 힌트와 설명이 포함된 docstring을 가지고 있다고 가정합니다.
+    docstring이 Google Python 스타일의 인자 설명을 가지고 있다면, 이것도 포함됩니다.
 
     Args:
-        function: The Python function to convert.
+        function: 변환할 Python 함수
 
     Returns:
-        The OpenAI function description.
+        OpenAI 함수 설명
     """
     func_name = _get_python_function_name(function)
     model = langchain_core.tools.base.create_schema_from_function(
@@ -279,16 +274,16 @@ def _convert_any_typed_dicts_to_pydantic(
 
 
 def _format_tool_to_openai_function(tool: BaseTool) -> FunctionDescription:
-    """Format tool into the OpenAI function API.
+    """도구를 OpenAI function API 형식으로 포맷합니다.
 
     Args:
-        tool: The tool to format.
+        tool: 포맷할 도구
 
     Raises:
-        ValueError: If the tool call schema is not supported.
+        ValueError: 도구 호출 스키마가 지원되지 않는 경우
 
     Returns:
-        The function description.
+        함수 설명
     """
     is_simple_oai_tool = (
         isinstance(tool, langchain_core.tools.simple.Tool) and not tool.args_schema
@@ -330,30 +325,28 @@ def convert_to_openai_function(
     *,
     strict: bool | None = None,
 ) -> dict[str, Any]:
-    """Convert a raw function/class to an OpenAI function.
+    """원시 함수/클래스를 OpenAI 함수로 변환합니다.
 
     Args:
         function:
-            A dictionary, Pydantic `BaseModel` class, `TypedDict` class, a LangChain
-            `Tool` object, or a Python function. If a dictionary is passed in, it is
-            assumed to already be a valid OpenAI function, a JSON schema with
-            top-level `title` key specified, an Anthropic format tool, or an Amazon
-            Bedrock Converse format tool.
+            딕셔너리, Pydantic `BaseModel` 클래스, `TypedDict` 클래스,
+            LangChain `Tool` 객체 또는 Python 함수. 딕셔너리가 전달되면
+            이미 유효한 OpenAI 함수, 최상위 `title` 키가 지정된 JSON 스키마,
+            Anthropic 형식 도구 또는 Amazon Bedrock Converse 형식 도구로 간주됩니다.
         strict:
-            If `True`, model output is guaranteed to exactly match the JSON Schema
-            provided in the function definition. If `None`, `strict` argument will not
-            be included in function definition.
+            `True`이면 모델 출력이 함수 정의에 제공된 JSON Schema와
+            정확히 일치하도록 보장됩니다. `None`이면 `strict` 인자가
+            함수 정의에 포함되지 않습니다.
 
     Returns:
-        A dict version of the passed in function which is compatible with the OpenAI
-        function-calling API.
+        OpenAI function-calling API와 호환되는 전달된 함수의 딕셔너리 버전
 
     Raises:
-        ValueError: If function is not in a supported format.
+        ValueError: 함수가 지원되는 형식이 아닌 경우
 
-    !!! warning "Behavior changed in 0.3.16"
-        `description` and `parameters` keys are now optional. Only `name` is
-        required and guaranteed to be part of the output.
+    !!! warning "0.3.16에서 동작 변경됨"
+        `description` 및 `parameters` 키는 이제 선택 사항입니다. `name`만
+        필수이며 출력의 일부로 보장됩니다.
     """
     # an Anthropic format tool
     if isinstance(function, dict) and all(
@@ -452,36 +445,35 @@ def convert_to_openai_tool(
     *,
     strict: bool | None = None,
 ) -> dict[str, Any]:
-    """Convert a tool-like object to an OpenAI tool schema.
+    """도구와 유사한 객체를 OpenAI 도구 스키마로 변환합니다.
 
     [OpenAI tool schema reference](https://platform.openai.com/docs/api-reference/chat/create#chat-create-tools)
 
     Args:
         tool:
-            Either a dictionary, a `pydantic.BaseModel` class, Python function, or
-            `BaseTool`. If a dictionary is passed in, it is assumed to already be a
-            valid OpenAI function, a JSON schema with top-level `title` key specified,
-            an Anthropic format tool, or an Amazon Bedrock Converse format tool.
+            딕셔너리, `pydantic.BaseModel` 클래스, Python 함수 또는
+            `BaseTool`. 딕셔너리가 전달되면 이미 유효한 OpenAI 함수,
+            최상위 `title` 키가 지정된 JSON 스키마, Anthropic 형식 도구 또는
+            Amazon Bedrock Converse 형식 도구로 간주됩니다.
         strict:
-            If `True`, model output is guaranteed to exactly match the JSON Schema
-            provided in the function definition. If `None`, `strict` argument will not
-            be included in tool definition.
+            `True`이면 모델 출력이 함수 정의에 제공된 JSON Schema와
+            정확히 일치하도록 보장됩니다. `None`이면 `strict` 인자가
+            도구 정의에 포함되지 않습니다.
 
     Returns:
-        A dict version of the passed in tool which is compatible with the
-        OpenAI tool-calling API.
+        OpenAI tool-calling API와 호환되는 전달된 도구의 딕셔너리 버전
 
-    !!! warning "Behavior changed in 0.3.16"
-        `description` and `parameters` keys are now optional. Only `name` is
-        required and guaranteed to be part of the output.
+    !!! warning "0.3.16에서 동작 변경됨"
+        `description` 및 `parameters` 키는 이제 선택 사항입니다. `name`만
+        필수이며 출력의 일부로 보장됩니다.
 
-    !!! warning "Behavior changed in 0.3.44"
-        Return OpenAI Responses API-style tools unchanged. This includes
-        any dict with `"type"` in `"file_search"`, `"function"`,
-        `"computer_use_preview"`, `"web_search_preview"`.
+    !!! warning "0.3.44에서 동작 변경됨"
+        OpenAI Responses API 스타일 도구를 변경하지 않고 반환합니다.
+        여기에는 `"type"`이 `"file_search"`, `"function"`,
+        `"computer_use_preview"`, `"web_search_preview"`인 모든 딕셔너리가 포함됩니다.
 
-    !!! warning "Behavior changed in 0.3.63"
-        Added support for OpenAI's image generation built-in tool.
+    !!! warning "0.3.63에서 동작 변경됨"
+        OpenAI의 이미지 생성 내장 도구에 대한 지원이 추가되었습니다.
     """
     # Import locally to prevent circular import
     from langchain_core.tools import Tool  # noqa: PLC0415
@@ -510,19 +502,19 @@ def convert_to_json_schema(
     *,
     strict: bool | None = None,
 ) -> dict[str, Any]:
-    """Convert a schema representation to a JSON schema.
+    """스키마 표현을 JSON 스키마로 변환합니다.
 
     Args:
-        schema: The schema to convert.
-        strict: If `True`, model output is guaranteed to exactly match the JSON Schema
-            provided in the function definition. If `None`, `strict` argument will not
-            be included in function definition.
+        schema: 변환할 스키마
+        strict: `True`이면 모델 출력이 함수 정의에 제공된 JSON Schema와
+            정확히 일치하도록 보장됩니다. `None`이면 `strict` 인자가
+            함수 정의에 포함되지 않습니다.
 
     Raises:
-        ValueError: If the input is not a valid OpenAI-format tool.
+        ValueError: 입력이 유효한 OpenAI 형식 도구가 아닌 경우
 
     Returns:
-        A JSON schema representation of the input schema.
+        입력 스키마의 JSON 스키마 표현
     """
     openai_tool = convert_to_openai_tool(schema, strict=strict)
     if (
@@ -555,34 +547,31 @@ def tool_example_to_messages(
     *,
     ai_response: str | None = None,
 ) -> list[BaseMessage]:
-    """Convert an example into a list of messages that can be fed into an LLM.
+    """예제를 LLM에 제공할 수 있는 메시지 리스트로 변환합니다.
 
-    This code is an adapter that converts a single example to a list of messages
-    that can be fed into a chat model.
+    이 코드는 단일 예제를 채팅 모델에 제공할 수 있는 메시지 리스트로
+    변환하는 어댑터입니다.
 
-    The list of messages per example by default corresponds to:
+    기본적으로 예제당 메시지 리스트는 다음과 같이 구성됩니다:
 
-    1. `HumanMessage`: contains the content from which content should be extracted.
-    2. `AIMessage`: contains the extracted information from the model
-    3. `ToolMessage`: contains confirmation to the model that the model requested a
-        tool correctly.
+    1. `HumanMessage`: 콘텐츠를 추출해야 하는 내용을 포함합니다.
+    2. `AIMessage`: 모델에서 추출된 정보를 포함합니다.
+    3. `ToolMessage`: 모델이 도구를 올바르게 요청했다는 확인을 모델에 제공합니다.
 
-    If `ai_response` is specified, there will be a final `AIMessage` with that
-    response.
+    `ai_response`가 지정되면 해당 응답을 포함하는 최종 `AIMessage`가 추가됩니다.
 
-    The `ToolMessage` is required because some chat models are hyper-optimized for
-    agents rather than for an extraction use case.
+    일부 채팅 모델은 추출 사용 사례보다 에이전트에 대해 하이퍼 최적화되어 있기 때문에
+    `ToolMessage`가 필요합니다.
 
     Args:
-        input: The user input
-        tool_calls: Tool calls represented as Pydantic BaseModels
-        tool_outputs: Tool call outputs.
-            Does not need to be provided. If not provided, a placeholder value
-            will be inserted.
-        ai_response: If provided, content for a final `AIMessage`.
+        input: 사용자 입력
+        tool_calls: Pydantic BaseModel로 표현된 도구 호출
+        tool_outputs: 도구 호출 출력.
+            제공할 필요는 없습니다. 제공되지 않으면 플레이스홀더 값이 삽입됩니다.
+        ai_response: 제공되면 최종 `AIMessage`의 콘텐츠
 
     Returns:
-        A list of messages
+        메시지 리스트
 
     Examples:
         ```python
@@ -655,9 +644,9 @@ def _parse_google_docstring(
     *,
     error_on_invalid_docstring: bool = False,
 ) -> tuple[str, dict]:
-    """Parse the function and argument descriptions from the docstring of a function.
+    """함수의 docstring에서 함수 및 인자 설명을 파싱합니다.
 
-    Assumes the function docstring follows Google Python style guide.
+    함수 docstring이 Google Python 스타일 가이드를 따른다고 가정합니다.
 
     """
     if docstring:

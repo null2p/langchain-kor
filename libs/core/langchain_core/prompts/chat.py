@@ -1,4 +1,4 @@
-"""Chat prompt template."""
+"""채팅 프롬프트 템플릿."""
 
 from __future__ import annotations
 
@@ -53,11 +53,11 @@ if TYPE_CHECKING:
 
 
 class MessagesPlaceholder(BaseMessagePromptTemplate):
-    """Prompt template that assumes variable is already list of messages.
+    """변수가 이미 메시지 리스트라고 가정하는 프롬프트 템플릿.
 
-    A placeholder which can be used to pass in a list of messages.
+    메시지 리스트를 전달하는 데 사용할 수 있는 플레이스홀더입니다.
 
-    Direct usage:
+    직접 사용:
 
         ```python
         from langchain_core.prompts import MessagesPlaceholder
@@ -80,7 +80,7 @@ class MessagesPlaceholder(BaseMessagePromptTemplate):
         # ]
         ```
 
-    Building a prompt with chat history:
+    채팅 기록으로 프롬프트 구축:
 
         ```python
         from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -106,7 +106,7 @@ class MessagesPlaceholder(BaseMessagePromptTemplate):
         # ])
         ```
 
-    Limiting the number of messages:
+    메시지 개수 제한:
 
         ```python
         from langchain_core.prompts import MessagesPlaceholder
@@ -126,43 +126,42 @@ class MessagesPlaceholder(BaseMessagePromptTemplate):
     """
 
     variable_name: str
-    """Name of variable to use as messages."""
+    """메시지로 사용할 변수 이름."""
 
     optional: bool = False
-    """If `True` format_messages can be called with no arguments and will return an
-        empty list. If `False` then a named argument with name `variable_name` must be
-        passed in, even if the value is an empty list."""
+    """`True`이면 format_messages를 인수 없이 호출할 수 있으며 빈 리스트를 반환합니다.
+        `False`이면 값이 빈 리스트이더라도 `variable_name` 이름의 인수를 전달해야 합니다."""
 
     n_messages: PositiveInt | None = None
-    """Maximum number of messages to include. If `None`, then will include all.
+    """포함할 최대 메시지 개수. `None`이면 모든 메시지를 포함합니다.
     """
 
     def __init__(
         self, variable_name: str, *, optional: bool = False, **kwargs: Any
     ) -> None:
-        """Create a messages placeholder.
+        """메시지 플레이스홀더를 생성합니다.
 
         Args:
-            variable_name: Name of variable to use as messages.
-            optional: If `True` format_messages can be called with no arguments and will
-                return an empty list. If `False` then a named argument with name
-                `variable_name` must be passed in, even if the value is an empty list.
+            variable_name: 메시지로 사용할 변수 이름.
+            optional: `True`이면 format_messages를 인수 없이 호출할 수 있으며 빈 리스트를
+                반환합니다. `False`이면 값이 빈 리스트이더라도 `variable_name` 이름의 인수를
+                전달해야 합니다.
         """
         # mypy can't detect the init which is defined in the parent class
         # b/c these are BaseModel classes.
         super().__init__(variable_name=variable_name, optional=optional, **kwargs)
 
     def format_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Format messages from kwargs.
+        """kwargs로부터 메시지를 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            List of BaseMessage.
+            BaseMessage 리스트.
 
         Raises:
-            ValueError: If variable is not a list of messages.
+            ValueError: 변수가 메시지 리스트가 아닌 경우.
         """
         value = (
             kwargs.get(self.variable_name, [])
@@ -171,8 +170,8 @@ class MessagesPlaceholder(BaseMessagePromptTemplate):
         )
         if not isinstance(value, list):
             msg = (
-                f"variable {self.variable_name} should be a list of base messages, "
-                f"got {value} of type {type(value)}"
+                f"변수 {self.variable_name}는 기본 메시지의 리스트여야 합니다, "
+                f"받은 값: {value} (타입: {type(value)})"
             )
             raise ValueError(msg)  # noqa: TRY004
         value = convert_to_messages(value)
@@ -182,22 +181,22 @@ class MessagesPlaceholder(BaseMessagePromptTemplate):
 
     @property
     def input_variables(self) -> list[str]:
-        """Input variables for this prompt template.
+        """이 프롬프트 템플릿의 입력 변수.
 
         Returns:
-            List of input variable names.
+            입력 변수 이름 리스트.
         """
         return [self.variable_name] if not self.optional else []
 
     @override
     def pretty_repr(self, html: bool = False) -> str:
-        """Human-readable representation.
+        """사람이 읽을 수 있는 표현.
 
         Args:
-            html: Whether to format as HTML.
+            html: HTML로 포맷할지 여부.
 
         Returns:
-            Human-readable representation.
+            사람이 읽을 수 있는 표현.
         """
         var = "{" + self.variable_name + "}"
         if html:
@@ -211,16 +210,16 @@ class MessagesPlaceholder(BaseMessagePromptTemplate):
 MessagePromptTemplateT = TypeVar(
     "MessagePromptTemplateT", bound="BaseStringMessagePromptTemplate"
 )
-"""Type variable for message prompt templates."""
+"""메시지 프롬프트 템플릿의 타입 변수."""
 
 
 class BaseStringMessagePromptTemplate(BaseMessagePromptTemplate, ABC):
-    """Base class for message prompt templates that use a string prompt template."""
+    """문자열 프롬프트 템플릿을 사용하는 메시지 프롬프트 템플릿의 기본 클래스."""
 
     prompt: StringPromptTemplate
-    """String prompt template."""
+    """문자열 프롬프트 템플릿."""
     additional_kwargs: dict = Field(default_factory=dict)
-    """Additional keyword arguments to pass to the prompt template."""
+    """프롬프트 템플릿에 전달할 추가 키워드 인수."""
 
     @classmethod
     def from_template(
@@ -230,21 +229,19 @@ class BaseStringMessagePromptTemplate(BaseMessagePromptTemplate, ABC):
         partial_variables: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Self:
-        """Create a class from a string template.
+        """문자열 템플릿에서 클래스를 생성합니다.
 
         Args:
-            template: a template.
-            template_format: format of the template.
-            partial_variables: A dictionary of variables that can be used to partially
-                fill in the template. For example, if the template is
-                `"{variable1} {variable2}"`, and `partial_variables` is
-                `{"variable1": "foo"}`, then the final prompt will be
-                `"foo {variable2}"`.
+            template: 템플릿.
+            template_format: 템플릿의 형식.
+            partial_variables: 템플릿을 부분적으로 채우는 데 사용할 수 있는 변수 딕셔너리.
+                예를 들어, 템플릿이 `"{variable1} {variable2}"`이고 `partial_variables`가
+                `{"variable1": "foo"}`이면 최종 프롬프트는 `"foo {variable2}"`가 됩니다.
 
-            **kwargs: keyword arguments to pass to the constructor.
+            **kwargs: 생성자에 전달할 키워드 인수.
 
         Returns:
-            A new instance of this class.
+            이 클래스의 새 인스턴스.
         """
         prompt = PromptTemplate.from_template(
             template,
@@ -259,80 +256,80 @@ class BaseStringMessagePromptTemplate(BaseMessagePromptTemplate, ABC):
         template_file: str | Path,
         **kwargs: Any,
     ) -> Self:
-        """Create a class from a template file.
+        """템플릿 파일로부터 클래스를 생성합니다.
 
         Args:
-            template_file: path to a template file. String or Path.
-            **kwargs: keyword arguments to pass to the constructor.
+            template_file: 템플릿 파일 경로. 문자열 또는 Path.
+            **kwargs: 생성자에 전달할 키워드 인수.
 
         Returns:
-            A new instance of this class.
+            이 클래스의 새 인스턴스.
         """
         prompt = PromptTemplate.from_file(template_file)
         return cls(prompt=prompt, **kwargs)
 
     @abstractmethod
     def format(self, **kwargs: Any) -> BaseMessage:
-        """Format the prompt template.
+        """프롬프트 템플릿을 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            Formatted message.
+            포맷된 메시지.
         """
 
     async def aformat(self, **kwargs: Any) -> BaseMessage:
-        """Async format the prompt template.
+        """프롬프트 템플릿을 비동기적으로 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            Formatted message.
+            포맷된 메시지.
         """
         return self.format(**kwargs)
 
     def format_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Format messages from kwargs.
+        """kwargs로부터 메시지를 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            List of BaseMessages.
+            BaseMessage 리스트.
         """
         return [self.format(**kwargs)]
 
     async def aformat_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Async format messages from kwargs.
+        """kwargs로부터 메시지를 비동기적으로 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            List of BaseMessages.
+            BaseMessage 리스트.
         """
         return [await self.aformat(**kwargs)]
 
     @property
     def input_variables(self) -> list[str]:
-        """Input variables for this prompt template.
+        """이 프롬프트 템플릿의 입력 변수.
 
         Returns:
-            List of input variable names.
+            입력 변수 이름 리스트.
         """
         return self.prompt.input_variables
 
     @override
     def pretty_repr(self, html: bool = False) -> str:
-        """Human-readable representation.
+        """사람이 읽을 수 있는 표현.
 
         Args:
-            html: Whether to format as HTML.
+            html: HTML로 포맷할지 여부.
 
         Returns:
-            Human-readable representation.
+            사람이 읽을 수 있는 표현.
         """
         # TODO: Handle partials
         title = self.__class__.__name__.replace("MessagePromptTemplate", " Message")
@@ -341,19 +338,19 @@ class BaseStringMessagePromptTemplate(BaseMessagePromptTemplate, ABC):
 
 
 class ChatMessagePromptTemplate(BaseStringMessagePromptTemplate):
-    """Chat message prompt template."""
+    """채팅 메시지 프롬프트 템플릿."""
 
     role: str
-    """Role of the message."""
+    """메시지의 역할."""
 
     def format(self, **kwargs: Any) -> BaseMessage:
-        """Format the prompt template.
+        """프롬프트 템플릿을 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            Formatted message.
+            포맷된 메시지.
         """
         text = self.prompt.format(**kwargs)
         return ChatMessage(
@@ -361,13 +358,13 @@ class ChatMessagePromptTemplate(BaseStringMessagePromptTemplate):
         )
 
     async def aformat(self, **kwargs: Any) -> BaseMessage:
-        """Async format the prompt template.
+        """프롬프트 템플릿을 비동기적으로 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            Formatted message.
+            포맷된 메시지.
         """
         text = await self.prompt.aformat(**kwargs)
         return ChatMessage(
@@ -384,15 +381,15 @@ class _ImageTemplateParam(TypedDict, total=False):
 
 
 class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
-    """Human message prompt template. This is a message sent from the user."""
+    """사용자로부터 전송된 메시지인 Human 메시지 프롬프트 템플릿."""
 
     prompt: (
         StringPromptTemplate
         | list[StringPromptTemplate | ImagePromptTemplate | DictPromptTemplate]
     )
-    """Prompt template."""
+    """프롬프트 템플릿."""
     additional_kwargs: dict = Field(default_factory=dict)
-    """Additional keyword arguments to pass to the prompt template."""
+    """프롬프트 템플릿에 전달할 추가 키워드 인수."""
 
     _msg_class: type[BaseMessage]
 
@@ -406,21 +403,21 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
         partial_variables: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Self:
-        """Create a class from a string template.
+        """문자열 템플릿으로부터 클래스를 생성합니다.
 
         Args:
-            template: a template.
-            template_format: format of the template.
-                Options are: 'f-string', 'mustache', 'jinja2'.
-            partial_variables: A dictionary of variables that can be used too partially.
+            template: 템플릿.
+            template_format: 템플릿의 형식.
+                옵션: 'f-string', 'mustache', 'jinja2'.
+            partial_variables: 부분적으로 사용할 수 있는 변수 딕셔너리.
 
-            **kwargs: keyword arguments to pass to the constructor.
+            **kwargs: 생성자에 전달할 키워드 인수.
 
         Returns:
-            A new instance of this class.
+            이 클래스의 새 인스턴스.
 
         Raises:
-            ValueError: If the template is not a string or list of strings.
+            ValueError: 템플릿이 문자열 또는 문자열 리스트가 아닌 경우.
         """
         if isinstance(template, str):
             prompt: StringPromptTemplate | list = PromptTemplate.from_template(
@@ -431,7 +428,7 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
             return cls(prompt=prompt, **kwargs)
         if isinstance(template, list):
             if (partial_variables is not None) and len(partial_variables) > 0:
-                msg = "Partial variables are not supported for list of templates."
+                msg = "부분 변수는 템플릿 리스트에서 지원되지 않습니다."
                 raise ValueError(msg)
             prompt = []
             for tmpl in template:
@@ -467,9 +464,9 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
                         if variables:
                             if len(variables) > 1:
                                 msg = (
-                                    "Only one format variable allowed per image"
-                                    f" template.\nGot: {variables}"
-                                    f"\nFrom: {tmpl}"
+                                    "이미지 템플릿당 하나의 포맷 변수만 허용됩니다."
+                                    f"\n받은 값: {variables}"
+                                    f"\n출처: {tmpl}"
                                 )
                                 raise ValueError(msg)
                             input_variables = [variables[0]]
@@ -494,15 +491,14 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
                             template_format=template_format,
                         )
                     else:
-                        msg = f"Invalid image template: {tmpl}"
+                        msg = f"잘못된 이미지 템플릿: {tmpl}"
                         raise ValueError(msg)
                     prompt.append(img_template_obj)
                 elif isinstance(tmpl, dict):
                     if template_format == "jinja2":
                         msg = (
-                            "jinja2 is unsafe and is not supported for templates "
-                            "expressed as dicts. Please use 'f-string' or 'mustache' "
-                            "format."
+                            "jinja2는 안전하지 않으며 딕셔너리로 표현된 템플릿에서 지원되지 않습니다. "
+                            "'f-string' 또는 'mustache' 형식을 사용하세요."
                         )
                         raise ValueError(msg)
                     data_template_obj = DictPromptTemplate(
@@ -511,10 +507,10 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
                     )
                     prompt.append(data_template_obj)
                 else:
-                    msg = f"Invalid template: {tmpl}"
+                    msg = f"잘못된 템플릿: {tmpl}"
                     raise ValueError(msg)
             return cls(prompt=prompt, **kwargs)
-        msg = f"Invalid template: {template}"
+        msg = f"잘못된 템플릿: {template}"
         raise ValueError(msg)
 
     @classmethod
@@ -524,59 +520,59 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
         input_variables: list[str],
         **kwargs: Any,
     ) -> Self:
-        """Create a class from a template file.
+        """템플릿 파일로부터 클래스를 생성합니다.
 
         Args:
-            template_file: path to a template file. String or Path.
-            input_variables: list of input variables.
-            **kwargs: keyword arguments to pass to the constructor.
+            template_file: 템플릿 파일 경로. 문자열 또는 Path.
+            input_variables: 입력 변수 리스트.
+            **kwargs: 생성자에 전달할 키워드 인수.
 
         Returns:
-            A new instance of this class.
+            이 클래스의 새 인스턴스.
         """
         template = Path(template_file).read_text(encoding="utf-8")
         return cls.from_template(template, input_variables=input_variables, **kwargs)
 
     def format_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Format messages from kwargs.
+        """kwargs로부터 메시지를 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            List of BaseMessages.
+            BaseMessage 리스트.
         """
         return [self.format(**kwargs)]
 
     async def aformat_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Async format messages from kwargs.
+        """kwargs로부터 메시지를 비동기적으로 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            List of BaseMessages.
+            BaseMessage 리스트.
         """
         return [await self.aformat(**kwargs)]
 
     @property
     def input_variables(self) -> list[str]:
-        """Input variables for this prompt template.
+        """이 프롬프트 템플릿의 입력 변수.
 
         Returns:
-            List of input variable names.
+            입력 변수 이름 리스트.
         """
         prompts = self.prompt if isinstance(self.prompt, list) else [self.prompt]
         return [iv for prompt in prompts for iv in prompt.input_variables]
 
     def format(self, **kwargs: Any) -> BaseMessage:
-        """Format the prompt template.
+        """프롬프트 템플릿을 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            Formatted message.
+            포맷된 메시지.
         """
         if isinstance(self.prompt, StringPromptTemplate):
             text = self.prompt.format(**kwargs)
@@ -600,13 +596,13 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
         )
 
     async def aformat(self, **kwargs: Any) -> BaseMessage:
-        """Async format the prompt template.
+        """프롬프트 템플릿을 비동기적으로 포맷합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
-            Formatted message.
+            포맷된 메시지.
         """
         if isinstance(self.prompt, StringPromptTemplate):
             text = await self.prompt.aformat(**kwargs)
@@ -633,13 +629,13 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
 
     @override
     def pretty_repr(self, html: bool = False) -> str:
-        """Human-readable representation.
+        """사람이 읽을 수 있는 표현.
 
         Args:
-            html: Whether to format as HTML.
+            html: HTML로 포맷할지 여부.
 
         Returns:
-            Human-readable representation.
+            사람이 읽을 수 있는 표현.
         """
         # TODO: Handle partials
         title = self.__class__.__name__.replace("MessagePromptTemplate", " Message")
@@ -650,28 +646,28 @@ class _StringImageMessagePromptTemplate(BaseMessagePromptTemplate):
 
 
 class HumanMessagePromptTemplate(_StringImageMessagePromptTemplate):
-    """Human message prompt template. This is a message sent from the user."""
+    """사용자로부터 전송된 메시지인 Human 메시지 프롬프트 템플릿."""
 
     _msg_class: type[BaseMessage] = HumanMessage
 
 
 class AIMessagePromptTemplate(_StringImageMessagePromptTemplate):
-    """AI message prompt template. This is a message sent from the AI."""
+    """AI로부터 전송된 메시지인 AI 메시지 프롬프트 템플릿."""
 
     _msg_class: type[BaseMessage] = AIMessage
 
 
 class SystemMessagePromptTemplate(_StringImageMessagePromptTemplate):
-    """System message prompt template.
+    """시스템 메시지 프롬프트 템플릿.
 
-    This is a message that is not sent to the user.
+    사용자에게 전송되지 않는 메시지입니다.
     """
 
     _msg_class: type[BaseMessage] = SystemMessage
 
 
 class BaseChatPromptTemplate(BasePromptTemplate, ABC):
-    """Base class for chat prompt templates."""
+    """채팅 프롬프트 템플릿의 기본 클래스."""
 
     @property
     @override
@@ -679,34 +675,34 @@ class BaseChatPromptTemplate(BasePromptTemplate, ABC):
         return {"input_variables": self.input_variables}
 
     def format(self, **kwargs: Any) -> str:
-        """Format the chat template into a string.
+        """채팅 템플릿을 문자열로 포맷합니다.
 
         Args:
-            **kwargs: keyword arguments to use for filling in template variables
-                in all the template messages in this chat template.
+            **kwargs: 이 채팅 템플릿의 모든 템플릿 메시지에서 템플릿 변수를 채우는 데 사용할
+                키워드 인수.
 
         Returns:
-            formatted string.
+            포맷된 문자열.
         """
         return self.format_prompt(**kwargs).to_string()
 
     async def aformat(self, **kwargs: Any) -> str:
-        """Async format the chat template into a string.
+        """채팅 템플릿을 비동기적으로 문자열로 포맷합니다.
 
         Args:
-            **kwargs: keyword arguments to use for filling in template variables
-                in all the template messages in this chat template.
+            **kwargs: 이 채팅 템플릿의 모든 템플릿 메시지에서 템플릿 변수를 채우는 데 사용할
+                키워드 인수.
 
         Returns:
-            formatted string.
+            포맷된 문자열.
         """
         return (await self.aformat_prompt(**kwargs)).to_string()
 
     def format_prompt(self, **kwargs: Any) -> ChatPromptValue:
-        """Format prompt. Should return a ChatPromptValue.
+        """프롬프트를 포맷합니다. ChatPromptValue를 반환해야 합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
             ChatPromptValue.
@@ -715,10 +711,10 @@ class BaseChatPromptTemplate(BasePromptTemplate, ABC):
         return ChatPromptValue(messages=messages)
 
     async def aformat_prompt(self, **kwargs: Any) -> ChatPromptValue:
-        """Async format prompt. Should return a ChatPromptValue.
+        """프롬프트를 비동기적으로 포맷합니다. ChatPromptValue를 반환해야 합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 포맷팅에 사용할 키워드 인수.
 
         Returns:
             PromptValue.
@@ -728,17 +724,17 @@ class BaseChatPromptTemplate(BasePromptTemplate, ABC):
 
     @abstractmethod
     def format_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Format kwargs into a list of messages.
+        """kwargs를 메시지 리스트로 포맷합니다.
 
         Returns:
-            List of messages.
+            메시지 리스트.
         """
 
     async def aformat_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Async format kwargs into a list of messages.
+        """kwargs를 비동기적으로 메시지 리스트로 포맷합니다.
 
         Returns:
-            List of messages.
+            메시지 리스트.
         """
         return self.format_messages(**kwargs)
 
@@ -746,18 +742,18 @@ class BaseChatPromptTemplate(BasePromptTemplate, ABC):
         self,
         html: bool = False,  # noqa: FBT001,FBT002
     ) -> str:
-        """Human-readable representation.
+        """사람이 읽을 수 있는 표현.
 
         Args:
-            html: Whether to format as HTML.
+            html: HTML로 포맷할지 여부.
 
         Returns:
-            Human-readable representation.
+            사람이 읽을 수 있는 표현.
         """
         raise NotImplementedError
 
     def pretty_print(self) -> None:
-        """Print a human-readable representation."""
+        """사람이 읽을 수 있는 표현을 출력합니다."""
         print(self.pretty_repr(html=is_interactive_env()))  # noqa: T201
 
 
@@ -772,15 +768,14 @@ MessageLikeRepresentation = (
 
 
 class ChatPromptTemplate(BaseChatPromptTemplate):
-    """Prompt template for chat models.
+    """채팅 모델용 프롬프트 템플릿.
 
-    Use to create flexible templated prompts for chat models.
+    채팅 모델용 유연한 템플릿 프롬프트를 생성하는 데 사용합니다.
 
     Examples:
-        !!! warning "Behavior changed in 0.2.24"
-            You can pass any Message-like formats supported by
-            `ChatPromptTemplate.from_messages()` directly to `ChatPromptTemplate()`
-            init.
+        !!! warning "0.2.24에서 동작 변경"
+            `ChatPromptTemplate.from_messages()`가 지원하는 모든 Message-like 형식을
+            `ChatPromptTemplate()` 초기화에 직접 전달할 수 있습니다.
 
         ```python
         from langchain_core.prompts import ChatPromptTemplate
@@ -814,17 +809,16 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
     Messages Placeholder:
 
         ```python
-        # In addition to Human/AI/Tool/Function messages,
-        # you can initialize the template with a MessagesPlaceholder
-        # either using the class directly or with the shorthand tuple syntax:
+        # Human/AI/Tool/Function 메시지 외에도
+        # 클래스를 직접 사용하거나 단축 튜플 구문을 사용하여
+        # MessagesPlaceholder로 템플릿을 초기화할 수 있습니다:
 
         template = ChatPromptTemplate(
             [
                 ("system", "You are a helpful AI bot."),
-                # Means the template will receive an optional list of messages under
-                # the "conversation" key
+                # 템플릿이 "conversation" 키 아래에서 선택적 메시지 리스트를 받는다는 의미
                 ("placeholder", "{conversation}"),
-                # Equivalently:
+                # 동등하게:
                 # MessagesPlaceholder(variable_name="conversation", optional=True)
             ]
         )
@@ -852,11 +846,11 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         # )
         ```
 
-    Single-variable template:
+    단일 변수 템플릿:
 
-        If your prompt has only a single input variable (i.e., 1 instance of "{variable_nams}"),
-        and you invoke the template with a non-dict object, the prompt template will
-        inject the provided argument into that variable location.
+        프롬프트에 단일 입력 변수만 있는 경우 (즉, "{variable_name}"의 인스턴스가 1개),
+        그리고 딕셔너리가 아닌 객체로 템플릿을 호출하면, 프롬프트 템플릿은
+        제공된 인수를 해당 변수 위치에 주입합니다.
 
 
         ```python
@@ -870,7 +864,7 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         )
 
         prompt_value = template.invoke("Hello, there!")
-        # Equivalent to
+        # 다음과 동등:
         # prompt_value = template.invoke({"user_input": "Hello, there!"})
 
         # Output:
@@ -884,9 +878,9 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
     """  # noqa: E501
 
     messages: Annotated[list[MessageLike], SkipValidation()]
-    """List of messages consisting of either message prompt templates or messages."""
+    """메시지 프롬프트 템플릿 또는 메시지로 구성된 메시지 리스트."""
     validate_template: bool = False
-    """Whether or not to try validating the template."""
+    """템플릿 유효성 검사를 시도할지 여부."""
 
     def __init__(
         self,
@@ -895,31 +889,27 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         template_format: PromptTemplateFormat = "f-string",
         **kwargs: Any,
     ) -> None:
-        """Create a chat prompt template from a variety of message formats.
+        """다양한 메시지 형식으로부터 채팅 프롬프트 템플릿을 생성합니다.
 
         Args:
-            messages: sequence of message representations.
-                A message can be represented using the following formats:
-                (1) BaseMessagePromptTemplate, (2) BaseMessage, (3) 2-tuple of
-                (message type, template); e.g., ("human", "{user_input}"),
-                (4) 2-tuple of (message class, template), (5) a string which is
-                shorthand for ("human", template); e.g., "{user_input}".
-            template_format: format of the template.
-            input_variables: A list of the names of the variables whose values are
-                required as inputs to the prompt.
-            optional_variables: A list of the names of the variables for placeholder
-                or MessagePlaceholder that are optional.
-                These variables are auto inferred from the prompt and user need not
-                provide them.
-            partial_variables: A dictionary of the partial variables the prompt
-                template carries. Partial variables populate the template so that you
-                don't need to pass them in every time you call the prompt.
-            validate_template: Whether to validate the template.
-            input_types: A dictionary of the types of the variables the prompt template
-                expects. If not provided, all variables are assumed to be strings.
+            messages: 메시지 표현의 시퀀스.
+                메시지는 다음 형식으로 표현될 수 있습니다:
+                (1) BaseMessagePromptTemplate, (2) BaseMessage, (3) 2-튜플
+                (메시지 타입, 템플릿); 예: ("human", "{user_input}"),
+                (4) 2-튜플 (메시지 클래스, 템플릿), (5) 문자열 - ("human", template)의 단축 표현;
+                예: "{user_input}".
+            template_format: 템플릿의 형식.
+            input_variables: 프롬프트의 입력으로 필요한 변수 이름 리스트.
+            optional_variables: 선택적인 플레이스홀더 또는 MessagePlaceholder의 변수 이름 리스트.
+                이러한 변수는 프롬프트로부터 자동으로 추론되며 사용자가 제공할 필요가 없습니다.
+            partial_variables: 프롬프트 템플릿이 가지고 있는 부분 변수의 딕셔너리.
+                부분 변수는 템플릿을 채워서 프롬프트를 호출할 때마다 전달할 필요가 없도록 합니다.
+            validate_template: 템플릿의 유효성을 검사할지 여부.
+            input_types: 프롬프트 템플릿이 기대하는 변수 타입의 딕셔너리.
+                제공되지 않으면 모든 변수는 문자열로 가정됩니다.
 
         Examples:
-            Instantiation from a list of message templates:
+            메시지 템플릿 리스트로부터 인스턴스화:
 
             ```python
             template = ChatPromptTemplate(
@@ -931,7 +921,7 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
             )
             ```
 
-            Instantiation from mixed message formats:
+            혼합된 메시지 형식으로부터 인스턴스화:
 
             ```python
             template = ChatPromptTemplate(
@@ -947,7 +937,7 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
             for message in messages
         ]
 
-        # Automatically infer input variables from messages
+        # 메시지로부터 입력 변수를 자동으로 추론
         input_vars: set[str] = set()
         optional_variables: set[str] = set()
         partial_vars: dict[str, Any] = {}
@@ -970,7 +960,7 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "prompts", "chat"]`
@@ -978,22 +968,21 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         return ["langchain", "prompts", "chat"]
 
     def __add__(self, other: Any) -> ChatPromptTemplate:
-        """Combine two prompt templates.
+        """두 프롬프트 템플릿을 결합합니다.
 
         Args:
-            other: Another prompt template.
+            other: 다른 프롬프트 템플릿.
 
         Returns:
-            Combined prompt template.
+            결합된 프롬프트 템플릿.
         """
         partials = {**self.partial_variables}
 
-        # Need to check that other has partial variables since it may not be
-        # a ChatPromptTemplate.
+        # ChatPromptTemplate이 아닐 수 있으므로 other에 partial variables가 있는지 확인 필요
         if hasattr(other, "partial_variables") and other.partial_variables:
             partials.update(other.partial_variables)
 
-        # Allow for easy combining
+        # 쉬운 결합을 허용
         if isinstance(other, ChatPromptTemplate):
             return ChatPromptTemplate(messages=self.messages + other.messages).partial(
                 **partials
@@ -1014,25 +1003,24 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
             return ChatPromptTemplate(messages=[*self.messages, prompt]).partial(
                 **partials
             )
-        msg = f"Unsupported operand type for +: {type(other)}"
+        msg = f"+ 연산자에 지원되지 않는 피연산자 타입: {type(other)}"
         raise NotImplementedError(msg)
 
     @model_validator(mode="before")
     @classmethod
     def validate_input_variables(cls, values: dict) -> Any:
-        """Validate input variables.
+        """입력 변수의 유효성을 검사합니다.
 
-        If input_variables is not set, it will be set to the union of
-        all input variables in the messages.
+        input_variables가 설정되지 않은 경우, 메시지의 모든 입력 변수의 합집합으로 설정됩니다.
 
         Args:
-            values: values to validate.
+            values: 검증할 값.
 
         Returns:
-            Validated values.
+            검증된 값.
 
         Raises:
-            ValueError: If input variables do not match.
+            ValueError: 입력 변수가 일치하지 않는 경우.
         """
         messages = values["messages"]
         input_vars: set = set()
@@ -1059,9 +1047,9 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         if "input_variables" in values and values.get("validate_template"):
             if input_vars != set(values["input_variables"]):
                 msg = (
-                    "Got mismatched input_variables. "
-                    f"Expected: {input_vars}. "
-                    f"Got: {values['input_variables']}"
+                    "input_variables가 일치하지 않습니다. "
+                    f"기대값: {input_vars}. "
+                    f"받은 값: {values['input_variables']}"
                 )
                 raise ValueError(msg)
         else:
@@ -1073,17 +1061,16 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
 
     @classmethod
     def from_template(cls, template: str, **kwargs: Any) -> ChatPromptTemplate:
-        """Create a chat prompt template from a template string.
+        """템플릿 문자열로부터 채팅 프롬프트 템플릿을 생성합니다.
 
-        Creates a chat template consisting of a single message assumed to be from
-        the human.
+        사람으로부터의 단일 메시지로 구성된 채팅 템플릿을 생성합니다.
 
         Args:
-            template: template string
-            **kwargs: keyword arguments to pass to the constructor.
+            template: 템플릿 문자열
+            **kwargs: 생성자에 전달할 키워드 인수.
 
         Returns:
-            A new instance of this class.
+            이 클래스의 새 인스턴스.
         """
         prompt_template = PromptTemplate.from_template(template, **kwargs)
         message = HumanMessagePromptTemplate(prompt=prompt_template)
@@ -1095,10 +1082,10 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         messages: Sequence[MessageLikeRepresentation],
         template_format: PromptTemplateFormat = "f-string",
     ) -> ChatPromptTemplate:
-        """Create a chat prompt template from a variety of message formats.
+        """다양한 메시지 형식으로부터 채팅 프롬프트 템플릿을 생성합니다.
 
         Examples:
-            Instantiation from a list of message templates:
+            메시지 템플릿 리스트로부터 인스턴스화:
 
             ```python
             template = ChatPromptTemplate.from_messages(
@@ -1110,7 +1097,7 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
             )
             ```
 
-            Instantiation from mixed message formats:
+            혼합된 메시지 형식으로부터 인스턴스화:
 
             ```python
             template = ChatPromptTemplate.from_messages(
@@ -1121,32 +1108,32 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
             )
             ```
         Args:
-            messages: sequence of message representations.
-                A message can be represented using the following formats:
-                (1) BaseMessagePromptTemplate, (2) BaseMessage, (3) 2-tuple of
-                (message type, template); e.g., ("human", "{user_input}"),
-                (4) 2-tuple of (message class, template), (5) a string which is
-                shorthand for ("human", template); e.g., "{user_input}".
-            template_format: format of the template.
+            messages: 메시지 표현의 시퀀스.
+                메시지는 다음 형식으로 표현될 수 있습니다:
+                (1) BaseMessagePromptTemplate, (2) BaseMessage, (3) 2-튜플
+                (메시지 타입, 템플릿); 예: ("human", "{user_input}"),
+                (4) 2-튜플 (메시지 클래스, 템플릿), (5) 문자열 - ("human", template)의 단축 표현;
+                예: "{user_input}".
+            template_format: 템플릿의 형식.
 
         Returns:
-            a chat prompt template.
+            채팅 프롬프트 템플릿.
 
         """
         return cls(messages, template_format=template_format)
 
     def format_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Format the chat template into a list of finalized messages.
+        """채팅 템플릿을 완성된 메시지 리스트로 포맷합니다.
 
         Args:
-            **kwargs: keyword arguments to use for filling in template variables
-                in all the template messages in this chat template.
+            **kwargs: 이 채팅 템플릿의 모든 템플릿 메시지에서 템플릿 변수를 채우는 데 사용할
+                키워드 인수.
 
         Raises:
-            ValueError: if messages are of unexpected types.
+            ValueError: 메시지가 예상치 못한 타입인 경우.
 
         Returns:
-            list of formatted messages.
+            포맷된 메시지 리스트.
         """
         kwargs = self._merge_partial_and_user_variables(**kwargs)
         result = []
@@ -1159,22 +1146,22 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
                 message = message_template.format_messages(**kwargs)
                 result.extend(message)
             else:
-                msg = f"Unexpected input: {message_template}"
+                msg = f"예상치 못한 입력: {message_template}"
                 raise ValueError(msg)  # noqa: TRY004
         return result
 
     async def aformat_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Async format the chat template into a list of finalized messages.
+        """채팅 템플릿을 비동기적으로 완성된 메시지 리스트로 포맷합니다.
 
         Args:
-            **kwargs: keyword arguments to use for filling in template variables
-                in all the template messages in this chat template.
+            **kwargs: 이 채팅 템플릿의 모든 템플릿 메시지에서 템플릿 변수를 채우는 데 사용할
+                키워드 인수.
 
         Returns:
-            list of formatted messages.
+            포맷된 메시지 리스트.
 
         Raises:
-            ValueError: If unexpected input.
+            ValueError: 예상치 못한 입력인 경우.
         """
         kwargs = self._merge_partial_and_user_variables(**kwargs)
         result = []
@@ -1187,19 +1174,19 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
                 message = await message_template.aformat_messages(**kwargs)
                 result.extend(message)
             else:
-                msg = f"Unexpected input: {message_template}"
+                msg = f"예상치 못한 입력: {message_template}"
                 raise ValueError(msg)  # noqa:TRY004
         return result
 
     def partial(self, **kwargs: Any) -> ChatPromptTemplate:
-        """Get a new ChatPromptTemplate with some input variables already filled in.
+        """일부 입력 변수가 이미 채워진 새로운 ChatPromptTemplate을 가져옵니다.
 
         Args:
-            **kwargs: keyword arguments to use for filling in template variables. Ought
-                        to be a subset of the input variables.
+            **kwargs: 템플릿 변수를 채우는 데 사용할 키워드 인수.
+                입력 변수의 하위 집합이어야 합니다.
 
         Returns:
-            A new ChatPromptTemplate.
+            새로운 ChatPromptTemplate.
 
 
         Example:
@@ -1227,18 +1214,18 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         return type(self)(**prompt_dict)
 
     def append(self, message: MessageLikeRepresentation) -> None:
-        """Append a message to the end of the chat template.
+        """채팅 템플릿의 끝에 메시지를 추가합니다.
 
         Args:
-            message: representation of a message to append.
+            message: 추가할 메시지의 표현.
         """
         self.messages.append(_convert_to_message_template(message))
 
     def extend(self, messages: Sequence[MessageLikeRepresentation]) -> None:
-        """Extend the chat template with a sequence of messages.
+        """메시지 시퀀스로 채팅 템플릿을 확장합니다.
 
         Args:
-            messages: sequence of message representations to append.
+            messages: 추가할 메시지 표현의 시퀀스.
         """
         self.messages.extend(
             [_convert_to_message_template(message) for message in messages]
@@ -1251,12 +1238,12 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
     def __getitem__(self, index: slice) -> ChatPromptTemplate: ...
 
     def __getitem__(self, index: int | slice) -> MessageLike | ChatPromptTemplate:
-        """Use to index into the chat template.
+        """채팅 템플릿을 인덱싱하는 데 사용합니다.
 
         Returns:
-            If index is an int, returns the message at that index.
-            If index is a slice, returns a new `ChatPromptTemplate`
-            containing the messages in that slice.
+            index가 int이면 해당 인덱스의 메시지를 반환합니다.
+            index가 slice이면 해당 슬라이스의 메시지를 포함하는 새로운 `ChatPromptTemplate`을
+            반환합니다.
         """
         if isinstance(index, slice):
             start, stop, step = index.indices(len(self.messages))
@@ -1265,31 +1252,31 @@ class ChatPromptTemplate(BaseChatPromptTemplate):
         return self.messages[index]
 
     def __len__(self) -> int:
-        """Return the length of the chat template."""
+        """채팅 템플릿의 길이를 반환합니다."""
         return len(self.messages)
 
     @property
     def _prompt_type(self) -> str:
-        """Name of prompt type. Used for serialization."""
+        """프롬프트 타입의 이름. 직렬화에 사용됩니다."""
         return "chat"
 
     def save(self, file_path: Path | str) -> None:
-        """Save prompt to file.
+        """프롬프트를 파일에 저장합니다.
 
         Args:
-            file_path: path to file.
+            file_path: 파일 경로.
         """
         raise NotImplementedError
 
     @override
     def pretty_repr(self, html: bool = False) -> str:
-        """Human-readable representation.
+        """사람이 읽을 수 있는 표현.
 
         Args:
-            html: Whether to format as HTML.
+            html: HTML로 포맷할지 여부.
 
         Returns:
-            Human-readable representation.
+            사람이 읽을 수 있는 표현.
         """
         # TODO: handle partials
         return "\n\n".join(msg.pretty_repr(html=html) for msg in self.messages)
@@ -1300,18 +1287,18 @@ def _create_template_from_message_type(
     template: str | list,
     template_format: PromptTemplateFormat = "f-string",
 ) -> BaseMessagePromptTemplate:
-    """Create a message prompt template from a message type and template string.
+    """메시지 타입과 템플릿 문자열로부터 메시지 프롬프트 템플릿을 생성합니다.
 
     Args:
-        message_type: str the type of the message template (e.g., "human", "ai", etc.)
-        template: str the template string.
-        template_format: format of the template.
+        message_type: 메시지 템플릿의 타입 (예: "human", "ai" 등)
+        template: 템플릿 문자열.
+        template_format: 템플릿의 형식.
 
     Returns:
-        a message prompt template of the appropriate type.
+        적절한 타입의 메시지 프롬프트 템플릿.
 
     Raises:
-        ValueError: If unexpected message type.
+        ValueError: 예상치 못한 메시지 타입인 경우.
     """
     if message_type in {"human", "user"}:
         message: BaseMessagePromptTemplate = HumanMessagePromptTemplate.from_template(
@@ -1329,8 +1316,8 @@ def _create_template_from_message_type(
         if isinstance(template, str):
             if template[0] != "{" or template[-1] != "}":
                 msg = (
-                    f"Invalid placeholder template: {template}."
-                    " Expected a variable name surrounded by curly braces."
+                    f"잘못된 플레이스홀더 템플릿: {template}."
+                    " 중괄호로 둘러싸인 변수 이름이 필요합니다."
                 )
                 raise ValueError(msg)
             var_name = template[1:-1]
@@ -1338,12 +1325,12 @@ def _create_template_from_message_type(
         elif len(template) == 2 and isinstance(template[1], bool):
             var_name_wrapped, is_optional = template
             if not isinstance(var_name_wrapped, str):
-                msg = f"Expected variable name to be a string. Got: {var_name_wrapped}"
+                msg = f"변수 이름은 문자열이어야 합니다. 받은 값: {var_name_wrapped}"
                 raise ValueError(msg)  # noqa:TRY004
             if var_name_wrapped[0] != "{" or var_name_wrapped[-1] != "}":
                 msg = (
-                    f"Invalid placeholder template: {var_name_wrapped}."
-                    " Expected a variable name surrounded by curly braces."
+                    f"잘못된 플레이스홀더 템플릿: {var_name_wrapped}."
+                    " 중괄호로 둘러싸인 변수 이름이 필요합니다."
                 )
                 raise ValueError(msg)
             var_name = var_name_wrapped[1:-1]
@@ -1351,16 +1338,16 @@ def _create_template_from_message_type(
             message = MessagesPlaceholder(variable_name=var_name, optional=is_optional)
         else:
             msg = (
-                "Unexpected arguments for placeholder message type."
-                " Expected either a single string variable name"
-                " or a list of [variable_name: str, is_optional: bool]."
-                f" Got: {template}"
+                "플레이스홀더 메시지 타입에 대한 예상치 못한 인수입니다."
+                " 단일 문자열 변수 이름 또는"
+                " [variable_name: str, is_optional: bool] 리스트가 필요합니다."
+                f" 받은 값: {template}"
             )
             raise ValueError(msg)
     else:
         msg = (
-            f"Unexpected message type: {message_type}. Use one of 'human',"
-            f" 'user', 'ai', 'assistant', or 'system'."
+            f"예상치 못한 메시지 타입: {message_type}. 'human',"
+            f" 'user', 'ai', 'assistant', 또는 'system' 중 하나를 사용하세요."
         )
         raise ValueError(msg)
     return message
@@ -1370,26 +1357,26 @@ def _convert_to_message_template(
     message: MessageLikeRepresentation,
     template_format: PromptTemplateFormat = "f-string",
 ) -> BaseMessage | BaseMessagePromptTemplate | BaseChatPromptTemplate:
-    """Instantiate a message from a variety of message formats.
+    """다양한 메시지 형식으로부터 메시지를 인스턴스화합니다.
 
-    The message format can be one of the following:
+    메시지 형식은 다음 중 하나일 수 있습니다:
 
     - BaseMessagePromptTemplate
     - BaseMessage
-    - 2-tuple of (role string, template); e.g., ("human", "{user_input}")
-    - 2-tuple of (message class, template)
-    - string: shorthand for ("human", template); e.g., "{user_input}"
+    - 2-튜플 (역할 문자열, 템플릿); 예: ("human", "{user_input}")
+    - 2-튜플 (메시지 클래스, 템플릿)
+    - 문자열: ("human", template)의 단축 표현; 예: "{user_input}"
 
     Args:
-        message: a representation of a message in one of the supported formats.
-        template_format: format of the template.
+        message: 지원되는 형식 중 하나로 표현된 메시지.
+        template_format: 템플릿의 형식.
 
     Returns:
-        an instance of a message or a message template.
+        메시지 또는 메시지 템플릿의 인스턴스.
 
     Raises:
-        ValueError: If unexpected message type.
-        ValueError: If 2-tuple does not have 2 elements.
+        ValueError: 예상치 못한 메시지 타입인 경우.
+        ValueError: 2-튜플이 2개의 요소를 가지지 않는 경우.
     """
     if isinstance(message, (BaseMessagePromptTemplate, BaseChatPromptTemplate)):
         message_: BaseMessage | BaseMessagePromptTemplate | BaseChatPromptTemplate = (
@@ -1405,13 +1392,13 @@ def _convert_to_message_template(
         if isinstance(message, dict):
             if set(message.keys()) != {"content", "role"}:
                 msg = (
-                    "Expected dict to have exact keys 'role' and 'content'."
-                    f" Got: {message}"
+                    "딕셔너리가 정확히 'role'과 'content' 키를 가져야 합니다."
+                    f" 받은 값: {message}"
                 )
                 raise ValueError(msg)
             message = (message["role"], message["content"])
         if len(message) != 2:
-            msg = f"Expected 2-tuple of (role, template), got {message}"
+            msg = f"2-튜플 (역할, 템플릿)이 필요합니다. 받은 값: {message}"
             raise ValueError(msg)
         message_type_str, template = message
         if isinstance(message_type_str, str):
@@ -1425,11 +1412,11 @@ def _convert_to_message_template(
                 )
             )
     else:
-        msg = f"Unsupported message type: {type(message)}"
+        msg = f"지원되지 않는 메시지 타입: {type(message)}"
         raise NotImplementedError(msg)
 
     return message_
 
 
-# For backwards compat:
+# 하위 호환성을 위해:
 _convert_to_message = _convert_to_message_template

@@ -1,6 +1,6 @@
-# Please see the documentation for all configuration options:
+# 모든 구성 옵션에 대한 문서를 참조하세요:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-# and
+# 및
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2

@@ -1,4 +1,4 @@
-"""Messages for tools."""
+"""도구를 위한 메시지입니다."""
 
 import json
 from typing import Any, Literal, cast, overload
@@ -14,22 +14,22 @@ from langchain_core.utils._merge import merge_dicts, merge_obj
 
 
 class ToolOutputMixin:
-    """Mixin for objects that tools can return directly.
+    """도구가 직접 반환할 수 있는 객체를 위한 Mixin입니다.
 
-    If a custom BaseTool is invoked with a `ToolCall` and the output of custom code is
-    not an instance of `ToolOutputMixin`, the output will automatically be coerced to
-    a string and wrapped in a `ToolMessage`.
+    사용자 정의 BaseTool이 `ToolCall`로 호출되고 사용자 정의 코드의 출력이
+    `ToolOutputMixin`의 인스턴스가 아닌 경우, 출력은 자동으로 문자열로 변환되어
+    `ToolMessage`로 래핑됩니다.
 
     """
 
 
 class ToolMessage(BaseMessage, ToolOutputMixin):
-    """Message for passing the result of executing a tool back to a model.
+    """도구 실행 결과를 모델에 다시 전달하기 위한 메시지입니다.
 
-    `ToolMessage` objects contain the result of a tool invocation. Typically, the result
-    is encoded inside the `content` field.
+    `ToolMessage` 객체는 도구 호출의 결과를 포함합니다. 일반적으로 결과는
+    `content` 필드 내에 인코딩됩니다.
 
-    Example: A `ToolMessage` representing a result of `42` from a tool call with id
+    Example: id가 있는 도구 호출에서 `42` 결과를 나타내는 `ToolMessage`
 
     ```python
     from langchain_core.messages import ToolMessage
@@ -37,8 +37,8 @@ class ToolMessage(BaseMessage, ToolOutputMixin):
     ToolMessage(content="42", tool_call_id="call_Jja7J89XsjrOLA5r!MEOW!SL")
     ```
 
-    Example: A `ToolMessage` where only part of the tool output is sent to the model
-    and the full output is passed in to artifact.
+    Example: 도구 출력의 일부만 모델에 전송되고
+    전체 출력이 artifact에 전달되는 `ToolMessage`
 
     ```python
     from langchain_core.messages import ToolMessage
@@ -57,42 +57,40 @@ class ToolMessage(BaseMessage, ToolOutputMixin):
     )
     ```
 
-    The `tool_call_id` field is used to associate the tool call request with the
-    tool call response. Useful in situations where a chat model is able
-    to request multiple tool calls in parallel.
+    `tool_call_id` 필드는 도구 호출 요청과 도구 호출 응답을 연결하는 데 사용됩니다.
+    채팅 모델이 여러 도구 호출을 병렬로 요청할 수 있는 상황에서 유용합니다.
 
     """
 
     tool_call_id: str
-    """Tool call that this message is responding to."""
+    """이 메시지가 응답하는 도구 호출입니다."""
 
     type: Literal["tool"] = "tool"
-    """The type of the message (used for serialization)."""
+    """메시지의 타입입니다 (직렬화에 사용됨)."""
 
     artifact: Any = None
-    """Artifact of the Tool execution which is not meant to be sent to the model.
+    """모델에 전송되지 않는 도구 실행의 아티팩트입니다.
 
-    Should only be specified if it is different from the message content, e.g. if only
-    a subset of the full tool output is being passed as message content but the full
-    output is needed in other parts of the code.
+    메시지 내용과 다른 경우에만 지정해야 합니다. 예를 들어, 전체 도구 출력의
+    일부만 메시지 내용으로 전달되지만 전체 출력이 코드의 다른 부분에서 필요한 경우입니다.
 
     """
 
     status: Literal["success", "error"] = "success"
-    """Status of the tool invocation."""
+    """도구 호출의 상태입니다."""
 
     additional_kwargs: dict = Field(default_factory=dict, repr=False)
-    """Currently inherited from `BaseMessage`, but not used."""
+    """현재 `BaseMessage`에서 상속되지만 사용되지 않습니다."""
     response_metadata: dict = Field(default_factory=dict, repr=False)
-    """Currently inherited from `BaseMessage`, but not used."""
+    """현재 `BaseMessage`에서 상속되지만 사용되지 않습니다."""
 
     @model_validator(mode="before")
     @classmethod
     def coerce_args(cls, values: dict) -> dict:
-        """Coerce the model arguments to the correct types.
+        """모델 인자를 올바른 타입으로 변환합니다.
 
         Args:
-            values: The model arguments.
+            values: 모델 인자입니다.
 
         """
         content = values["content"]
@@ -152,14 +150,14 @@ class ToolMessage(BaseMessage, ToolOutputMixin):
         content_blocks: list[types.ContentBlock] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Initialize a `ToolMessage`.
+        """`ToolMessage`를 초기화합니다.
 
-        Specify `content` as positional arg or `content_blocks` for typing.
+        타이핑을 위해 `content`를 위치 인자로 지정하거나 `content_blocks`를 지정합니다.
 
         Args:
-            content: The contents of the message.
-            content_blocks: Typed standard content.
-            **kwargs: Additional fields.
+            content: 메시지의 내용입니다.
+            content_blocks: 타입이 지정된 표준 내용입니다.
+            **kwargs: 추가 필드입니다.
         """
         if content_blocks is not None:
             super().__init__(
@@ -171,7 +169,7 @@ class ToolMessage(BaseMessage, ToolOutputMixin):
 
 
 class ToolMessageChunk(ToolMessage, BaseMessageChunk):
-    """Tool Message chunk."""
+    """도구 메시지 청크입니다."""
 
     # Ignoring mypy re-assignment here since we're overriding the value
     # to make sure that the chunk variant can be discriminated from the
@@ -203,27 +201,27 @@ class ToolMessageChunk(ToolMessage, BaseMessageChunk):
 
 
 class ToolCall(TypedDict):
-    """Represents an AI's request to call a tool.
+    """AI의 도구 호출 요청을 나타냅니다.
 
     Example:
         ```python
         {"name": "foo", "args": {"a": 1}, "id": "123"}
         ```
 
-        This represents a request to call the tool named `'foo'` with arguments
-        `{"a": 1}` and an identifier of `'123'`.
+        이것은 인자 `{"a": 1}`와 식별자 `'123'`을 사용하여
+        `'foo'`라는 이름의 도구를 호출하는 요청을 나타냅니다.
 
     """
 
     name: str
-    """The name of the tool to be called."""
+    """호출할 도구의 이름입니다."""
     args: dict[str, Any]
-    """The arguments to the tool call."""
+    """도구 호출의 인자입니다."""
     id: str | None
-    """An identifier associated with the tool call.
+    """도구 호출과 연관된 식별자입니다.
 
-    An identifier is needed to associate a tool call request with a tool
-    call result in events when multiple concurrent tool calls are made.
+    여러 동시 도구 호출이 이루어질 때 이벤트에서 도구 호출 요청과
+    도구 호출 결과를 연결하기 위해 식별자가 필요합니다.
 
     """
     type: NotRequired[Literal["tool_call"]]
@@ -235,25 +233,24 @@ def tool_call(
     args: dict[str, Any],
     id: str | None,
 ) -> ToolCall:
-    """Create a tool call.
+    """도구 호출을 생성합니다.
 
     Args:
-        name: The name of the tool to be called.
-        args: The arguments to the tool call.
-        id: An identifier associated with the tool call.
+        name: 호출할 도구의 이름입니다.
+        args: 도구 호출의 인자입니다.
+        id: 도구 호출과 연관된 식별자입니다.
 
     Returns:
-        The created tool call.
+        생성된 도구 호출입니다.
     """
     return ToolCall(name=name, args=args, id=id, type="tool_call")
 
 
 class ToolCallChunk(TypedDict):
-    """A chunk of a tool call (yielded when streaming).
+    """도구 호출의 청크입니다 (스트리밍 시 생성됨).
 
-    When merging `ToolCallChunk`s (e.g., via `AIMessageChunk.__add__`),
-    all string attributes are concatenated. Chunks are only merged if their
-    values of `index` are equal and not None.
+    `ToolCallChunk`를 병합할 때 (예: `AIMessageChunk.__add__`를 통해),
+    모든 문자열 속성이 연결됩니다. `index` 값이 같고 None이 아닌 경우에만 청크가 병합됩니다.
 
     Example:
     ```python
@@ -268,13 +265,13 @@ class ToolCallChunk(TypedDict):
     """
 
     name: str | None
-    """The name of the tool to be called."""
+    """호출할 도구의 이름입니다."""
     args: str | None
-    """The arguments to the tool call."""
+    """도구 호출의 인자입니다."""
     id: str | None
-    """An identifier associated with the tool call."""
+    """도구 호출과 연관된 식별자입니다."""
     index: int | None
-    """The index of the tool call in a sequence."""
+    """시퀀스에서 도구 호출의 인덱스입니다."""
     type: NotRequired[Literal["tool_call_chunk"]]
 
 
@@ -285,16 +282,16 @@ def tool_call_chunk(
     id: str | None = None,
     index: int | None = None,
 ) -> ToolCallChunk:
-    """Create a tool call chunk.
+    """도구 호출 청크를 생성합니다.
 
     Args:
-        name: The name of the tool to be called.
-        args: The arguments to the tool call.
-        id: An identifier associated with the tool call.
-        index: The index of the tool call in a sequence.
+        name: 호출할 도구의 이름입니다.
+        args: 도구 호출의 인자입니다.
+        id: 도구 호출과 연관된 식별자입니다.
+        index: 시퀀스에서 도구 호출의 인덱스입니다.
 
     Returns:
-        The created tool call chunk.
+        생성된 도구 호출 청크입니다.
     """
     return ToolCallChunk(
         name=name, args=args, id=id, index=index, type="tool_call_chunk"
@@ -308,16 +305,16 @@ def invalid_tool_call(
     id: str | None = None,
     error: str | None = None,
 ) -> InvalidToolCall:
-    """Create an invalid tool call.
+    """유효하지 않은 도구 호출을 생성합니다.
 
     Args:
-        name: The name of the tool to be called.
-        args: The arguments to the tool call.
-        id: An identifier associated with the tool call.
-        error: An error message associated with the tool call.
+        name: 호출할 도구의 이름입니다.
+        args: 도구 호출의 인자입니다.
+        id: 도구 호출과 연관된 식별자입니다.
+        error: 도구 호출과 연관된 오류 메시지입니다.
 
     Returns:
-        The created invalid tool call.
+        생성된 유효하지 않은 도구 호출입니다.
     """
     return InvalidToolCall(
         name=name, args=args, id=id, error=error, type="invalid_tool_call"
@@ -327,13 +324,13 @@ def invalid_tool_call(
 def default_tool_parser(
     raw_tool_calls: list[dict],
 ) -> tuple[list[ToolCall], list[InvalidToolCall]]:
-    """Best-effort parsing of tools.
+    """도구의 최선의 노력 파싱입니다.
 
     Args:
-        raw_tool_calls: List of raw tool call dicts to parse.
+        raw_tool_calls: 파싱할 원시 도구 호출 딕셔너리 목록입니다.
 
     Returns:
-        A list of tool calls and invalid tool calls.
+        도구 호출 및 유효하지 않은 도구 호출의 목록입니다.
     """
     tool_calls = []
     invalid_tool_calls = []
@@ -362,13 +359,13 @@ def default_tool_parser(
 
 
 def default_tool_chunk_parser(raw_tool_calls: list[dict]) -> list[ToolCallChunk]:
-    """Best-effort parsing of tool chunks.
+    """도구 청크의 최선의 노력 파싱입니다.
 
     Args:
-        raw_tool_calls: List of raw tool call dicts to parse.
+        raw_tool_calls: 파싱할 원시 도구 호출 딕셔너리 목록입니다.
 
     Returns:
-        List of parsed ToolCallChunk objects.
+        파싱된 ToolCallChunk 객체의 목록입니다.
     """
     tool_call_chunks = []
     for tool_call in raw_tool_calls:

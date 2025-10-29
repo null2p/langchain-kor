@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from Groq content."""
+"""Groq 콘텐츠로부터 표준 콘텐츠 블록 변환."""
 
 import json
 import re
@@ -12,7 +12,7 @@ from langchain_core.messages.base import _extract_reasoning_from_additional_kwar
 def _populate_extras(
     standard_block: types.ContentBlock, block: dict[str, Any], known_fields: set[str]
 ) -> types.ContentBlock:
-    """Mutate a block, populating extras."""
+    """블록을 변경하여 extras를 채웁니다."""
     if standard_block.get("type") == "non_standard":
         return standard_block
 
@@ -28,12 +28,12 @@ def _populate_extras(
 
 
 def _parse_code_json(s: str) -> dict:
-    """Extract Python code from Groq built-in tool content.
+    """Groq 내장 도구 콘텐츠에서 Python 코드를 추출합니다.
 
-    Extracts the value of the 'code' field from a string of the form:
+    다음 형식의 문자열에서 'code' 필드의 값을 추출합니다:
     {"code": some_arbitrary_text_with_unescaped_quotes}
 
-    As Groq may not escape quotes in the executed tools, e.g.:
+    Groq는 실행된 도구에서 따옴표를 이스케이프하지 않을 수 있습니다. 예:
     ```
     '{"code": "import math; print("The square root of 101 is: "); print(math.sqrt(101))"}'
     ```
@@ -49,7 +49,7 @@ def _parse_code_json(s: str) -> dict:
 
 
 def _convert_to_v1_from_groq(message: AIMessage) -> list[types.ContentBlock]:
-    """Convert groq message content to v1 format."""
+    """Groq 메시지 콘텐츠를 v1 형식으로 변환합니다."""
     content_blocks: list[types.ContentBlock] = []
 
     if reasoning_block := _extract_reasoning_from_additional_kwargs(message):
@@ -119,19 +119,19 @@ def _convert_to_v1_from_groq(message: AIMessage) -> list[types.ContentBlock]:
 
 
 def translate_content(message: AIMessage) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message with groq content."""
+    """Groq 콘텐츠가 포함된 메시지로부터 표준 콘텐츠 블록을 추출합니다."""
     return _convert_to_v1_from_groq(message)
 
 
 def translate_content_chunk(message: AIMessageChunk) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message chunk with groq content."""
+    """Groq 콘텐츠가 포함된 메시지 청크로부터 표준 콘텐츠 블록을 추출합니다."""
     return _convert_to_v1_from_groq(message)
 
 
 def _register_groq_translator() -> None:
-    """Register the groq translator with the central registry.
+    """중앙 레지스트리에 Groq 변환기를 등록합니다.
 
-    Run automatically when the module is imported.
+    모듈이 임포트될 때 자동으로 실행됩니다.
     """
     from langchain_core.messages.block_translators import (  # noqa: PLC0415
         register_translator,

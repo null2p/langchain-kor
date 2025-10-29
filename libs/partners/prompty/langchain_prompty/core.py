@@ -1,3 +1,5 @@
+"""Prompty 핵심 기능."""
+
 from __future__ import annotations
 
 import abc

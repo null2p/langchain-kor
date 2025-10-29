@@ -1,4 +1,4 @@
-"""Go from v1 content blocks to Ollama SDK format."""
+"""v1 콘텐츠 블록을 Ollama SDK 형식으로 변환."""
 
 from typing import Any
 

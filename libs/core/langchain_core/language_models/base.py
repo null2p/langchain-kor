@@ -1,4 +1,4 @@
-"""Base language models class."""
+"""기본 언어 모델 클래스."""
 
 from __future__ import annotations
 
@@ -46,33 +46,33 @@ except ImportError:
 
 
 class LangSmithParams(TypedDict, total=False):
-    """LangSmith parameters for tracing."""
+    """LangSmith 추적을 위한 매개변수."""
 
     ls_provider: str
-    """Provider of the model."""
+    """모델의 제공자."""
     ls_model_name: str
-    """Name of the model."""
+    """모델의 이름."""
     ls_model_type: Literal["chat", "llm"]
-    """Type of the model. Should be 'chat' or 'llm'."""
+    """모델의 유형. 'chat' 또는 'llm'이어야 합니다."""
     ls_temperature: float | None
-    """Temperature for generation."""
+    """생성을 위한 온도 값."""
     ls_max_tokens: int | None
-    """Max tokens for generation."""
+    """생성을 위한 최대 토큰 수."""
     ls_stop: list[str] | None
-    """Stop words for generation."""
+    """생성을 위한 중지 단어."""
 
 
 @cache  # Cache the tokenizer
 def get_tokenizer() -> Any:
-    """Get a GPT-2 tokenizer instance.
+    """GPT-2 토크나이저 인스턴스를 가져옵니다.
 
-    This function is cached to avoid re-loading the tokenizer every time it is called.
+    이 함수는 호출될 때마다 토크나이저를 다시 로드하지 않도록 캐시됩니다.
 
     Raises:
-        ImportError: If the transformers package is not installed.
+        ImportError: transformers 패키지가 설치되지 않은 경우.
 
     Returns:
-        The GPT-2 tokenizer instance.
+        GPT-2 토크나이저 인스턴스.
 
     """
     if not _HAS_TRANSFORMERS:
@@ -87,7 +87,7 @@ def get_tokenizer() -> Any:
 
 
 def _get_token_ids_default_method(text: str) -> list[int]:
-    """Encode the text into token IDs."""
+    """텍스트를 토큰 ID로 인코딩합니다."""
     # get the cached tokenizer
     tokenizer = get_tokenizer()
 
@@ -96,16 +96,16 @@ def _get_token_ids_default_method(text: str) -> list[int]:
 
 
 LanguageModelInput = PromptValue | str | Sequence[MessageLikeRepresentation]
-"""Input to a language model."""
+"""언어 모델에 대한 입력."""
 
 LanguageModelOutput = BaseMessage | str
-"""Output from a language model."""
+"""언어 모델로부터의 출력."""
 
 LanguageModelLike = Runnable[LanguageModelInput, LanguageModelOutput]
-"""Input/output interface for a language model."""
+"""언어 모델에 대한 입력/출력 인터페이스."""
 
 LanguageModelOutputVar = TypeVar("LanguageModelOutputVar", AIMessage, str)
-"""Type variable for the output of a language model."""
+"""언어 모델 출력의 타입 변수."""
 
 
 def _get_verbosity() -> bool:
@@ -115,34 +115,34 @@ def _get_verbosity() -> bool:
 class BaseLanguageModel(
     RunnableSerializable[LanguageModelInput, LanguageModelOutputVar], ABC
 ):
-    """Abstract base class for interfacing with language models.
+    """언어 모델과 인터페이스하기 위한 추상 기본 클래스.
 
-    All language model wrappers inherited from `BaseLanguageModel`.
+    모든 언어 모델 래퍼는 `BaseLanguageModel`로부터 상속됩니다.
 
     """
 
     cache: BaseCache | bool | None = Field(default=None, exclude=True)
-    """Whether to cache the response.
+    """응답을 캐시할지 여부.
 
-    * If `True`, will use the global cache.
-    * If `False`, will not use a cache
-    * If `None`, will use the global cache if it's set, otherwise no cache.
-    * If instance of `BaseCache`, will use the provided cache.
+    * `True`인 경우, 전역 캐시를 사용합니다.
+    * `False`인 경우, 캐시를 사용하지 않습니다.
+    * `None`인 경우, 전역 캐시가 설정되어 있으면 사용하고, 그렇지 않으면 캐시를 사용하지 않습니다.
+    * `BaseCache`의 인스턴스인 경우, 제공된 캐시를 사용합니다.
 
-    Caching is not currently supported for streaming methods of models.
+    현재 모델의 스트리밍 메서드에는 캐싱이 지원되지 않습니다.
     """
     verbose: bool = Field(default_factory=_get_verbosity, exclude=True, repr=False)
-    """Whether to print out response text."""
+    """응답 텍스트를 출력할지 여부."""
     callbacks: Callbacks = Field(default=None, exclude=True)
-    """Callbacks to add to the run trace."""
+    """실행 추적에 추가할 콜백."""
     tags: list[str] | None = Field(default=None, exclude=True)
-    """Tags to add to the run trace."""
+    """실행 추적에 추가할 태그."""
     metadata: dict[str, Any] | None = Field(default=None, exclude=True)
-    """Metadata to add to the run trace."""
+    """실행 추적에 추가할 메타데이터."""
     custom_get_token_ids: Callable[[str], list[int]] | None = Field(
         default=None, exclude=True
     )
-    """Optional encoder to use for counting tokens."""
+    """토큰 수를 계산하는 데 사용할 선택적 인코더."""
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -150,15 +150,15 @@ class BaseLanguageModel(
 
     @field_validator("verbose", mode="before")
     def set_verbose(cls, verbose: bool | None) -> bool:  # noqa: FBT001
-        """If verbose is `None`, set it.
+        """verbose가 `None`인 경우 설정합니다.
 
-        This allows users to pass in `None` as verbose to access the global setting.
+        이를 통해 사용자는 `None`을 verbose로 전달하여 전역 설정에 액세스할 수 있습니다.
 
         Args:
-            verbose: The verbosity setting to use.
+            verbose: 사용할 상세 출력 설정.
 
         Returns:
-            The verbosity setting to use.
+            사용할 상세 출력 설정.
 
         """
         if verbose is None:
@@ -168,7 +168,7 @@ class BaseLanguageModel(
     @property
     @override
     def InputType(self) -> TypeAlias:
-        """Get the input type for this `Runnable`."""
+        """이 `Runnable`에 대한 입력 타입을 가져옵니다."""
         # This is a version of LanguageModelInput which replaces the abstract
         # base class BaseMessage with a union of its subclasses, which makes
         # for a much better schema.
@@ -182,32 +182,31 @@ class BaseLanguageModel(
         callbacks: Callbacks = None,
         **kwargs: Any,
     ) -> LLMResult:
-        """Pass a sequence of prompts to the model and return model generations.
+        """프롬프트 시퀀스를 모델에 전달하고 모델 생성 결과를 반환합니다.
 
-        This method should make use of batched calls for models that expose a batched
-        API.
+        이 메서드는 일괄 처리 API를 제공하는 모델의 경우 일괄 호출을 활용해야 합니다.
 
-        Use this method when you want to:
+        다음과 같은 경우에 이 메서드를 사용하세요:
 
-        1. Take advantage of batched calls,
-        2. Need more output from the model than just the top generated value,
-        3. Are building chains that are agnostic to the underlying language model
-            type (e.g., pure text completion models vs chat models).
+        1. 일괄 호출을 활용하고자 할 때,
+        2. 모델에서 최상위 생성 값 이외에 더 많은 출력이 필요할 때,
+        3. 기본 언어 모델 유형에 구애받지 않는 체인을 구축하는 경우
+            (예: 순수 텍스트 완성 모델 대 채팅 모델).
 
         Args:
-            prompts: List of `PromptValue` objects. A `PromptValue` is an object that
-                can be converted to match the format of any language model (string for
-                pure text generation models and `BaseMessage` objects for chat models).
-            stop: Stop words to use when generating. Model output is cut off at the
-                first occurrence of any of these substrings.
-            callbacks: `Callbacks` to pass through. Used for executing additional
-                functionality, such as logging or streaming, throughout generation.
-            **kwargs: Arbitrary additional keyword arguments. These are usually passed
-                to the model provider API call.
+            prompts: `PromptValue` 객체의 리스트. `PromptValue`는 모든 언어 모델의 형식에
+                맞게 변환할 수 있는 객체입니다 (순수 텍스트 생성 모델의 경우 문자열,
+                채팅 모델의 경우 `BaseMessage` 객체).
+            stop: 생성 시 사용할 중지 단어. 모델 출력은 이러한 하위 문자열 중 하나가
+                처음 나타나는 지점에서 잘립니다.
+            callbacks: 전달할 `Callbacks`. 생성 전반에 걸쳐 로깅이나 스트리밍과 같은
+                추가 기능을 실행하는 데 사용됩니다.
+            **kwargs: 임의의 추가 키워드 인수. 일반적으로 모델 제공자 API 호출에
+                전달됩니다.
 
         Returns:
-            An `LLMResult`, which contains a list of candidate `Generation` objects for
-                each input prompt and additional model provider-specific output.
+            각 입력 프롬프트에 대한 후보 `Generation` 객체 리스트와 모델 제공자별
+                추가 출력을 포함하는 `LLMResult`.
 
         """
 
@@ -219,72 +218,70 @@ class BaseLanguageModel(
         callbacks: Callbacks = None,
         **kwargs: Any,
     ) -> LLMResult:
-        """Asynchronously pass a sequence of prompts and return model generations.
+        """프롬프트 시퀀스를 비동기적으로 전달하고 모델 생성 결과를 반환합니다.
 
-        This method should make use of batched calls for models that expose a batched
-        API.
+        이 메서드는 일괄 처리 API를 제공하는 모델의 경우 일괄 호출을 활용해야 합니다.
 
-        Use this method when you want to:
+        다음과 같은 경우에 이 메서드를 사용하세요:
 
-        1. Take advantage of batched calls,
-        2. Need more output from the model than just the top generated value,
-        3. Are building chains that are agnostic to the underlying language model
-            type (e.g., pure text completion models vs chat models).
+        1. 일괄 호출을 활용하고자 할 때,
+        2. 모델에서 최상위 생성 값 이외에 더 많은 출력이 필요할 때,
+        3. 기본 언어 모델 유형에 구애받지 않는 체인을 구축하는 경우
+            (예: 순수 텍스트 완성 모델 대 채팅 모델).
 
         Args:
-            prompts: List of `PromptValue` objects. A `PromptValue` is an object that
-                can be converted to match the format of any language model (string for
-                pure text generation models and `BaseMessage` objects for chat models).
-            stop: Stop words to use when generating. Model output is cut off at the
-                first occurrence of any of these substrings.
-            callbacks: `Callbacks` to pass through. Used for executing additional
-                functionality, such as logging or streaming, throughout generation.
-            **kwargs: Arbitrary additional keyword arguments. These are usually passed
-                to the model provider API call.
+            prompts: `PromptValue` 객체의 리스트. `PromptValue`는 모든 언어 모델의 형식에
+                맞게 변환할 수 있는 객체입니다 (순수 텍스트 생성 모델의 경우 문자열,
+                채팅 모델의 경우 `BaseMessage` 객체).
+            stop: 생성 시 사용할 중지 단어. 모델 출력은 이러한 하위 문자열 중 하나가
+                처음 나타나는 지점에서 잘립니다.
+            callbacks: 전달할 `Callbacks`. 생성 전반에 걸쳐 로깅이나 스트리밍과 같은
+                추가 기능을 실행하는 데 사용됩니다.
+            **kwargs: 임의의 추가 키워드 인수. 일반적으로 모델 제공자 API 호출에
+                전달됩니다.
 
         Returns:
-            An `LLMResult`, which contains a list of candidate `Generation` objects for
-                each input prompt and additional model provider-specific output.
+            각 입력 프롬프트에 대한 후보 `Generation` 객체 리스트와 모델 제공자별
+                추가 출력을 포함하는 `LLMResult`.
 
         """
 
     def with_structured_output(
         self, schema: dict | type, **kwargs: Any
     ) -> Runnable[LanguageModelInput, dict | BaseModel]:
-        """Not implemented on this class."""
+        """이 클래스에서는 구현되지 않았습니다."""
         # Implement this on child class if there is a way of steering the model to
         # generate responses that match a given schema.
         raise NotImplementedError
 
     @property
     def _identifying_params(self) -> Mapping[str, Any]:
-        """Get the identifying parameters."""
+        """식별 매개변수를 가져옵니다."""
         return self.lc_attributes
 
     def get_token_ids(self, text: str) -> list[int]:
-        """Return the ordered ids of the tokens in a text.
+        """텍스트에서 토큰의 순서대로 정렬된 ID를 반환합니다.
 
         Args:
-            text: The string input to tokenize.
+            text: 토큰화할 문자열 입력.
 
         Returns:
-            A list of ids corresponding to the tokens in the text, in order they occur
-                in the text.
+            텍스트에서 발생하는 순서대로 토큰에 해당하는 ID 리스트.
         """
         if self.custom_get_token_ids is not None:
             return self.custom_get_token_ids(text)
         return _get_token_ids_default_method(text)
 
     def get_num_tokens(self, text: str) -> int:
-        """Get the number of tokens present in the text.
+        """텍스트에 존재하는 토큰의 수를 가져옵니다.
 
-        Useful for checking if an input fits in a model's context window.
+        입력이 모델의 컨텍스트 윈도우에 맞는지 확인하는 데 유용합니다.
 
         Args:
-            text: The string input to tokenize.
+            text: 토큰화할 문자열 입력.
 
         Returns:
-            The integer number of tokens in the text.
+            텍스트의 정수형 토큰 수.
 
         """
         return len(self.get_token_ids(text))
@@ -294,21 +291,20 @@ class BaseLanguageModel(
         messages: list[BaseMessage],
         tools: Sequence | None = None,
     ) -> int:
-        """Get the number of tokens in the messages.
+        """메시지의 토큰 수를 가져옵니다.
 
-        Useful for checking if an input fits in a model's context window.
+        입력이 모델의 컨텍스트 윈도우에 맞는지 확인하는 데 유용합니다.
 
         !!! note
-            The base implementation of `get_num_tokens_from_messages` ignores tool
-            schemas.
+            `get_num_tokens_from_messages`의 기본 구현은 도구 스키마를 무시합니다.
 
         Args:
-            messages: The message inputs to tokenize.
-            tools: If provided, sequence of dict, `BaseModel`, function, or
-                `BaseTool` objects to be converted to tool schemas.
+            messages: 토큰화할 메시지 입력.
+            tools: 제공되는 경우, 도구 스키마로 변환할 dict, `BaseModel`, 함수 또는
+                `BaseTool` 객체의 시퀀스.
 
         Returns:
-            The sum of the number of tokens across the messages.
+            메시지 전체의 토큰 수 합계.
 
         """
         if tools is not None:

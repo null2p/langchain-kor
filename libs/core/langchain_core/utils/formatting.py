@@ -1,4 +1,4 @@
-"""Utilities for formatting strings."""
+"""문자열 포맷팅 유틸리티."""
 
 from collections.abc import Mapping, Sequence
 from string import Formatter
@@ -6,23 +6,23 @@ from typing import Any
 
 
 class StrictFormatter(Formatter):
-    """Formatter that checks for extra keys."""
+    """추가 키를 확인하는 포매터."""
 
     def vformat(
         self, format_string: str, args: Sequence, kwargs: Mapping[str, Any]
     ) -> str:
-        """Check that no arguments are provided.
+        """인자가 제공되지 않았는지 확인합니다.
 
         Args:
-            format_string: The format string.
-            args: The arguments.
-            kwargs: The keyword arguments.
+            format_string: 포맷 문자열.
+            args: 인자.
+            kwargs: 키워드 인자.
 
         Returns:
-            The formatted string.
+            포맷팅된 문자열.
 
         Raises:
-            ValueError: If any arguments are provided.
+            ValueError: 인자가 제공된 경우.
         """
         if len(args) > 0:
             msg = (
@@ -35,14 +35,14 @@ class StrictFormatter(Formatter):
     def validate_input_variables(
         self, format_string: str, input_variables: list[str]
     ) -> None:
-        """Check that all input variables are used in the format string.
+        """모든 입력 변수가 포맷 문자열에 사용되었는지 확인합니다.
 
         Args:
-            format_string: The format string.
-            input_variables: The input variables.
+            format_string: 포맷 문자열.
+            input_variables: 입력 변수.
 
         Raises:
-            ValueError: If any input variables are not used in the format string.
+            ValueError: 입력 변수 중 포맷 문자열에 사용되지 않은 것이 있는 경우.
         """
         dummy_inputs = dict.fromkeys(input_variables, "foo")
         super().format(format_string, **dummy_inputs)

@@ -1,4 +1,4 @@
-"""Nomic partner integration for LangChain."""
+"""LangChain을 위한 Nomic 파트너 통합."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from nomic import embed
 
 
 class NomicEmbeddings(Embeddings):
-    """NomicEmbeddings embedding model.
+    """NomicEmbeddings 임베딩 모델.
 
     Example:
         ```python

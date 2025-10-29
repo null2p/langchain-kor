@@ -1,4 +1,4 @@
-"""Parsers for list output."""
+"""리스트 출력을 위한 파서."""
 
 from __future__ import annotations
 
@@ -24,14 +24,14 @@ def droplastn(
     iter: Iterator[T],  # noqa: A002
     n: int,
 ) -> Iterator[T]:
-    """Drop the last n elements of an iterator.
+    """이터레이터의 마지막 n개 요소를 제거합니다.
 
     Args:
-        iter: The iterator to drop elements from.
-        n: The number of elements to drop.
+        iter: 요소를 제거할 이터레이터입니다.
+        n: 제거할 요소의 개수입니다.
 
     Yields:
-        The elements of the iterator, except the last n elements.
+        마지막 n개 요소를 제외한 이터레이터의 요소들입니다.
     """
     buffer: deque[T] = deque()
     for item in iter:
@@ -41,7 +41,7 @@ def droplastn(
 
 
 class ListOutputParser(BaseTransformOutputParser[list[str]]):
-    """Parse the output of an LLM call to a list."""
+    """LLM 호출의 출력을 리스트로 파싱합니다."""
 
     @property
     def _type(self) -> str:
@@ -49,23 +49,23 @@ class ListOutputParser(BaseTransformOutputParser[list[str]]):
 
     @abstractmethod
     def parse(self, text: str) -> list[str]:
-        """Parse the output of an LLM call.
+        """LLM 호출의 출력을 파싱합니다.
 
         Args:
-            text: The output of an LLM call.
+            text: LLM 호출의 출력입니다.
 
         Returns:
-            A list of strings.
+            문자열 리스트입니다.
         """
 
     def parse_iter(self, text: str) -> Iterator[re.Match]:
-        """Parse the output of an LLM call.
+        """LLM 호출의 출력을 파싱합니다.
 
         Args:
-            text: The output of an LLM call.
+            text: LLM 호출의 출력입니다.
 
         Yields:
-            A match object for each part of the output.
+            출력의 각 부분에 대한 매치 객체입니다.
         """
         raise NotImplementedError
 
@@ -137,16 +137,16 @@ class ListOutputParser(BaseTransformOutputParser[list[str]]):
 
 
 class CommaSeparatedListOutputParser(ListOutputParser):
-    """Parse the output of an LLM call to a comma-separated list."""
+    """LLM 호출의 출력을 쉼표로 구분된 리스트로 파싱합니다."""
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능한지 여부를 반환합니다."""
         return True
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "output_parsers", "list"]`
@@ -155,7 +155,7 @@ class CommaSeparatedListOutputParser(ListOutputParser):
 
     @override
     def get_format_instructions(self) -> str:
-        """Return the format instructions for the comma-separated list output."""
+        """쉼표로 구분된 리스트 출력에 대한 형식 지침을 반환합니다."""
         return (
             "Your response should be a list of comma separated values, "
             "eg: `foo, bar, baz` or `foo,bar,baz`"
@@ -163,13 +163,13 @@ class CommaSeparatedListOutputParser(ListOutputParser):
 
     @override
     def parse(self, text: str) -> list[str]:
-        """Parse the output of an LLM call.
+        """LLM 호출의 출력을 파싱합니다.
 
         Args:
-            text: The output of an LLM call.
+            text: LLM 호출의 출력입니다.
 
         Returns:
-            A list of strings.
+            문자열 리스트입니다.
         """
         try:
             reader = csv.reader(
@@ -186,10 +186,10 @@ class CommaSeparatedListOutputParser(ListOutputParser):
 
 
 class NumberedListOutputParser(ListOutputParser):
-    """Parse a numbered list."""
+    """번호가 매겨진 리스트를 파싱합니다."""
 
     pattern: str = r"\d+\.\s([^\n]+)"
-    """The pattern to match a numbered list item."""
+    """번호가 매겨진 리스트 항목을 매칭하는 패턴입니다."""
 
     @override
     def get_format_instructions(self) -> str:
@@ -199,13 +199,13 @@ class NumberedListOutputParser(ListOutputParser):
         )
 
     def parse(self, text: str) -> list[str]:
-        """Parse the output of an LLM call.
+        """LLM 호출의 출력을 파싱합니다.
 
         Args:
-            text: The output of an LLM call.
+            text: LLM 호출의 출력입니다.
 
         Returns:
-            A list of strings.
+            문자열 리스트입니다.
         """
         return re.findall(self.pattern, text)
 
@@ -219,24 +219,24 @@ class NumberedListOutputParser(ListOutputParser):
 
 
 class MarkdownListOutputParser(ListOutputParser):
-    """Parse a Markdown list."""
+    """Markdown 리스트를 파싱합니다."""
 
     pattern: str = r"^\s*[-*]\s([^\n]+)$"
-    """The pattern to match a Markdown list item."""
+    """Markdown 리스트 항목을 매칭하는 패턴입니다."""
 
     @override
     def get_format_instructions(self) -> str:
-        """Return the format instructions for the Markdown list output."""
+        """Markdown 리스트 출력에 대한 형식 지침을 반환합니다."""
         return "Your response should be a markdown list, eg: `- foo\n- bar\n- baz`"
 
     def parse(self, text: str) -> list[str]:
-        """Parse the output of an LLM call.
+        """LLM 호출의 출력을 파싱합니다.
 
         Args:
-            text: The output of an LLM call.
+            text: LLM 호출의 출력입니다.
 
         Returns:
-            A list of strings.
+            문자열 리스트입니다.
         """
         return re.findall(self.pattern, text, re.MULTILINE)
 

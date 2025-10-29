@@ -1,3 +1,5 @@
+"""HuggingFace 임베딩."""
+
 from langchain_huggingface.embeddings.huggingface import (
     HuggingFaceEmbeddings,  # type: ignore[import-not-found]
 )

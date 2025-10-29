@@ -1,4 +1,4 @@
-"""Callback Handler that tracks AIMessage.usage_metadata."""
+"""AIMessage.usage_metadata를 추적하는 콜백 핸들러입니다."""
 
 import threading
 from collections.abc import Generator
@@ -16,7 +16,7 @@ from langchain_core.tracers.context import register_configure_hook
 
 
 class UsageMetadataCallbackHandler(BaseCallbackHandler):
-    """Callback Handler that tracks AIMessage.usage_metadata.
+    """AIMessage.usage_metadata를 추적하는 콜백 핸들러입니다.
 
     Example:
         ```python
@@ -48,7 +48,7 @@ class UsageMetadataCallbackHandler(BaseCallbackHandler):
     """
 
     def __init__(self) -> None:
-        """Initialize the UsageMetadataCallbackHandler."""
+        """UsageMetadataCallbackHandler를 초기화합니다."""
         super().__init__()
         self._lock = threading.Lock()
         self.usage_metadata: dict[str, UsageMetadata] = {}
@@ -59,7 +59,7 @@ class UsageMetadataCallbackHandler(BaseCallbackHandler):
 
     @override
     def on_llm_end(self, response: LLMResult, **kwargs: Any) -> None:
-        """Collect token usage."""
+        """토큰 사용량을 수집합니다."""
         # Check for usage_metadata (langchain-core >= 0.2.2)
         try:
             generation = response.generations[0][0]
@@ -92,16 +92,16 @@ class UsageMetadataCallbackHandler(BaseCallbackHandler):
 def get_usage_metadata_callback(
     name: str = "usage_metadata_callback",
 ) -> Generator[UsageMetadataCallbackHandler, None, None]:
-    """Get usage metadata callback.
+    """사용량 메타데이터 콜백을 가져옵니다.
 
-    Get context manager for tracking usage metadata across chat model calls using
-    `AIMessage.usage_metadata`.
+    `AIMessage.usage_metadata`를 사용하여 채팅 모델 호출 전반에 걸쳐
+    사용량 메타데이터를 추적하기 위한 컨텍스트 관리자를 가져옵니다.
 
     Args:
-        name: The name of the context variable.
+        name: 컨텍스트 변수의 이름입니다.
 
     Yields:
-        The usage metadata callback.
+        사용량 메타데이터 콜백입니다.
 
     Example:
         ```python

@@ -1,4 +1,4 @@
-"""LangSmith document loader."""
+"""LangSmith 문서 로더."""
 
 import datetime
 import json
@@ -14,13 +14,13 @@ from langchain_core.documents import Document
 
 
 class LangSmithLoader(BaseLoader):
-    """Load LangSmith Dataset examples as Documents.
+    """LangSmith 데이터셋 예제를 문서로 로드합니다.
 
-    Loads the example inputs as the Document page content and places the entire example
-    into the Document metadata. This allows you to easily create few-shot example
-    retrievers from the loaded documents.
+    예제 입력을 Document 페이지 콘텐츠로 로드하고 전체 예제를
+    Document 메타데이터에 배치합니다. 이를 통해 로드된 문서에서
+    퓨샷 예제 검색기를 쉽게 생성할 수 있습니다.
 
-    ??? note "Lazy load"
+    ??? note "지연 로드"
 
         ```python
         from langchain_core.document_loaders import LangSmithLoader
@@ -54,36 +54,36 @@ class LangSmithLoader(BaseLoader):
         client: LangSmithClient | None = None,
         **client_kwargs: Any,
     ) -> None:
-        """Create a LangSmith loader.
+        """LangSmith 로더를 생성합니다.
 
         Args:
-            dataset_id: The ID of the dataset to filter by.
-            dataset_name: The name of the dataset to filter by.
-            content_key: The inputs key to set as Document page content. `'.'` characters
-                are interpreted as nested keys. E.g. `content_key="first.second"` will
-                result in
-                `Document(page_content=format_content(example.inputs["first"]["second"]))`
-            format_content: Function for converting the content extracted from the example
-                inputs into a string. Defaults to JSON-encoding the contents.
-            example_ids: The IDs of the examples to filter by.
-            as_of: The dataset version tag OR
-                timestamp to retrieve the examples as of.
-                Response examples will only be those that were present at the time
-                of the tagged (or timestamped) version.
-            splits: A list of dataset splits, which are
-                divisions of your dataset such as 'train', 'test', or 'validation'.
-                Returns examples only from the specified splits.
-            inline_s3_urls: Whether to inline S3 URLs.
-            offset: The offset to start from.
-            limit: The maximum number of examples to return.
-            metadata: Metadata to filter by.
-            filter: A structured filter string to apply to the examples.
-            client: LangSmith Client. If not provided will be initialized from below args.
-            client_kwargs: Keyword args to pass to LangSmith client init. Should only be
-                specified if `client` isn't.
+            dataset_id: 필터링할 데이터셋의 ID.
+            dataset_name: 필터링할 데이터셋의 이름.
+            content_key: Document 페이지 콘텐츠로 설정할 입력 키. `'.'` 문자는
+                중첩된 키로 해석됩니다. 예를 들어 `content_key="first.second"`는
+                `Document(page_content=format_content(example.inputs["first"]["second"]))`를
+                생성합니다.
+            format_content: 예제 입력에서 추출된 콘텐츠를 문자열로 변환하는 함수.
+                기본값은 콘텐츠를 JSON 인코딩합니다.
+            example_ids: 필터링할 예제의 ID들.
+            as_of: 데이터셋 버전 태그 또는
+                예제를 검색할 시점의 타임스탬프.
+                응답 예제는 태그가 지정된(또는 타임스탬프가 찍힌) 버전 시점에
+                존재했던 것만 포함됩니다.
+            splits: 데이터셋 분할 목록으로, 'train', 'test' 또는 'validation'과 같은
+                데이터셋의 구분입니다.
+                지정된 분할의 예제만 반환합니다.
+            inline_s3_urls: S3 URL을 인라인으로 처리할지 여부.
+            offset: 시작할 오프셋.
+            limit: 반환할 최대 예제 수.
+            metadata: 필터링할 메타데이터.
+            filter: 예제에 적용할 구조화된 필터 문자열.
+            client: LangSmith Client. 제공되지 않으면 아래 인자에서 초기화됩니다.
+            client_kwargs: LangSmith 클라이언트 초기화에 전달할 키워드 인자.
+                `client`가 제공되지 않은 경우에만 지정해야 합니다.
 
         Raises:
-            ValueError: If both `client` and `client_kwargs` are provided.
+            ValueError: `client`와 `client_kwargs`가 모두 제공된 경우.
         """  # noqa: E501
         if client and client_kwargs:
             raise ValueError

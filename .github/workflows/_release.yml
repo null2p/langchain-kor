@@ -1,10 +1,10 @@
-# Builds and publishes LangChain packages to PyPI.
+# LangChain 패키지를 빌드하고 PyPI에 배포합니다.
 #
-# Manually triggered, though can be used as a reusable workflow (workflow_call).
+# 수동으로 트리거되지만, 재사용 가능한 워크플로(workflow_call)로 사용할 수 있습니다.
 #
-# Handles version bumping, building, and publishing to PyPI with authentication.
+# 인증을 통한 버전 업데이트, 빌드 및 PyPI 배포를 처리합니다.
 
-name: "🚀 Package Release"
+name: "🚀 패키지 릴리스"
 run-name: "Release ${{ inputs.working-directory }} ${{ inputs.release-version }}"
 on:
   workflow_call:
@@ -12,24 +12,24 @@ on:
       working-directory:
         required: true
         type: string
-        description: "From which folder this pipeline executes"
+        description: "이 파이프라인이 실행되는 폴더"
   workflow_dispatch:
     inputs:
       working-directory:
         required: true
         type: string
-        description: "From which folder this pipeline executes"
+        description: "이 파이프라인이 실행되는 폴더"
         default: "libs/langchain"
       release-version:
         required: true
         type: string
         default: "0.1.0"
-        description: "New version of package being released"
+        description: "릴리스되는 패키지의 새 버전"
       dangerous-nonmaster-release:
         required: false
         type: boolean
         default: false
-        description: "Release from a non-master branch (danger!) - Only use for hotfixes"
+        description: "master가 아닌 브랜치에서 릴리스 (위험!) - 핫픽스에만 사용"
 
 env:
   PYTHON_VERSION: "3.11"
@@ -37,11 +37,11 @@ env:
   UV_NO_SYNC: "true"
 
 permissions:
-  contents: write # Required for creating GitHub releases
+  contents: write # GitHub 릴리스 생성에 필요
 
 jobs:
-  # Build the distribution package and extract version info
-  # Runs in isolated environment with minimal permissions for security
+  # 배포 패키지를 빌드하고 버전 정보를 추출합니다
+  # 보안을 위해 최소 권한으로 격리된 환경에서 실행됩니다
   build:
     if: github.ref == 'refs/heads/master' || inputs.dangerous-nonmaster-release
     environment: Scheduled testing
@@ -61,16 +61,15 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      # We want to keep this build stage *separate* from the release stage,
-      # so that there's no sharing of permissions between them.
-      # (Release stage has trusted publishing and GitHub repo contents write access,
+      # 빌드 단계를 릴리스 단계와 *분리*하여
+      # 권한을 공유하지 않도록 합니다.
+      # (릴리스 단계는 신뢰할 수 있는 배포 및 GitHub 저장소 콘텐츠 쓰기 액세스 권한이 있습니다.
       #
-      # Otherwise, a malicious `build` step (e.g. via a compromised dependency)
-      # could get access to our GitHub or PyPI credentials.
+      # 그렇지 않으면 악의적인 `build` 단계(예: 손상된 의존성을 통해)가
+      # GitHub 또는 PyPI 자격 증명에 액세스할 수 있습니다.
       #
-      # Per the trusted publishing GitHub Action:
-      # > It is strongly advised to separate jobs for building [...]
-      # > from the publish job.
+      # 신뢰할 수 있는 배포 GitHub Action에 따르면:
+      # > 빌드 작업을 배포 작업과 분리하는 것이 강력히 권장됩니다.
       # https://github.com/pypa/gh-action-pypi-publish#non-goals
       - name: Build project for distribution
         run: uv build
@@ -109,10 +108,10 @@ jobs:
         with:
           repository: langchain-ai/langchain
           path: langchain
-          sparse-checkout: | # this only grabs files for relevant dir
+          sparse-checkout: | # 관련 디렉토리의 파일만 가져옵니다
             ${{ inputs.working-directory }}
-          ref: ${{ github.ref }} # this scopes to just ref'd branch
-          fetch-depth: 0 # this fetches entire commit history
+          ref: ${{ github.ref }} # 참조된 브랜치로만 범위를 지정합니다
+          fetch-depth: 0 # 전체 커밋 히스토리를 가져옵니다
       - name: Check tags
         id: check-tags
         shell: bash
@@ -121,27 +120,27 @@ jobs:
           PKG_NAME: ${{ needs.build.outputs.pkg-name }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          # Handle regular versions and pre-release versions differently
+          # 정규 버전과 사전 릴리스 버전을 다르게 처리합니다
           if [[ "$VERSION" == *"-"* ]]; then
-            # This is a pre-release version (contains a hyphen)
-            # Extract the base version without the pre-release suffix
+            # 사전 릴리스 버전입니다 (하이픈 포함)
+            # 사전 릴리스 접미사 없이 기본 버전을 추출합니다
             BASE_VERSION=${VERSION%%-*}
-            # Look for the latest release of the same base version
+            # 동일한 기본 버전의 최신 릴리스를 찾습니다
             REGEX="^$PKG_NAME==$BASE_VERSION\$"
             PREV_TAG=$(git tag --sort=-creatordate | (grep -P "$REGEX" || true) | head -1)
 
-            # If no exact base version match, look for the latest release of any kind
+            # 정확한 기본 버전 일치가 없으면 모든 종류의 최신 릴리스를 찾습니다
             if [ -z "$PREV_TAG" ]; then
               REGEX="^$PKG_NAME==\\d+\\.\\d+\\.\\d+\$"
               PREV_TAG=$(git tag --sort=-creatordate | (grep -P "$REGEX" || true) | head -1)
             fi
           else
-            # Regular version handling
+            # 정규 버전 처리
             PREV_TAG="$PKG_NAME==${VERSION%.*}.$(( ${VERSION##*.} - 1 ))"; [[ "${VERSION##*.}" -eq 0 ]] && PREV_TAG=""
 
-            # backup case if releasing e.g. 0.3.0, looks up last release
-            # note if last release (chronologically) was e.g. 0.1.47 it will get
-            # that instead of the last 0.2 release
+            # 예를 들어 0.3.0을 릴리스하는 경우의 백업 케이스, 마지막 릴리스를 조회합니다
+            # 마지막 릴리스(시간순)가 예를 들어 0.1.47이었다면
+            # 마지막 0.2 릴리스 대신 그것을 가져옵니다
             if [ -z "$PREV_TAG" ]; then
               REGEX="^$PKG_NAME==\\d+\\.\\d+\\.\\d+\$"
               echo $REGEX
@@ -149,11 +148,11 @@ jobs:
             fi
           fi
 
-          # if PREV_TAG is empty, let it be empty
+          # PREV_TAG가 비어 있으면 비어 있도록 둡니다
           if [ -z "$PREV_TAG" ]; then
             echo "No previous tag found - first release"
           else
-            # confirm prev-tag actually exists in git repo with git tag
+            # git tag로 prev-tag가 실제로 git 저장소에 존재하는지 확인합니다
             GIT_TAG_RESULT=$(git tag -l "$PREV_TAG")
             if [ -z "$GIT_TAG_RESULT" ]; then
               echo "Previous tag $PREV_TAG not found in git repo"
@@ -179,7 +178,7 @@ jobs:
           PREV_TAG: ${{ steps.check-tags.outputs.prev-tag }}
         run: |
           PREAMBLE="Changes since $PREV_TAG"
-          # if PREV_TAG is empty, then we are releasing the first version
+          # PREV_TAG가 비어 있으면 첫 번째 버전을 릴리스하는 것입니다
           if [ -z "$PREV_TAG" ]; then
             PREAMBLE="Initial release"
             PREV_TAG=$(git rev-list --max-parents=0 HEAD)
@@ -198,10 +197,10 @@ jobs:
       - release-notes
     runs-on: ubuntu-latest
     permissions:
-      # This permission is used for trusted publishing:
+      # 이 권한은 신뢰할 수 있는 배포에 사용됩니다:
       # https://blog.pypi.org/posts/2023-04-20-introducing-trusted-publishers/
       #
-      # Trusted publishing has to also be configured on PyPI for each package:
+      # 신뢰할 수 있는 배포는 각 패키지에 대해 PyPI에서도 구성되어야 합니다:
       # https://docs.pypi.org/trusted-publishers/adding-a-publisher/
       id-token: write
 
@@ -220,11 +219,11 @@ jobs:
           verbose: true
           print-hash: true
           repository-url: https://test.pypi.org/legacy/
-          # We overwrite any existing distributions with the same name and version.
-          # This is *only for CI use* and is *extremely dangerous* otherwise!
+          # 동일한 이름과 버전의 기존 배포를 덮어씁니다.
+          # 이것은 *CI 사용 전용*이며 그렇지 않으면 *매우 위험*합니다!
           # https://github.com/pypa/gh-action-pypi-publish#tolerating-release-package-file-duplicates
           skip-existing: true
-          # Temp workaround since attestations are on by default as of gh-action-pypi-publish v1.11.0
+          # gh-action-pypi-publish v1.11.0부터 attestations이 기본적으로 켜져 있어 임시 해결책입니다
           attestations: false
 
   pre-release-checks:
@@ -239,18 +238,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # We explicitly *don't* set up caching here. This ensures our tests are
-      # maximally sensitive to catching breakage.
+      # 여기서 캐싱을 *명시적으로* 설정하지 않습니다. 이렇게 하면 테스트가
+      # 손상을 포착하는 데 최대한 민감하게 됩니다.
       #
-      # For example, here's a way that caching can cause a falsely-passing test:
-      # - Make the langchain package manifest no longer list a dependency package
-      #   as a requirement. This means it won't be installed by `pip install`,
-      #   and attempting to use it would cause a crash.
-      # - That dependency used to be required, so it may have been cached.
-      #   When restoring the venv packages from cache, that dependency gets included.
-      # - Tests pass, because the dependency is present even though it wasn't specified.
-      # - The package is published, and it breaks on the missing dependency when
-      #   used in the real world.
+      # 예를 들어 캐싱이 거짓 양성 테스트를 일으킬 수 있는 방법은 다음과 같습니다:
+      # - langchain 패키지 매니페스트가 더 이상 의존성 패키지를
+      #   요구 사항으로 나열하지 않도록 만듭니다. 이는 `pip install`로 설치되지 않으며,
+      #   사용하려고 하면 충돌이 발생합니다.
+      # - 그 의존성은 이전에 필요했으므로 캐시되었을 수 있습니다.
+      #   캐시에서 venv 패키지를 복원할 때 그 의존성이 포함됩니다.
+      # - 테스트는 통과합니다. 의존성이 지정되지 않았지만 존재하기 때문입니다.
+      # - 패키지가 게시되고, 실제 세계에서 사용될 때 누락된 의존성으로 인해 손상됩니다.
 
       - name: Set up Python + uv
         uses: "./.github/actions/uv_setup"
@@ -269,22 +267,22 @@ jobs:
         env:
           PKG_NAME: ${{ needs.build.outputs.pkg-name }}
           VERSION: ${{ needs.build.outputs.version }}
-        # Here we use:
-        # - The default regular PyPI index as the *primary* index, meaning
-        #   that it takes priority (https://pypi.org/simple)
-        # - The test PyPI index as an extra index, so that any dependencies that
-        #   are not found on test PyPI can be resolved and installed anyway.
-        #   (https://test.pypi.org/simple). This will include the PKG_NAME==VERSION
-        #   package because VERSION will not have been uploaded to regular PyPI yet.
-        # - attempt install again after 5 seconds if it fails because there is
-        #   sometimes a delay in availability on test pypi
+        # 여기서 다음을 사용합니다:
+        # - 기본 정규 PyPI 인덱스를 *기본* 인덱스로 사용하며, 이는
+        #   우선 순위를 의미합니다 (https://pypi.org/simple)
+        # - 테스트 PyPI 인덱스를 추가 인덱스로 사용하여 테스트 PyPI에서
+        #   찾을 수 없는 의존성을 어쨌든 해결하고 설치할 수 있도록 합니다.
+        #   (https://test.pypi.org/simple). 여기에는 PKG_NAME==VERSION
+        #   패키지가 포함됩니다. VERSION이 아직 정규 PyPI에 업로드되지 않았기 때문입니다.
+        # - 실패하면 5초 후에 설치를 다시 시도합니다. 테스트 pypi에서
+        #   때때로 가용성에 지연이 있기 때문입니다
         run: |
           uv venv
           VIRTUAL_ENV=.venv uv pip install dist/*.whl
 
-          # Replace all dashes in the package name with underscores,
-          # since that's how Python imports packages with dashes in the name.
-          # also remove _official suffix
+          # 패키지 이름의 모든 대시를 밑줄로 바꿉니다.
+          # Python은 이름에 대시가 있는 패키지를 그렇게 임포트하기 때문입니다.
+          # _official 접미사도 제거합니다
           IMPORT_NAME="$(echo "$PKG_NAME" | sed s/-/_/g | sed s/_official//g)"
 
           uv run python -c "import $IMPORT_NAME; print(dir($IMPORT_NAME))"
@@ -293,7 +291,7 @@ jobs:
         run: uv sync --group test
         working-directory: ${{ inputs.working-directory }}
 
-      # Overwrite the local version of the package with the built version
+      # 빌드된 버전으로 패키지의 로컬 버전을 덮어씁니다
       - name: Import published package (again)
         working-directory: ${{ inputs.working-directory }}
         shell: bash
@@ -304,8 +302,8 @@ jobs:
           VIRTUAL_ENV=.venv uv pip install dist/*.whl
 
       - name: Check for prerelease versions
-        # Block release if any dependencies allow prerelease versions
-        # (unless this is itself a prerelease version)
+        # 의존성이 사전 릴리스 버전을 허용하는 경우 릴리스를 차단합니다
+        # (이것 자체가 사전 릴리스 버전이 아닌 한)
         working-directory: ${{ inputs.working-directory }}
         run: |
           uv run python $GITHUB_WORKSPACE/.github/scripts/check_prerelease_dependencies.py pyproject.toml
@@ -315,7 +313,7 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
 
       - name: Get minimum versions
-        # Find the minimum published versions that satisfies the given constraints
+        # 주어진 제약 조건을 충족하는 최소 게시 버전을 찾습니다
         working-directory: ${{ inputs.working-directory }}
         id: min-version
         run: |
@@ -340,7 +338,7 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
 
       - name: Run integration tests
-        # Uses the Makefile's `integration_tests` target for the specified package
+        # 지정된 패키지에 대한 Makefile의 `integration_tests` 대상을 사용합니다
         if: ${{ startsWith(inputs.working-directory, 'libs/partners/') }}
         env:
           AI21_API_KEY: ${{ secrets.AI21_API_KEY }}
@@ -380,11 +378,11 @@ jobs:
         run: make integration_tests
         working-directory: ${{ inputs.working-directory }}
 
-  # Test select published packages against new core
-  # Done when code changes are made to langchain-core
+  # 새 core에 대해 선택한 게시된 패키지를 테스트합니다
+  # langchain-core에 코드 변경이 이루어질 때 수행됩니다
   test-prior-published-packages-against-new-core:
-    # Installs the new core with old partners: Installs the new unreleased core
-    # alongside the previously published partner packages and runs integration tests
+    # 이전 파트너와 함께 새 core를 설치합니다: 이전에 게시된 파트너 패키지와 함께
+    # 새로운 미릴리스 core를 설치하고 통합 테스트를 실행합니다
     needs:
       - build
       - release-notes
@@ -396,7 +394,7 @@ jobs:
     strategy:
       matrix:
         partner: [openai, anthropic]
-      fail-fast: false # Continue testing other partners if one fails
+      fail-fast: false # 하나가 실패해도 다른 파트너 테스트를 계속합니다
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ANTHROPIC_FILES_API_IMAGE_ID: ${{ secrets.ANTHROPIC_FILES_API_IMAGE_ID }}
@@ -412,9 +410,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # We implement this conditional as Github Actions does not have good support
-      # for conditionally needing steps. https://github.com/actions/runner/issues/491
-      # TODO: this seems to be resolved upstream, so we can probably remove this workaround
+      # Github Actions가 조건부로 필요한 단계를 잘 지원하지 않기 때문에
+      # 이 조건을 구현합니다. https://github.com/actions/runner/issues/491
+      # TODO: 이것은 업스트림에서 해결된 것 같으므로 아마도 이 해결책을 제거할 수 있습니다
       - name: Check if libs/core
         run: |
           if [ "${{ startsWith(inputs.working-directory, 'libs/core') }}" != "true" ]; then
@@ -437,7 +435,7 @@ jobs:
       - name: Test against ${{ matrix.partner }}
         if: startsWith(inputs.working-directory, 'libs/core')
         run: |
-          # Identify latest tag, excluding pre-releases
+          # 사전 릴리스를 제외하고 최신 태그를 식별합니다
           LATEST_PACKAGE_TAG="$(
             git ls-remote --tags origin "langchain-${{ matrix.partner }}*" \
             | awk '{print $2}' \
@@ -448,10 +446,10 @@ jobs:
           )"
           echo "Latest package tag: $LATEST_PACKAGE_TAG"
 
-          # Shallow-fetch just that single tag
+          # 그 단일 태그만 shallow-fetch합니다
           git fetch --depth=1 origin tag "$LATEST_PACKAGE_TAG"
 
-          # Checkout the latest package files
+          # 최신 패키지 파일을 체크아웃합니다
           rm -rf $GITHUB_WORKSPACE/libs/partners/${{ matrix.partner }}/*
           rm -rf $GITHUB_WORKSPACE/libs/standard-tests/*
           cd $GITHUB_WORKSPACE/libs/
@@ -459,17 +457,17 @@ jobs:
           git checkout "$LATEST_PACKAGE_TAG" -- partners/${{ matrix.partner }}/
           cd partners/${{ matrix.partner }}
 
-          # Print as a sanity check
+          # 정상 확인으로 출력합니다
           echo "Version number from pyproject.toml: "
           cat pyproject.toml | grep "version = "
 
-          # Run tests
+          # 테스트를 실행합니다
           uv sync --group test --group test_integration
           uv pip install ../../core/dist/*.whl
           make integration_tests
 
   publish:
-    # Publishes the package to PyPI
+    # 패키지를 PyPI에 배포합니다
     needs:
       - build
       - release-notes
@@ -478,10 +476,10 @@ jobs:
       - test-prior-published-packages-against-new-core
     runs-on: ubuntu-latest
     permissions:
-      # This permission is used for trusted publishing:
+      # 이 권한은 신뢰할 수 있는 배포에 사용됩니다:
       # https://blog.pypi.org/posts/2023-04-20-introducing-trusted-publishers/
       #
-      # Trusted publishing has to also be configured on PyPI for each package:
+      # 신뢰할 수 있는 배포는 각 패키지에 대해 PyPI에서도 구성되어야 합니다:
       # https://docs.pypi.org/trusted-publishers/adding-a-publisher/
       id-token: write
 
@@ -508,11 +506,11 @@ jobs:
           packages-dir: ${{ inputs.working-directory }}/dist/
           verbose: true
           print-hash: true
-          # Temp workaround since attestations are on by default as of gh-action-pypi-publish v1.11.0
+          # gh-action-pypi-publish v1.11.0부터 attestations이 기본적으로 켜져 있어 임시 해결책입니다
           attestations: false
 
   mark-release:
-    # Marks the GitHub release with the new version tag
+    # 새 버전 태그로 GitHub 릴리스를 표시합니다
     needs:
       - build
       - release-notes
@@ -521,8 +519,8 @@ jobs:
       - publish
     runs-on: ubuntu-latest
     permissions:
-      # This permission is needed by `ncipollo/release-action` to
-      # create the GitHub release/tag
+      # 이 권한은 `ncipollo/release-action`이
+      # GitHub 릴리스/태그를 생성하는 데 필요합니다
       contents: write
 
     defaults:

@@ -1,4 +1,4 @@
-"""Manage LangChain apps."""
+"""LangChain 앱을 관리합니다."""
 
 import shutil
 import subprocess
@@ -60,7 +60,7 @@ def new(
         ),
     ] = False,
 ) -> None:
-    """Create a new LangServe application."""
+    """새로운 LangServe 애플리케이션을 생성합니다."""
     has_packages = package is not None and len(package) > 0
 
     if noninteractive:
@@ -156,9 +156,9 @@ def add(
         ),
     ],
 ) -> None:
-    """Add the specified template to the current LangServe app.
+    """현재 LangServe 앱에 지정된 템플릿을 추가합니다.
 
-    e.g.:
+    예시:
     `langchain app add extraction-openai-functions`
     `langchain app add git+ssh://git@github.com/efriis/simple-pirate.git`
     """
@@ -309,7 +309,7 @@ def remove(
         typer.Option(help="The project directory"),
     ] = None,
 ) -> None:
-    """Remove the specified package from the current LangServe app."""
+    """현재 LangServe 앱에서 지정된 패키지를 제거합니다."""
     project_root = get_package_root(project_dir)
 
     project_pyproject = project_root / "pyproject.toml"
@@ -356,7 +356,7 @@ def serve(
         typer.Option(help="The app to run, e.g. `app.server:app`"),
     ] = None,
 ) -> None:
-    """Start the LangServe app."""
+    """LangServe 앱을 시작합니다."""
     # add current dir as first entry of path
     sys.path.append(str(Path.cwd()))
 

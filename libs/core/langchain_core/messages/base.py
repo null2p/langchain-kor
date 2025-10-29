@@ -1,4 +1,4 @@
-"""Base message."""
+"""기본 메시지."""
 
 from __future__ import annotations
 
@@ -23,16 +23,16 @@ if TYPE_CHECKING:
 def _extract_reasoning_from_additional_kwargs(
     message: BaseMessage,
 ) -> types.ReasoningContentBlock | None:
-    """Extract `reasoning_content` from `additional_kwargs`.
+    """`additional_kwargs`에서 `reasoning_content`를 추출합니다.
 
-    Handles reasoning content stored in various formats:
-    - `additional_kwargs["reasoning_content"]` (string) - Ollama, DeepSeek, XAI, Groq
+    다양한 형식으로 저장된 추론 콘텐츠를 처리합니다:
+    - `additional_kwargs["reasoning_content"]` (문자열) - Ollama, DeepSeek, XAI, Groq
 
     Args:
-        message: The message to extract reasoning from.
+        message: 추론을 추출할 메시지.
 
     Returns:
-        A `ReasoningContentBlock` if reasoning content is found, None otherwise.
+        추론 콘텐츠가 발견되면 `ReasoningContentBlock`, 그렇지 않으면 None.
     """
     additional_kwargs = getattr(message, "additional_kwargs", {})
 
@@ -44,38 +44,36 @@ def _extract_reasoning_from_additional_kwargs(
 
 
 class TextAccessor(str):
-    """String-like object that supports both property and method access patterns.
+    """속성 및 메서드 접근 패턴을 모두 지원하는 문자열 유사 객체입니다.
 
-    Exists to maintain backward compatibility while transitioning from method-based to
-    property-based text access in message objects. In LangChain <v1.0, message text was
-    accessed via `.text()` method calls. In v1.0=<, the preferred pattern is property
-    access via `.text`.
+    메시지 객체에서 메서드 기반에서 속성 기반 텍스트 접근으로 전환하는 동안 하위 호환성을 유지하기 위해 존재합니다.
+    LangChain <v1.0에서는 메시지 텍스트가 `.text()` 메서드 호출을 통해 접근되었습니다.
+    v1.0 이상에서는 `.text`를 통한 속성 접근이 선호되는 패턴입니다.
 
-    Rather than breaking existing code immediately, `TextAccessor` allows both
-    patterns:
-    - Modern property access: `message.text` (returns string directly)
-    - Legacy method access: `message.text()` (callable, emits deprecation warning)
+    기존 코드를 즉시 중단시키지 않고, `TextAccessor`는 두 가지 패턴을 모두 허용합니다:
+    - 최신 속성 접근: `message.text` (문자열을 직접 반환)
+    - 레거시 메서드 접근: `message.text()` (호출 가능, 사용 중단 경고 발생)
 
     """
 
     __slots__ = ()
 
     def __new__(cls, value: str) -> Self:
-        """Create new TextAccessor instance."""
+        """새로운 TextAccessor 인스턴스를 생성합니다."""
         return str.__new__(cls, value)
 
     def __call__(self) -> str:
-        """Enable method-style text access for backward compatibility.
+        """하위 호환성을 위해 메서드 스타일 텍스트 접근을 활성화합니다.
 
-        This method exists solely to support legacy code that calls `.text()`
-        as a method. New code should use property access (`.text`) instead.
+        이 메서드는 `.text()`를 메서드로 호출하는 레거시 코드를 지원하기 위해서만 존재합니다.
+        새 코드는 속성 접근(`.text`)을 사용해야 합니다.
 
         !!! deprecated
-            As of `langchain-core` 1.0.0, calling `.text()` as a method is deprecated.
-            Use `.text` as a property instead. This method will be removed in 2.0.0.
+            `langchain-core` 1.0.0부터 `.text()`를 메서드로 호출하는 것은 사용 중단되었습니다.
+            대신 `.text`를 속성으로 사용하세요. 이 메서드는 2.0.0에서 제거될 예정입니다.
 
         Returns:
-            The string content, identical to property access.
+            속성 접근과 동일한 문자열 콘텐츠.
 
         """
         warn_deprecated(
@@ -90,47 +88,44 @@ class TextAccessor(str):
 
 
 class BaseMessage(Serializable):
-    """Base abstract message class.
+    """기본 추상 메시지 클래스입니다.
 
-    Messages are the inputs and outputs of a chat model.
+    메시지는 채팅 모델의 입력 및 출력입니다.
     """
 
     content: str | list[str | dict]
-    """The contents of the message."""
+    """메시지의 내용."""
 
     additional_kwargs: dict = Field(default_factory=dict)
-    """Reserved for additional payload data associated with the message.
+    """메시지와 관련된 추가 페이로드 데이터를 위해 예약되어 있습니다.
 
-    For example, for a message from an AI, this could include tool calls as
-    encoded by the model provider.
+    예를 들어, AI의 메시지의 경우 모델 제공자가 인코딩한 도구 호출을 포함할 수 있습니다.
 
     """
 
     response_metadata: dict = Field(default_factory=dict)
-    """Examples: response headers, logprobs, token counts, model name."""
+    """예시: 응답 헤더, 로그 확률, 토큰 수, 모델 이름."""
 
     type: str
-    """The type of the message. Must be a string that is unique to the message type.
+    """메시지의 타입. 메시지 타입에 고유한 문자열이어야 합니다.
 
-    The purpose of this field is to allow for easy identification of the message type
-    when deserializing messages.
+    이 필드의 목적은 메시지를 역직렬화할 때 메시지 타입을 쉽게 식별할 수 있도록 하는 것입니다.
 
     """
 
     name: str | None = None
-    """An optional name for the message.
+    """메시지의 선택적 이름.
 
-    This can be used to provide a human-readable name for the message.
+    사람이 읽을 수 있는 메시지 이름을 제공하는 데 사용할 수 있습니다.
 
-    Usage of this field is optional, and whether it's used or not is up to the
-    model implementation.
+    이 필드의 사용은 선택 사항이며, 사용 여부는 모델 구현에 달려 있습니다.
 
     """
 
     id: str | None = Field(default=None, coerce_numbers_to_str=True)
-    """An optional unique identifier for the message.
+    """메시지의 선택적 고유 식별자.
 
-    This should ideally be provided by the provider/model which created the message.
+    이는 이상적으로 메시지를 생성한 제공자/모델에 의해 제공되어야 합니다.
 
     """
 
@@ -159,14 +154,14 @@ class BaseMessage(Serializable):
         content_blocks: list[types.ContentBlock] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Initialize a `BaseMessage`.
+        """`BaseMessage`를 초기화합니다.
 
-        Specify `content` as positional arg or `content_blocks` for typing.
+        위치 인수로 `content`를 지정하거나 타이핑을 위해 `content_blocks`를 지정하세요.
 
         Args:
-            content: The contents of the message.
-            content_blocks: Typed standard content.
-            **kwargs: Additional arguments to pass to the parent class.
+            content: 메시지의 내용.
+            content_blocks: 타입이 지정된 표준 콘텐츠.
+            **kwargs: 부모 클래스에 전달할 추가 인수.
         """
         if content_blocks is not None:
             super().__init__(content=content_blocks, **kwargs)
@@ -175,7 +170,7 @@ class BaseMessage(Serializable):
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """`BaseMessage` is serializable.
+        """`BaseMessage`는 직렬화 가능합니다.
 
         Returns:
             True
@@ -184,7 +179,7 @@ class BaseMessage(Serializable):
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "messages"]`
@@ -193,9 +188,9 @@ class BaseMessage(Serializable):
 
     @property
     def content_blocks(self) -> list[types.ContentBlock]:
-        r"""Load content blocks from the message content.
+        r"""메시지 내용에서 콘텐츠 블록을 로드합니다.
 
-        !!! version-added "Added in version 1.0.0"
+        !!! version-added "버전 1.0.0에서 추가됨"
 
         """
         # Needed here to avoid circular import, as these classes import BaseMessages
@@ -257,16 +252,16 @@ class BaseMessage(Serializable):
 
     @property
     def text(self) -> TextAccessor:
-        """Get the text content of the message as a string.
+        """메시지의 텍스트 내용을 문자열로 가져옵니다.
 
-        Can be used as both property (`message.text`) and method (`message.text()`).
+        속성(`message.text`)과 메서드(`message.text()`) 모두로 사용할 수 있습니다.
 
         !!! deprecated
-            As of `langchain-core` 1.0.0, calling `.text()` as a method is deprecated.
-            Use `.text` as a property instead. This method will be removed in 2.0.0.
+            `langchain-core` 1.0.0부터 `.text()`를 메서드로 호출하는 것은 사용 중단되었습니다.
+            대신 `.text`를 속성으로 사용하세요. 이 메서드는 2.0.0에서 제거될 예정입니다.
 
         Returns:
-            The text content of the message.
+            메시지의 텍스트 내용.
 
         """
         if isinstance(self.content, str):
@@ -285,13 +280,13 @@ class BaseMessage(Serializable):
         return TextAccessor(text_value)
 
     def __add__(self, other: Any) -> ChatPromptTemplate:
-        """Concatenate this message with another message.
+        """이 메시지를 다른 메시지와 연결합니다.
 
         Args:
-            other: Another message to concatenate with this one.
+            other: 이 메시지와 연결할 다른 메시지.
 
         Returns:
-            A ChatPromptTemplate containing both messages.
+            두 메시지를 모두 포함하는 ChatPromptTemplate.
         """
         # Import locally to prevent circular imports.
         from langchain_core.prompts.chat import ChatPromptTemplate  # noqa: PLC0415
@@ -303,14 +298,13 @@ class BaseMessage(Serializable):
         self,
         html: bool = False,  # noqa: FBT001,FBT002
     ) -> str:
-        """Get a pretty representation of the message.
+        """메시지의 깔끔한 표현을 가져옵니다.
 
         Args:
-            html: Whether to format the message as HTML. If `True`, the message will be
-                formatted with HTML tags.
+            html: 메시지를 HTML로 포맷할지 여부. `True`인 경우 메시지가 HTML 태그로 포맷됩니다.
 
         Returns:
-            A pretty representation of the message.
+            메시지의 깔끔한 표현.
 
         """
         title = get_msg_title_repr(self.type.title() + " Message", bold=html)
@@ -320,7 +314,7 @@ class BaseMessage(Serializable):
         return f"{title}\n\n{self.content}"
 
     def pretty_print(self) -> None:
-        """Print a pretty representation of the message."""
+        """메시지의 깔끔한 표현을 출력합니다."""
         print(self.pretty_repr(html=is_interactive_env()))  # noqa: T201
 
 
@@ -328,14 +322,14 @@ def merge_content(
     first_content: str | list[str | dict],
     *contents: str | list[str | dict],
 ) -> str | list[str | dict]:
-    """Merge multiple message contents.
+    """여러 메시지 내용을 병합합니다.
 
     Args:
-        first_content: The first `content`. Can be a string or a list.
-        contents: The other `content`s. Can be a string or a list.
+        first_content: 첫 번째 `content`. 문자열 또는 리스트일 수 있습니다.
+        contents: 나머지 `content`들. 문자열 또는 리스트일 수 있습니다.
 
     Returns:
-        The merged content.
+        병합된 내용.
 
     """
     merged: str | list[str | dict]
@@ -368,29 +362,27 @@ def merge_content(
 
 
 class BaseMessageChunk(BaseMessage):
-    """Message chunk, which can be concatenated with other Message chunks."""
+    """다른 메시지 청크와 연결할 수 있는 메시지 청크입니다."""
 
     def __add__(self, other: Any) -> BaseMessageChunk:  # type: ignore[override]
-        """Message chunks support concatenation with other message chunks.
+        """메시지 청크는 다른 메시지 청크와의 연결을 지원합니다.
 
-        This functionality is useful to combine message chunks yielded from
-        a streaming model into a complete message.
+        이 기능은 스트리밍 모델에서 생성된 메시지 청크를 완전한 메시지로 결합하는 데 유용합니다.
 
         Args:
-            other: Another message chunk to concatenate with this one.
+            other: 이 청크와 연결할 다른 메시지 청크.
 
         Returns:
-            A new message chunk that is the concatenation of this message chunk
-            and the other message chunk.
+            이 메시지 청크와 다른 메시지 청크를 연결한 새로운 메시지 청크.
 
         Raises:
-            TypeError: If the other object is not a message chunk.
+            TypeError: 다른 객체가 메시지 청크가 아닌 경우.
 
-        For example,
+        예를 들어,
 
         `AIMessageChunk(content="Hello") + AIMessageChunk(content=" World")`
 
-        will give `AIMessageChunk(content="Hello World")`
+        는 `AIMessageChunk(content="Hello World")`를 생성합니다.
 
         """
         if isinstance(other, BaseMessageChunk):
@@ -433,41 +425,41 @@ class BaseMessageChunk(BaseMessage):
 
 
 def message_to_dict(message: BaseMessage) -> dict:
-    """Convert a Message to a dictionary.
+    """메시지를 딕셔너리로 변환합니다.
 
     Args:
-        message: Message to convert.
+        message: 변환할 메시지.
 
     Returns:
-        Message as a dict. The dict will have a `type` key with the message type
-        and a `data` key with the message data as a dict.
+        딕셔너리로 변환된 메시지. 딕셔너리는 메시지 타입을 포함하는 `type` 키와
+        메시지 데이터를 딕셔너리로 포함하는 `data` 키를 갖습니다.
 
     """
     return {"type": message.type, "data": message.model_dump()}
 
 
 def messages_to_dict(messages: Sequence[BaseMessage]) -> list[dict]:
-    """Convert a sequence of Messages to a list of dictionaries.
+    """메시지 시퀀스를 딕셔너리 리스트로 변환합니다.
 
     Args:
-        messages: Sequence of messages (as `BaseMessage`s) to convert.
+        messages: 변환할 메시지 시퀀스 (`BaseMessage`들).
 
     Returns:
-        List of messages as dicts.
+        딕셔너리로 변환된 메시지 리스트.
 
     """
     return [message_to_dict(m) for m in messages]
 
 
 def get_msg_title_repr(title: str, *, bold: bool = False) -> str:
-    """Get a title representation for a message.
+    """메시지의 제목 표현을 가져옵니다.
 
     Args:
-        title: The title.
-        bold: Whether to bold the title.
+        title: 제목.
+        bold: 제목을 굵게 표시할지 여부.
 
     Returns:
-        The title representation.
+        제목 표현.
 
     """
     padded = " " + title + " "

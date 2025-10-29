@@ -1,7 +1,7 @@
-"""File search middleware for Anthropic text editor and memory tools.
+"""Anthropic 텍스트 편집기 및 메모리 도구를 위한 파일 검색 미들웨어.
 
-This module provides Glob and Grep search tools that operate on files stored
-in state or filesystem.
+이 모듈은 상태 또는 파일 시스템에 저장된 파일에서 작동하는 Glob 및 Grep
+검색 도구를 제공합니다.
 """
 
 from __future__ import annotations
@@ -85,11 +85,11 @@ def _match_include_pattern(basename: str, pattern: str) -> bool:
 
 
 class FilesystemFileSearchMiddleware(AgentMiddleware):
-    """Provides Glob and Grep search over filesystem files.
+    """파일 시스템 파일에 대한 Glob 및 Grep 검색을 제공합니다.
 
-    This middleware adds two tools that search through local filesystem:
-    - Glob: Fast file pattern matching by file path
-    - Grep: Fast content search using ripgrep or Python fallback
+    이 미들웨어는 로컬 파일 시스템을 검색하는 두 가지 도구를 추가합니다:
+    - Glob: 파일 경로로 빠른 파일 패턴 매칭
+    - Grep: ripgrep 또는 Python 대체를 사용한 빠른 콘텐츠 검색
 
     Example:
         ```python
@@ -115,35 +115,35 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
         use_ripgrep: bool = True,
         max_file_size_mb: int = 10,
     ) -> None:
-        """Initialize the search middleware.
+        """검색 미들웨어를 초기화합니다.
 
         Args:
-            root_path: Root directory to search.
-            use_ripgrep: Whether to use ripgrep for search (default: True).
-                Falls back to Python if ripgrep unavailable.
-            max_file_size_mb: Maximum file size to search in MB (default: 10).
+            root_path: 검색할 루트 디렉터리.
+            use_ripgrep: 검색에 ripgrep을 사용할지 여부 (기본값: True).
+                ripgrep을 사용할 수 없으면 Python으로 대체됩니다.
+            max_file_size_mb: 검색할 최대 파일 크기 (MB) (기본값: 10).
         """
         self.root_path = Path(root_path).resolve()
         self.use_ripgrep = use_ripgrep
         self.max_file_size_bytes = max_file_size_mb * 1024 * 1024
 
-        # Create tool instances as closures that capture self
+        # self를 캡처하는 클로저로 도구 인스턴스를 생성합니다
         @tool
         def glob_search(pattern: str, path: str = "/") -> str:
-            """Fast file pattern matching tool that works with any codebase size.
+            """모든 크기의 코드베이스에서 작동하는 빠른 파일 패턴 매칭 도구입니다.
 
-            Supports glob patterns like **/*.js or src/**/*.ts.
-            Returns matching file paths sorted by modification time.
-            Use this tool when you need to find files by name patterns.
+            **/*.js 또는 src/**/*.ts와 같은 glob 패턴을 지원합니다.
+            수정 시간별로 정렬된 일치하는 파일 경로를 반환합니다.
+            이름 패턴으로 파일을 찾아야 할 때 이 도구를 사용하세요.
 
             Args:
-                pattern: The glob pattern to match files against.
-                path: The directory to search in. If not specified, searches from root.
+                pattern: 파일과 매칭할 glob 패턴입니다.
+                path: 검색할 디렉터리입니다. 지정하지 않으면 루트부터 검색합니다.
 
             Returns:
-                Newline-separated list of matching file paths, sorted by modification
-                time (most recently modified first). Returns "No files found" if no
-                matches.
+                수정 시간별로 정렬된 일치하는 파일 경로의 줄바꿈으로 구분된 목록입니다
+                (가장 최근에 수정된 것이 먼저). 일치하는 항목이 없으면 "No files found"를
+                반환합니다.
             """
             try:
                 base_full = self._validate_and_resolve_path(path)
@@ -153,11 +153,11 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
             if not base_full.exists() or not base_full.is_dir():
                 return "No files found"
 
-            # Use pathlib glob
+            # pathlib glob을 사용합니다
             matching: list[tuple[str, str]] = []
             for match in base_full.glob(pattern):
                 if match.is_file():
-                    # Convert to virtual path
+                    # 가상 경로로 변환합니다
                     virtual_path = "/" + str(match.relative_to(self.root_path))
                     stat = match.stat()
                     modified_at = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat()
@@ -176,25 +176,25 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
             include: str | None = None,
             output_mode: Literal["files_with_matches", "content", "count"] = "files_with_matches",
         ) -> str:
-            """Fast content search tool that works with any codebase size.
+            """모든 크기의 코드베이스에서 작동하는 빠른 콘텐츠 검색 도구입니다.
 
-            Searches file contents using regular expressions. Supports full regex
-            syntax and filters files by pattern with the include parameter.
+            정규 표현식을 사용하여 파일 콘텐츠를 검색합니다. 전체 정규식 구문을
+            지원하며 include 매개변수로 패턴별로 파일을 필터링합니다.
 
             Args:
-                pattern: The regular expression pattern to search for in file contents.
-                path: The directory to search in. If not specified, searches from root.
-                include: File pattern to filter (e.g., "*.js", "*.{ts,tsx}").
-                output_mode: Output format:
-                    - "files_with_matches": Only file paths containing matches (default)
-                    - "content": Matching lines with file:line:content format
-                    - "count": Count of matches per file
+                pattern: 파일 콘텐츠에서 검색할 정규 표현식 패턴입니다.
+                path: 검색할 디렉터리입니다. 지정하지 않으면 루트부터 검색합니다.
+                include: 필터링할 파일 패턴입니다 (예: "*.js", "*.{ts,tsx}").
+                output_mode: 출력 형식:
+                    - "files_with_matches": 일치 항목이 포함된 파일 경로만 (기본값)
+                    - "content": file:line:content 형식의 일치하는 줄
+                    - "count": 파일당 일치 항목 수
 
             Returns:
-                Search results formatted according to output_mode. Returns "No matches
-                found" if no results.
+                output_mode에 따라 형식화된 검색 결과입니다. 결과가 없으면
+                "No matches found"를 반환합니다.
             """
-            # Compile regex pattern (for validation)
+            # 정규식 패턴을 컴파일합니다 (검증용)
             try:
                 re.compile(pattern)
             except re.error as e:
@@ -203,7 +203,7 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
             if include and not _is_valid_include_pattern(include):
                 return "Invalid include pattern"
 
-            # Try ripgrep first if enabled
+            # 활성화되어 있으면 먼저 ripgrep을 시도합니다
             results = None
             if self.use_ripgrep:
                 with suppress(
@@ -213,14 +213,14 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
                 ):
                     results = self._ripgrep_search(pattern, path, include)
 
-            # Python fallback if ripgrep failed or is disabled
+            # ripgrep이 실패하거나 비활성화된 경우 Python으로 대체합니다
             if results is None:
                 results = self._python_search(pattern, path, include)
 
             if not results:
                 return "No matches found"
 
-            # Format output based on mode
+            # 모드에 따라 출력 형식을 지정합니다
             return self._format_grep_results(results, output_mode)
 
         self.glob_search = glob_search
@@ -228,21 +228,21 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
         self.tools = [glob_search, grep_search]
 
     def _validate_and_resolve_path(self, path: str) -> Path:
-        """Validate and resolve a virtual path to filesystem path."""
-        # Normalize path
+        """가상 경로를 검증하고 파일시스템 경로로 해석합니다."""
+        # 경로를 정규화합니다
         if not path.startswith("/"):
             path = "/" + path
 
-        # Check for path traversal
+        # 경로 탐색을 확인합니다
         if ".." in path or "~" in path:
             msg = "Path traversal not allowed"
             raise ValueError(msg)
 
-        # Convert virtual path to filesystem path
+        # 가상 경로를 파일시스템 경로로 변환합니다
         relative = path.lstrip("/")
         full_path = (self.root_path / relative).resolve()
 
-        # Ensure path is within root
+        # 경로가 루트 내에 있는지 확인합니다
         try:
             full_path.relative_to(self.root_path)
         except ValueError:
@@ -254,7 +254,7 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
     def _ripgrep_search(
         self, pattern: str, base_path: str, include: str | None
     ) -> dict[str, list[tuple[int, str]]]:
-        """Search using ripgrep subprocess."""
+        """ripgrep 서브프로세스를 사용하여 검색합니다."""
         try:
             base_full = self._validate_and_resolve_path(base_path)
         except ValueError:
@@ -263,11 +263,11 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
         if not base_full.exists():
             return {}
 
-        # Build ripgrep command
+        # ripgrep 명령을 구성합니다
         cmd = ["rg", "--json"]
 
         if include:
-            # Convert glob pattern to ripgrep glob
+            # glob 패턴을 ripgrep glob으로 변환합니다
             cmd.extend(["--glob", include])
 
         cmd.extend(["--", pattern, str(base_full)])
@@ -281,17 +281,17 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
                 check=False,
             )
         except (subprocess.TimeoutExpired, FileNotFoundError):
-            # Fallback to Python search if ripgrep unavailable or times out
+            # ripgrep을 사용할 수 없거나 시간 초과되면 Python 검색으로 대체합니다
             return self._python_search(pattern, base_path, include)
 
-        # Parse ripgrep JSON output
+        # ripgrep JSON 출력을 파싱합니다
         results: dict[str, list[tuple[int, str]]] = {}
         for line in result.stdout.splitlines():
             try:
                 data = json.loads(line)
                 if data["type"] == "match":
                     path = data["data"]["path"]["text"]
-                    # Convert to virtual path
+                    # 가상 경로로 변환합니다
                     virtual_path = "/" + str(Path(path).relative_to(self.root_path))
                     line_num = data["data"]["line_number"]
                     line_text = data["data"]["lines"]["text"].rstrip("\n")
@@ -307,7 +307,7 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
     def _python_search(
         self, pattern: str, base_path: str, include: str | None
     ) -> dict[str, list[tuple[int, str]]]:
-        """Search using Python regex (fallback)."""
+        """Python 정규식을 사용하여 검색합니다 (대체)."""
         try:
             base_full = self._validate_and_resolve_path(base_path)
         except ValueError:
@@ -319,16 +319,16 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
         regex = re.compile(pattern)
         results: dict[str, list[tuple[int, str]]] = {}
 
-        # Walk directory tree
+        # 디렉터리 트리를 탐색합니다
         for file_path in base_full.rglob("*"):
             if not file_path.is_file():
                 continue
 
-            # Check include filter
+            # include 필터를 확인합니다
             if include and not _match_include_pattern(file_path.name, include):
                 continue
 
-            # Skip files that are too large
+            # 너무 큰 파일은 건너뜁니다
             if file_path.stat().st_size > self.max_file_size_bytes:
                 continue
 
@@ -337,7 +337,7 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
             except (UnicodeDecodeError, PermissionError):
                 continue
 
-            # Search content
+            # 콘텐츠를 검색합니다
             for line_num, line in enumerate(content.splitlines(), 1):
                 if regex.search(line):
                     virtual_path = "/" + str(file_path.relative_to(self.root_path))
@@ -352,13 +352,13 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
         results: dict[str, list[tuple[int, str]]],
         output_mode: str,
     ) -> str:
-        """Format grep results based on output mode."""
+        """출력 모드에 따라 grep 결과를 형식화합니다."""
         if output_mode == "files_with_matches":
-            # Just return file paths
+            # 파일 경로만 반환합니다
             return "\n".join(sorted(results.keys()))
 
         if output_mode == "content":
-            # Return file:line:content format
+            # file:line:content 형식을 반환합니다
             lines = []
             for file_path in sorted(results.keys()):
                 for line_num, line in results[file_path]:
@@ -366,14 +366,14 @@ class FilesystemFileSearchMiddleware(AgentMiddleware):
             return "\n".join(lines)
 
         if output_mode == "count":
-            # Return file:count format
+            # file:count 형식을 반환합니다
             lines = []
             for file_path in sorted(results.keys()):
                 count = len(results[file_path])
                 lines.append(f"{file_path}:{count}")
             return "\n".join(lines)
 
-        # Default to files_with_matches
+        # 기본값으로 files_with_matches를 사용합니다
         return "\n".join(sorted(results.keys()))
 
 

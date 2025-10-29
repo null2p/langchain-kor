@@ -2,7 +2,7 @@ import inspect
 
 
 def is_caller_internal(depth: int = 2) -> bool:
-    """Return whether the caller at `depth` of this function is internal."""
+    """이 함수의 `depth` 위치에 있는 호출자가 내부인지 여부를 반환합니다."""
     try:
         frame = inspect.currentframe()
     except AttributeError:

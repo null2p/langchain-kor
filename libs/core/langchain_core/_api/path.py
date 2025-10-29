@@ -9,14 +9,14 @@ SEPARATOR = os.sep
 
 
 def get_relative_path(file: Path | str, *, relative_to: Path = PACKAGE_DIR) -> str:
-    """Get the path of the file as a relative path to the package directory.
+    """파일의 경로를 패키지 디렉토리에 대한 상대 경로로 가져옵니다.
 
     Args:
-        file: The file path to convert.
-        relative_to: The base path to make the file path relative to.
+        file: 변환할 파일 경로입니다.
+        relative_to: 파일 경로를 상대적으로 만들 기준 경로입니다.
 
     Returns:
-        The relative path as a string.
+        문자열로 된 상대 경로입니다.
     """
     if isinstance(file, str):
         file = Path(file)
@@ -29,15 +29,15 @@ def as_import_path(
     suffix: str | None = None,
     relative_to: Path = PACKAGE_DIR,
 ) -> str:
-    """Path of the file as a LangChain import exclude langchain top namespace.
+    """파일의 경로를 langchain 최상위 네임스페이스를 제외한 LangChain import로 표현합니다.
 
     Args:
-        file: The file path to convert.
-        suffix: An optional suffix to append to the import path.
-        relative_to: The base path to make the file path relative to.
+        file: 변환할 파일 경로입니다.
+        suffix: import 경로에 추가할 선택적 접미사입니다.
+        relative_to: 파일 경로를 상대적으로 만들 기준 경로입니다.
 
     Returns:
-        The import path as a string.
+        문자열로 된 import 경로입니다.
     """
     if isinstance(file, str):
         file = Path(file)

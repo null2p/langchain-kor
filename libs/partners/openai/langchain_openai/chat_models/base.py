@@ -1,4 +1,4 @@
-"""OpenAI chat wrapper."""
+"""OpenAI 채팅 래퍼."""
 
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# This SSL context is equivelent to the default `verify=True`.
+# 이 SSL 컨텍스트는 기본 `verify=True`와 동일합니다.
 # https://www.python-httpx.org/advanced/ssl/#configuring-client-instances
 global_ssl_context = ssl.create_default_context(cafile=certifi.where())
 
@@ -145,13 +145,13 @@ WellKnownTools = (
 
 
 def _convert_dict_to_message(_dict: Mapping[str, Any]) -> BaseMessage:
-    """Convert a dictionary to a LangChain message.
+    """딕셔너리를 LangChain 메시지로 변환합니다.
 
     Args:
-        _dict: The dictionary.
+        _dict: 딕셔너리입니다.
 
     Returns:
-        The LangChain message.
+        LangChain 메시지입니다.
     """
     role = _dict.get("role")
     name = _dict.get("name")
@@ -159,8 +159,8 @@ def _convert_dict_to_message(_dict: Mapping[str, Any]) -> BaseMessage:
     if role == "user":
         return HumanMessage(content=_dict.get("content", ""), id=id_, name=name)
     if role == "assistant":
-        # Fix for azure
-        # Also OpenAI returns None for tool invocations
+        # Azure를 위한 수정
+        # 또한 OpenAI는 도구 호출에 대해 None을 반환합니다
         content = _dict.get("content", "") or ""
         additional_kwargs: dict = {}
         if function_call := _dict.get("function_call"):
@@ -216,11 +216,11 @@ def _format_message_content(
     api: Literal["chat/completions", "responses"] = "chat/completions",
     role: str | None = None,
 ) -> Any:
-    """Format message content."""
+    """메시지 콘텐츠를 형식화합니다."""
     if content and isinstance(content, list):
         formatted_content = []
         for block in content:
-            # Remove unexpected block types
+            # 예상치 못한 블록 타입 제거
             if (
                 isinstance(block, dict)
                 and "type" in block
@@ -230,12 +230,11 @@ def _format_message_content(
             if (
                 isinstance(block, dict)
                 and is_data_content_block(block)
-                # Responses API messages handled separately in _compat (parsed into
-                # image generation calls)
+                # Responses API 메시지는 _compat에서 별도로 처리됩니다 (이미지 생성 호출로 파싱됨)
                 and not (api == "responses" and str(role).lower().startswith("ai"))
             ):
                 formatted_content.append(convert_to_openai_data_block(block, api=api))
-            # Anthropic image blocks
+            # Anthropic 이미지 블록
             elif (
                 isinstance(block, dict)
                 and block.get("type") == "image"
@@ -270,14 +269,14 @@ def _convert_message_to_dict(
     message: BaseMessage,
     api: Literal["chat/completions", "responses"] = "chat/completions",
 ) -> dict:
-    """Convert a LangChain message to dictionary format expected by OpenAI."""
+    """LangChain 메시지를 OpenAI가 예상하는 딕셔너리 형식으로 변환합니다."""
     message_dict: dict[str, Any] = {
         "content": _format_message_content(message.content, api=api, role=message.type)
     }
     if (name := message.name or message.additional_kwargs.get("name")) is not None:
         message_dict["name"] = name
 
-    # populate role and additional message data
+    # 역할 및 추가 메시지 데이터 채우기
     if isinstance(message, ChatMessage):
         message_dict["role"] = message.role
     elif isinstance(message, HumanMessage):
@@ -299,12 +298,11 @@ def _convert_message_to_dict(
                 for tool_call in message_dict["tool_calls"]
             ]
         elif "function_call" in message.additional_kwargs:
-            # OpenAI raises 400 if both function_call and tool_calls are present in the
-            # same message.
+            # 동일한 메시지에 function_call과 tool_calls가 모두 있으면 OpenAI는 400 오류를 발생시킵니다.
             message_dict["function_call"] = message.additional_kwargs["function_call"]
         else:
             pass
-        # If tool calls present, content null value should be None not empty string.
+        # 도구 호출이 있는 경우, content null 값은 빈 문자열이 아니라 None이어야 합니다.
         if "function_call" in message_dict or "tool_calls" in message_dict:
             message_dict["content"] = message_dict["content"] or None
 
@@ -316,7 +314,7 @@ def _convert_message_to_dict(
                 and (id_ := block.get("id"))
                 and api != "responses"
             ):
-                # openai doesn't support passing the data back - only the id
+                # openai는 데이터를 다시 전달하는 것을 지원하지 않으며 ID만 지원합니다
                 # https://platform.openai.com/docs/guides/audio/multi-turn-conversations
                 audio = {"id": id_}
         if not audio and "audio" in message.additional_kwargs:
@@ -349,7 +347,7 @@ def _convert_message_to_dict(
 def _convert_delta_to_message_chunk(
     _dict: Mapping[str, Any], default_class: type[BaseMessageChunk]
 ) -> BaseMessageChunk:
-    """Convert to a LangChain message chunk."""
+    """LangChain 메시지 청크로 변환합니다."""
     id_ = _dict.get("id")
     role = cast(str, _dict.get("role"))
     content = cast(str, _dict.get("content") or "")
@@ -405,8 +403,8 @@ def _convert_delta_to_message_chunk(
 def _update_token_usage(
     overall_token_usage: int | dict, new_usage: int | dict
 ) -> int | dict:
-    # Token usage is either ints or dictionaries
-    # `reasoning_tokens` is nested inside `completion_tokens_details`
+    # 토큰 사용량은 정수 또는 딕셔너리입니다
+    # `reasoning_tokens`는 `completion_tokens_details` 내부에 중첩되어 있습니다
     if isinstance(new_usage, int):
         if not isinstance(overall_token_usage, int):
             msg = (
@@ -461,29 +459,29 @@ _DictOrPydantic: TypeAlias = dict | _BM
 
 
 class BaseChatOpenAI(BaseChatModel):
-    """Base wrapper around OpenAI large language models for chat."""
+    """채팅을 위한 OpenAI 대규모 언어 모델 주변의 기본 래퍼입니다."""
 
     client: Any = Field(default=None, exclude=True)  #: :meta private:
     async_client: Any = Field(default=None, exclude=True)  #: :meta private:
     root_client: Any = Field(default=None, exclude=True)  #: :meta private:
     root_async_client: Any = Field(default=None, exclude=True)  #: :meta private:
     model_name: str = Field(default="gpt-3.5-turbo", alias="model")
-    """Model name to use."""
+    """사용할 모델 이름입니다."""
     temperature: float | None = None
-    """What sampling temperature to use."""
+    """사용할 샘플링 온도입니다."""
     model_kwargs: dict[str, Any] = Field(default_factory=dict)
-    """Holds any model parameters valid for `create` call not explicitly specified."""
+    """명시적으로 지정되지 않은 `create` 호출에 유효한 모든 모델 매개변수를 보유합니다."""
     openai_api_key: (
         SecretStr | None | Callable[[], str] | Callable[[], Awaitable[str]]
     ) = Field(
         alias="api_key", default_factory=secret_from_env("OPENAI_API_KEY", default=None)
     )
-    """API key to use.
+    """사용할 API 키입니다.
 
-    Can be inferred from the `OPENAI_API_KEY` environment variable, or specified as a
-    string, or sync or async callable that returns a string.
+    `OPENAI_API_KEY` 환경 변수에서 추론하거나, 문자열로 지정하거나,
+    문자열을 반환하는 동기 또는 비동기 호출 가능 객체로 지정할 수 있습니다.
 
-    ??? example "Specify with environment variable"
+    ??? example "환경 변수로 지정"
 
         ```bash
         export OPENAI_API_KEY=...
@@ -494,7 +492,7 @@ class BaseChatOpenAI(BaseChatModel):
         model = ChatOpenAI(model="gpt-5-nano")
         ```
 
-    ??? example "Specify with a string"
+    ??? example "문자열로 지정"
 
         ```python
         from langchain_openai import ChatOpenAI
@@ -502,32 +500,32 @@ class BaseChatOpenAI(BaseChatModel):
         model = ChatOpenAI(model="gpt-5-nano", api_key="...")
         ```
 
-    ??? example "Specify with a sync callable"
+    ??? example "동기 호출 가능 객체로 지정"
         ```python
         from langchain_openai import ChatOpenAI
 
         def get_api_key() -> str:
-            # Custom logic to retrieve API key
+            # API 키를 검색하는 사용자 정의 로직
             return "..."
 
         model = ChatOpenAI(model="gpt-5-nano", api_key=get_api_key)
         ```
 
-    ??? example "Specify with an async callable"
+    ??? example "비동기 호출 가능 객체로 지정"
         ```python
         from langchain_openai import ChatOpenAI
 
         async def get_api_key() -> str:
-            # Custom async logic to retrieve API key
+            # API 키를 검색하는 사용자 정의 비동기 로직
             return "..."
 
         model = ChatOpenAI(model="gpt-5-nano", api_key=get_api_key)
         ```
     """
     openai_api_base: str | None = Field(default=None, alias="base_url")
-    """Base URL path for API requests, leave blank if not using a proxy or service emulator."""  # noqa: E501
+    """API 요청을 위한 기본 URL 경로입니다. 프록시나 서비스 에뮬레이터를 사용하지 않는 경우 비워두세요."""  # noqa: E501
     openai_organization: str | None = Field(default=None, alias="organization")
-    """Automatically inferred from env var `OPENAI_ORG_ID` if not provided."""
+    """제공되지 않으면 `OPENAI_ORG_ID` 환경 변수에서 자동으로 추론됩니다."""
     # to support explicit proxy for OpenAI
     openai_proxy: str | None = Field(
         default_factory=from_env("OPENAI_PROXY", default=None)
@@ -535,141 +533,134 @@ class BaseChatOpenAI(BaseChatModel):
     request_timeout: float | tuple[float, float] | Any | None = Field(
         default=None, alias="timeout"
     )
-    """Timeout for requests to OpenAI completion API. Can be float, `httpx.Timeout` or
-    `None`."""
+    """OpenAI completion API 요청에 대한 타임아웃입니다. float, `httpx.Timeout` 또는
+    `None`이 될 수 있습니다."""
     stream_usage: bool | None = None
-    """Whether to include usage metadata in streaming output. If enabled, an additional
-    message chunk will be generated during the stream including usage metadata.
+    """스트리밍 출력에 사용량 메타데이터를 포함할지 여부입니다. 활성화되면 사용량 메타데이터를
+    포함하는 추가 메시지 청크가 스트림 중에 생성됩니다.
 
-    This parameter is enabled unless `openai_api_base` is set or the model is
-    initialized with a custom client, as many chat completions APIs do not support
-    streaming token usage.
+    많은 채팅 완성 API가 스트리밍 토큰 사용량을 지원하지 않으므로,
+    `openai_api_base`가 설정되거나 모델이 사용자 정의 클라이언트로 초기화되지 않는 한
+    이 매개변수가 활성화됩니다.
 
-    !!! version-added "Added in version 0.3.9"
+    !!! version-added "버전 0.3.9에서 추가됨"
 
-    !!! warning "Behavior changed in 0.3.35"
-        Enabled for default base URL and client.
+    !!! warning "0.3.35에서 동작 변경됨"
+        기본 기본 URL 및 클라이언트에 대해 활성화됨.
     """
     max_retries: int | None = None
-    """Maximum number of retries to make when generating."""
+    """생성 시 수행할 최대 재시도 횟수입니다."""
     presence_penalty: float | None = None
-    """Penalizes repeated tokens."""
+    """반복되는 토큰에 패널티를 부여합니다."""
     frequency_penalty: float | None = None
-    """Penalizes repeated tokens according to frequency."""
+    """빈도에 따라 반복되는 토큰에 패널티를 부여합니다."""
     seed: int | None = None
-    """Seed for generation"""
+    """생성을 위한 시드입니다"""
     logprobs: bool | None = None
-    """Whether to return logprobs."""
+    """logprob을 반환할지 여부입니다."""
     top_logprobs: int | None = None
-    """Number of most likely tokens to return at each token position, each with an
-    associated log probability. `logprobs` must be set to true if this parameter is
-    used."""
+    """각 토큰 위치에서 반환할 가장 가능성이 높은 토큰의 수입니다. 각 토큰은 관련
+    로그 확률을 가집니다. 이 매개변수를 사용하는 경우 `logprobs`가 true로 설정되어야 합니다."""
     logit_bias: dict[int, int] | None = None
-    """Modify the likelihood of specified tokens appearing in the completion."""
+    """완성에서 지정된 토큰이 나타날 가능성을 수정합니다."""
     streaming: bool = False
-    """Whether to stream the results or not."""
+    """결과를 스트리밍할지 여부입니다."""
     n: int | None = None
-    """Number of chat completions to generate for each prompt."""
+    """각 프롬프트에 대해 생성할 채팅 완성의 수입니다."""
     top_p: float | None = None
-    """Total probability mass of tokens to consider at each step."""
+    """각 단계에서 고려할 토큰의 총 확률 질량입니다."""
     max_tokens: int | None = Field(default=None)
-    """Maximum number of tokens to generate."""
+    """생성할 최대 토큰 수입니다."""
     reasoning_effort: str | None = None
-    """Constrains effort on reasoning for reasoning models. For use with the Chat
-    Completions API.
+    """추론 모델의 추론 노력을 제한합니다. Chat Completions API에서 사용합니다.
 
-    Reasoning models only.
+    추론 모델 전용입니다.
 
-    Currently supported values are `'minimal'`, `'low'`, `'medium'`, and
-    `'high'`. Reducing reasoning effort can result in faster responses and fewer
-    tokens used on reasoning in a response.
+    현재 지원되는 값은 `'minimal'`, `'low'`, `'medium'`, `'high'`입니다.
+    추론 노력을 줄이면 응답 속도가 빨라지고 응답의 추론에 사용되는 토큰이 줄어들 수 있습니다.
     """
     reasoning: dict[str, Any] | None = None
-    """Reasoning parameters for reasoning models. For use with the Responses API.
+    """추론 모델을 위한 추론 매개변수입니다. Responses API에서 사용합니다.
 
     ```python
     reasoning={
-        "effort": "medium",  # Can be "low", "medium", or "high"
-        "summary": "auto",  # Can be "auto", "concise", or "detailed"
+        "effort": "medium",  # "low", "medium", "high" 중 하나
+        "summary": "auto",  # "auto", "concise", "detailed" 중 하나
     }
     ```
 
-    !!! version-added "Added in version 0.3.24"
+    !!! version-added "버전 0.3.24에서 추가됨"
     """
     verbosity: str | None = None
-    """Controls the verbosity level of responses for reasoning models. For use with the
-    Responses API.
+    """추론 모델의 응답에 대한 상세도 수준을 제어합니다. Responses API에서 사용합니다.
 
-    Currently supported values are `'low'`, `'medium'`, and `'high'`.
+    현재 지원되는 값은 `'low'`, `'medium'`, `'high'`입니다.
 
-    !!! version-added "Added in version 0.3.28"
+    !!! version-added "버전 0.3.28에서 추가됨"
     """
     tiktoken_model_name: str | None = None
-    """The model name to pass to tiktoken when using this class.
-    Tiktoken is used to count the number of tokens in documents to constrain
-    them to be under a certain limit. By default, when set to None, this will
-    be the same as the embedding model name. However, there are some cases
-    where you may want to use this Embedding class with a model name not
-    supported by tiktoken. This can include when using Azure embeddings or
-    when using one of the many model providers that expose an OpenAI-like
-    API but with different models. In those cases, in order to avoid erroring
-    when tiktoken is called, you can specify a model name to use here."""
+    """이 클래스를 사용할 때 tiktoken에 전달할 모델 이름입니다.
+    Tiktoken은 문서의 토큰 수를 세어 특정 한도 이하로 제한하는 데 사용됩니다.
+    기본적으로 None으로 설정되면 임베딩 모델 이름과 동일합니다. 그러나
+    tiktoken이 지원하지 않는 모델 이름으로 이 Embedding 클래스를 사용하려는
+    경우가 있을 수 있습니다. 여기에는 Azure 임베딩을 사용하거나 OpenAI와 유사한
+    API를 제공하지만 다른 모델을 사용하는 많은 모델 제공자 중 하나를 사용할 때가
+    포함됩니다. 이러한 경우 tiktoken이 호출될 때 오류가 발생하지 않도록 여기에서
+    사용할 모델 이름을 지정할 수 있습니다."""
     default_headers: Mapping[str, str] | None = None
     default_query: Mapping[str, object] | None = None
-    # Configure a custom httpx client. See the
-    # [httpx documentation](https://www.python-httpx.org/api/#client) for more details.
+    # 사용자 정의 httpx 클라이언트를 구성합니다. 자세한 내용은
+    # [httpx 문서](https://www.python-httpx.org/api/#client)를 참조하세요.
     http_client: Any | None = Field(default=None, exclude=True)
-    """Optional `httpx.Client`. Only used for sync invocations. Must specify
-    `http_async_client` as well if you'd like a custom client for async invocations.
+    """선택적 `httpx.Client`입니다. 동기 호출에만 사용됩니다. 비동기 호출을 위한
+    사용자 정의 클라이언트를 원하는 경우 `http_async_client`도 지정해야 합니다.
     """
     http_async_client: Any | None = Field(default=None, exclude=True)
-    """Optional `httpx.AsyncClient`. Only used for async invocations. Must specify
-    `http_client` as well if you'd like a custom client for sync invocations."""
+    """선택적 `httpx.AsyncClient`입니다. 비동기 호출에만 사용됩니다. 동기 호출을 위한
+    사용자 정의 클라이언트를 원하는 경우 `http_client`도 지정해야 합니다."""
     stop: list[str] | str | None = Field(default=None, alias="stop_sequences")
-    """Default stop sequences."""
+    """기본 중지 시퀀스입니다."""
     extra_body: Mapping[str, Any] | None = None
-    """Optional additional JSON properties to include in the request parameters when
-    making requests to OpenAI compatible APIs, such as vLLM, LM Studio, or other
-    providers.
+    """vLLM, LM Studio 또는 기타 제공자와 같은 OpenAI 호환 API에 요청할 때
+    요청 매개변수에 포함할 선택적 추가 JSON 속성입니다.
 
-    This is the recommended way to pass custom parameters that are specific to your
-    OpenAI-compatible API provider but not part of the standard OpenAI API.
+    이는 OpenAI 호환 API 제공자에 특정하지만 표준 OpenAI API의 일부가 아닌
+    사용자 정의 매개변수를 전달하는 권장 방법입니다.
 
     Examples:
-        - [LM Studio](https://lmstudio.ai/) TTL parameter: `extra_body={"ttl": 300}`
-        - [vLLM](https://github.com/vllm-project/vllm) custom parameters:
+        - [LM Studio](https://lmstudio.ai/) TTL 매개변수: `extra_body={"ttl": 300}`
+        - [vLLM](https://github.com/vllm-project/vllm) 사용자 정의 매개변수:
             `extra_body={"use_beam_search": True}`
-        - Any other provider-specific parameters
+        - 기타 제공자별 매개변수
 
     !!! warning
-        Do not use `model_kwargs` for custom parameters that are not part of the
-        standard OpenAI API, as this will cause errors when making API calls. Use
-        `extra_body` instead.
+        표준 OpenAI API의 일부가 아닌 사용자 정의 매개변수에 `model_kwargs`를 사용하지
+        마세요. API 호출 시 오류가 발생합니다. 대신 `extra_body`를 사용하세요.
     """
 
     include_response_headers: bool = False
-    """Whether to include response headers in the output message `response_metadata`."""
+    """출력 메시지의 `response_metadata`에 응답 헤더를 포함할지 여부입니다."""
     disabled_params: dict[str, Any] | None = Field(default=None)
-    """Parameters of the OpenAI client or `chat.completions` endpoint that should be
-    disabled for the given model.
+    """주어진 모델에 대해 비활성화해야 하는 OpenAI 클라이언트 또는
+    `chat.completions` 엔드포인트의 매개변수입니다.
 
-    Should be specified as `{"param": None | ['val1', 'val2']}` where the key is the
-    parameter and the value is either None, meaning that parameter should never be
-    used, or it's a list of disabled values for the parameter.
+    `{"param": None | ['val1', 'val2']}`로 지정해야 하며, 키는 매개변수이고 값은
+    None(해당 매개변수를 절대 사용하지 않음을 의미) 또는 매개변수에 대한
+    비활성화된 값의 목록입니다.
 
-    For example, older models may not support the `'parallel_tool_calls'` parameter at
-    all, in which case `disabled_params={"parallel_tool_calls": None}` can be passed
-    in.
+    예를 들어, 오래된 모델은 `'parallel_tool_calls'` 매개변수를 전혀 지원하지 않을 수
+    있으며, 이 경우 `disabled_params={"parallel_tool_calls": None}`을 전달할 수
+    있습니다.
 
-    If a parameter is disabled then it will not be used by default in any methods, e.g.
-    in `with_structured_output`. However this does not prevent a user from directly
-    passed in the parameter during invocation.
+    매개변수가 비활성화되면 예를 들어 `with_structured_output`과 같은 모든 메서드에서
+    기본적으로 사용되지 않습니다. 그러나 이것이 사용자가 호출 중에 매개변수를 직접
+    전달하는 것을 방지하지는 않습니다.
     """
 
     include: list[str] | None = None
-    """Additional fields to include in generations from Responses API.
+    """Responses API의 생성에 포함할 추가 필드입니다.
 
-    Supported values:
+    지원되는 값:
 
     - `'file_search_call.results'`
     - `'message.input_image.image_url'`
@@ -677,38 +668,37 @@ class BaseChatOpenAI(BaseChatModel):
     - `'reasoning.encrypted_content'`
     - `'code_interpreter_call.outputs'`
 
-    !!! version-added "Added in version 0.3.24"
+    !!! version-added "버전 0.3.24에서 추가됨"
     """
 
     service_tier: str | None = None
-    """Latency tier for request. Options are `'auto'`, `'default'`, or `'flex'`.
-    Relevant for users of OpenAI's scale tier service.
+    """요청에 대한 지연 시간 계층입니다. 옵션은 `'auto'`, `'default'`, `'flex'`입니다.
+    OpenAI의 확장 계층 서비스 사용자와 관련이 있습니다.
     """
 
     store: bool | None = None
-    """If `True`, OpenAI may store response data for future use.
+    """True인 경우 OpenAI가 향후 사용을 위해 응답 데이터를 저장할 수 있습니다.
 
-    Defaults to `True` for the Responses API and `False` for the Chat Completions API.
+    Responses API의 경우 기본값은 `True`이고 Chat Completions API의 경우 `False`입니다.
 
-    !!! version-added "Added in version 0.3.24"
+    !!! version-added "버전 0.3.24에서 추가됨"
     """
 
     truncation: str | None = None
-    """Truncation strategy (Responses API). Can be `'auto'` or `'disabled'` (default).
-    If `'auto'`, model may drop input items from the middle of the message sequence to
-    fit the context window.
+    """잘림 전략(Responses API)입니다. `'auto'` 또는 `'disabled'`(기본값)일 수 있습니다.
+    `'auto'`인 경우 모델은 컨텍스트 창에 맞추기 위해 메시지 시퀀스 중간에서
+    입력 항목을 삭제할 수 있습니다.
 
-    !!! version-added "Added in version 0.3.24"
+    !!! version-added "버전 0.3.24에서 추가됨"
     """
 
     use_previous_response_id: bool = False
-    """If `True`, always pass `previous_response_id` using the ID of the most recent
-    response. Responses API only.
+    """`True`인 경우 가장 최근 응답의 ID를 사용하여 항상 `previous_response_id`를
+    전달합니다. Responses API 전용입니다.
 
-    Input messages up to the most recent response will be dropped from request
-    payloads.
+    가장 최근 응답까지의 입력 메시지는 요청 페이로드에서 제거됩니다.
 
-    For example, the following two are equivalent:
+    예를 들어 다음 두 가지는 동일합니다:
 
     ```python
     model = ChatOpenAI(
@@ -729,34 +719,34 @@ class BaseChatOpenAI(BaseChatModel):
     model.invoke([HumanMessage("How are you?")], previous_response_id="resp_123")
     ```
 
-    !!! version-added "Added in version 0.3.26"
+    !!! version-added "버전 0.3.26에서 추가됨"
     """
 
     use_responses_api: bool | None = None
-    """Whether to use the Responses API instead of the Chat API.
+    """Chat API 대신 Responses API를 사용할지 여부입니다.
 
-    If not specified then will be inferred based on invocation params.
+    지정되지 않으면 호출 매개변수를 기반으로 추론됩니다.
 
-    !!! version-added "Added in version 0.3.9"
+    !!! version-added "버전 0.3.9에서 추가됨"
     """
 
     output_version: str | None = Field(
         default_factory=from_env("LC_OUTPUT_VERSION", default=None)
     )
-    """Version of `AIMessage` output format to use.
+    """사용할 `AIMessage` 출력 형식의 버전입니다.
 
-    This field is used to roll-out new output formats for chat model `AIMessage`
-    responses in a backwards-compatible way.
+    이 필드는 채팅 모델 `AIMessage` 응답에 대한 새로운 출력 형식을 이전 버전과
+    호환되는 방식으로 출시하는 데 사용됩니다.
 
-    Supported values:
+    지원되는 값:
 
-    - `'v0'`: `AIMessage` format as of `langchain-openai 0.3.x`.
-    - `'responses/v1'`: Formats Responses API output items into AIMessage content blocks
-        (Responses API only)
-    - `'v1'`: v1 of LangChain cross-provider standard.
+    - `'v0'`: `langchain-openai 0.3.x` 기준 `AIMessage` 형식.
+    - `'responses/v1'`: Responses API 출력 항목을 AIMessage 콘텐츠 블록으로 형식화
+        (Responses API 전용)
+    - `'v1'`: LangChain 교차 공급자 표준의 v1.
 
-    !!! warning "Behavior changed in 1.0.0"
-        Default updated to `"responses/v1"`.
+    !!! warning "1.0.0에서 동작 변경됨"
+        기본값이 `"responses/v1"`로 업데이트됨.
     """
 
     model_config = ConfigDict(populate_by_name=True)
@@ -764,46 +754,46 @@ class BaseChatOpenAI(BaseChatModel):
     @model_validator(mode="before")
     @classmethod
     def build_extra(cls, values: dict[str, Any]) -> Any:
-        """Build extra kwargs from additional params that were passed in."""
+        """전달된 추가 매개변수에서 추가 kwargs를 빌드합니다."""
         all_required_field_names = get_pydantic_field_names(cls)
         return _build_model_kwargs(values, all_required_field_names)
 
     @model_validator(mode="before")
     @classmethod
     def validate_temperature(cls, values: dict[str, Any]) -> Any:
-        """Validate temperature parameter for different models.
+        """다양한 모델에 대한 temperature 매개변수를 검증합니다.
 
-        - gpt-5 models (excluding gpt-5-chat) only allow `temperature=1` or unset
-            (Defaults to 1)
+        - gpt-5 모델(gpt-5-chat 제외)은 `temperature=1` 또는 설정 안 함만 허용
+            (기본값은 1)
         """
         model = values.get("model_name") or values.get("model") or ""
 
-        # For o1 models, set temperature=1 if not provided
+        # o1 모델의 경우, 제공되지 않으면 temperature=1로 설정합니다
         if model.startswith("o1") and "temperature" not in values:
             values["temperature"] = 1
 
-        # For gpt-5 models, handle temperature restrictions
-        # Note that gpt-5-chat models do support temperature
+        # gpt-5 모델의 경우, temperature 제한을 처리합니다
+        # gpt-5-chat 모델은 temperature를 지원합니다
         if model.startswith("gpt-5") and "chat" not in model:
             temperature = values.get("temperature")
             if temperature is not None and temperature != 1:
-                # For gpt-5 (non-chat), only temperature=1 is supported
-                # So we remove any non-defaults
+                # gpt-5(non-chat)의 경우, temperature=1만 지원됩니다
+                # 따라서 기본값이 아닌 값은 제거합니다
                 values.pop("temperature", None)
 
         return values
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        """Validate that api key and python package exists in environment."""
+        """환경에 api key와 python 패키지가 존재하는지 검증합니다."""
         if self.n is not None and self.n < 1:
-            msg = "n must be at least 1."
+            msg = "n은 최소 1이어야 합니다."
             raise ValueError(msg)
         if self.n is not None and self.n > 1 and self.streaming:
-            msg = "n must be 1 when streaming."
+            msg = "스트리밍 시 n은 1이어야 합니다."
             raise ValueError(msg)
 
-        # Check OPENAI_ORGANIZATION for backwards compatibility.
+        # 이전 버전과의 호환성을 위해 OPENAI_ORGANIZATION을 확인합니다.
         self.openai_organization = (
             self.openai_organization
             or os.getenv("OPENAI_ORG_ID")
@@ -811,7 +801,7 @@ class BaseChatOpenAI(BaseChatModel):
         )
         self.openai_api_base = self.openai_api_base or os.getenv("OPENAI_API_BASE")
 
-        # Enable stream_usage by default if using default base URL and client
+        # 기본 기본 URL 및 클라이언트를 사용하는 경우 기본적으로 stream_usage를 활성화합니다
         if (
             all(
                 getattr(self, key, None) is None
@@ -832,13 +822,13 @@ class BaseChatOpenAI(BaseChatModel):
         ):
             self.stream_usage = True
 
-        # Resolve API key from SecretStr or Callable
+        # SecretStr 또는 Callable에서 API 키를 해석합니다
         sync_api_key_value: str | Callable[[], str] | None = None
         async_api_key_value: str | Callable[[], Awaitable[str]] | None = None
 
         if self.openai_api_key is not None:
-            # Because OpenAI and AsyncOpenAI clients support either sync or async
-            # callables for the API key, we need to resolve separate values here.
+            # OpenAI 및 AsyncOpenAI 클라이언트가 API 키에 대해 동기 또는 비동기
+            # 호출 가능 객체를 모두 지원하므로 여기서 별도의 값을 해석해야 합니다.
             sync_api_key_value, async_api_key_value = _resolve_sync_and_async_api_keys(
                 self.openai_api_key
             )
@@ -858,15 +848,15 @@ class BaseChatOpenAI(BaseChatModel):
             http_client = self.http_client
             http_async_client = self.http_async_client
             msg = (
-                "Cannot specify 'openai_proxy' if one of "
-                "'http_client'/'http_async_client' is already specified. Received:\n"
+                "'http_client'/'http_async_client' 중 하나가 이미 지정된 경우 "
+                "'openai_proxy'를 지정할 수 없습니다. 받은 값:\n"
                 f"{openai_proxy=}\n{http_client=}\n{http_async_client=}"
             )
             raise ValueError(msg)
         if not self.client:
             if sync_api_key_value is None:
-                # No valid sync API key, leave client as None and raise informative
-                # error on invocation.
+                # 유효한 동기 API 키가 없으면 client를 None으로 두고
+                # 호출 시 유용한 오류를 발생시킵니다.
                 self.client = None
                 self.root_client = None
             else:
@@ -875,8 +865,8 @@ class BaseChatOpenAI(BaseChatModel):
                         import httpx
                     except ImportError as e:
                         msg = (
-                            "Could not import httpx python package. "
-                            "Please install it with `pip install httpx`."
+                            "httpx 파이썬 패키지를 임포트할 수 없습니다. "
+                            "`pip install httpx`를 사용하여 설치해주세요."
                         )
                         raise ImportError(msg) from e
                     self.http_client = httpx.Client(
@@ -897,8 +887,8 @@ class BaseChatOpenAI(BaseChatModel):
                     import httpx
                 except ImportError as e:
                     msg = (
-                        "Could not import httpx python package. "
-                        "Please install it with `pip install httpx`."
+                        "httpx 파이썬 패키지를 임포트할 수 없습니다. "
+                        "`pip install httpx`를 사용하여 설치해주세요."
                     )
                     raise ImportError(msg) from e
                 self.http_async_client = httpx.AsyncClient(
@@ -920,7 +910,7 @@ class BaseChatOpenAI(BaseChatModel):
 
     @property
     def _default_params(self) -> dict[str, Any]:
-        """Get the default parameters for calling OpenAI API."""
+        """OpenAI API 호출을 위한 기본 매개변수를 가져옵니다."""
         exclude_if_none = {
             "presence_penalty": self.presence_penalty,
             "frequency_penalty": self.frequency_penalty,
@@ -929,7 +919,7 @@ class BaseChatOpenAI(BaseChatModel):
             "logprobs": self.logprobs,
             "top_logprobs": self.top_logprobs,
             "logit_bias": self.logit_bias,
-            "stop": self.stop or None,  # Also exclude empty list for this
+            "stop": self.stop or None,  # 이것에 대한 빈 리스트도 제외합니다
             "max_tokens": self.max_tokens,
             "extra_body": self.extra_body,
             "n": self.n,
@@ -955,7 +945,7 @@ class BaseChatOpenAI(BaseChatModel):
         system_fingerprint = None
         for output in llm_outputs:
             if output is None:
-                # Happens in streaming
+                # 스트리밍 중에 발생합니다
                 continue
             token_usage = output.get("token_usage")
             if token_usage is not None:
@@ -981,12 +971,12 @@ class BaseChatOpenAI(BaseChatModel):
         default_chunk_class: type,
         base_generation_info: dict | None,
     ) -> ChatGenerationChunk | None:
-        if chunk.get("type") == "content.delta":  # From beta.chat.completions.stream
+        if chunk.get("type") == "content.delta":  # beta.chat.completions.stream에서
             return None
         token_usage = chunk.get("usage")
         choices = (
             chunk.get("choices", [])
-            # From beta.chat.completions.stream
+            # beta.chat.completions.stream에서
             or chunk.get("chunk", {}).get("choices", [])
         )
 
@@ -996,7 +986,7 @@ class BaseChatOpenAI(BaseChatModel):
             else None
         )
         if len(choices) == 0:
-            # logprobs is implicitly None
+            # logprobs는 암시적으로 None입니다
             generation_chunk = ChatGenerationChunk(
                 message=default_chunk_class(content="", usage_metadata=usage_metadata),
                 generation_info=base_generation_info,
@@ -1040,12 +1030,12 @@ class BaseChatOpenAI(BaseChatModel):
         )
 
     def _ensure_sync_client_available(self) -> None:
-        """Check that sync client is available, raise error if not."""
+        """동기 클라이언트가 사용 가능한지 확인하고, 사용 불가능하면 오류를 발생시킵니다."""
         if self.client is None:
             msg = (
-                "Sync client is not available. This happens when an async callable "
-                "was provided for the API key. Use async methods (ainvoke, astream) "
-                "instead, or provide a string or sync callable for the API key."
+                "동기 클라이언트를 사용할 수 없습니다. 이는 API 키에 대해 비동기 호출 가능 "
+                "객체가 제공된 경우 발생합니다. 대신 비동기 메서드(ainvoke, astream)를 "
+                "사용하거나 API 키에 문자열 또는 동기 호출 가능 객체를 제공하세요."
             )
             raise ValueError(msg)
 
@@ -1161,12 +1151,12 @@ class BaseChatOpenAI(BaseChatModel):
     def _should_stream_usage(
         self, stream_usage: bool | None = None, **kwargs: Any
     ) -> bool:
-        """Determine whether to include usage metadata in streaming output.
+        """스트리밍 출력에 사용량 메타데이터를 포함할지 여부를 결정합니다.
 
-        For backwards compatibility, we check for `stream_options` passed
-        explicitly to kwargs or in the `model_kwargs` and override `self.stream_usage`.
+        이전 버전과의 호환성을 위해 kwargs 또는 `model_kwargs`에 명시적으로 전달된
+        `stream_options`를 확인하고 `self.stream_usage`를 재정의합니다.
         """
-        stream_usage_sources = [  # order of precedence
+        stream_usage_sources = [  # 우선순위 순서
             stream_usage,
             kwargs.get("stream_options", {}).get("include_usage"),
             self.model_kwargs.get("stream_options", {}).get("include_usage"),
@@ -1198,8 +1188,7 @@ class BaseChatOpenAI(BaseChatModel):
         if "response_format" in payload:
             if self.include_response_headers:
                 warnings.warn(
-                    "Cannot currently include response headers when response_format is "
-                    "specified."
+                    "response_format이 지정된 경우 현재 응답 헤더를 포함할 수 없습니다."
                 )
             payload.pop("stream")
             response_stream = self.root_client.beta.chat.completions.stream(**payload)
@@ -1359,22 +1348,20 @@ class BaseChatOpenAI(BaseChatModel):
         response_dict = (
             response if isinstance(response, dict) else response.model_dump()
         )
-        # Sometimes the AI Model calling will get error, we should raise it (this is
-        # typically followed by a null value for `choices`, which we raise for
-        # separately below).
+        # 때때로 AI 모델 호출에서 오류가 발생할 수 있으며, 이 경우 오류를 발생시켜야 합니다
+        # (일반적으로 `choices`에 대한 null 값이 뒤따르며, 이는 아래에서 별도로 처리합니다).
         if response_dict.get("error"):
             raise ValueError(response_dict.get("error"))
 
-        # Raise informative error messages for non-OpenAI chat completions APIs
-        # that return malformed responses.
+        # 잘못된 형식의 응답을 반환하는 비OpenAI 채팅 완성 API에 대해 유익한 오류 메시지를 발생시킵니다.
         try:
             choices = response_dict["choices"]
         except KeyError as e:
-            msg = f"Response missing `choices` key: {response_dict.keys()}"
+            msg = f"응답에 `choices` 키가 없습니다: {response_dict.keys()}"
             raise KeyError(msg) from e
 
         if choices is None:
-            msg = "Received response with null value for `choices`."
+            msg = "`choices`에 대한 null 값을 가진 응답을 받았습니다."
             raise TypeError(msg)
 
         token_usage = response_dict.get("usage")
@@ -1438,8 +1425,7 @@ class BaseChatOpenAI(BaseChatModel):
         if "response_format" in payload:
             if self.include_response_headers:
                 warnings.warn(
-                    "Cannot currently include response headers when response_format is "
-                    "specified."
+                    "response_format이 지정된 경우 현재 응답 헤더를 포함할 수 없습니다."
                 )
             payload.pop("stream")
             response_stream = self.root_async_client.beta.chat.completions.stream(
@@ -1556,20 +1542,20 @@ class BaseChatOpenAI(BaseChatModel):
 
     @property
     def _identifying_params(self) -> dict[str, Any]:
-        """Get the identifying parameters."""
+        """식별 매개변수를 가져옵니다."""
         return {"model_name": self.model_name, **self._default_params}
 
     def _get_invocation_params(
         self, stop: list[str] | None = None, **kwargs: Any
     ) -> dict[str, Any]:
-        """Get the parameters used to invoke the model."""
+        """모델을 호출하는 데 사용되는 매개변수를 가져옵니다."""
         params = {
             "model": self.model_name,
             **super()._get_invocation_params(stop=stop),
             **self._default_params,
             **kwargs,
         }
-        # Redact headers from built-in remote MCP tool invocations
+        # 내장 원격 MCP 도구 호출에서 헤더 숨기기
         if (tools := params.get("tools")) and isinstance(tools, list):
             params["tools"] = [
                 ({**tool, "headers": "**REDACTED**"} if "headers" in tool else tool)
@@ -1583,7 +1569,7 @@ class BaseChatOpenAI(BaseChatModel):
     def _get_ls_params(
         self, stop: list[str] | None = None, **kwargs: Any
     ) -> LangSmithParams:
-        """Get standard params for tracing."""
+        """추적을 위한 표준 매개변수를 가져옵니다."""
         params = self._get_invocation_params(stop=stop, **kwargs)
         ls_params = LangSmithParams(
             ls_provider="openai",
@@ -1601,9 +1587,9 @@ class BaseChatOpenAI(BaseChatModel):
 
     @property
     def _llm_type(self) -> str:
-        """Return type of chat model.
+        """채팅 모델의 타입을 반환합니다.
 
-        Will always return `'openai-chat'` regardless of the specific model name.
+        특정 모델 이름에 관계없이 항상 `'openai-chat'`을 반환합니다.
         """
         return "openai-chat"
 
@@ -1626,10 +1612,10 @@ class BaseChatOpenAI(BaseChatModel):
         return model, encoding
 
     def get_token_ids(self, text: str) -> list[int]:
-        """Get the tokens present in the text with tiktoken package."""
+        """tiktoken 패키지를 사용하여 텍스트에 존재하는 토큰을 가져옵니다."""
         if self.custom_get_token_ids is not None:
             return self.custom_get_token_ids(text)
-        # tiktoken NOT supported for Python 3.7 or below
+        # Python 3.7 이하에서는 tiktoken이 지원되지 않습니다
         if sys.version_info[1] <= 7:
             return super().get_token_ids(text)
         _, encoding_model = self._get_encoding_model()
@@ -1640,43 +1626,43 @@ class BaseChatOpenAI(BaseChatModel):
         messages: Sequence[BaseMessage],
         tools: Sequence[dict[str, Any] | type | Callable | BaseTool] | None = None,
     ) -> int:
-        """Calculate num tokens for `gpt-3.5-turbo` and `gpt-4` with `tiktoken` package.
+        """`tiktoken` 패키지를 사용하여 `gpt-3.5-turbo` 및 `gpt-4`에 대한 토큰 수를 계산합니다.
 
         !!! warning
-            You must have the `pillow` installed if you want to count image tokens if
-            you are specifying the image as a base64 string, and you must have both
-            `pillow` and `httpx` installed if you are specifying the image as a URL. If
-            these aren't installed image inputs will be ignored in token counting.
+            이미지를 base64 문자열로 지정하는 경우 이미지 토큰을 계산하려면 `pillow`가
+            설치되어 있어야 하며, 이미지를 URL로 지정하는 경우 `pillow`와 `httpx`가 모두
+            설치되어 있어야 합니다. 이들이 설치되어 있지 않으면 토큰 계산에서 이미지
+            입력이 무시됩니다.
 
-        [OpenAI reference](https://github.com/openai/openai-cookbook/blob/main/examples/How_to_format_inputs_to_ChatGPT_models.ipynb).
+        [OpenAI 참조](https://github.com/openai/openai-cookbook/blob/main/examples/How_to_format_inputs_to_ChatGPT_models.ipynb).
 
         Args:
-            messages: The message inputs to tokenize.
-            tools: If provided, sequence of `dict`, `BaseModel`, function, or `BaseTool`
-                to be converted to tool schemas.
+            messages: 토큰화할 메시지 입력입니다.
+            tools: 제공된 경우, 도구 스키마로 변환될 `dict`, `BaseModel`, 함수 또는
+                `BaseTool`의 시퀀스입니다.
         """
-        # TODO: Count bound tools as part of input.
+        # TODO: 바인딩된 도구를 입력의 일부로 계산합니다.
         if tools is not None:
             warnings.warn(
-                "Counting tokens in tool schemas is not yet supported. Ignoring tools."
+                "도구 스키마의 토큰 계산은 아직 지원되지 않습니다. 도구를 무시합니다."
             )
         if sys.version_info[1] <= 7:
             return super().get_num_tokens_from_messages(messages)
         model, encoding = self._get_encoding_model()
         if model.startswith("gpt-3.5-turbo-0301"):
-            # every message follows <im_start>{role/name}\n{content}<im_end>\n
+            # 모든 메시지는 <im_start>{role/name}\n{content}<im_end>\n 형식을 따릅니다
             tokens_per_message = 4
-            # if there's a name, the role is omitted
+            # 이름이 있으면 역할이 생략됩니다
             tokens_per_name = -1
         elif model.startswith(("gpt-3.5-turbo", "gpt-4", "gpt-5")):
             tokens_per_message = 3
             tokens_per_name = 1
         else:
             msg = (
-                f"get_num_tokens_from_messages() is not presently implemented "
-                f"for model {model}. See "
+                f"get_num_tokens_from_messages()는 현재 모델 {model}에 대해 구현되지 "
+                f"않았습니다. 메시지가 토큰으로 변환되는 방법에 대한 정보는 "
                 "https://platform.openai.com/docs/guides/text-generation/managing-tokens"
-                " for information on how messages are converted to tokens."
+                "를 참조하세요."
             )
             raise NotImplementedError(msg)
         num_tokens = 0
@@ -1684,13 +1670,12 @@ class BaseChatOpenAI(BaseChatModel):
         for message in messages_dict:
             num_tokens += tokens_per_message
             for key, value in message.items():
-                # This is an inferred approximation. OpenAI does not document how to
-                # count tool message tokens.
+                # 이것은 추론된 근사치입니다. OpenAI는 도구 메시지 토큰을 계산하는 방법을 문서화하지 않습니다.
                 if key == "tool_call_id":
                     num_tokens += 3
                     continue
                 if isinstance(value, list):
-                    # content or tool calls
+                    # 내용 또는 도구 호출
                     for val in value:
                         if isinstance(val, str) or val["type"] == "text":
                             text = val["text"] if isinstance(val, dict) else val
@@ -1703,8 +1688,8 @@ class BaseChatOpenAI(BaseChatModel):
                                 if not image_size:
                                     continue
                                 num_tokens += _count_image_tokens(*image_size)
-                        # Tool/function call token counting is not documented by OpenAI.
-                        # This is an approximation.
+                        # 도구/함수 호출 토큰 계산은 OpenAI에서 문서화되지 않았습니다.
+                        # 이것은 근사치입니다.
                         elif val["type"] == "function":
                             num_tokens += len(
                                 encoding.encode(val["function"]["arguments"])
@@ -1712,21 +1697,21 @@ class BaseChatOpenAI(BaseChatModel):
                             num_tokens += len(encoding.encode(val["function"]["name"]))
                         elif val["type"] == "file":
                             warnings.warn(
-                                "Token counts for file inputs are not supported. "
-                                "Ignoring file inputs."
+                                "파일 입력에 대한 토큰 계산은 지원되지 않습니다. "
+                                "파일 입력을 무시합니다."
                             )
                         else:
-                            msg = f"Unrecognized content block type\n\n{val}"
+                            msg = f"인식할 수 없는 콘텐츠 블록 타입입니다\n\n{val}"
                             raise ValueError(msg)
                 elif not value:
                     continue
                 else:
-                    # Cast str(value) in case the message value is not a string
-                    # This occurs with function messages
+                    # 메시지 값이 문자열이 아닌 경우 str(value)로 변환합니다
+                    # 함수 메시지에서 발생합니다
                     num_tokens += len(encoding.encode(str(value)))
                 if key == "name":
                     num_tokens += tokens_per_name
-        # every reply is primed with <im_start>assistant
+        # 모든 응답은 <im_start>assistant로 시작됩니다
         num_tokens += 3
         return num_tokens
 
@@ -1739,30 +1724,31 @@ class BaseChatOpenAI(BaseChatModel):
         parallel_tool_calls: bool | None = None,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, AIMessage]:
-        """Bind tool-like objects to this chat model.
+        """도구와 유사한 객체를 이 채팅 모델에 바인딩합니다.
 
-        Assumes model is compatible with OpenAI tool-calling API.
+        모델이 OpenAI 도구 호출 API와 호환된다고 가정합니다.
 
         Args:
-            tools: A list of tool definitions to bind to this chat model.
-                Supports any tool definition handled by
-                `langchain_core.utils.function_calling.convert_to_openai_tool`.
-            tool_choice: Which tool to require the model to call. Options are:
+            tools: 이 채팅 모델에 바인딩할 도구 정의 목록입니다.
+                `langchain_core.utils.function_calling.convert_to_openai_tool`에서 처리하는
+                모든 도구 정의를 지원합니다.
+            tool_choice: 모델이 호출해야 하는 도구입니다. 옵션:
 
-                - `str` of the form `'<<tool_name>>'`: calls `<<tool_name>>` tool.
-                - `'auto'`: automatically selects a tool (including no tool).
-                - `'none'`: does not call a tool.
-                - `'any'` or `'required'` or `True`: force at least one tool to be called.
-                - `dict` of the form `{"type": "function", "function": {"name": <<tool_name>>}}`: calls `<<tool_name>>` tool.
-                - `False` or `None`: no effect, default OpenAI behavior.
-            strict: If `True`, model output is guaranteed to exactly match the JSON Schema
-                provided in the tool definition. The input schema will also be validated according to the
-                [supported schemas](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas).
-                If `False`, input schema will not be validated and model output will not
-                be validated. If `None`, `strict` argument will not be passed to the model.
-            parallel_tool_calls: Set to `False` to disable parallel tool use.
-                Defaults to `None` (no specification, which allows parallel tool use).
-            kwargs: Any additional parameters are passed directly to `bind`.
+                - `'<<tool_name>>'` 형식의 `str`: `<<tool_name>>` 도구를 호출합니다.
+                - `'auto'`: 도구를 자동으로 선택합니다 (도구 없음 포함).
+                - `'none'`: 도구를 호출하지 않습니다.
+                - `'any'` 또는 `'required'` 또는 `True`: 최소 하나의 도구를 강제로 호출합니다.
+                - `{"type": "function", "function": {"name": <<tool_name>>}}` 형식의 `dict`: `<<tool_name>>` 도구를 호출합니다.
+                - `False` 또는 `None`: 효과 없음, 기본 OpenAI 동작입니다.
+            strict: `True`인 경우 모델 출력이 도구 정의에 제공된 JSON Schema와 정확히
+                일치하도록 보장됩니다. 입력 스키마도
+                [지원되는 스키마](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas)에
+                따라 검증됩니다.
+                `False`인 경우 입력 스키마가 검증되지 않고 모델 출력도 검증되지 않습니다.
+                `None`인 경우 `strict` 인자가 모델에 전달되지 않습니다.
+            parallel_tool_calls: 병렬 도구 사용을 비활성화하려면 `False`로 설정합니다.
+                기본값은 `None`입니다 (지정 없음, 병렬 도구 사용 허용).
+            kwargs: 추가 매개변수는 `bind`에 직접 전달됩니다.
         """  # noqa: E501
         if parallel_tool_calls is not None:
             kwargs["parallel_tool_calls"] = parallel_tool_calls
@@ -1779,7 +1765,7 @@ class BaseChatOpenAI(BaseChatModel):
                 pass
         if tool_choice:
             if isinstance(tool_choice, str):
-                # tool_choice is a tool/function name
+                # tool_choice는 도구/함수 이름입니다
                 if tool_choice in tool_names:
                     tool_choice = {
                         "type": "function",
@@ -1787,8 +1773,8 @@ class BaseChatOpenAI(BaseChatModel):
                     }
                 elif tool_choice in WellKnownTools:
                     tool_choice = {"type": tool_choice}
-                # 'any' is not natively supported by OpenAI API.
-                # We support 'any' since other models use this instead of 'required'.
+                # 'any'는 OpenAI API에서 기본적으로 지원되지 않습니다.
+                # 다른 모델들이 'required' 대신 'any'를 사용하므로 우리는 'any'를 지원합니다.
                 elif tool_choice == "any":
                     tool_choice = "required"
                 else:
@@ -1799,8 +1785,8 @@ class BaseChatOpenAI(BaseChatModel):
                 pass
             else:
                 msg = (
-                    f"Unrecognized tool_choice type. Expected str, bool or dict. "
-                    f"Received: {tool_choice}"
+                    f"인식할 수 없는 tool_choice 타입입니다. str, bool 또는 dict가 예상됩니다. "
+                    f"받은 값: {tool_choice}"
                 )
                 raise ValueError(msg)
             kwargs["tool_choice"] = tool_choice
@@ -1818,67 +1804,67 @@ class BaseChatOpenAI(BaseChatModel):
         tools: list | None = None,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, _DictOrPydantic]:
-        """Model wrapper that returns outputs formatted to match the given schema.
+        """주어진 스키마와 일치하도록 형식화된 출력을 반환하는 모델 래퍼입니다.
 
         Args:
-            schema: The output schema. Can be passed in as:
+            schema: 출력 스키마입니다. 다음과 같이 전달할 수 있습니다:
 
-                - an OpenAI function/tool schema,
-                - a JSON Schema,
-                - a `TypedDict` class,
-                - or a Pydantic class.
+                - OpenAI 함수/도구 스키마,
+                - JSON Schema,
+                - `TypedDict` 클래스,
+                - 또는 Pydantic 클래스.
 
-                If `schema` is a Pydantic class then the model output will be a
-                Pydantic instance of that class, and the model-generated fields will be
-                validated by the Pydantic class. Otherwise the model output will be a
-                dict and will not be validated.
+                `schema`가 Pydantic 클래스인 경우 모델 출력은 해당 클래스의 Pydantic
+                인스턴스가 되며, 모델 생성 필드는 Pydantic 클래스에 의해 검증됩니다.
+                그렇지 않으면 모델 출력은 dict이며 검증되지 않습니다.
 
-                See `langchain_core.utils.function_calling.convert_to_openai_tool` for
-                more on how to properly specify types and descriptions of schema fields
-                when specifying a Pydantic or `TypedDict` class.
+                Pydantic 또는 `TypedDict` 클래스를 지정할 때 스키마 필드의 타입과
+                설명을 올바르게 지정하는 방법에 대한 자세한 내용은
+                `langchain_core.utils.function_calling.convert_to_openai_tool`을 참조하세요.
 
-            method: The method for steering model generation, one of:
+            method: 모델 생성을 조정하는 방법으로, 다음 중 하나입니다:
 
                 - `'function_calling'`:
-                    Uses OpenAI's [tool-calling API](https://platform.openai.com/docs/guides/function-calling)
-                    (formerly called function calling)
+                    OpenAI의 [도구 호출 API](https://platform.openai.com/docs/guides/function-calling)를
+                    사용합니다 (이전에는 함수 호출이라고 불렸습니다)
                 - `'json_schema'`:
-                    Uses OpenAI's [Structured Output API](https://platform.openai.com/docs/guides/structured-outputs)
+                    OpenAI의 [구조화된 출력 API](https://platform.openai.com/docs/guides/structured-outputs)를
+                    사용합니다
                 - `'json_mode'`:
-                    Uses OpenAI's [JSON mode](https://platform.openai.com/docs/guides/structured-outputs/json-mode).
-                    Note that if using JSON mode then you must include instructions for
-                    formatting the output into the desired schema into the model call
+                    OpenAI의 [JSON 모드](https://platform.openai.com/docs/guides/structured-outputs/json-mode)를
+                    사용합니다.
+                    JSON 모드를 사용하는 경우 출력을 원하는 스키마로 형식화하기 위한
+                    지침을 모델 호출에 포함해야 합니다
 
             include_raw:
-                If `False` then only the parsed structured output is returned. If
-                an error occurs during model output parsing it will be raised. If `True`
-                then both the raw model response (a `BaseMessage`) and the parsed model
-                response will be returned. If an error occurs during output parsing it
-                will be caught and returned as well.
+                `False`인 경우 파싱된 구조화된 출력만 반환됩니다. 모델 출력 파싱 중
+                오류가 발생하면 발생합니다. `True`인 경우 원시 모델 응답(`BaseMessage`)과
+                파싱된 모델 응답이 모두 반환됩니다. 출력 파싱 중 오류가 발생하면
+                포착되어 반환됩니다.
 
-                The final output is always a `dict` with keys `'raw'`, `'parsed'`, and
-                `'parsing_error'`.
+                최종 출력은 항상 `'raw'`, `'parsed'`, `'parsing_error'` 키를 가진
+                `dict`입니다.
             strict:
 
                 - `True`:
-                    Model output is guaranteed to exactly match the schema.
-                    The input schema will also be validated according to the
-                    [supported schemas](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas).
+                    모델 출력이 스키마와 정확히 일치하도록 보장됩니다.
+                    입력 스키마도
+                    [지원되는 스키마](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas)에
+                    따라 검증됩니다.
                 - `False`:
-                    Input schema will not be validated and model output will not be
-                    validated.
+                    입력 스키마가 검증되지 않고 모델 출력도 검증되지 않습니다.
                 - `None`:
-                    `strict` argument will not be passed to the model.
+                    `strict` 인자가 모델에 전달되지 않습니다.
 
             tools:
-                A list of tool-like objects to bind to the chat model. Requires that:
+                채팅 모델에 바인딩할 도구와 유사한 객체의 목록입니다. 다음이 필요합니다:
 
-                - `method` is `'json_schema'` (default).
+                - `method`가 `'json_schema'`입니다 (기본값).
                 - `strict=True`
                 - `include_raw=True`
 
-                If a model elects to call a tool, the resulting `AIMessage` in `'raw'`
-                will include tool calls.
+                모델이 도구를 호출하기로 선택하면 `'raw'`의 결과 `AIMessage`에
+                도구 호출이 포함됩니다.
 
                 ??? example
 
@@ -1915,66 +1901,67 @@ class BaseChatOpenAI(BaseChatModel):
                     }
                     ```
 
-            kwargs: Additional keyword args are passed through to the model.
+            kwargs: 추가 키워드 인자는 모델에 전달됩니다.
 
         Returns:
-            A `Runnable` that takes same inputs as a
-                `langchain_core.language_models.chat.BaseChatModel`. If `include_raw` is
-                `False` and `schema` is a Pydantic class, `Runnable` outputs an instance
-                of `schema` (i.e., a Pydantic object). Otherwise, if `include_raw` is
-                `False` then `Runnable` outputs a `dict`.
+            `langchain_core.language_models.chat.BaseChatModel`과 동일한 입력을 받는
+                `Runnable`입니다. `include_raw`가 `False`이고 `schema`가 Pydantic
+                클래스인 경우 `Runnable`은 `schema`의 인스턴스(즉, Pydantic 객체)를
+                출력합니다. 그렇지 않고 `include_raw`가 `False`인 경우 `Runnable`은
+                `dict`를 출력합니다.
 
-                If `include_raw` is `True`, then `Runnable` outputs a `dict` with keys:
+                `include_raw`가 `True`인 경우 `Runnable`은 다음 키를 가진 `dict`를
+                출력합니다:
 
                 - `'raw'`: `BaseMessage`
-                - `'parsed'`: `None` if there was a parsing error, otherwise the type
-                    depends on the `schema` as described above.
+                - `'parsed'`: 파싱 오류가 있는 경우 `None`, 그렇지 않으면 위에서 설명한
+                    대로 `schema`에 따라 타입이 결정됩니다.
                 - `'parsing_error'`: `BaseException | None`
 
-        !!! warning "Behavior changed in 0.3.12"
-            Support for `tools` added.
+        !!! warning "0.3.12에서 동작 변경됨"
+            `tools` 지원이 추가되었습니다.
 
-        !!! warning "Behavior changed in 0.3.21"
-            Pass `kwargs` through to the model.
+        !!! warning "0.3.21에서 동작 변경됨"
+            `kwargs`를 모델에 전달합니다.
         """
         if strict is not None and method == "json_mode":
-            msg = "Argument `strict` is not supported with `method`='json_mode'"
+            msg = "인자 `strict`는 `method`='json_mode'와 함께 지원되지 않습니다"
             raise ValueError(msg)
         is_pydantic_schema = _is_pydantic_class(schema)
 
         if method == "json_schema":
-            # Check for Pydantic BaseModel V1
+            # Pydantic BaseModel V1 확인
             if (
                 is_pydantic_schema and issubclass(schema, BaseModelV1)  # type: ignore[arg-type]
             ):
                 warnings.warn(
-                    "Received a Pydantic BaseModel V1 schema. This is not supported by "
-                    'method="json_schema". Please use method="function_calling" '
-                    "or specify schema via JSON Schema or Pydantic V2 BaseModel. "
-                    'Overriding to method="function_calling".'
+                    "Pydantic BaseModel V1 스키마를 받았습니다. 이는 "
+                    'method="json_schema"에서 지원되지 않습니다. method="function_calling"을 '
+                    "사용하거나 JSON Schema 또는 Pydantic V2 BaseModel을 통해 스키마를 지정하세요. "
+                    'method="function_calling"으로 재정의합니다.'
                 )
                 method = "function_calling"
-            # Check for incompatible model
+            # 호환되지 않는 모델 확인
             if self.model_name and (
                 self.model_name.startswith("gpt-3")
                 or self.model_name.startswith("gpt-4-")
                 or self.model_name == "gpt-4"
             ):
                 warnings.warn(
-                    f"Cannot use method='json_schema' with model {self.model_name} "
-                    f"since it doesn't support OpenAI's Structured Output API. You can "
-                    f"see supported models here: "
+                    f"모델 {self.model_name}은 OpenAI의 구조화된 출력 API를 지원하지 않으므로 "
+                    f"method='json_schema'를 사용할 수 없습니다. 지원되는 모델은 여기에서 "
+                    f"확인할 수 있습니다: "
                     f"https://platform.openai.com/docs/guides/structured-outputs#supported-models. "  # noqa: E501
-                    "To fix this warning, set `method='function_calling'. "
-                    "Overriding to method='function_calling'."
+                    "이 경고를 수정하려면 `method='function_calling'을 설정하세요. "
+                    "method='function_calling'으로 재정의합니다."
                 )
                 method = "function_calling"
 
         if method == "function_calling":
             if schema is None:
                 msg = (
-                    "schema must be specified when method is not 'json_mode'. "
-                    "Received None."
+                    "method가 'json_mode'가 아닌 경우 schema를 지정해야 합니다. "
+                    "None을 받았습니다."
                 )
                 raise ValueError(msg)
             tool_name = convert_to_openai_tool(schema)["function"]["name"]
@@ -2020,8 +2007,8 @@ class BaseChatOpenAI(BaseChatModel):
         elif method == "json_schema":
             if schema is None:
                 msg = (
-                    "schema must be specified when method is not 'json_mode'. "
-                    "Received None."
+                    "method가 'json_mode'가 아닌 경우 schema를 지정해야 합니다. "
+                    "None을 받았습니다."
                 )
                 raise ValueError(msg)
             response_format = _convert_to_openai_response_format(schema, strict=strict)
@@ -2048,8 +2035,8 @@ class BaseChatOpenAI(BaseChatModel):
                 output_parser = JsonOutputParser()
         else:
             msg = (
-                f"Unrecognized method argument. Expected one of 'function_calling' or "
-                f"'json_mode'. Received: '{method}'"
+                f"인식할 수 없는 method 인자입니다. 'function_calling' 또는 "
+                f"'json_mode' 중 하나가 예상됩니다. 받은 값: '{method}'"
             )
             raise ValueError(msg)
 
@@ -2081,12 +2068,12 @@ class BaseChatOpenAI(BaseChatModel):
     def _get_generation_chunk_from_completion(
         self, completion: openai.BaseModel
     ) -> ChatGenerationChunk:
-        """Get chunk from completion (e.g., from final completion of a stream)."""
+        """completion에서 청크를 가져옵니다 (예: 스트림의 최종 completion에서)."""
         chat_result = self._create_chat_result(completion)
         chat_message = chat_result.generations[0].message
         if isinstance(chat_message, AIMessage):
             usage_metadata = chat_message.usage_metadata
-            # Skip tool_calls, already sent as chunks
+            # 이미 청크로 전송된 tool_calls 건너뛰기
             if "tool_calls" in chat_message.additional_kwargs:
                 chat_message.additional_kwargs.pop("tool_calls")
         else:
@@ -2102,16 +2089,16 @@ class BaseChatOpenAI(BaseChatModel):
 
 
 class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
-    r"""Interface to OpenAI chat model APIs.
+    r"""OpenAI 채팅 모델 API에 대한 인터페이스입니다.
 
     ???+ info "Setup"
 
-        Install `langchain-openai` and set environment variable `OPENAI_API_KEY`.
+        `langchain-openai`를 설치하고 환경 변수 `OPENAI_API_KEY`를 설정합니다.
 
         ```bash
         pip install -U langchain-openai
 
-        # or using uv
+        # 또는 uv 사용
         uv add langchain-openai
         ```
 
@@ -2119,34 +2106,34 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         export OPENAI_API_KEY="your-api-key"
         ```
 
-    ??? info "Key init args — completion params"
+    ??? info "주요 초기화 인자 — 완성 매개변수"
 
-        | Param               | Type          | Description                                                                                                 |
-        | ------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-        | `model`             | `str`         | Name of OpenAI model to use.                                                                                |
-        | `temperature`       | `float`       | Sampling temperature.                                                                                       |
-        | `max_tokens`        | `int | None`  | Max number of tokens to generate.                                                                           |
-        | `logprobs`          | `bool | None` | Whether to return logprobs.                                                                                 |
-        | `stream_options`    | `dict`        | Configure streaming outputs, like whether to return token usage when streaming (`{"include_usage": True}`). |
-        | `use_responses_api` | `bool | None` | Whether to use the responses API.                                                                           |
+        | Param               | Type          | Description                                                                                      |
+        | ------------------- | ------------- | ------------------------------------------------------------------------------------------------ |
+        | `model`             | `str`         | 사용할 OpenAI 모델의 이름입니다.                                                                |
+        | `temperature`       | `float`       | 샘플링 온도입니다.                                                                              |
+        | `max_tokens`        | `int | None`  | 생성할 최대 토큰 수입니다.                                                                      |
+        | `logprobs`          | `bool | None` | logprob을 반환할지 여부입니다.                                                                  |
+        | `stream_options`    | `dict`        | 스트리밍 출력을 구성합니다. 예: 스트리밍 시 토큰 사용량 반환 여부 (`{"include_usage": True}`). |
+        | `use_responses_api` | `bool | None` | responses API를 사용할지 여부입니다.                                                            |
 
-        See full list of supported init args and their descriptions below.
+        지원되는 전체 초기화 인자 목록과 설명은 아래를 참조하세요.
 
-    ??? info "Key init args — client params"
+    ??? info "주요 초기화 인자 — 클라이언트 매개변수"
 
-        | Param          | Type                                       | Description                                                                         |
-        | -------------- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
-        | `timeout`      | `float | Tuple[float, float] | Any | None` | Timeout for requests.                                                               |
-        | `max_retries`  | `int | None`                               | Max number of retries.                                                              |
-        | `api_key`      | `str | None`                               | OpenAI API key. If not passed in will be read from env var `OPENAI_API_KEY`.        |
-        | `base_url`     | `str | None`                               | Base URL for API requests. Only specify if using a proxy or service emulator.       |
-        | `organization` | `str | None`                               | OpenAI organization ID. If not passed in will be read from env var `OPENAI_ORG_ID`. |
+        | Param          | Type                                       | Description                                                                                     |
+        | -------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+        | `timeout`      | `float | Tuple[float, float] | Any | None` | 요청에 대한 타임아웃입니다.                                                                     |
+        | `max_retries`  | `int | None`                               | 최대 재시도 횟수입니다.                                                                         |
+        | `api_key`      | `str | None`                               | OpenAI API 키입니다. 전달되지 않으면 환경 변수 `OPENAI_API_KEY`에서 읽습니다.                  |
+        | `base_url`     | `str | None`                               | API 요청을 위한 기본 URL입니다. 프록시나 서비스 에뮬레이터를 사용하는 경우에만 지정합니다.     |
+        | `organization` | `str | None`                               | OpenAI 조직 ID입니다. 전달되지 않으면 환경 변수 `OPENAI_ORG_ID`에서 읽습니다.                  |
 
-        See full list of supported init args and their descriptions below.
+        지원되는 전체 초기화 인자 목록과 설명은 아래를 참조하세요.
 
-    ??? info "Instantiate"
+    ??? info "인스턴스화"
 
-        Create a model instance with desired params. For example:
+        원하는 매개변수로 모델 인스턴스를 생성합니다. 예를 들어:
 
         ```python
         from langchain_openai import ChatOpenAI
@@ -2164,12 +2151,12 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         )
         ```
 
-        See all available params below.
+        사용 가능한 모든 매개변수는 아래를 참조하세요.
 
-        !!! tip "Preserved params"
-            Any param which is not explicitly supported will be passed directly to
-            [`openai.OpenAI.chat.completions.create(...)`](https://platform.openai.com/docs/api-reference/chat/create)
-            every time to the model is invoked. For example:
+        !!! tip "보존되는 매개변수"
+            명시적으로 지원되지 않는 매개변수는 모델이 호출될 때마다
+            [`openai.OpenAI.chat.completions.create(...)`](https://platform.openai.com/docs/api-reference/chat/create)에
+            직접 전달됩니다. 예를 들어:
 
             ```python
             from langchain_openai import ChatOpenAI
@@ -2177,18 +2164,18 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
 
             ChatOpenAI(..., frequency_penalty=0.2).invoke(...)
 
-            # Results in underlying API call of:
+            # 다음의 기본 API 호출 결과:
 
             openai.OpenAI(..).chat.completions.create(..., frequency_penalty=0.2)
 
-            # Which is also equivalent to:
+            # 이는 다음과도 동일합니다:
 
             ChatOpenAI(...).invoke(..., frequency_penalty=0.2)
             ```
 
-    ??? info "Invoke"
+    ??? info "호출"
 
-        Generate a response from the model:
+        모델로부터 응답을 생성합니다:
 
         ```python
         messages = [
@@ -2201,7 +2188,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         model.invoke(messages)
         ```
 
-        Results in an `AIMessage` response:
+        `AIMessage` 응답이 생성됩니다:
 
         ```python
         AIMessage(
@@ -2222,16 +2209,16 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         )
         ```
 
-    ??? info "Stream"
+    ??? info "스트림"
 
-        Stream a response from the model:
+        모델로부터 응답을 스트리밍합니다:
 
         ```python
         for chunk in model.stream(messages):
             print(chunk.text, end="")
         ```
 
-        Results in a sequence of `AIMessageChunk` objects with partial content:
+        부분 콘텐츠를 가진 `AIMessageChunk` 객체 시퀀스가 생성됩니다:
 
         ```python
         AIMessageChunk(content="", id="run-9e1517e3-12bf-48f2-bb1b-2e824f7cd7b0")
@@ -2249,7 +2236,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         )
         ```
 
-        To collect the full message, you can concatenate the chunks:
+        전체 메시지를 수집하려면 청크를 연결할 수 있습니다:
 
         ```python
         stream = model.stream(messages)
@@ -2266,9 +2253,9 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         )
         ```
 
-    ??? info "Async"
+    ??? info "비동기"
 
-        Asynchronous equivalents of `invoke`, `stream`, and `batch` are also available:
+        `invoke`, `stream`, `batch`의 비동기 버전도 사용할 수 있습니다:
 
         ```python
         # Invoke
@@ -2281,7 +2268,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         await model.abatch([messages])
         ```
 
-        Results in an `AIMessage` response:
+        `AIMessage` 응답이 생성됩니다:
 
         ```python
         AIMessage(
@@ -2306,9 +2293,9 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         )
         ```
 
-        For batched calls, results in a `list[AIMessage]`.
+        배치 호출의 경우 `list[AIMessage]`가 생성됩니다.
 
-    ??? info "Tool calling"
+    ??? info "도구 호출"
 
         ```python
         from pydantic import BaseModel, Field
@@ -2332,7 +2319,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
 
         model_with_tools = model.bind_tools(
             [GetWeather, GetPopulation]
-            # strict = True  # Enforce tool args schema is respected
+            # strict = True  # 도구 인자 스키마가 준수되도록 강제합니다
         )
         ai_msg = model_with_tools.invoke(
             "Which city is hotter today and which is bigger: LA or NY?"
@@ -2365,10 +2352,10 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         ]
         ```
 
-        !!! note "Parallel tool calls"
-            [`openai >= 1.32`](https://pypi.org/project/openai/) supports a
-            `parallel_tool_calls` parameter that defaults to `True`. This parameter can
-            be set to `False` to disable parallel tool calls:
+        !!! note "병렬 도구 호출"
+            [`openai >= 1.32`](https://pypi.org/project/openai/)는 기본값이 `True`인
+            `parallel_tool_calls` 매개변수를 지원합니다. 이 매개변수를 `False`로 설정하여
+            병렬 도구 호출을 비활성화할 수 있습니다:
 
             ```python
             ai_msg = model_with_tools.invoke(
@@ -2387,17 +2374,19 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
             ]
             ```
 
-        Like other runtime parameters, `parallel_tool_calls` can be bound to a model
-        using `model.bind(parallel_tool_calls=False)` or during instantiation by
-        setting `model_kwargs`.
+        다른 런타임 매개변수와 마찬가지로 `parallel_tool_calls`는
+        `model.bind(parallel_tool_calls=False)`를 사용하여 모델에 바인딩하거나
+        `model_kwargs`를 설정하여 인스턴스화 중에 설정할 수 있습니다.
 
-        See `bind_tools` for more.
+        자세한 내용은 `bind_tools`를 참조하세요.
 
-    ??? info "Built-in (server-side) tools"
+    ??? info "내장(서버 측) 도구"
 
-        You can access [built-in tools](https://platform.openai.com/docs/guides/tools?api-mode=responses)
-        supported by the OpenAI Responses API. See [LangChain docs](https://docs.langchain.com/oss/python/integrations/chat/openai#responses-api)
-        for more detail.
+        OpenAI Responses API에서 지원하는
+        [내장 도구](https://platform.openai.com/docs/guides/tools?api-mode=responses)에
+        액세스할 수 있습니다. 자세한 내용은
+        [LangChain 문서](https://docs.langchain.com/oss/python/integrations/chat/openai#responses-api)를
+        참조하세요.
 
         ```python
         from langchain_openai import ChatOpenAI
@@ -2429,21 +2418,19 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         ]
         ```
 
-        !!! version-added "Added in version 0.3.9"
+        !!! version-added "버전 0.3.9에서 추가됨"
 
-        !!! version-added "Added in version 0.3.26: Updated `AIMessage` format"
-            [`langchain-openai >= 0.3.26`](https://pypi.org/project/langchain-openai/#history)
-            allows users to opt-in to an updated `AIMessage` format when using the
-            Responses API. Setting `ChatOpenAI(..., output_version="responses/v1")` will
-            format output from reasoning summaries, built-in tool invocations, and other
-            response items into the message's `content` field, rather than
-            `additional_kwargs`. We recommend this format for new applications.
+        !!! version-added "버전 0.3.26에서 추가됨: `AIMessage` 형식 업데이트"
+            [`langchain-openai >= 0.3.26`](https://pypi.org/project/langchain-openai/#history)은
+            사용자가 Responses API를 사용할 때 업데이트된 `AIMessage` 형식을 선택할 수
+            있도록 합니다. `ChatOpenAI(..., output_version="responses/v1")`로 설정하면
+            추론 요약, 내장 도구 호출 및 기타 응답 항목의 출력을 `additional_kwargs`가 아닌
+            메시지의 `content` 필드로 형식화합니다. 새 애플리케이션에는 이 형식을 권장합니다.
 
-    ??? info "Managing conversation state"
+    ??? info "대화 상태 관리"
 
-        OpenAI's Responses API supports management of [conversation state](https://platform.openai.com/docs/guides/conversation-state?api-mode=responses).
-        Passing in response IDs from previous messages will continue a conversational
-        thread.
+        OpenAI의 Responses API는 [대화 상태](https://platform.openai.com/docs/guides/conversation-state?api-mode=responses)
+        관리를 지원합니다. 이전 메시지의 응답 ID를 전달하면 대화 스레드가 계속됩니다.
 
         ```python
         from langchain_openai import ChatOpenAI
@@ -2473,22 +2460,22 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         "Your name is Bob. How can I help you today, Bob?"
         ```
 
-        !!! version-added "Added in version 0.3.9"
+        !!! version-added "버전 0.3.9에서 추가됨"
 
-        !!! version-added "Added in version 0.3.26"
-            You can also initialize `ChatOpenAI` with `use_previous_response_id`.
-            Input messages up to the most recent response will then be dropped from request
-            payloads, and `previous_response_id` will be set using the ID of the most
-            recent response.
+        !!! version-added "버전 0.3.26에서 추가됨"
+            `use_previous_response_id`를 사용하여 `ChatOpenAI`를 초기화할 수도 있습니다.
+            그러면 가장 최근 응답까지의 입력 메시지가 요청 페이로드에서 제거되고,
+            가장 최근 응답의 ID를 사용하여 `previous_response_id`가 설정됩니다.
 
             ```python
             model = ChatOpenAI(model="...", use_previous_response_id=True)
             ```
 
-    ??? info "Reasoning output"
+    ??? info "추론 출력"
 
-        OpenAI's Responses API supports [reasoning models](https://platform.openai.com/docs/guides/reasoning?api-mode=responses)
-        that expose a summary of internal reasoning processes.
+        OpenAI의 Responses API는 내부 추론 프로세스의 요약을 노출하는
+        [추론 모델](https://platform.openai.com/docs/guides/reasoning?api-mode=responses)을
+        지원합니다.
 
         ```python
         from langchain_openai import ChatOpenAI
@@ -2518,15 +2505,14 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         Reasoning: The user wants to know...
         ```
 
-        !!! version-added "Added in version 0.3.26: Updated `AIMessage` format"
-            [`langchain-openai >= 0.3.26`](https://pypi.org/project/langchain-openai/#history)
-            allows users to opt-in to an updated `AIMessage` format when using the
-            Responses API. Setting `ChatOpenAI(..., output_version="responses/v1")` will
-            format output from reasoning summaries, built-in tool invocations, and other
-            response items into the message's `content` field, rather than
-            `additional_kwargs`. We recommend this format for new applications.
+        !!! version-added "버전 0.3.26에서 추가됨: `AIMessage` 형식 업데이트"
+            [`langchain-openai >= 0.3.26`](https://pypi.org/project/langchain-openai/#history)은
+            사용자가 Responses API를 사용할 때 업데이트된 `AIMessage` 형식을 선택할 수
+            있도록 합니다. `ChatOpenAI(..., output_version="responses/v1")`로 설정하면
+            추론 요약, 내장 도구 호출 및 기타 응답 항목의 출력을 `additional_kwargs`가 아닌
+            메시지의 `content` 필드로 형식화합니다. 새 애플리케이션에는 이 형식을 권장합니다.
 
-    ??? info "Structured output"
+    ??? info "구조화된 출력"
 
         ```python
         from pydantic import BaseModel, Field
@@ -2554,9 +2540,9 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         )
         ```
 
-        See `with_structured_output` for more info.
+        자세한 내용은 `with_structured_output`을 참조하세요.
 
-    ??? info "JSON mode"
+    ??? info "JSON 모드"
 
         ```python
         json_model = model.bind(response_format={"type": "json_object"})
@@ -2570,7 +2556,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         '\\n{\\n  "random_ints": [23, 87, 45, 12, 78, 34, 56, 90, 11, 67]\\n}'
         ```
 
-    ??? info "Image input"
+    ??? info "이미지 입력"
 
         ```python
         import base64
@@ -2597,7 +2583,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         "The weather in the image appears to be clear and pleasant. The sky is mostly blue with scattered, light clouds, suggesting a sunny day with minimal cloud cover. There is no indication of rain or strong winds, and the overall scene looks bright and calm. The lush green grass and clear visibility further indicate good weather conditions."
         ```
 
-    ??? info "Token usage"
+    ??? info "토큰 사용량"
 
         ```python
         ai_msg = model.invoke(messages)
@@ -2607,7 +2593,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         {"input_tokens": 28, "output_tokens": 5, "total_tokens": 33}
         ```
 
-        When streaming, set the `stream_usage` kwarg:
+        스트리밍 시에는 `stream_usage` kwarg를 설정하세요:
 
         ```python
         stream = model.stream(messages, stream_usage=True)
@@ -2621,7 +2607,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         {"input_tokens": 28, "output_tokens": 5, "total_tokens": 33}
         ```
 
-    ??? info "Logprobs"
+    ??? info "로그 확률"
 
         ```python
         logprobs_model = model.bind(logprobs=True)
@@ -2681,7 +2667,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         }
         ```
 
-    ??? info "Response metadata"
+    ??? info "응답 메타데이터"
 
         ```python
         ai_msg = model.invoke(messages)
@@ -2702,15 +2688,15 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         }
         ```
 
-    ??? info "Flex processing"
+    ??? info "Flex 처리"
 
-        OpenAI offers a variety of [service tiers](https://platform.openai.com/docs/guides/flex-processing?api-mode=responses).
-        The "flex" tier offers cheaper pricing for requests, with the trade-off that
-        responses may take longer and resources might not always be available.
-        This approach is best suited for non-critical tasks, including model testing,
-        data enhancement, or jobs that can be run asynchronously.
+        OpenAI는 다양한 [서비스 티어](https://platform.openai.com/docs/guides/flex-processing?api-mode=responses)를
+        제공합니다. "flex" 티어는 요청에 대해 더 저렴한 가격을 제공하지만, 응답이 더 오래 걸릴 수 있고
+        리소스가 항상 사용 가능하지 않을 수 있다는 단점이 있습니다.
+        이 접근 방식은 모델 테스트, 데이터 향상 또는 비동기적으로 실행할 수 있는 작업을 포함한
+        중요하지 않은 작업에 가장 적합합니다.
 
-        To use it, initialize the model with `service_tier="flex"`:
+        사용하려면 `service_tier="flex"`로 모델을 초기화하세요:
 
         ```python
         from langchain_openai import ChatOpenAI
@@ -2718,17 +2704,16 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         model = ChatOpenAI(model="...", service_tier="flex")
         ```
 
-        Note that this is a beta feature that is only available for a subset of models.
-        See OpenAI [flex processing docs](https://platform.openai.com/docs/guides/flex-processing?api-mode=responses)
-        for more detail.
+        이것은 일부 모델에만 사용할 수 있는 베타 기능입니다.
+        자세한 내용은 OpenAI [flex 처리 문서](https://platform.openai.com/docs/guides/flex-processing?api-mode=responses)를
+        참조하세요.
 
-    ??? info "OpenAI-compatible APIs"
+    ??? info "OpenAI 호환 API"
 
-        `ChatOpenAI` can be used with OpenAI-compatible APIs like
-        [LM Studio](https://lmstudio.ai/), [vLLM](https://github.com/vllm-project/vllm),
-        [Ollama](https://ollama.com/), and others.
+        `ChatOpenAI`는 [LM Studio](https://lmstudio.ai/), [vLLM](https://github.com/vllm-project/vllm),
+        [Ollama](https://ollama.com/) 등과 같은 OpenAI 호환 API와 함께 사용할 수 있습니다.
 
-        To use custom parameters specific to these providers, use the `extra_body` parameter.
+        이러한 제공자에 특정한 커스텀 매개변수를 사용하려면 `extra_body` 매개변수를 사용하세요.
 
         ```python title="LM Studio example with TTL (auto-eviction)"
         from langchain_openai import ChatOpenAI
@@ -2753,16 +2738,16 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
 
     ??? info "`model_kwargs` vs `extra_body`"
 
-        Use the correct parameter for different types of API arguments:
+        다양한 유형의 API 인자에 올바른 매개변수를 사용하세요:
 
-        **Use `model_kwargs` for:**
+        **`model_kwargs` 사용:**
 
-        - Standard OpenAI API parameters not explicitly defined as class parameters
-        - Parameters that should be flattened into the top-level request payload
-        - Examples: `max_completion_tokens`, `stream_options`, `modalities`, `audio`
+        - 클래스 매개변수로 명시적으로 정의되지 않은 표준 OpenAI API 매개변수
+        - 최상위 요청 페이로드로 평탄화되어야 하는 매개변수
+        - 예: `max_completion_tokens`, `stream_options`, `modalities`, `audio`
 
         ```python
-        # Standard OpenAI parameters
+        # 표준 OpenAI 매개변수
         model = ChatOpenAI(
             model="...",
             model_kwargs={
@@ -2774,39 +2759,38 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         )
         ```
 
-        **Use `extra_body` for:**
+        **`extra_body` 사용:**
 
-        - Custom parameters specific to OpenAI-compatible providers (vLLM, LM Studio,
-            etc.)
-        - Parameters that need to be nested under `extra_body` in the request
-        - Any non-standard OpenAI API parameters
+        - OpenAI 호환 제공자(vLLM, LM Studio 등)에 특정한 커스텀 매개변수
+        - 요청에서 `extra_body` 아래에 중첩되어야 하는 매개변수
+        - 모든 비표준 OpenAI API 매개변수
 
         ```python
-        # Custom provider parameters
+        # 커스텀 제공자 매개변수
         model = ChatOpenAI(
             base_url="http://localhost:8000/v1",
             model="custom-model",
             extra_body={
-                "use_beam_search": True,  # vLLM parameter
-                "best_of": 4,  # vLLM parameter
-                "ttl": 300,  # LM Studio parameter
+                "use_beam_search": True,  # vLLM 매개변수
+                "best_of": 4,  # vLLM 매개변수
+                "ttl": 300,  # LM Studio 매개변수
             },
         )
         ```
 
-        **Key Differences:**
+        **주요 차이점:**
 
-        - `model_kwargs`: Parameters are **merged into top-level** request payload
-        - `extra_body`: Parameters are **nested under `extra_body`** key in request
+        - `model_kwargs`: 매개변수가 **최상위 레벨로 병합됨** (요청 페이로드)
+        - `extra_body`: 매개변수가 요청의 `extra_body` 키 **아래에 중첩됨**
 
         !!! warning
-            Always use `extra_body` for custom parameters, **not** `model_kwargs`.
-            Using `model_kwargs` for non-OpenAI parameters will cause API errors.
+            커스텀 매개변수에는 `model_kwargs`가 **아닌** `extra_body`를 항상 사용하세요.
+            비OpenAI 매개변수에 `model_kwargs`를 사용하면 API 오류가 발생합니다.
 
-    ??? info "Prompt caching optimization"
+    ??? info "프롬프트 캐싱 최적화"
 
-        For high-volume applications with repetitive prompts, use `prompt_cache_key`
-        per-invocation to improve cache hit rates and reduce costs:
+        반복적인 프롬프트가 있는 대량 애플리케이션의 경우, 호출마다 `prompt_cache_key`를
+        사용하여 캐시 적중률을 향상시키고 비용을 절감하세요:
 
         ```python
         model = ChatOpenAI(model="...")
@@ -2819,32 +2803,31 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         customer_response = model.invoke(messages, prompt_cache_key="example-key-b")
         support_response = model.invoke(messages, prompt_cache_key="example-key-c")
 
-        # Dynamic cache keys based on context
+        # 컨텍스트 기반 동적 캐시 키
         cache_key = f"example-key-{dynamic_suffix}"
         response = model.invoke(messages, prompt_cache_key=cache_key)
         ```
 
-        Cache keys help ensure requests with the same prompt prefix are routed to
-        machines with existing cache, providing cost reduction and latency improvement on
-        cached tokens.
+        캐시 키는 동일한 프롬프트 접두사를 가진 요청이 기존 캐시가 있는 머신으로
+        라우팅되도록 보장하여 캐시된 토큰에 대한 비용 절감 및 지연 시간 개선을 제공합니다.
     """  # noqa: E501
 
     max_tokens: int | None = Field(default=None, alias="max_completion_tokens")
-    """Maximum number of tokens to generate."""
+    """생성할 최대 토큰 수입니다."""
 
     @property
     def lc_secrets(self) -> dict[str, str]:
-        """Mapping of secret environment variables."""
+        """비밀 환경 변수의 매핑입니다."""
         return {"openai_api_key": "OPENAI_API_KEY"}
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object."""
+        """LangChain 객체의 네임스페이스를 가져옵니다."""
         return ["langchain", "chat_models", "openai"]
 
     @property
     def lc_attributes(self) -> dict[str, Any]:
-        """Get the attributes of the langchain object."""
+        """LangChain 객체의 속성을 가져옵니다."""
         attributes: dict[str, Any] = {}
 
         if self.openai_organization:
@@ -2860,12 +2843,12 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return whether this model can be serialized by LangChain."""
+        """이 모델을 LangChain으로 직렬화할 수 있는지 반환합니다."""
         return True
 
     @property
     def _default_params(self) -> dict[str, Any]:
-        """Get the default parameters for calling OpenAI API."""
+        """OpenAI API 호출을 위한 기본 매개변수를 가져옵니다."""
         params = super()._default_params
         if "max_tokens" in params:
             params["max_completion_tokens"] = params.pop("max_tokens")
@@ -2880,12 +2863,11 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         **kwargs: Any,
     ) -> dict:
         payload = super()._get_request_payload(input_, stop=stop, **kwargs)
-        # max_tokens was deprecated in favor of max_completion_tokens
-        # in September 2024 release
+        # max_tokens는 2024년 9월 릴리스에서 max_completion_tokens로 대체되어 더 이상 사용되지 않습니다
         if "max_tokens" in payload:
             payload["max_completion_tokens"] = payload.pop("max_tokens")
 
-        # Mutate system message role to "developer" for o-series models
+        # o 시리즈 모델의 경우 시스템 메시지 역할을 "developer"로 변경합니다
         if self.model_name and re.match(r"^o\d", self.model_name):
             for message in payload.get("messages", []):
                 if message["role"] == "system":
@@ -2893,7 +2875,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         return payload
 
     def _stream(self, *args: Any, **kwargs: Any) -> Iterator[ChatGenerationChunk]:
-        """Route to Chat Completions or Responses API."""
+        """Chat Completions 또는 Responses API로 라우팅합니다."""
         if self._use_responses_api({**kwargs, **self.model_kwargs}):
             return super()._stream_responses(*args, **kwargs)
         return super()._stream(*args, **kwargs)
@@ -2901,7 +2883,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
     async def _astream(
         self, *args: Any, **kwargs: Any
     ) -> AsyncIterator[ChatGenerationChunk]:
-        """Route to Chat Completions or Responses API."""
+        """Chat Completions 또는 Responses API로 라우팅합니다."""
         if self._use_responses_api({**kwargs, **self.model_kwargs}):
             async for chunk in super()._astream_responses(*args, **kwargs):
                 yield chunk
@@ -2918,75 +2900,72 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
         strict: bool | None = None,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, _DictOrPydantic]:
-        r"""Model wrapper that returns outputs formatted to match the given schema.
+        r"""주어진 스키마와 일치하도록 형식화된 출력을 반환하는 모델 래퍼입니다.
 
         Args:
-            schema: The output schema. Can be passed in as:
+            schema: 출력 스키마입니다. 다음과 같이 전달할 수 있습니다:
 
-                - an OpenAI function/tool schema,
-                - a JSON Schema,
-                - a `TypedDict` class,
-                - or a Pydantic class.
+                - OpenAI function/tool 스키마,
+                - JSON Schema,
+                - `TypedDict` 클래스,
+                - 또는 Pydantic 클래스.
 
-                If `schema` is a Pydantic class then the model output will be a
-                Pydantic instance of that class, and the model-generated fields will be
-                validated by the Pydantic class. Otherwise the model output will be a
-                dict and will not be validated.
+                `schema`가 Pydantic 클래스인 경우 모델 출력은 해당 클래스의
+                Pydantic 인스턴스가 되며, 모델에서 생성된 필드는 Pydantic 클래스에
+                의해 검증됩니다. 그렇지 않으면 모델 출력은 dict가 되며 검증되지 않습니다.
 
-                See `langchain_core.utils.function_calling.convert_to_openai_tool` for
-                more on how to properly specify types and descriptions of schema fields
-                when specifying a Pydantic or `TypedDict` class.
+                Pydantic 또는 `TypedDict` 클래스를 지정할 때 스키마 필드의 타입 및
+                설명을 올바르게 지정하는 방법에 대한 자세한 내용은
+                `langchain_core.utils.function_calling.convert_to_openai_tool`을 참조하세요.
 
-            method: The method for steering model generation, one of:
+            method: 모델 생성을 조정하는 방법으로, 다음 중 하나입니다:
 
                 - `'json_schema'`:
-                    Uses OpenAI's [Structured Output API](https://platform.openai.com/docs/guides/structured-outputs).
-                    See the docs for a list of supported models.
+                    OpenAI의 [Structured Output API](https://platform.openai.com/docs/guides/structured-outputs)를
+                    사용합니다. 지원되는 모델 목록은 문서를 참조하세요.
                 - `'function_calling'`:
-                    Uses OpenAI's [tool-calling API](https://platform.openai.com/docs/guides/function-calling)
-                    (formerly called function calling).
+                    OpenAI의 [tool-calling API](https://platform.openai.com/docs/guides/function-calling)를
+                    사용합니다 (이전에는 function calling이라고 불렸습니다).
                 - `'json_mode'`:
-                    Uses OpenAI's [JSON mode](https://platform.openai.com/docs/guides/structured-outputs/json-mode).
-                    Note that if using JSON mode then you must include instructions for
-                    formatting the output into the desired schema into the model call.
+                    OpenAI의 [JSON mode](https://platform.openai.com/docs/guides/structured-outputs/json-mode)를
+                    사용합니다. JSON 모드를 사용하는 경우 원하는 스키마로 출력을 형식화하는
+                    지침을 모델 호출에 포함해야 합니다.
 
-                Learn more about the [differences between methods](https://platform.openai.com/docs/guides/structured-outputs/function-calling-vs-response-format).
+                [메서드 간의 차이점](https://platform.openai.com/docs/guides/structured-outputs/function-calling-vs-response-format)에
+                대해 자세히 알아보세요.
 
             include_raw:
-                If `False` then only the parsed structured output is returned. If
-                an error occurs during model output parsing it will be raised. If `True`
-                then both the raw model response (a `BaseMessage`) and the parsed model
-                response will be returned. If an error occurs during output parsing it
-                will be caught and returned as well.
+                `False`인 경우 파싱된 구조화된 출력만 반환됩니다. 모델 출력 파싱 중
+                오류가 발생하면 발생합니다. `True`인 경우 원시 모델 응답(`BaseMessage`)과
+                파싱된 모델 응답이 모두 반환됩니다. 출력 파싱 중 오류가 발생하면
+                캐치되어 반환됩니다.
 
-                The final output is always a `dict` with keys `'raw'`, `'parsed'`, and
-                `'parsing_error'`.
+                최종 출력은 항상 `'raw'`, `'parsed'`, `'parsing_error'` 키가 있는 `dict`입니다.
             strict:
 
                 - `True`:
-                    Model output is guaranteed to exactly match the schema.
-                    The input schema will also be validated according to the
-                    [supported schemas](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas).
+                    모델 출력이 스키마와 정확히 일치하도록 보장됩니다.
+                    입력 스키마도 [지원되는 스키마](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas)에
+                    따라 검증됩니다.
                 - `False`:
-                    Input schema will not be validated and model output will not be
-                    validated.
+                    입력 스키마가 검증되지 않고 모델 출력도 검증되지 않습니다.
                 - `None`:
-                    `strict` argument will not be passed to the model.
+                    `strict` 인자가 모델에 전달되지 않습니다.
 
-                If schema is specified via `TypedDict` or JSON schema, `strict` is not
-                enabled by default. Pass `strict=True` to enable it.
+                스키마가 `TypedDict` 또는 JSON 스키마를 통해 지정된 경우 `strict`는
+                기본적으로 활성화되지 않습니다. 활성화하려면 `strict=True`를 전달하세요.
 
                 !!! note
-                    `strict` can only be non-null if `method` is `'json_schema'` or `'function_calling'`.
+                    `strict`는 `method`가 `'json_schema'` 또는 `'function_calling'`인 경우에만 null이 아닐 수 있습니다.
             tools:
-                A list of tool-like objects to bind to the chat model. Requires that:
+                채팅 모델에 바인딩할 도구 유사 객체 목록입니다. 다음이 필요합니다:
 
-                - `method` is `'json_schema'` (default).
+                - `method`가 `'json_schema'`입니다 (기본값).
                 - `strict=True`
                 - `include_raw=True`
 
-                If a model elects to call a
-                tool, the resulting `AIMessage` in `'raw'` will include tool calls.
+                모델이 도구를 호출하기로 선택하면 `'raw'`의 결과 `AIMessage`에
+                도구 호출이 포함됩니다.
 
                 ??? example
 
@@ -3023,39 +3002,38 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
                     }
                     ```
 
-            kwargs: Additional keyword args are passed through to the model.
+            kwargs: 모델에 전달되는 추가 키워드 인자입니다.
 
         Returns:
-            A `Runnable` that takes same inputs as a
-                `langchain_core.language_models.chat.BaseChatModel`. If `include_raw` is
-                `False` and `schema` is a Pydantic class, `Runnable` outputs an instance
-                of `schema` (i.e., a Pydantic object). Otherwise, if `include_raw` is
-                `False` then `Runnable` outputs a `dict`.
+            `langchain_core.language_models.chat.BaseChatModel`과 동일한 입력을 받는
+                `Runnable`입니다. `include_raw`가 `False`이고 `schema`가 Pydantic 클래스인 경우,
+                `Runnable`은 `schema`의 인스턴스(즉, Pydantic 객체)를 출력합니다.
+                그렇지 않고 `include_raw`가 `False`인 경우 `Runnable`은 `dict`를 출력합니다.
 
-                If `include_raw` is `True`, then `Runnable` outputs a `dict` with keys:
+                `include_raw`가 `True`인 경우, `Runnable`은 다음 키가 있는 `dict`를 출력합니다:
 
                 - `'raw'`: `BaseMessage`
-                - `'parsed'`: `None` if there was a parsing error, otherwise the type
-                    depends on the `schema` as described above.
+                - `'parsed'`: 파싱 오류가 있는 경우 `None`, 그렇지 않으면 위에서 설명한 대로
+                    `schema`에 따라 타입이 결정됩니다.
                 - `'parsing_error'`: `BaseException | None`
 
-        !!! warning "Behavior changed in 0.3.0"
-            `method` default changed from `"function_calling"` to `"json_schema"`.
+        !!! warning "0.3.0에서 동작 변경됨"
+            `method` 기본값이 `"function_calling"`에서 `"json_schema"`로 변경되었습니다.
 
-        !!! warning "Behavior changed in 0.3.12"
-            Support for `tools` added.
+        !!! warning "0.3.12에서 동작 변경됨"
+            `tools` 지원이 추가되었습니다.
 
-        !!! warning "Behavior changed in 0.3.21"
-            Pass `kwargs` through to the model.
+        !!! warning "0.3.21에서 동작 변경됨"
+            `kwargs`를 모델에 전달합니다.
 
-        ??? note "Example: `schema=Pydantic` class, `method='json_schema'`, `include_raw=False`, `strict=True`"
+        ??? note "예시: `schema=Pydantic` 클래스, `method='json_schema'`, `include_raw=False`, `strict=True`"
 
-            Note, OpenAI has a number of restrictions on what types of schemas can be
-            provided if `strict = True`. When using Pydantic, our model cannot
-            specify any Field metadata (like min/max constraints) and fields cannot
-            have default values.
+            참고로, OpenAI는 `strict = True`인 경우 제공할 수 있는 스키마 유형에 대해
+            여러 제한 사항이 있습니다. Pydantic을 사용할 때, 우리 모델은 Field 메타데이터
+            (예: min/max 제약 조건)를 지정할 수 없으며 필드는 기본값을 가질 수 없습니다.
 
-            See [all constraints](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas).
+            [모든 제약 조건](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas)을
+            참조하세요.
 
             ```python
             from langchain_openai import ChatOpenAI
@@ -3086,7 +3064,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
             )
             ```
 
-        ??? note "Example: `schema=Pydantic` class, `method='function_calling'`, `include_raw=False`, `strict=False`"
+        ??? note "예시: `schema=Pydantic` 클래스, `method='function_calling'`, `include_raw=False`, `strict=False`"
 
             ```python
             from langchain_openai import ChatOpenAI
@@ -3119,7 +3097,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
             )
             ```
 
-        ??? note "Example: `schema=Pydantic` class, `method='json_schema'`, `include_raw=True`"
+        ??? note "예시: `schema=Pydantic` 클래스, `method='json_schema'`, `include_raw=True`"
 
             ```python
             from langchain_openai import ChatOpenAI
@@ -3168,7 +3146,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
             }
             ```
 
-        ??? note "Example: `schema=TypedDict` class, `method='json_schema'`, `include_raw=False`, `strict=False`"
+        ??? note "예시: `schema=TypedDict` 클래스, `method='json_schema'`, `include_raw=False`, `strict=False`"
 
             ```python
             from typing_extensions import Annotated, TypedDict
@@ -3200,7 +3178,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
             }
             ```
 
-        ??? note "Example: `schema=OpenAI` function schema, `method='json_schema'`, `include_raw=False`"
+        ??? note "예시: `schema=OpenAI` function 스키마, `method='json_schema'`, `include_raw=False`"
 
             ```python
             from langchain_openai import ChatOpenAI
@@ -3236,7 +3214,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
             }
             ```
 
-        ??? note "Example: `schema=Pydantic` class, `method='json_mode'`, `include_raw=True`"
+        ??? note "예시: `schema=Pydantic` 클래스, `method='json_mode'`, `include_raw=True`"
 
             ```python
             from langchain_openai import ChatOpenAI
@@ -3273,7 +3251,7 @@ class ChatOpenAI(BaseChatOpenAI):  # type: ignore[override]
             }
             ```
 
-        ??? note "Example: `schema=None`, `method='json_mode'`, `include_raw=True`"
+        ??? note "예시: `schema=None`, `method='json_mode'`, `include_raw=True`"
 
             ```python
             structured_model = model.with_structured_output(
@@ -3339,8 +3317,8 @@ def _url_to_size(image_source: str) -> tuple[int, int] | None:
         from PIL import Image  # type: ignore[import]
     except ImportError:
         logger.info(
-            "Unable to count image tokens. To count image tokens please install "
-            "`pip install -U pillow httpx`."
+            "이미지 토큰을 계산할 수 없습니다. 이미지 토큰을 계산하려면 "
+            "`pip install -U pillow httpx`를 설치하세요."
         )
         return None
     if _is_url(image_source):
@@ -3348,8 +3326,8 @@ def _url_to_size(image_source: str) -> tuple[int, int] | None:
             import httpx
         except ImportError:
             logger.info(
-                "Unable to count image tokens. To count image tokens please install "
-                "`pip install -U httpx`."
+                "이미지 토큰을 계산할 수 없습니다. 이미지 토큰을 계산하려면 "
+                "`pip install -U httpx`를 설치하세요."
             )
             return None
         response = httpx.get(image_source)
@@ -3365,7 +3343,7 @@ def _url_to_size(image_source: str) -> tuple[int, int] | None:
 
 
 def _count_image_tokens(width: int, height: int) -> int:
-    # Reference: https://platform.openai.com/docs/guides/vision/calculating-costs
+    # 참고: https://platform.openai.com/docs/guides/vision/calculating-costs
     width, height = _resize(width, height)
     h = ceil(height / 512)
     w = ceil(width / 512)
@@ -3386,7 +3364,7 @@ def _is_b64(s: str) -> bool:
 
 
 def _resize(width: int, height: int) -> tuple[int, int]:
-    # larger side must be <= 2048
+    # 더 긴 쪽은 2048 이하여야 합니다
     if width > 2048 or height > 2048:
         if width > height:
             height = (height * 2048) // width
@@ -3394,7 +3372,7 @@ def _resize(width: int, height: int) -> tuple[int, int]:
         else:
             width = (width * 2048) // height
             height = 2048
-    # smaller side must be <= 768
+    # 더 짧은 쪽은 768 이하여야 합니다
     if width > 768 and height > 768:
         if width > height:
             width = (width * 768) // height
@@ -3435,10 +3413,10 @@ def _convert_to_openai_response_format(
         and isinstance(schema, dict)
     ):
         msg = (
-            f"Output schema already has 'strict' value set to "
-            f"{schema['json_schema']['strict']} but 'strict' also passed in to "
-            f"with_structured_output as {strict}. Please make sure that "
-            f"'strict' is only specified in one place."
+            f"출력 스키마에 이미 'strict' 값이 "
+            f"{schema['json_schema']['strict']}로 설정되어 있지만 'strict'가 "
+            f"with_structured_output에 {strict}로 전달되었습니다. "
+            f"'strict'가 한 곳에만 지정되어 있는지 확인하세요."
         )
         raise ValueError(msg)
     return response_format
@@ -3470,19 +3448,20 @@ def _oai_structured_outputs_parser(
     if ai_msg.tool_calls:
         return None
     msg = (
-        "Structured Output response does not have a 'parsed' field nor a 'refusal' "
-        f"field. Received message:\n\n{ai_msg}"
+        "Structured Output 응답에 'parsed' 필드나 'refusal' "
+        f"필드가 없습니다. 수신된 메시지:\n\n{ai_msg}"
     )
     raise ValueError(msg)
 
 
 class OpenAIRefusalError(Exception):
-    """Error raised when OpenAI Structured Outputs API returns a refusal.
+    """OpenAI Structured Outputs API가 거부를 반환할 때 발생하는 오류입니다.
 
-    When using OpenAI's Structured Outputs API with user-generated input, the model
-    may occasionally refuse to fulfill the request for safety reasons.
+    사용자가 생성한 입력으로 OpenAI의 Structured Outputs API를 사용할 때
+    모델이 안전상의 이유로 요청을 거부할 수 있습니다.
 
-    See [more on refusals](https://platform.openai.com/docs/guides/structured-outputs/refusals).
+    [거부에 대한 자세한 내용](https://platform.openai.com/docs/guides/structured-outputs/refusals)을
+    참조하세요.
     """
 
 
@@ -3595,15 +3574,15 @@ def _use_responses_api(payload: dict) -> bool:
 def _get_last_messages(
     messages: Sequence[BaseMessage],
 ) -> tuple[Sequence[BaseMessage], str | None]:
-    """Get the last part of the conversation after the last `AIMessage` with an `id`.
+    """'id'가 있는 마지막 `AIMessage` 이후 대화의 마지막 부분을 가져옵니다.
 
-    Return:
-    1. Every message after the most-recent `AIMessage` that has a non-empty
-        `response_metadata["id"]` (may be an empty list),
-    2. That `id`.
+    반환:
+    1. 비어 있지 않은 `response_metadata["id"]`를 가진 가장 최근의 `AIMessage` 이후의
+        모든 메시지 (빈 목록일 수 있음),
+    2. 그 `id`.
 
-    If the most-recent `AIMessage` does not have an `id` (or there is no
-    `AIMessage` at all) the entire conversation is returned together with `None`.
+    가장 최근의 `AIMessage`에 `id`가 없는 경우 (또는 `AIMessage`가 전혀 없는 경우)
+    전체 대화가 `None`과 함께 반환됩니다.
     """
     for i in range(len(messages) - 1, -1, -1):
         msg = messages[i]
@@ -3611,7 +3590,7 @@ def _get_last_messages(
             response_id = msg.response_metadata.get("id")
             if response_id and response_id.startswith("resp_"):
                 return messages[i + 1 :], response_id
-            # Continue searching for an AIMessage with a valid response_id
+            # 유효한 response_id가 있는 AIMessage를 계속 검색합니다
 
     return messages, None
 
@@ -3619,40 +3598,38 @@ def _get_last_messages(
 def _construct_responses_api_payload(
     messages: Sequence[BaseMessage], payload: dict
 ) -> dict:
-    # Rename legacy parameters
+    # 레거시 매개변수 이름 변경
     for legacy_token_param in ["max_tokens", "max_completion_tokens"]:
         if legacy_token_param in payload:
             payload["max_output_tokens"] = payload.pop(legacy_token_param)
     if "reasoning_effort" in payload and "reasoning" not in payload:
         payload["reasoning"] = {"effort": payload.pop("reasoning_effort")}
 
-    # Remove temperature parameter for models that don't support it in responses API
+    # responses API에서 지원하지 않는 모델의 temperature 매개변수 제거
     model = payload.get("model") or ""
-    if model.startswith("gpt-5") and "chat" not in model:  # gpt-5-chat supports
+    if model.startswith("gpt-5") and "chat" not in model:  # gpt-5-chat는 지원합니다
         payload.pop("temperature", None)
 
     payload["input"] = _construct_responses_api_input(messages)
     if tools := payload.pop("tools", None):
         new_tools: list = []
         for tool in tools:
-            # chat api: {"type": "function", "function": {"name": "...", "description": "...", "parameters": {...}, "strict": ...}}  # noqa: E501
+            # 채팅 api: {"type": "function", "function": {"name": "...", "description": "...", "parameters": {...}, "strict": ...}}  # noqa: E501
             # responses api: {"type": "function", "name": "...", "description": "...", "parameters": {...}, "strict": ...}  # noqa: E501
             if tool["type"] == "function" and "function" in tool:
                 new_tools.append({"type": "function", **tool["function"]})
             else:
                 if tool["type"] == "image_generation":
-                    # Handle partial images (not yet supported)
+                    # 부분 이미지 처리 (아직 지원되지 않음)
                     if "partial_images" in tool:
                         msg = (
-                            "Partial image generation is not yet supported "
-                            "via the LangChain ChatOpenAI client. Please "
-                            "drop the 'partial_images' key from the image_generation "
-                            "tool."
+                            "부분 이미지 생성은 LangChain ChatOpenAI 클라이언트를 통해 "
+                            "아직 지원되지 않습니다. image_generation 도구에서 "
+                            "'partial_images' 키를 제거하세요."
                         )
                         raise NotImplementedError(msg)
                     if payload.get("stream") and "partial_images" not in tool:
-                        # OpenAI requires this parameter be set; we ignore it during
-                        # streaming.
+                        # OpenAI는 이 매개변수를 설정하도록 요구합니다. 스트리밍 중에는 무시합니다.
                         tool["partial_images"] = 1
                     else:
                         pass
@@ -3661,7 +3638,7 @@ def _construct_responses_api_payload(
 
         payload["tools"] = new_tools
     if tool_choice := payload.pop("tool_choice", None):
-        # chat api: {"type": "function", "function": {"name": "..."}}
+        # 채팅 api: {"type": "function", "function": {"name": "..."}}
         # responses api: {"type": "function", "name": "..."}
         if (
             isinstance(tool_choice, dict)
@@ -3672,10 +3649,10 @@ def _construct_responses_api_payload(
         else:
             payload["tool_choice"] = tool_choice
 
-    # Structured output
+    # 구조화된 출력
     if schema := payload.pop("response_format", None):
-        # For pydantic + non-streaming case, we use responses.parse.
-        # Otherwise, we use responses.create.
+        # pydantic + 비스트리밍 케이스의 경우 responses.parse를 사용합니다.
+        # 그렇지 않은 경우 responses.create를 사용합니다.
         strict = payload.pop("strict", None)
         if not payload.get("stream") and _is_pydantic_class(schema):
             payload["text_format"] = schema
@@ -3685,7 +3662,7 @@ def _construct_responses_api_payload(
                 strict = True
             else:
                 schema_dict = schema
-            if schema_dict == {"type": "json_object"}:  # JSON mode
+            if schema_dict == {"type": "json_object"}:  # JSON 모드
                 if "text" in payload and isinstance(payload["text"], dict):
                     payload["text"]["format"] = {"type": "json_object"}
                 else:
@@ -3718,8 +3695,8 @@ def _construct_responses_api_payload(
 
 
 def _format_annotation_to_lc(annotation: dict[str, Any]) -> dict[str, Any]:
-    # langchain-core reserves the `"index"` key for streaming aggregation.
-    # Here we re-name.
+    # langchain-core는 스트리밍 집계를 위해 `"index"` 키를 예약합니다.
+    # 여기서 이름을 변경합니다.
     if annotation.get("type") == "file_citation" and "index" in annotation:
         new_annotation = annotation.copy()
         new_annotation["file_index"] = new_annotation.pop("index")
@@ -3738,16 +3715,16 @@ def _format_annotation_from_lc(annotation: dict[str, Any]) -> dict[str, Any]:
 def _convert_chat_completions_blocks_to_responses(
     block: dict[str, Any],
 ) -> dict[str, Any]:
-    """Convert chat completions content blocks to Responses API format.
+    """채팅 완성 콘텐츠 블록을 Responses API 형식으로 변환합니다.
 
-    Only handles text, image, file blocks. Others pass through.
+    텍스트, 이미지, 파일 블록만 처리합니다. 다른 블록은 그대로 통과합니다.
     """
     if block["type"] == "text":
-        # chat api: {"type": "text", "text": "..."}
+        # 채팅 api: {"type": "text", "text": "..."}
         # responses api: {"type": "input_text", "text": "..."}
         return {"type": "input_text", "text": block["text"]}
     if block["type"] == "image_url":
-        # chat api: {"type": "image_url", "image_url": {"url": "...", "detail": "..."}}  # noqa: E501
+        # 채팅 api: {"type": "image_url", "image_url": {"url": "...", "detail": "..."}}  # noqa: E501
         # responses api: {"type": "image_url", "image_url": "...", "detail": "...", "file_id": "..."}  # noqa: E501
         new_block = {
             "type": "input_image",
@@ -3795,7 +3772,7 @@ def _make_computer_call_output_from_message(
                 and isinstance(block, dict)
                 and block.get("type") == "input_image"
             ):
-                # Use first input_image block
+                # 첫 번째 input_image 블록 사용
                 computer_call_output = {
                     "call_id": message.tool_call_id,
                     "type": "computer_call_output",
@@ -3810,7 +3787,7 @@ def _make_computer_call_output_from_message(
                 computer_call_output = block["value"]
                 break
     elif message.additional_kwargs.get("type") == "computer_call_output":
-        # string, assume image_url
+        # 문자열, image_url로 가정
         computer_call_output = {
             "call_id": message.tool_call_id,
             "type": "computer_call_output",
@@ -3848,9 +3825,9 @@ def _make_custom_tool_output_from_message(message: ToolMessage) -> dict | None:
 
 
 def _pop_index_and_sub_index(block: dict) -> dict:
-    """When streaming, `langchain-core` uses `index` to aggregate text blocks.
+    """스트리밍 시 `langchain-core`는 텍스트 블록을 집계하기 위해 `index`를 사용합니다.
 
-    OpenAI API does not support this key, so we need to remove it.
+    OpenAI API는 이 키를 지원하지 않으므로 제거해야 합니다.
     """
     new_block = {k: v for k, v in block.items() if k != "index"}
     if "summary" in new_block and isinstance(new_block["summary"], list):
@@ -3863,7 +3840,7 @@ def _pop_index_and_sub_index(block: dict) -> dict:
 
 
 def _construct_responses_api_input(messages: Sequence[BaseMessage]) -> list:
-    """Construct the input for the OpenAI Responses API."""
+    """OpenAI Responses API를 위한 입력을 구성합니다."""
     input_ = []
     for lc_msg in messages:
         if isinstance(lc_msg, AIMessage):
@@ -3884,12 +3861,12 @@ def _construct_responses_api_input(messages: Sequence[BaseMessage]) -> list:
                 msg["content"] = _convert_from_v1_to_responses(msg["content"], tcs)
         else:
             msg = _convert_message_to_dict(lc_msg, api="responses")
-            # Get content from non-standard content blocks
+            # 비표준 콘텐츠 블록에서 콘텐츠 가져오기
             if isinstance(msg["content"], list):
                 for i, block in enumerate(msg["content"]):
                     if isinstance(block, dict) and block.get("type") == "non_standard":
                         msg["content"][i] = block["value"]
-        # "name" parameter unsupported
+        # "name" 매개변수는 지원되지 않습니다
         if "name" in msg:
             msg.pop("name")
         if msg["role"] == "tool":
@@ -3914,7 +3891,7 @@ def _construct_responses_api_input(messages: Sequence[BaseMessage]) -> list:
             if isinstance(msg.get("content"), list):
                 for block in msg["content"]:
                     if isinstance(block, dict) and (block_type := block.get("type")):
-                        # Aggregate content blocks for a single message
+                        # 단일 메시지의 콘텐츠 블록 집계
                         if block_type in ("text", "output_text", "refusal"):
                             msg_id = block.get("id")
                             if block_type in ("text", "output_text"):
@@ -3933,13 +3910,13 @@ def _construct_responses_api_input(messages: Sequence[BaseMessage]) -> list:
                                 }
                             for item in input_:
                                 if (item_id := item.get("id")) and item_id == msg_id:
-                                    # If existing block with this ID, append to it
+                                    # 이 ID를 가진 기존 블록이 있으면 추가합니다
                                     if "content" not in item:
                                         item["content"] = []
                                     item["content"].append(new_block)
                                     break
                             else:
-                                # If no block with this ID, create a new one
+                                # 이 ID를 가진 블록이 없으면 새로 생성합니다
                                 input_.append(
                                     {
                                         "type": "message",
@@ -3962,7 +3939,7 @@ def _construct_responses_api_input(messages: Sequence[BaseMessage]) -> list:
                         ):
                             input_.append(_pop_index_and_sub_index(block))
                         elif block_type == "image_generation_call":
-                            # A previous image generation call can be referenced by ID
+                            # 이전 이미지 생성 호출은 ID로 참조할 수 있습니다
                             input_.append(
                                 {"type": "image_generation_call", "id": block["id"]}
                             )
@@ -3983,7 +3960,7 @@ def _construct_responses_api_input(messages: Sequence[BaseMessage]) -> list:
                     }
                 )
 
-            # Add function calls from tool calls if not already present
+            # 아직 없는 경우 도구 호출에서 함수 호출 추가
             if tool_calls := msg.pop("tool_calls", None):
                 content_call_ids = {
                     block["call_id"]
@@ -4028,9 +4005,9 @@ def _construct_responses_api_input(messages: Sequence[BaseMessage]) -> list:
 
 
 def _get_output_text(response: Response) -> str:
-    """Safe output text extraction.
+    """안전한 출력 텍스트 추출.
 
-    Context: OpenAI SDK deleted `response.output_text` momentarily in `1.99.2`.
+    컨텍스트: OpenAI SDK가 `1.99.2`에서 `response.output_text`를 일시적으로 삭제했습니다.
     """
     if hasattr(response, "output_text"):
         return response.output_text
@@ -4050,14 +4027,13 @@ def _construct_lc_result_from_responses_api(
     metadata: dict | None = None,
     output_version: str | None = None,
 ) -> ChatResult:
-    """Construct `ChatResponse` from OpenAI Response API response."""
+    """OpenAI Response API 응답에서 `ChatResponse`를 구성합니다."""
     if response.error:
         raise ValueError(response.error)
 
     if output_version is None:
-        # Sentinel value of None lets us know if output_version is set explicitly.
-        # Explicitly setting `output_version="responses/v1"` separately enables the
-        # Responses API.
+        # None의 센티넬 값은 output_version이 명시적으로 설정되었는지 알려줍니다.
+        # `output_version="responses/v1"`을 명시적으로 설정하면 별도로 Responses API가 활성화됩니다.
         output_version = "responses/v1"
 
     response_metadata = {
@@ -4066,8 +4042,7 @@ def _construct_lc_result_from_responses_api(
         if k
         in (
             "created_at",
-            # backwards compatibility: keep response ID in response_metadata as well as
-            # top-level-id
+            # 하위 호환성: response_metadata와 최상위 레벨 ID 모두에 응답 ID 유지
             "id",
             "incomplete_details",
             "metadata",
@@ -4080,7 +4055,7 @@ def _construct_lc_result_from_responses_api(
     }
     if metadata:
         response_metadata.update(metadata)
-    # for compatibility with chat completion calls.
+    # 채팅 완성 호출과의 호환성을 위해
     response_metadata["model_provider"] = "openai"
     response_metadata["model_name"] = response_metadata.get("model")
     if response.usage:
@@ -4163,7 +4138,7 @@ def _construct_lc_result_from_responses_api(
         ):
             content_blocks.append(output.model_dump(exclude_none=True, mode="json"))
 
-    # Workaround for parsing structured output in the streaming case.
+    # 스트리밍 케이스에서 구조화된 출력을 파싱하기 위한 해결 방법.
     #    from openai import OpenAI
     #    from pydantic import BaseModel
 
@@ -4176,13 +4151,13 @@ def _construct_lc_result_from_responses_api(
     #        model="...",
     #        input=[{"content": "how are ya", "role": "user"}],
     #        text_format=Foo,
-    #        stream=True,  # <-- errors
+    #        stream=True,  # <-- 오류
     #    )
     output_text = _get_output_text(response)
     if (
         schema is not None
         and "parsed" not in additional_kwargs
-        and output_text  # tool calls can generate empty output text
+        and output_text  # 도구 호출은 빈 출력 텍스트를 생성할 수 있습니다
         and response.text
         and (text_config := response.text.model_dump())
         and (format_ := text_config.get("format", {}))
@@ -4224,9 +4199,9 @@ def _convert_responses_chunk_to_generation_chunk(
     output_version: str | None = None,
 ) -> tuple[int, int, int, ChatGenerationChunk | None]:
     def _advance(output_idx: int, sub_idx: int | None = None) -> None:
-        """Advance indexes tracked during streaming.
+        """스트리밍 중 추적되는 인덱스를 진행합니다.
 
-        Example: we stream a response item of the form:
+        예제: 다음 형식의 응답 항목을 스트리밍합니다:
 
         ```python
         {
@@ -4240,10 +4215,9 @@ def _convert_responses_chunk_to_generation_chunk(
         }
         ```
 
-        This is a single item with a shared `output_index` and two sub-indexes, one
-        for each content block.
+        이것은 공유된 `output_index`와 각 콘텐츠 블록에 대한 두 개의 하위 인덱스를 가진 단일 항목입니다.
 
-        This will be processed into an `AIMessage` with two text blocks:
+        이것은 두 개의 텍스트 블록을 가진 `AIMessage`로 처리됩니다:
 
         ```python
         AIMessage(
@@ -4254,8 +4228,7 @@ def _convert_responses_chunk_to_generation_chunk(
         )
         ```
 
-        This function just identifies updates in output or sub-indexes and increments
-        the current index accordingly.
+        이 함수는 출력 또는 하위 인덱스의 업데이트를 식별하고 그에 따라 현재 인덱스를 증가시킵니다.
         """
         nonlocal current_index, current_output_index, current_sub_index
         if sub_idx is None:
@@ -4268,9 +4241,8 @@ def _convert_responses_chunk_to_generation_chunk(
         current_output_index = output_idx
 
     if output_version is None:
-        # Sentinel value of None lets us know if output_version is set explicitly.
-        # Explicitly setting `output_version="responses/v1"` separately enables the
-        # Responses API.
+        # None의 센티넬 값은 output_version이 명시적으로 설정되었는지 알려줍니다.
+        # `output_version="responses/v1"`을 명시적으로 설정하면 별도로 Responses API가 활성화됩니다.
         output_version = "responses/v1"
 
     content = []
@@ -4287,7 +4259,7 @@ def _convert_responses_chunk_to_generation_chunk(
     elif chunk.type == "response.output_text.annotation.added":
         _advance(chunk.output_index, chunk.content_index)
         if isinstance(chunk.annotation, dict):
-            # Appears to be a breaking change in openai==1.82.0
+            # openai==1.82.0에서 발생한 중대한 변경으로 보입니다
             annotation = chunk.annotation
         else:
             annotation = chunk.annotation.model_dump(exclude_none=True, mode="json")
@@ -4303,7 +4275,7 @@ def _convert_responses_chunk_to_generation_chunk(
         content.append({"type": "text", "id": chunk.item_id, "index": current_index})
     elif chunk.type == "response.created":
         id = chunk.response.id
-        response_metadata["id"] = chunk.response.id  # Backwards compatibility
+        response_metadata["id"] = chunk.response.id  # 하위 호환성
     elif chunk.type == "response.completed":
         msg = cast(
             AIMessage,
@@ -4402,7 +4374,7 @@ def _convert_responses_chunk_to_generation_chunk(
         _advance(chunk.output_index)
         content.append(
             {
-                # langchain-core uses the `index` key to aggregate text blocks.
+                # langchain-core는 텍스트 블록을 집계하기 위해 `index` 키를 사용합니다.
                 "summary": [
                     {"index": chunk.summary_index, "type": "summary_text", "text": ""}
                 ],
@@ -4412,7 +4384,7 @@ def _convert_responses_chunk_to_generation_chunk(
             }
         )
     elif chunk.type == "response.image_generation_call.partial_image":
-        # Partial images are not supported yet.
+        # 부분 이미지는 아직 지원되지 않습니다.
         pass
     elif chunk.type == "response.reasoning_summary_text.delta":
         _advance(chunk.output_index)

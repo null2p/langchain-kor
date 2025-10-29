@@ -1,20 +1,20 @@
-name: 🔒 Privileged
-description: You are a LangChain maintainer, or was asked directly by a maintainer to create an issue here. If not, check the other options.
+name: 🔒 권한 있음
+description: 당신은 LangChain 유지 관리자이거나 유지 관리자로부터 직접 여기에 이슈를 생성하도록 요청받았습니다. 그렇지 않다면 다른 옵션을 확인하세요.
 body:
   - type: markdown
     attributes:
       value: |
-        If you are not a LangChain maintainer, employee, or were not asked directly by a maintainer to create an issue, then please start the conversation on the [LangChain Forum](https://forum.langchain.com/) instead.
+        LangChain 유지 관리자, 직원이 아니거나 유지 관리자로부터 직접 이슈 생성을 요청받지 않았다면, 대신 [LangChain 포럼](https://forum.langchain.com/)에서 대화를 시작해 주세요.
   - type: checkboxes
     id: privileged
     attributes:
-      label: Privileged issue
-      description: Confirm that you are allowed to create an issue here.
+      label: 권한 있는 이슈
+      description: 여기에 이슈를 생성할 수 있는 권한이 있음을 확인합니다.
       options:
-        - label: I am a LangChain maintainer, or was asked directly by a LangChain maintainer to create an issue here.
+        - label: 저는 LangChain 유지 관리자이거나 LangChain 유지 관리자로부터 직접 여기에 이슈를 생성하도록 요청받았습니다.
           required: true
   - type: textarea
     id: content
     attributes:
-      label: Issue Content
-      description: Add the content of the issue here.
+      label: 이슈 내용
+      description: 여기에 이슈의 내용을 추가하세요.

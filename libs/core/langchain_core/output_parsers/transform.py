@@ -1,4 +1,4 @@
-"""Base classes for output parsers that can handle streaming input."""
+"""스트리밍 입력을 처리할 수 있는 출력 파서의 기본 클래스."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 
 class BaseTransformOutputParser(BaseOutputParser[T]):
-    """Base class for an output parser that can handle streaming input."""
+    """스트리밍 입력을 처리할 수 있는 출력 파서의 기본 클래스."""
 
     def _transform(
         self,
@@ -59,15 +59,15 @@ class BaseTransformOutputParser(BaseOutputParser[T]):
         config: RunnableConfig | None = None,
         **kwargs: Any,
     ) -> Iterator[T]:
-        """Transform the input into the output format.
+        """입력을 출력 형식으로 변환합니다.
 
         Args:
-            input: The input to transform.
-            config: The configuration to use for the transformation.
-            **kwargs: Additional keyword arguments.
+            input: 변환할 입력입니다.
+            config: 변환에 사용할 구성입니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         Yields:
-            The transformed output.
+            변환된 출력을 생성합니다.
         """
         yield from self._transform_stream_with_config(
             input, self._transform, config, run_type="parser"
@@ -97,11 +97,11 @@ class BaseTransformOutputParser(BaseOutputParser[T]):
 
 
 class BaseCumulativeTransformOutputParser(BaseTransformOutputParser[T]):
-    """Base class for an output parser that can handle streaming input."""
+    """스트리밍 입력을 처리할 수 있는 출력 파서의 기본 클래스."""
 
     diff: bool = False
-    """In streaming mode, whether to yield diffs between the previous and current
-    parsed output, or just the current parsed output.
+    """스트리밍 모드에서 이전 및 현재 파싱된 출력 간의 차이를 생성할지, 아니면 현재
+    파싱된 출력만 생성할지 여부입니다.
     """
 
     def _diff(
@@ -109,16 +109,16 @@ class BaseCumulativeTransformOutputParser(BaseTransformOutputParser[T]):
         prev: T | None,
         next: T,  # noqa: A002
     ) -> T:
-        """Convert parsed outputs into a diff format.
+        """파싱된 출력을 차이 형식으로 변환합니다.
 
-        The semantics of this are up to the output parser.
+        이에 대한 의미는 출력 파서에 달려 있습니다.
 
         Args:
-            prev: The previous parsed output.
-            next: The current parsed output.
+            prev: 이전에 파싱된 출력입니다.
+            next: 현재 파싱된 출력입니다.
 
         Returns:
-            The diff between the previous and current parsed output.
+            이전 및 현재 파싱된 출력 간의 차이를 반환합니다.
         """
         raise NotImplementedError
 

@@ -1,4 +1,4 @@
-"""Text splitter base interface."""
+"""텍스트 분할기 기본 인터페이스."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ TS = TypeVar("TS", bound="TextSplitter")
 
 
 class TextSplitter(BaseDocumentTransformer, ABC):
-    """Interface for splitting text into chunks."""
+    """텍스트를 청크로 분할하는 인터페이스."""
 
     def __init__(
         self,
@@ -53,17 +53,17 @@ class TextSplitter(BaseDocumentTransformer, ABC):
         add_start_index: bool = False,  # noqa: FBT001,FBT002
         strip_whitespace: bool = True,  # noqa: FBT001,FBT002
     ) -> None:
-        """Create a new TextSplitter.
+        """새로운 TextSplitter를 생성합니다.
 
         Args:
-            chunk_size: Maximum size of chunks to return
-            chunk_overlap: Overlap in characters between chunks
-            length_function: Function that measures the length of given chunks
-            keep_separator: Whether to keep the separator and where to place it
-                in each corresponding chunk `(True='start')`
-            add_start_index: If `True`, includes chunk's start index in metadata
-            strip_whitespace: If `True`, strips whitespace from the start and end of
-                every document
+            chunk_size: 반환할 청크의 최대 크기
+            chunk_overlap: 청크 간 중복되는 문자 수
+            length_function: 주어진 청크의 길이를 측정하는 함수
+            keep_separator: 구분자를 유지할지 여부 및 각 청크 내 배치 위치
+                `(True='start')`
+            add_start_index: `True`인 경우 메타데이터에 청크의 시작 인덱스 포함
+            strip_whitespace: `True`인 경우 모든 문서의 시작과 끝에서
+                공백 제거
         """
         if chunk_size <= 0:
             msg = f"chunk_size must be > 0, got {chunk_size}"
@@ -86,12 +86,12 @@ class TextSplitter(BaseDocumentTransformer, ABC):
 
     @abstractmethod
     def split_text(self, text: str) -> list[str]:
-        """Split text into multiple components."""
+        """텍스트를 여러 구성 요소로 분할합니다."""
 
     def create_documents(
         self, texts: list[str], metadatas: list[dict[Any, Any]] | None = None
     ) -> list[Document]:
-        """Create a list of `Document` objects from a list of texts."""
+        """텍스트 목록에서 `Document` 객체 목록을 생성합니다."""
         metadatas_ = metadatas or [{}] * len(texts)
         documents = []
         for i, text in enumerate(texts):
@@ -109,7 +109,7 @@ class TextSplitter(BaseDocumentTransformer, ABC):
         return documents
 
     def split_documents(self, documents: Iterable[Document]) -> list[Document]:
-        """Split documents."""
+        """문서를 분할합니다."""
         texts, metadatas = [], []
         for doc in documents:
             texts.append(doc.page_content)
@@ -170,7 +170,7 @@ class TextSplitter(BaseDocumentTransformer, ABC):
     def from_huggingface_tokenizer(
         cls, tokenizer: PreTrainedTokenizerBase, **kwargs: Any
     ) -> TextSplitter:
-        """Text splitter that uses Hugging Face tokenizer to count length."""
+        """Hugging Face 토크나이저를 사용하여 길이를 계산하는 텍스트 분할기."""
         if not _HAS_TRANSFORMERS:
             msg = (
                 "Could not import transformers python package. "
@@ -196,7 +196,7 @@ class TextSplitter(BaseDocumentTransformer, ABC):
         disallowed_special: Literal["all"] | Collection[str] = "all",
         **kwargs: Any,
     ) -> Self:
-        """Text splitter that uses `tiktoken` encoder to count length."""
+        """`tiktoken` 인코더를 사용하여 길이를 계산하는 텍스트 분할기."""
         if not _HAS_TIKTOKEN:
             msg = (
                 "Could not import tiktoken python package. "
@@ -234,12 +234,12 @@ class TextSplitter(BaseDocumentTransformer, ABC):
     def transform_documents(
         self, documents: Sequence[Document], **kwargs: Any
     ) -> Sequence[Document]:
-        """Transform sequence of documents by splitting them."""
+        """문서 시퀀스를 분할하여 변환합니다."""
         return self.split_documents(list(documents))
 
 
 class TokenTextSplitter(TextSplitter):
-    """Splitting text to tokens using model tokenizer."""
+    """모델 토크나이저를 사용하여 텍스트를 토큰으로 분할합니다."""
 
     def __init__(
         self,
@@ -249,7 +249,7 @@ class TokenTextSplitter(TextSplitter):
         disallowed_special: Literal["all"] | Collection[str] = "all",
         **kwargs: Any,
     ) -> None:
-        """Create a new TextSplitter."""
+        """새로운 TextSplitter를 생성합니다."""
         super().__init__(**kwargs)
         if not _HAS_TIKTOKEN:
             msg = (
@@ -268,19 +268,17 @@ class TokenTextSplitter(TextSplitter):
         self._disallowed_special = disallowed_special
 
     def split_text(self, text: str) -> list[str]:
-        """Splits the input text into smaller chunks based on tokenization.
+        """토큰화를 기반으로 입력 텍스트를 더 작은 청크로 분할합니다.
 
-        This method uses a custom tokenizer configuration to encode the input text
-        into tokens, processes the tokens in chunks of a specified size with overlap,
-        and decodes them back into text chunks. The splitting is performed using the
-        `split_text_on_tokens` function.
+        이 메서드는 사용자 정의 토크나이저 구성을 사용하여 입력 텍스트를 토큰으로 인코딩하고,
+        지정된 크기와 중복으로 토큰을 청크 단위로 처리한 후,
+        다시 텍스트 청크로 디코딩합니다. 분할은 `split_text_on_tokens` 함수를 사용하여 수행됩니다.
 
         Args:
-            text: The input text to be split into smaller chunks.
+            text: 더 작은 청크로 분할할 입력 텍스트.
 
         Returns:
-            A list of text chunks, where each chunk is derived from a portion
-                of the input text based on the tokenization and chunking rules.
+            토큰화 및 청킹 규칙에 따라 입력 텍스트의 일부에서 파생된 텍스트 청크 목록.
         """
 
         def _encode(_text: str) -> list[int]:
@@ -301,7 +299,7 @@ class TokenTextSplitter(TextSplitter):
 
 
 class Language(str, Enum):
-    """Enum of the programming languages."""
+    """프로그래밍 언어의 열거형."""
 
     CPP = "cpp"
     GO = "go"
@@ -334,20 +332,20 @@ class Language(str, Enum):
 
 @dataclass(frozen=True)
 class Tokenizer:
-    """Tokenizer data class."""
+    """토크나이저 데이터 클래스."""
 
     chunk_overlap: int
-    """Overlap in tokens between chunks"""
+    """청크 간 중복되는 토큰 수"""
     tokens_per_chunk: int
-    """Maximum number of tokens per chunk"""
+    """청크당 최대 토큰 수"""
     decode: Callable[[list[int]], str]
-    """ Function to decode a list of token ids to a string"""
+    """토큰 ID 목록을 문자열로 디코딩하는 함수"""
     encode: Callable[[str], list[int]]
-    """ Function to encode a string to a list of token ids"""
+    """문자열을 토큰 ID 목록으로 인코딩하는 함수"""
 
 
 def split_text_on_tokens(*, text: str, tokenizer: Tokenizer) -> list[str]:
-    """Split incoming text and return chunks using tokenizer."""
+    """토크나이저를 사용하여 입력 텍스트를 분할하고 청크를 반환합니다."""
     splits: list[str] = []
     input_ids = tokenizer.encode(text)
     start_idx = 0

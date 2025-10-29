@@ -1,29 +1,29 @@
-"""Schema definitions for representing agent actions, observations, and return values.
+"""에이전트 액션, 관찰, 반환 값을 나타내기 위한 스키마 정의입니다.
 
 !!! warning
-    The schema definitions are provided for backwards compatibility.
+    스키마 정의는 하위 호환성을 위해 제공됩니다.
 
 !!! warning
-    New agents should be built using the
-    [langgraph library](https://github.com/langchain-ai/langgraph), which provides a
-    simpler and more flexible way to define agents.
+    새로운 에이전트는 더 간단하고 유연한 방식으로 에이전트를 정의할 수 있는
+    [langgraph 라이브러리](https://github.com/langchain-ai/langgraph)를 사용하여
+    구축해야 합니다.
 
-    Please see the
-    [migration guide](https://python.langchain.com/docs/how_to/migrate_agent/) for
-    information on how to migrate existing agents to modern langgraph agents.
+    기존 에이전트를 최신 langgraph 에이전트로 마이그레이션하는 방법에 대한
+    정보는 [마이그레이션 가이드](https://python.langchain.com/docs/how_to/migrate_agent/)를
+    참조하세요.
 
-Agents use language models to choose a sequence of actions to take.
+에이전트는 언어 모델을 사용하여 수행할 일련의 액션을 선택합니다.
 
-A basic agent works in the following manner:
+기본 에이전트는 다음과 같은 방식으로 작동합니다:
 
-1. Given a prompt an agent uses an LLM to request an action to take
-    (e.g., a tool to run).
-2. The agent executes the action (e.g., runs the tool), and receives an observation.
-3. The agent returns the observation to the LLM, which can then be used to generate
-    the next action.
-4. When the agent reaches a stopping condition, it returns a final return value.
+1. 프롬프트가 주어지면 에이전트는 LLM을 사용하여 수행할 액션
+    (예: 실행할 도구)을 요청합니다.
+2. 에이전트는 액션을 실행하고 (예: 도구를 실행), 관찰을 받습니다.
+3. 에이전트는 관찰을 LLM에 반환하며, 이는 다음 액션을 생성하는 데
+    사용될 수 있습니다.
+4. 에이전트가 중단 조건에 도달하면 최종 반환 값을 반환합니다.
 
-The schemas for the agents themselves are defined in langchain.agents.agent.
+에이전트 자체의 스키마는 langchain.agents.agent에 정의되어 있습니다.
 """
 
 from __future__ import annotations
@@ -42,40 +42,39 @@ from langchain_core.messages import (
 
 
 class AgentAction(Serializable):
-    """Represents a request to execute an action by an agent.
+    """에이전트가 액션을 실행하기 위한 요청을 나타냅니다.
 
-    The action consists of the name of the tool to execute and the input to pass
-    to the tool. The log is used to pass along extra information about the action.
+    액션은 실행할 도구의 이름과 도구에 전달할 입력으로 구성됩니다.
+    log는 액션에 대한 추가 정보를 전달하는 데 사용됩니다.
     """
 
     tool: str
-    """The name of the Tool to execute."""
+    """실행할 도구의 이름입니다."""
     tool_input: str | dict
-    """The input to pass in to the Tool."""
+    """도구에 전달할 입력입니다."""
     log: str
-    """Additional information to log about the action.
-    This log can be used in a few ways. First, it can be used to audit
-    what exactly the LLM predicted to lead to this (tool, tool_input).
-    Second, it can be used in future iterations to show the LLMs prior
-    thoughts. This is useful when (tool, tool_input) does not contain
-    full information about the LLM prediction (for example, any `thought`
-    before the tool/tool_input)."""
+    """액션에 대해 로깅할 추가 정보입니다.
+    이 로그는 여러 방식으로 사용될 수 있습니다. 첫째, LLM이 이 (tool, tool_input)으로
+    이어지도록 정확히 무엇을 예측했는지 감사하는 데 사용될 수 있습니다.
+    둘째, 향후 반복에서 LLM의 이전 생각을 보여주는 데 사용될 수 있습니다.
+    이는 (tool, tool_input)이 LLM 예측에 대한 전체 정보를 포함하지 않을 때
+    유용합니다 (예: tool/tool_input 전의 `thought`)."""
     type: Literal["AgentAction"] = "AgentAction"
 
-    # Override init to support instantiation by position for backward compat.
+    # 하위 호환성을 위해 위치 인자로 인스턴스화를 지원하도록 init을 오버라이드합니다.
     def __init__(self, tool: str, tool_input: str | dict, log: str, **kwargs: Any):
-        """Create an AgentAction.
+        """AgentAction을 생성합니다.
 
         Args:
-            tool: The name of the tool to execute.
-            tool_input: The input to pass in to the Tool.
-            log: Additional information to log about the action.
+            tool: 실행할 도구의 이름
+            tool_input: 도구에 전달할 입력
+            log: 액션에 대해 로깅할 추가 정보
         """
         super().__init__(tool=tool, tool_input=tool_input, log=log, **kwargs)
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """AgentAction is serializable.
+        """AgentAction이 직렬화 가능한지 여부를 반환합니다.
 
         Returns:
             True
@@ -84,7 +83,7 @@ class AgentAction(Serializable):
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "agent"]`
@@ -93,75 +92,74 @@ class AgentAction(Serializable):
 
     @property
     def messages(self) -> Sequence[BaseMessage]:
-        """Return the messages that correspond to this action."""
+        """이 액션에 해당하는 메시지를 반환합니다."""
         return _convert_agent_action_to_messages(self)
 
 
 class AgentActionMessageLog(AgentAction):
-    """Representation of an action to be executed by an agent.
+    """에이전트가 실행할 액션을 나타냅니다.
 
-    This is similar to AgentAction, but includes a message log consisting of
-    chat messages. This is useful when working with ChatModels, and is used
-    to reconstruct conversation history from the agent's perspective.
+    이는 AgentAction과 유사하지만, 채팅 메시지로 구성된 메시지 로그를 포함합니다.
+    이는 ChatModel을 사용할 때 유용하며, 에이전트의 관점에서 대화 기록을
+    재구성하는 데 사용됩니다.
     """
 
     message_log: Sequence[BaseMessage]
-    """Similar to log, this can be used to pass along extra
-    information about what exact messages were predicted by the LLM
-    before parsing out the (tool, tool_input). This is again useful
-    if (tool, tool_input) cannot be used to fully recreate the LLM
-    prediction, and you need that LLM prediction (for future agent iteration).
-    Compared to `log`, this is useful when the underlying LLM is a
-    chat model (and therefore returns messages rather than a string)."""
-    # Ignoring type because we're overriding the type from AgentAction.
-    # And this is the correct thing to do in this case.
-    # The type literal is used for serialization purposes.
+    """log와 유사하게, (tool, tool_input)을 파싱하기 전에 LLM이 예측한
+    정확한 메시지에 대한 추가 정보를 전달하는 데 사용될 수 있습니다.
+    이는 (tool, tool_input)만으로 LLM 예측을 완전히 재현할 수 없고,
+    향후 에이전트 반복을 위해 해당 LLM 예측이 필요한 경우 유용합니다.
+    `log`와 비교하여, 이는 기본 LLM이 채팅 모델이고 (따라서 문자열이 아닌
+    메시지를 반환하는 경우) 유용합니다."""
+    # AgentAction의 타입을 오버라이드하므로 타입 검사를 무시합니다.
+    # 이는 이 경우에 올바른 방식입니다.
+    # 타입 리터럴은 직렬화 목적으로 사용됩니다.
     type: Literal["AgentActionMessageLog"] = "AgentActionMessageLog"  # type: ignore[assignment]
 
 
 class AgentStep(Serializable):
-    """Result of running an AgentAction."""
+    """AgentAction 실행 결과입니다."""
 
     action: AgentAction
-    """The AgentAction that was executed."""
+    """실행된 AgentAction입니다."""
     observation: Any
-    """The result of the AgentAction."""
+    """AgentAction의 결과입니다."""
 
     @property
     def messages(self) -> Sequence[BaseMessage]:
-        """Messages that correspond to this observation."""
+        """이 관찰에 해당하는 메시지를 반환합니다."""
         return _convert_agent_observation_to_messages(self.action, self.observation)
 
 
 class AgentFinish(Serializable):
-    """Final return value of an ActionAgent.
+    """ActionAgent의 최종 반환 값입니다.
 
-    Agents return an AgentFinish when they have reached a stopping condition.
+    에이전트는 중단 조건에 도달하면 AgentFinish를 반환합니다.
     """
 
     return_values: dict
-    """Dictionary of return values."""
+    """반환 값 딕셔너리입니다."""
     log: str
-    """Additional information to log about the return value.
-    This is used to pass along the full LLM prediction, not just the parsed out
-    return value. For example, if the full LLM prediction was
-    `Final Answer: 2` you may want to just return `2` as a return value, but pass
-    along the full string as a `log` (for debugging or observability purposes).
+    """반환 값에 대해 로깅할 추가 정보입니다.
+    이는 파싱된 반환 값뿐만 아니라 전체 LLM 예측을 전달하는 데 사용됩니다.
+    예를 들어, 전체 LLM 예측이 `Final Answer: 2`인 경우 반환 값으로 `2`만
+    반환하고 싶지만, 디버깅이나 관찰성 목적으로 전체 문자열을 `log`로
+    전달할 수 있습니다.
     """
     type: Literal["AgentFinish"] = "AgentFinish"
 
     def __init__(self, return_values: dict, log: str, **kwargs: Any):
-        """Override init to support instantiation by position for backward compat."""
+        """하위 호환성을 위해 위치 인자로 인스턴스화를 지원하도록 init을 오버라이드합니다."""
         super().__init__(return_values=return_values, log=log, **kwargs)
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능한지 여부를 나타내는 True를 반환합니다."""
         return True
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "agent"]`
@@ -170,22 +168,22 @@ class AgentFinish(Serializable):
 
     @property
     def messages(self) -> Sequence[BaseMessage]:
-        """Messages that correspond to this observation."""
+        """이 관찰에 해당하는 메시지를 반환합니다."""
         return [AIMessage(content=self.log)]
 
 
 def _convert_agent_action_to_messages(
     agent_action: AgentAction,
 ) -> Sequence[BaseMessage]:
-    """Convert an agent action to a message.
+    """에이전트 액션을 메시지로 변환합니다.
 
-    This code is used to reconstruct the original AI message from the agent action.
+    이 코드는 에이전트 액션에서 원본 AI 메시지를 재구성하는 데 사용됩니다.
 
     Args:
-        agent_action: Agent action to convert.
+        agent_action: 변환할 에이전트 액션
 
     Returns:
-        AIMessage that corresponds to the original tool invocation.
+        원본 도구 호출에 해당하는 AIMessage
     """
     if isinstance(agent_action, AgentActionMessageLog):
         return agent_action.message_log
@@ -195,16 +193,16 @@ def _convert_agent_action_to_messages(
 def _convert_agent_observation_to_messages(
     agent_action: AgentAction, observation: Any
 ) -> Sequence[BaseMessage]:
-    """Convert an agent action to a message.
+    """에이전트 액션을 메시지로 변환합니다.
 
-    This code is used to reconstruct the original AI message from the agent action.
+    이 코드는 에이전트 액션에서 원본 AI 메시지를 재구성하는 데 사용됩니다.
 
     Args:
-        agent_action: Agent action to convert.
-        observation: Observation to convert to a message.
+        agent_action: 변환할 에이전트 액션
+        observation: 메시지로 변환할 관찰 결과
 
     Returns:
-        AIMessage that corresponds to the original tool invocation.
+        원본 도구 호출에 해당하는 AIMessage
     """
     if isinstance(agent_action, AgentActionMessageLog):
         return [_create_function_message(agent_action, observation)]
@@ -220,14 +218,14 @@ def _convert_agent_observation_to_messages(
 def _create_function_message(
     agent_action: AgentAction, observation: Any
 ) -> FunctionMessage:
-    """Convert agent action and observation into a function message.
+    """에이전트 액션과 관찰 결과를 함수 메시지로 변환합니다.
 
     Args:
-        agent_action: the tool invocation request from the agent.
-        observation: the result of the tool invocation.
+        agent_action: 에이전트의 도구 호출 요청
+        observation: 도구 호출의 결과
 
     Returns:
-        FunctionMessage that corresponds to the original tool invocation.
+        원본 도구 호출에 해당하는 FunctionMessage
     """
     if not isinstance(observation, str):
         try:

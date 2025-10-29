@@ -1,13 +1,13 @@
-"""Helper functions for deprecating parts of the LangChain API.
+"""LangChain API의 일부를 더 이상 사용하지 않도록 표시하기 위한 헬퍼 함수입니다.
 
-This module was adapted from matplotlibs _api/deprecation.py module:
+이 모듈은 matplotlib의 _api/deprecation.py 모듈에서 각색되었습니다:
 
 https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_api/deprecation.py
 
 !!! warning
 
-    This module is for internal use only. Do not use it in your own code. We may change
-    the API at any time with no warning.
+    이 모듈은 내부 용도로만 사용됩니다. 자신의 코드에서 사용하지 마세요.
+    사전 경고 없이 언제든지 API를 변경할 수 있습니다.
 """
 
 import contextlib
@@ -29,11 +29,11 @@ from langchain_core._api.internal import is_caller_internal
 
 
 class LangChainDeprecationWarning(DeprecationWarning):
-    """A class for issuing deprecation warnings for LangChain users."""
+    """LangChain 사용자에게 더 이상 사용되지 않음 경고를 발행하기 위한 클래스입니다."""
 
 
 class LangChainPendingDeprecationWarning(PendingDeprecationWarning):
-    """A class for issuing deprecation warnings for LangChain users."""
+    """LangChain 사용자에게 더 이상 사용되지 않음 경고를 발행하기 위한 클래스입니다."""
 
 
 # PUBLIC API
@@ -50,7 +50,7 @@ def _validate_deprecation_params(
     *,
     pending: bool,
 ) -> None:
-    """Validate the deprecation parameters."""
+    """더 이상 사용되지 않음 매개변수의 유효성을 검사합니다."""
     if pending and removal:
         msg = "A pending deprecation cannot have a scheduled removal"
         raise ValueError(msg)
@@ -79,56 +79,56 @@ def deprecated(
     removal: str = "",
     package: str = "",
 ) -> Callable[[T], T]:
-    """Decorator to mark a function, a class, or a property as deprecated.
+    """함수, 클래스 또는 프로퍼티를 더 이상 사용되지 않음으로 표시하는 데코레이터입니다.
 
-    When deprecating a classmethod, a staticmethod, or a property, the
-    `@deprecated` decorator should go *under* `@classmethod` and
-    `@staticmethod` (i.e., `deprecated` should directly decorate the
-    underlying callable), but *over* `@property`.
+    classmethod, staticmethod 또는 property를 더 이상 사용하지 않도록 표시할 때
+    `@deprecated` 데코레이터는 `@classmethod` 및 `@staticmethod` *아래에*
+    (즉, `deprecated`는 기본 호출 가능 객체를 직접 데코레이트해야 함),
+    하지만 `@property` *위에* 위치해야 합니다.
 
-    When deprecating a class `C` intended to be used as a base class in a
-    multiple inheritance hierarchy, `C` *must* define an `__init__` method
-    (if `C` instead inherited its `__init__` from its own base class, then
-    `@deprecated` would mess up `__init__` inheritance when installing its
-    own (deprecation-emitting) `C.__init__`).
+    다중 상속 계층 구조에서 기본 클래스로 사용될 클래스 `C`를 더 이상 사용하지 않도록 표시할 때,
+    `C`는 `__init__` 메서드를 정의*해야* 합니다
+    (`C`가 자체 기본 클래스에서 `__init__`을 상속받은 경우,
+    `@deprecated`는 자체(더 이상 사용되지 않음을 생성하는) `C.__init__`을 설치할 때
+    `__init__` 상속을 망칠 수 있습니다).
 
-    Parameters are the same as for `warn_deprecated`, except that *obj_type*
-    defaults to 'class' if decorating a class, 'attribute' if decorating a
-    property, and 'function' otherwise.
+    매개변수는 `warn_deprecated`와 동일하지만, *obj_type*은
+    클래스를 데코레이트하는 경우 'class', 프로퍼티를 데코레이트하는 경우 'attribute',
+    그 외의 경우 'function'으로 기본 설정됩니다.
 
     Args:
         since:
-            The release at which this API became deprecated.
+            이 API가 더 이상 사용되지 않게 된 릴리스입니다.
         message:
-            Override the default deprecation message. The %(since)s,
+            기본 더 이상 사용되지 않음 메시지를 재정의합니다. %(since)s,
             %(name)s, %(alternative)s, %(obj_type)s, %(addendum)s,
-            and %(removal)s format specifiers will be replaced by the
-            values of the respective arguments passed to this function.
+            및 %(removal)s 형식 지정자는 이 함수에 전달된
+            각 인수의 값으로 대체됩니다.
         name:
-            The name of the deprecated object.
+            더 이상 사용되지 않는 객체의 이름입니다.
         alternative:
-            An alternative API that the user may use in place of the
-            deprecated API. The deprecation warning will tell the user
-            about this alternative if provided.
+            사용자가 더 이상 사용되지 않는 API 대신 사용할 수 있는
+            대체 API입니다. 제공된 경우 더 이상 사용되지 않음 경고가
+            사용자에게 이 대안을 알려줍니다.
         alternative_import:
-            An alternative import that the user may use instead.
+            사용자가 대신 사용할 수 있는 대체 import입니다.
         pending:
-            If `True`, uses a `PendingDeprecationWarning` instead of a
-            DeprecationWarning. Cannot be used together with removal.
+            `True`인 경우 DeprecationWarning 대신 `PendingDeprecationWarning`을
+            사용합니다. removal과 함께 사용할 수 없습니다.
         obj_type:
-            The object type being deprecated.
+            더 이상 사용되지 않는 객체 유형입니다.
         addendum:
-            Additional text appended directly to the final message.
+            최종 메시지에 직접 추가되는 추가 텍스트입니다.
         removal:
-            The expected removal version. With the default (an empty
-            string), a removal version is automatically computed from
-            since. Set to other Falsy values to not schedule a removal
-            date. Cannot be used together with pending.
+            예상되는 제거 버전입니다. 기본값(빈 문자열)을 사용하면
+            제거 버전이 since에서 자동으로 계산됩니다.
+            제거 날짜를 예약하지 않으려면 다른 Falsy 값으로 설정하세요.
+            pending과 함께 사용할 수 없습니다.
         package:
-            The package of the deprecated object.
+            더 이상 사용되지 않는 객체의 패키지입니다.
 
     Returns:
-        A decorator to mark a function or class as deprecated.
+        함수나 클래스를 더 이상 사용되지 않음으로 표시하는 데코레이터입니다.
 
     ```python
     @deprecated("1.4.0")
@@ -152,10 +152,10 @@ def deprecated(
         _addendum: str = addendum,
         _package: str = package,
     ) -> T:
-        """Implementation of the decorator returned by `deprecated`."""
+        """`deprecated`가 반환하는 데코레이터의 구현입니다."""
 
         def emit_warning() -> None:
-            """Emit the warning."""
+            """경고를 발행합니다."""
             warn_deprecated(
                 since,
                 message=_message,
@@ -172,14 +172,14 @@ def deprecated(
         warned = False
 
         def warning_emitting_wrapper(*args: Any, **kwargs: Any) -> Any:
-            """Wrapper for the original wrapped callable that emits a warning.
+            """경고를 발행하는 원래 래핑된 호출 가능 객체의 래퍼입니다.
 
             Args:
-                *args: The positional arguments to the function.
-                **kwargs: The keyword arguments to the function.
+                *args: 함수에 대한 위치 인수입니다.
+                **kwargs: 함수에 대한 키워드 인수입니다.
 
             Returns:
-                The return value of the function being wrapped.
+                래핑되는 함수의 반환 값입니다.
             """
             nonlocal warned
             if not warned and not is_caller_internal():
@@ -188,7 +188,7 @@ def deprecated(
             return wrapped(*args, **kwargs)
 
         async def awarning_emitting_wrapper(*args: Any, **kwargs: Any) -> Any:
-            """Same as warning_emitting_wrapper, but for async functions."""
+            """warning_emitting_wrapper와 동일하지만 비동기 함수용입니다."""
             nonlocal warned
             if not warned and not is_caller_internal():
                 warned = True
@@ -205,15 +205,15 @@ def deprecated(
             old_doc = obj.__doc__
 
             def finalize(wrapper: Callable[..., Any], new_doc: str) -> T:  # noqa: ARG001
-                """Finalize the deprecation of a class."""
-                # Can't set new_doc on some extension objects.
+                """클래스의 더 이상 사용되지 않음을 완료합니다."""
+                # 일부 확장 객체에는 new_doc을 설정할 수 없습니다.
                 with contextlib.suppress(AttributeError):
                     obj.__doc__ = new_doc
 
                 def warn_if_direct_instance(
                     self: Any, *args: Any, **kwargs: Any
                 ) -> Any:
-                    """Warn that the class is in beta."""
+                    """클래스가 더 이상 사용되지 않음을 경고합니다."""
                     nonlocal warned
                     if not warned and type(self) is obj and not is_caller_internal():
                         warned = True
@@ -275,7 +275,7 @@ def deprecated(
             old_doc = obj.__doc__
 
             class _DeprecatedProperty(property):
-                """A deprecated property."""
+                """더 이상 사용되지 않는 프로퍼티입니다."""
 
                 def __init__(
                     self,
@@ -314,7 +314,7 @@ def deprecated(
                         _name = set_name
 
             def finalize(wrapper: Callable[..., Any], new_doc: str) -> T:  # noqa: ARG001
-                """Finalize the property."""
+                """프로퍼티를 완료합니다."""
                 return cast(
                     "T",
                     _DeprecatedProperty(
@@ -325,21 +325,21 @@ def deprecated(
         else:
             _name = _name or cast("type | Callable", obj).__qualname__
             if not _obj_type:
-                # edge case: when a function is within another function
-                # within a test, this will call it a "method" not a "function"
+                # 엣지 케이스: 함수가 다른 함수 내에 있을 때,
+                # 테스트 내에서는 "function"이 아닌 "method"로 호출됩니다.
                 _obj_type = "function" if "." not in _name else "method"
             wrapped = obj
             old_doc = wrapped.__doc__
 
             def finalize(wrapper: Callable[..., Any], new_doc: str) -> T:
-                """Wrap the wrapped function using the wrapper and update the docstring.
+                """래퍼를 사용하여 래핑된 함수를 래핑하고 docstring을 업데이트합니다.
 
                 Args:
-                    wrapper: The wrapper function.
-                    new_doc: The new docstring.
+                    wrapper: 래퍼 함수입니다.
+                    new_doc: 새 docstring입니다.
 
                 Returns:
-                    The wrapped function.
+                    래핑된 함수입니다.
                 """
                 wrapper = functools.wraps(wrapped)(wrapper)
                 wrapper.__doc__ = new_doc
@@ -347,11 +347,11 @@ def deprecated(
 
         old_doc = inspect.cleandoc(old_doc or "").strip("\n")
 
-        # old_doc can be None
+        # old_doc은 None일 수 있습니다
         if not old_doc:
             old_doc = ""
 
-        # Modify the docstring to include a deprecation notice.
+        # docstring을 수정하여 더 이상 사용되지 않음 표시를 포함합니다.
         if (
             _alternative
             and _alternative.rsplit(".", maxsplit=1)[-1].lower()
@@ -398,7 +398,7 @@ def deprecated(
 
 @contextlib.contextmanager
 def suppress_langchain_deprecation_warning() -> Generator[None, None, None]:
-    """Context manager to suppress LangChainDeprecationWarning."""
+    """LangChainDeprecationWarning을 억제하는 컨텍스트 관리자입니다."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", LangChainDeprecationWarning)
         warnings.simplefilter("ignore", LangChainPendingDeprecationWarning)
@@ -418,38 +418,38 @@ def warn_deprecated(
     removal: str = "",
     package: str = "",
 ) -> None:
-    """Display a standardized deprecation.
+    """표준화된 더 이상 사용되지 않음 경고를 표시합니다.
 
     Args:
         since:
-            The release at which this API became deprecated.
+            이 API가 더 이상 사용되지 않게 된 릴리스입니다.
         message:
-            Override the default deprecation message. The %(since)s,
+            기본 더 이상 사용되지 않음 메시지를 재정의합니다. %(since)s,
             %(name)s, %(alternative)s, %(obj_type)s, %(addendum)s,
-            and %(removal)s format specifiers will be replaced by the
-            values of the respective arguments passed to this function.
+            및 %(removal)s 형식 지정자는 이 함수에 전달된
+            각 인수의 값으로 대체됩니다.
         name:
-            The name of the deprecated object.
+            더 이상 사용되지 않는 객체의 이름입니다.
         alternative:
-            An alternative API that the user may use in place of the
-            deprecated API. The deprecation warning will tell the user
-            about this alternative if provided.
+            사용자가 더 이상 사용되지 않는 API 대신 사용할 수 있는
+            대체 API입니다. 제공된 경우 더 이상 사용되지 않음 경고가
+            사용자에게 이 대안을 알려줍니다.
         alternative_import:
-            An alternative import that the user may use instead.
+            사용자가 대신 사용할 수 있는 대체 import입니다.
         pending:
-            If `True`, uses a `PendingDeprecationWarning` instead of a
-            DeprecationWarning. Cannot be used together with removal.
+            `True`인 경우 DeprecationWarning 대신 `PendingDeprecationWarning`을
+            사용합니다. removal과 함께 사용할 수 없습니다.
         obj_type:
-            The object type being deprecated.
+            더 이상 사용되지 않는 객체 유형입니다.
         addendum:
-            Additional text appended directly to the final message.
+            최종 메시지에 직접 추가되는 추가 텍스트입니다.
         removal:
-            The expected removal version. With the default (an empty
-            string), a removal version is automatically computed from
-            since. Set to other Falsy values to not schedule a removal
-            date. Cannot be used together with pending.
+            예상되는 제거 버전입니다. 기본값(빈 문자열)을 사용하면
+            제거 버전이 since에서 자동으로 계산됩니다.
+            제거 날짜를 예약하지 않으려면 다른 Falsy 값으로 설정하세요.
+            pending과 함께 사용할 수 없습니다.
         package:
-            The package of the deprecated object.
+            더 이상 사용되지 않는 객체의 패키지입니다.
     """
     if not pending:
         if not removal:
@@ -508,7 +508,7 @@ def warn_deprecated(
 
 
 def surface_langchain_deprecation_warnings() -> None:
-    """Unmute LangChain deprecation warnings."""
+    """LangChain 더 이상 사용되지 않음 경고의 음소거를 해제합니다."""
     warnings.filterwarnings(
         "default",
         category=LangChainPendingDeprecationWarning,
@@ -531,20 +531,19 @@ def rename_parameter(
     old: str,
     new: str,
 ) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
-    """Decorator indicating that parameter *old* of *func* is renamed to *new*.
+    """*func*의 매개변수 *old*가 *new*로 이름이 변경되었음을 나타내는 데코레이터입니다.
 
-    The actual implementation of *func* should use *new*, not *old*. If *old* is passed
-    to *func*, a DeprecationWarning is emitted, and its value is used, even if *new* is
-    also passed by keyword.
+    *func*의 실제 구현은 *old*가 아닌 *new*를 사용해야 합니다. *old*가 *func*에 전달되면
+    DeprecationWarning이 발행되고, *new*가 키워드로 전달되어도 *old*의 값이 사용됩니다.
 
     Args:
-        since: The version in which the parameter was renamed.
-        removal: The version in which the old parameter will be removed.
-        old: The old parameter name.
-        new: The new parameter name.
+        since: 매개변수의 이름이 변경된 버전입니다.
+        removal: 이전 매개변수가 제거될 버전입니다.
+        old: 이전 매개변수 이름입니다.
+        new: 새 매개변수 이름입니다.
 
     Returns:
-        A decorator indicating that a parameter was renamed.
+        매개변수의 이름이 변경되었음을 나타내는 데코레이터입니다.
 
     Example:
         ```python

@@ -1,8 +1,7 @@
-"""Code to help indexing data into a vectorstore.
+"""벡터 스토어에 데이터를 인덱싱하는 것을 돕는 코드입니다.
 
-This package contains helper logic to help deal with indexing data into
-a vectorstore while avoiding duplicated content and over-writing content
-if it's unchanged.
+이 패키지는 중복 콘텐츠를 피하고 변경되지 않은 콘텐츠를 덮어쓰지 않으면서
+벡터 스토어에 데이터를 인덱싱하는 것을 돕는 헬퍼 로직을 포함합니다.
 """
 
 from typing import TYPE_CHECKING

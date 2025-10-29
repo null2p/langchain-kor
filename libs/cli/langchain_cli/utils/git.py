@@ -1,4 +1,4 @@
-"""Git utilities."""
+"""Git 유틸리티."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 
 class DependencySource(TypedDict):
-    """Dependency source information."""
+    """의존성 소스 정보."""
 
     git: str
     ref: str | None
@@ -38,19 +38,19 @@ def parse_dependency_string(
     branch: str | None,
     api_path: str | None,
 ) -> DependencySource:
-    """Parse a dependency string into a `DependencySource`.
+    """의존성 문자열을 `DependencySource`로 파싱합니다.
 
     Args:
-        dep: The dependency string
-        repo: Optional repository
-        branch: Optional branch
-        api_path: Optional API path
+        dep: 의존성 문자열
+        repo: 선택적 저장소
+        branch: 선택적 브랜치
+        api_path: 선택적 API 경로
 
     Returns:
-        The parsed dependency source information
+        파싱된 의존성 소스 정보
 
     Raises:
-        ValueError: If the dependency string is invalid
+        ValueError: 의존성 문자열이 유효하지 않은 경우
     """
     if dep is not None and dep.startswith("git+"):
         if repo is not None or branch is not None:
@@ -144,20 +144,20 @@ def parse_dependencies(
     branch: list[str],
     api_path: list[str],
 ) -> list[DependencySource]:
-    """Parse dependencies.
+    """의존성을 파싱합니다.
 
     Args:
-        dependencies: The dependencies to parse
-        repo: The repositories to use
-        branch: the branches to use
-        api_path: the api paths to use
+        dependencies: 파싱할 의존성
+        repo: 사용할 저장소
+        branch: 사용할 브랜치
+        api_path: 사용할 api 경로
 
     Returns:
-        A list of DependencySource objects.
+        DependencySource 객체의 리스트.
 
     Raises:
-        ValueError: if the number of `dependencies`, `repos`, `branches`, or `api_paths`
-            do not match.
+        ValueError: `dependencies`, `repos`, `branches`, 또는 `api_paths`의 수가
+            일치하지 않는 경우.
 
     """
     num_deps = max(
@@ -208,17 +208,17 @@ def _get_repo_path(gitstring: str, ref: str | None, repo_dir: Path) -> Path:
 
 
 def update_repo(gitstring: str, ref: str | None, repo_dir: Path) -> Path:
-    """Update a git repository to the specified ref.
+    """git 저장소를 지정된 ref로 업데이트합니다.
 
-    Tries to pull if the repo already exists, otherwise clones it.
+    저장소가 이미 존재하면 pull을 시도하고, 그렇지 않으면 clone합니다.
 
     Args:
-        gitstring: The git repository URL.
-        ref: The git reference.
-        repo_dir: The directory to clone the repository into.
+        gitstring: git 저장소 URL.
+        ref: git 참조.
+        repo_dir: 저장소를 clone할 디렉토리.
 
     Returns:
-        The path to the cloned repository.
+        clone된 저장소의 경로.
     """
     # see if path already saved
     repo_path = _get_repo_path(gitstring, ref, repo_dir)
@@ -242,9 +242,9 @@ def copy_repo(
     source: Path,
     destination: Path,
 ) -> None:
-    """Copiy a repo, ignoring git folders.
+    """git 폴더를 무시하고 저장소를 복사합니다.
 
-    Raises `FileNotFound` if it can't find source
+    소스를 찾을 수 없는 경우 `FileNotFound`를 발생시킵니다
     """
 
     def ignore_func(_: str, files: list[str]) -> list[str]:

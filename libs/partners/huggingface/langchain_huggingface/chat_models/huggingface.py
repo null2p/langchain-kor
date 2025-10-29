@@ -1,4 +1,4 @@
-"""Hugging Face Chat Wrapper."""
+"""Hugging Face 채팅 래퍼."""
 
 from __future__ import annotations
 
@@ -306,14 +306,13 @@ def _is_huggingface_pipeline(llm: Any) -> bool:
 
 
 class ChatHuggingFace(BaseChatModel):
-    r"""Hugging Face LLM's as ChatModels.
+    r"""ChatModel로서의 Hugging Face LLM.
 
-    Works with `HuggingFaceTextGenInference`, `HuggingFaceEndpoint`,
-    `HuggingFaceHub`, and `HuggingFacePipeline` LLMs.
+    `HuggingFaceTextGenInference`, `HuggingFaceEndpoint`,
+    `HuggingFaceHub`, `HuggingFacePipeline` LLM과 함께 작동합니다.
 
-    Upon instantiating this class, the model_id is resolved from the url
-    provided to the LLM, and the appropriate tokenizer is loaded from
-    the HuggingFace Hub.
+    이 클래스를 인스턴스화하면 LLM에 제공된 URL에서 model_id가 해석되고,
+    HuggingFace Hub에서 적절한 토크나이저가 로드됩니다.
 
     Setup:
         Install `langchain-huggingface` and ensure your Hugging Face token

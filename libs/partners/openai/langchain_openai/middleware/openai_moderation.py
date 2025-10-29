@@ -1,4 +1,4 @@
-"""Agent middleware that integrates OpenAI's moderation endpoint."""
+"""OpenAI의 검열 엔드포인트를 통합하는 에이전트 미들웨어."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ DEFAULT_VIOLATION_TEMPLATE = (
 
 
 class OpenAIModerationError(RuntimeError):
-    """Raised when OpenAI flags content and `exit_behavior` is set to ``"error"``."""
+    """OpenAI가 콘텐츠를 플래그하고 `exit_behavior`가 ``"error"``로 설정된 경우 발생합니다."""
 
     def __init__(
         self,
@@ -32,13 +32,13 @@ class OpenAIModerationError(RuntimeError):
         result: Moderation,
         message: str,
     ) -> None:
-        """Initialize the error with violation details.
+        """위반 세부 정보로 오류를 초기화합니다.
 
         Args:
-            content: The content that was flagged.
-            stage: The stage where the violation occurred.
-            result: The moderation result from OpenAI.
-            message: The error message.
+            content: 플래그된 콘텐츠.
+            stage: 위반이 발생한 단계.
+            result: OpenAI의 검열 결과.
+            message: 오류 메시지.
         """
         super().__init__(message)
         self.content = content
@@ -47,7 +47,7 @@ class OpenAIModerationError(RuntimeError):
 
 
 class OpenAIModerationMiddleware(AgentMiddleware[AgentState[Any], Any]):
-    """Moderate agent traffic using OpenAI's moderation endpoint."""
+    """OpenAI의 검열 엔드포인트를 사용하여 에이전트 트래픽을 검열합니다."""
 
     def __init__(
         self,
@@ -61,20 +61,19 @@ class OpenAIModerationMiddleware(AgentMiddleware[AgentState[Any], Any]):
         client: OpenAI | None = None,
         async_client: AsyncOpenAI | None = None,
     ) -> None:
-        """Create the middleware instance.
+        """미들웨어 인스턴스를 생성합니다.
 
         Args:
-            model: OpenAI moderation model to use.
-            check_input: Whether to check user input messages.
-            check_output: Whether to check model output messages.
-            check_tool_results: Whether to check tool result messages.
-            exit_behavior: How to handle violations
-                (`'error'`, `'end'`, or `'replace'`).
-            violation_message: Custom template for violation messages.
-            client: Optional pre-configured OpenAI client to reuse.
-                If not provided, a new client will be created.
-            async_client: Optional pre-configured AsyncOpenAI client to reuse.
-                If not provided, a new async client will be created.
+            model: 사용할 OpenAI 검열 모델.
+            check_input: 사용자 입력 메시지를 확인할지 여부.
+            check_output: 모델 출력 메시지를 확인할지 여부.
+            check_tool_results: 도구 결과 메시지를 확인할지 여부.
+            exit_behavior: 위반을 처리하는 방법 (`'error'`, `'end'` 또는 `'replace'`).
+            violation_message: 위반 메시지에 대한 사용자 정의 템플릿.
+            client: 재사용할 사전 구성된 OpenAI 클라이언트 (선택 사항).
+                제공되지 않으면 새 클라이언트가 생성됩니다.
+            async_client: 재사용할 사전 구성된 AsyncOpenAI 클라이언트 (선택 사항).
+                제공되지 않으면 새 비동기 클라이언트가 생성됩니다.
         """
         super().__init__()
         self.model = model
@@ -91,14 +90,14 @@ class OpenAIModerationMiddleware(AgentMiddleware[AgentState[Any], Any]):
     def before_model(
         self, state: AgentState[Any], runtime: Runtime[Any]
     ) -> dict[str, Any] | None:  # type: ignore[override]
-        """Moderate user input and tool results before the model is called.
+        """모델이 호출되기 전에 사용자 입력과 도구 결과를 검열합니다.
 
         Args:
-            state: Current agent state containing messages.
-            runtime: Agent runtime context.
+            state: 메시지를 포함하는 현재 에이전트 상태.
+            runtime: 에이전트 런타임 컨텍스트.
 
         Returns:
-            Updated state with moderated messages, or `None` if no changes.
+            검열된 메시지가 포함된 업데이트된 상태, 변경 사항이 없으면 `None`.
         """
         if not self.check_input and not self.check_tool_results:
             return None
@@ -113,14 +112,14 @@ class OpenAIModerationMiddleware(AgentMiddleware[AgentState[Any], Any]):
     def after_model(
         self, state: AgentState[Any], runtime: Runtime[Any]
     ) -> dict[str, Any] | None:  # type: ignore[override]
-        """Moderate model output after the model is called.
+        """모델이 호출된 후 모델 출력을 검열합니다.
 
         Args:
-            state: Current agent state containing messages.
-            runtime: Agent runtime context.
+            state: 메시지를 포함하는 현재 에이전트 상태.
+            runtime: 에이전트 런타임 컨텍스트.
 
         Returns:
-            Updated state with moderated messages, or `None` if no changes.
+            검열된 메시지가 포함된 업데이트된 상태, 변경 사항이 없으면 `None`.
         """
         if not self.check_output:
             return None
@@ -135,14 +134,14 @@ class OpenAIModerationMiddleware(AgentMiddleware[AgentState[Any], Any]):
     async def abefore_model(
         self, state: AgentState[Any], runtime: Runtime[Any]
     ) -> dict[str, Any] | None:  # type: ignore[override]
-        """Async version of before_model.
+        """before_model의 비동기 버전.
 
         Args:
-            state: Current agent state containing messages.
-            runtime: Agent runtime context.
+            state: 메시지를 포함하는 현재 에이전트 상태.
+            runtime: 에이전트 런타임 컨텍스트.
 
         Returns:
-            Updated state with moderated messages, or `None` if no changes.
+            검열된 메시지가 포함된 업데이트된 상태, 변경 사항이 없으면 `None`.
         """
         if not self.check_input and not self.check_tool_results:
             return None
@@ -157,14 +156,14 @@ class OpenAIModerationMiddleware(AgentMiddleware[AgentState[Any], Any]):
     async def aafter_model(
         self, state: AgentState[Any], runtime: Runtime[Any]
     ) -> dict[str, Any] | None:  # type: ignore[override]
-        """Async version of after_model.
+        """after_model의 비동기 버전.
 
         Args:
-            state: Current agent state containing messages.
-            runtime: Agent runtime context.
+            state: 메시지를 포함하는 현재 에이전트 상태.
+            runtime: 에이전트 런타임 컨텍스트.
 
         Returns:
-            Updated state with moderated messages, or `None` if no changes.
+            검열된 메시지가 포함된 업데이트된 상태, 변경 사항이 없으면 `None`.
         """
         if not self.check_output:
             return None
@@ -438,7 +437,7 @@ class OpenAIModerationMiddleware(AgentMiddleware[AgentState[Any], Any]):
         return self._async_client
 
     def _format_violation_message(self, content: str, result: Moderation) -> str:
-        # Convert categories to dict and filter for flagged items
+        # 카테고리를 dict로 변환하고 플래그된 항목을 필터링합니다
         categories_dict = result.categories.model_dump()
         categories = [
             name.replace("_", " ")

@@ -1,4 +1,4 @@
-"""NLTK text splitter."""
+"""NLTK 텍스트 분할기."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ except ImportError:
 
 
 class NLTKTextSplitter(TextSplitter):
-    """Splitting text using NLTK package."""
+    """NLTK 패키지를 사용하여 텍스트를 분할합니다."""
 
     def __init__(
         self,
@@ -25,7 +25,7 @@ class NLTKTextSplitter(TextSplitter):
         use_span_tokenize: bool = False,
         **kwargs: Any,
     ) -> None:
-        """Initialize the NLTK splitter."""
+        """NLTK 분할기를 초기화합니다."""
         super().__init__(**kwargs)
         self._separator = separator
         self._language = language
@@ -42,7 +42,7 @@ class NLTKTextSplitter(TextSplitter):
             self._tokenizer = nltk.tokenize.sent_tokenize
 
     def split_text(self, text: str) -> list[str]:
-        """Split incoming text and return chunks."""
+        """입력 텍스트를 분할하고 청크를 반환합니다."""
         # First we naively split the large input into a bunch of smaller ones.
         if self._use_span_tokenize:
             spans = list(self._tokenizer.span_tokenize(text))

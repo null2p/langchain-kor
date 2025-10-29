@@ -1,4 +1,4 @@
-"""Load prompts."""
+"""프롬프트 로드."""
 
 import json
 import logging
@@ -18,16 +18,16 @@ logger = logging.getLogger(__name__)
 
 
 def load_prompt_from_config(config: dict) -> BasePromptTemplate:
-    """Load prompt from Config Dict.
+    """설정 딕셔너리에서 프롬프트를 로드합니다.
 
     Args:
-        config: Dict containing the prompt configuration.
+        config: 프롬프트 설정을 포함하는 딕셔너리.
 
     Returns:
-        A PromptTemplate object.
+        PromptTemplate 객체.
 
     Raises:
-        ValueError: If the prompt type is not supported.
+        ValueError: 프롬프트 타입이 지원되지 않는 경우.
     """
     if "_type" not in config:
         logger.warning("No `_type` key found, defaulting to `prompt`.")
@@ -42,7 +42,7 @@ def load_prompt_from_config(config: dict) -> BasePromptTemplate:
 
 
 def _load_template(var_name: str, config: dict) -> dict:
-    """Load template from the path if applicable."""
+    """경로에서 템플릿을 로드합니다(해당하는 경우)."""
     # Check if template_path exists in config.
     if f"{var_name}_path" in config:
         # If it does, make sure template variable doesn't also exist.
@@ -62,7 +62,7 @@ def _load_template(var_name: str, config: dict) -> dict:
 
 
 def _load_examples(config: dict) -> dict:
-    """Load examples if necessary."""
+    """필요한 경우 예제를 로드합니다."""
     if isinstance(config["examples"], list):
         pass
     elif isinstance(config["examples"], str):
@@ -83,7 +83,7 @@ def _load_examples(config: dict) -> dict:
 
 
 def _load_output_parser(config: dict) -> dict:
-    """Load output parser."""
+    """출력 파서를 로드합니다."""
     if _config := config.get("output_parser"):
         if output_parser_type := _config.get("_type") != "default":
             msg = f"Unsupported output parser {output_parser_type}"
@@ -93,7 +93,7 @@ def _load_output_parser(config: dict) -> dict:
 
 
 def _load_few_shot_prompt(config: dict) -> FewShotPromptTemplate:
-    """Load the "few shot" prompt from the config."""
+    """설정에서 "few-shot" 프롬프트를 로드합니다."""
     # Load the suffix and prefix templates.
     config = _load_template("suffix", config)
     config = _load_template("prefix", config)
@@ -115,7 +115,7 @@ def _load_few_shot_prompt(config: dict) -> FewShotPromptTemplate:
 
 
 def _load_prompt(config: dict) -> PromptTemplate:
-    """Load the prompt template from config."""
+    """설정에서 프롬프트 템플릿을 로드합니다."""
     # Load the template from disk if necessary.
     config = _load_template("template", config)
     config = _load_output_parser(config)
@@ -135,17 +135,17 @@ def _load_prompt(config: dict) -> PromptTemplate:
 
 
 def load_prompt(path: str | Path, encoding: str | None = None) -> BasePromptTemplate:
-    """Unified method for loading a prompt from LangChainHub or local fs.
+    """LangChainHub 또는 로컬 파일 시스템에서 프롬프트를 로드하는 통합 메서드.
 
     Args:
-        path: Path to the prompt file.
-        encoding: Encoding of the file.
+        path: 프롬프트 파일 경로.
+        encoding: 파일 인코딩.
 
     Returns:
-        A PromptTemplate object.
+        PromptTemplate 객체.
 
     Raises:
-        RuntimeError: If the path is a Lang Chain Hub path.
+        RuntimeError: 경로가 Lang Chain Hub 경로인 경우.
     """
     if isinstance(path, str) and path.startswith("lc://"):
         msg = (
@@ -160,7 +160,7 @@ def load_prompt(path: str | Path, encoding: str | None = None) -> BasePromptTemp
 def _load_prompt_from_file(
     file: str | Path, encoding: str | None = None
 ) -> BasePromptTemplate:
-    """Load prompt from file."""
+    """파일에서 프롬프트를 로드합니다."""
     # Convert file to a Path object.
     file_path = Path(file)
     # Load from either json or yaml.
@@ -178,7 +178,7 @@ def _load_prompt_from_file(
 
 
 def _load_chat_prompt(config: dict) -> ChatPromptTemplate:
-    """Load chat prompt from config."""
+    """설정에서 채팅 프롬프트를 로드합니다."""
     messages = config.pop("messages")
     template = messages[0]["prompt"].pop("template") if messages else None
     config.pop("input_variables")

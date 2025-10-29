@@ -1,4 +1,4 @@
-"""Utilities for working with HTML."""
+"""HTML 작업을 위한 유틸리티."""
 
 import logging
 import re
@@ -36,14 +36,14 @@ DEFAULT_LINK_REGEX = (
 def find_all_links(
     raw_html: str, *, pattern: str | re.Pattern | None = None
 ) -> list[str]:
-    """Extract all links from a raw HTML string.
+    """원시 HTML 문자열에서 모든 링크를 추출합니다.
 
     Args:
-        raw_html: original HTML.
-        pattern: Regex to use for extracting links from raw HTML.
+        raw_html: 원본 HTML.
+        pattern: 원시 HTML에서 링크를 추출하는 데 사용할 정규식.
 
     Returns:
-        all links
+        모든 링크.
     """
     pattern = pattern or DEFAULT_LINK_REGEX
     return list(set(re.findall(pattern, raw_html)))
@@ -59,21 +59,20 @@ def extract_sub_links(
     exclude_prefixes: Sequence[str] = (),
     continue_on_failure: bool = False,
 ) -> list[str]:
-    """Extract all links from a raw HTML string and convert into absolute paths.
+    """원시 HTML 문자열에서 모든 링크를 추출하고 절대 경로로 변환합니다.
 
     Args:
-        raw_html: original HTML.
-        url: the url of the HTML.
-        base_url: the base URL to check for outside links against.
-        pattern: Regex to use for extracting links from raw HTML.
-        prevent_outside: If `True`, ignore external links which are not children
-            of the base URL.
-        exclude_prefixes: Exclude any URLs that start with one of these prefixes.
-        continue_on_failure: If `True`, continue if parsing a specific link raises an
-            exception. Otherwise, raise the exception.
+        raw_html: 원본 HTML.
+        url: HTML의 URL.
+        base_url: 외부 링크를 확인할 기준 URL.
+        pattern: 원시 HTML에서 링크를 추출하는 데 사용할 정규식.
+        prevent_outside: `True`인 경우, 기준 URL의 하위가 아닌 외부 링크를 무시합니다.
+        exclude_prefixes: 이러한 접두사 중 하나로 시작하는 URL을 제외합니다.
+        continue_on_failure: `True`인 경우, 특정 링크를 파싱할 때 예외가 발생해도 계속합니다.
+            그렇지 않으면 예외를 발생시킵니다.
 
     Returns:
-        sub links.
+        하위 링크들.
     """
     base_url_to_use = base_url if base_url is not None else url
     parsed_base_url = urlparse(base_url_to_use)

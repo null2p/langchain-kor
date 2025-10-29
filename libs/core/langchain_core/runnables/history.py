@@ -1,4 +1,4 @@
-"""Runnable that manages chat message history for another Runnable."""
+"""다른 Runnable의 채팅 메시지 히스토리를 관리하는 Runnable입니다."""
 
 from __future__ import annotations
 
@@ -36,40 +36,37 @@ GetSessionHistoryCallable = Callable[..., BaseChatMessageHistory]
 
 
 class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
-    """Runnable that manages chat message history for another Runnable.
+    """다른 Runnable의 채팅 메시지 히스토리를 관리하는 Runnable입니다.
 
-    A chat message history is a sequence of messages that represent a conversation.
+    채팅 메시지 히스토리는 대화를 나타내는 메시지의 시퀀스입니다.
 
-    RunnableWithMessageHistory wraps another Runnable and manages the chat message
-    history for it; it is responsible for reading and updating the chat message
-    history.
+    RunnableWithMessageHistory는 다른 Runnable을 래핑하고 그에 대한 채팅 메시지
+    히스토리를 관리합니다. 채팅 메시지 히스토리를 읽고 업데이트하는 역할을 담당합니다.
 
-    The formats supported for the inputs and outputs of the wrapped Runnable
-    are described below.
+    래핑된 Runnable의 입력 및 출력에 지원되는 형식은 아래에 설명되어 있습니다.
 
-    RunnableWithMessageHistory must always be called with a config that contains
-    the appropriate parameters for the chat message history factory.
+    RunnableWithMessageHistory는 항상 채팅 메시지 히스토리 팩토리에 대한 적절한
+    매개변수를 포함하는 config와 함께 호출되어야 합니다.
 
-    By default, the Runnable is expected to take a single configuration parameter
-    called `session_id` which is a string. This parameter is used to create a new
-    or look up an existing chat message history that matches the given session_id.
+    기본적으로 Runnable은 문자열인 `session_id`라는 단일 구성 매개변수를 사용합니다.
+    이 매개변수는 주어진 session_id와 일치하는 새 채팅 메시지 히스토리를 생성하거나
+    기존 채팅 메시지 히스토리를 조회하는 데 사용됩니다.
 
-    In this case, the invocation would look like this:
+    이 경우 호출은 다음과 같습니다:
 
     `with_history.invoke(..., config={"configurable": {"session_id": "bar"}})`
-    ; e.g., `{"configurable": {"session_id": "<SESSION_ID>"}}`.
+    ; 예: `{"configurable": {"session_id": "<SESSION_ID>"}}`.
 
-    The configuration can be customized by passing in a list of
-    `ConfigurableFieldSpec` objects to the `history_factory_config` parameter (see
-    example below).
+    구성은 `ConfigurableFieldSpec` 객체 목록을 `history_factory_config` 매개변수에
+    전달하여 사용자 정의할 수 있습니다(아래 예제 참조).
 
-    In the examples, we will use a chat message history with an in-memory
-    implementation to make it easy to experiment and see the results.
+    예제에서는 실험하고 결과를 쉽게 확인할 수 있도록 인메모리 구현의 채팅 메시지
+    히스토리를 사용합니다.
 
-    For production use cases, you will want to use a persistent implementation
-    of chat message history, such as `RedisChatMessageHistory`.
+    프로덕션 사용 사례의 경우 `RedisChatMessageHistory`와 같은 영구 구현의 채팅
+    메시지 히스토리를 사용하는 것이 좋습니다.
 
-    Example: Chat message history with an in-memory implementation for testing.
+    예제: 테스트를 위한 인메모리 구현의 채팅 메시지 히스토리입니다.
 
         ```python
         from operator import itemgetter
@@ -117,7 +114,7 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
 
         ```
 
-    Example where the wrapped Runnable takes a dictionary input:
+    예제: 래핑된 Runnable이 딕셔너리 입력을 받는 경우입니다.
 
         ```python
         from typing import Optional
@@ -166,7 +163,7 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
         print(store)  # noqa: T201
         ```
 
-    Example where the session factory takes two keys, user_id and conversation id):
+    예제: 세션 팩토리가 user_id와 conversation_id라는 두 개의 키를 받는 경우입니다.
 
         ```python
         store = {}
@@ -223,21 +220,21 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
     """
 
     get_session_history: GetSessionHistoryCallable
-    """Function that returns a new BaseChatMessageHistory.
-    This function should either take a single positional argument `session_id` of type
-    string and return a corresponding chat message history instance"""
+    """새로운 BaseChatMessageHistory를 반환하는 함수입니다.
+    이 함수는 문자열 타입의 단일 위치 인자 `session_id`를 받아 해당하는
+    채팅 메시지 히스토리 인스턴스를 반환해야 합니다"""
     input_messages_key: str | None = None
-    """Must be specified if the base runnable accepts a dict as input.
-    The key in the input dict that contains the messages."""
+    """기본 runnable이 딕셔너리를 입력으로 받는 경우 지정해야 합니다.
+    메시지를 포함하는 입력 딕셔너리의 키입니다."""
     output_messages_key: str | None = None
-    """Must be specified if the base Runnable returns a dict as output.
-    The key in the output dict that contains the messages."""
+    """기본 Runnable이 딕셔너리를 출력으로 반환하는 경우 지정해야 합니다.
+    메시지를 포함하는 출력 딕셔너리의 키입니다."""
     history_messages_key: str | None = None
-    """Must be specified if the base runnable accepts a dict as input and expects a
-    separate key for historical messages."""
+    """기본 runnable이 딕셔너리를 입력으로 받고 히스토리 메시지에 대한 별도의 키를
+    필요로 하는 경우 지정해야 합니다."""
     history_factory_config: Sequence[ConfigurableFieldSpec]
-    """Configure fields that should be passed to the chat history factory.
-    See `ConfigurableFieldSpec` for more details."""
+    """채팅 히스토리 팩토리에 전달되어야 하는 필드를 구성합니다.
+    자세한 내용은 `ConfigurableFieldSpec`을 참조하세요."""
 
     def __init__(
         self,
@@ -254,38 +251,35 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
         history_factory_config: Sequence[ConfigurableFieldSpec] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Initialize RunnableWithMessageHistory.
+        """RunnableWithMessageHistory를 초기화합니다.
 
         Args:
-            runnable: The base Runnable to be wrapped.
-                Must take as input one of:
+            runnable: 래핑될 기본 Runnable입니다.
+                다음 중 하나를 입력으로 받아야 합니다:
 
-                1. A list of `BaseMessage`
-                2. A dict with one key for all messages
-                3. A dict with one key for the current input string/message(s) and
-                    a separate key for historical messages. If the input key points
-                    to a string, it will be treated as a `HumanMessage` in history.
+                1. `BaseMessage`의 리스트
+                2. 모든 메시지에 대한 하나의 키를 가진 딕셔너리
+                3. 현재 입력 문자열/메시지에 대한 하나의 키와 히스토리 메시지에 대한
+                    별도의 키를 가진 딕셔너리. 입력 키가 문자열을 가리키는 경우
+                    히스토리에서 `HumanMessage`로 처리됩니다.
 
-                Must return as output one of:
+                다음 중 하나를 출력으로 반환해야 합니다:
 
-                1. A string which can be treated as an `AIMessage`
-                2. A `BaseMessage` or sequence of `BaseMessage`
-                3. A dict with a key for a `BaseMessage` or sequence of
-                    `BaseMessage`
+                1. `AIMessage`로 처리될 수 있는 문자열
+                2. `BaseMessage` 또는 `BaseMessage`의 시퀀스
+                3. `BaseMessage` 또는 `BaseMessage`의 시퀀스에 대한 키를 가진 딕셔너리
 
-            get_session_history: Function that returns a new BaseChatMessageHistory.
-                This function should either take a single positional argument
-                `session_id` of type string and return a corresponding
-                chat message history instance.
+            get_session_history: 새로운 BaseChatMessageHistory를 반환하는 함수입니다.
+                이 함수는 문자열 타입의 단일 위치 인자 `session_id`를 받아
+                해당하는 채팅 메시지 히스토리 인스턴스를 반환해야 합니다.
                 ```python
                 def get_session_history(
                     session_id: str, *, user_id: str | None = None
                 ) -> BaseChatMessageHistory: ...
                 ```
 
-                Or it should take keyword arguments that match the keys of
-                `session_history_config_specs` and return a corresponding
-                chat message history instance.
+                또는 `session_history_config_specs`의 키와 일치하는 키워드 인자를 받아
+                해당하는 채팅 메시지 히스토리 인스턴스를 반환해야 합니다.
 
                 ```python
                 def get_session_history(
@@ -295,18 +289,18 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
                 ) -> BaseChatMessageHistory: ...
                 ```
 
-            input_messages_key: Must be specified if the base runnable accepts a dict
-                as input.
-            output_messages_key: Must be specified if the base runnable returns a dict
-                as output.
-            history_messages_key: Must be specified if the base runnable accepts a dict
-                as input and expects a separate key for historical messages.
-            history_factory_config: Configure fields that should be passed to the
-                chat history factory. See `ConfigurableFieldSpec` for more details.
-                Specifying these allows you to pass multiple config keys
-                into the get_session_history factory.
-            **kwargs: Arbitrary additional kwargs to pass to parent class
-                `RunnableBindingBase` init.
+            input_messages_key: 기본 runnable이 딕셔너리를 입력으로 받는 경우
+                지정해야 합니다.
+            output_messages_key: 기본 runnable이 딕셔너리를 출력으로 반환하는 경우
+                지정해야 합니다.
+            history_messages_key: 기본 runnable이 딕셔너리를 입력으로 받고 히스토리
+                메시지에 대한 별도의 키를 필요로 하는 경우 지정해야 합니다.
+            history_factory_config: 채팅 히스토리 팩토리에 전달되어야 하는 필드를
+                구성합니다. 자세한 내용은 `ConfigurableFieldSpec`을 참조하세요.
+                이를 지정하면 get_session_history 팩토리에 여러 구성 키를 전달할 수
+                있습니다.
+            **kwargs: 부모 클래스 `RunnableBindingBase` 초기화에 전달할 임의의
+                추가 kwargs입니다.
 
         """
         history_chain: Runnable = RunnableLambda(
@@ -364,7 +358,7 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
     @property
     @override
     def config_specs(self) -> list[ConfigurableFieldSpec]:
-        """Get the configuration specs for the RunnableWithMessageHistory."""
+        """RunnableWithMessageHistory에 대한 구성 스펙을 가져옵니다."""
         return get_unique_config_specs(
             super().config_specs + list(self.history_factory_config)
         )
@@ -400,19 +394,19 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
     def get_output_schema(
         self, config: RunnableConfig | None = None
     ) -> type[BaseModel]:
-        """Get a Pydantic model that can be used to validate output to the `Runnable`.
+        """`Runnable`의 출력을 검증하는 데 사용할 수 있는 Pydantic 모델을 가져옵니다.
 
-        `Runnable` objects that leverage the `configurable_fields` and
-        `configurable_alternatives` methods will have a dynamic output schema that
-        depends on which configuration the `Runnable` is invoked with.
+        `configurable_fields` 및 `configurable_alternatives` 메서드를 활용하는
+        `Runnable` 객체는 `Runnable`이 호출되는 구성에 따라 달라지는 동적 출력
+        스키마를 갖습니다.
 
-        This method allows to get an output schema for a specific configuration.
+        이 메서드를 사용하면 특정 구성에 대한 출력 스키마를 가져올 수 있습니다.
 
         Args:
-            config: A config to use when generating the schema.
+            config: 스키마를 생성할 때 사용할 config입니다.
 
         Returns:
-            A Pydantic model that can be used to validate output.
+            출력을 검증하는 데 사용할 수 있는 Pydantic 모델입니다.
         """
         root_type = self.OutputType
 
@@ -606,6 +600,6 @@ class RunnableWithMessageHistory(RunnableBindingBase):  # type: ignore[no-redef]
 
 
 def _get_parameter_names(callable_: GetSessionHistoryCallable) -> list[str]:
-    """Get the parameter names of the callable."""
+    """callable의 매개변수 이름을 가져옵니다."""
     sig = inspect.signature(callable_)
     return list(sig.parameters.keys())

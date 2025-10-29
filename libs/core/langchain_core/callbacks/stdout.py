@@ -1,4 +1,4 @@
-"""Callback Handler that prints to std out."""
+"""표준 출력으로 출력하는 콜백 핸들러입니다."""
 
 from __future__ import annotations
 
@@ -14,13 +14,13 @@ if TYPE_CHECKING:
 
 
 class StdOutCallbackHandler(BaseCallbackHandler):
-    """Callback Handler that prints to std out."""
+    """표준 출력으로 출력하는 콜백 핸들러입니다."""
 
     def __init__(self, color: str | None = None) -> None:
-        """Initialize callback handler.
+        """콜백 핸들러를 초기화합니다.
 
         Args:
-            color: The color to use for the text.
+            color: 텍스트에 사용할 색상입니다.
         """
         self.color = color
 
@@ -28,12 +28,12 @@ class StdOutCallbackHandler(BaseCallbackHandler):
     def on_chain_start(
         self, serialized: dict[str, Any], inputs: dict[str, Any], **kwargs: Any
     ) -> None:
-        """Print out that we are entering a chain.
+        """chain에 진입하고 있음을 출력합니다.
 
         Args:
-            serialized: The serialized chain.
-            inputs: The inputs to the chain.
-            **kwargs: Additional keyword arguments.
+            serialized: 직렬화된 chain입니다.
+            inputs: chain에 대한 입력입니다.
+            **kwargs: 추가 키워드 인수입니다.
         """
         if "name" in kwargs:
             name = kwargs["name"]
@@ -45,11 +45,11 @@ class StdOutCallbackHandler(BaseCallbackHandler):
 
     @override
     def on_chain_end(self, outputs: dict[str, Any], **kwargs: Any) -> None:
-        """Print out that we finished a chain.
+        """chain을 완료했음을 출력합니다.
 
         Args:
-            outputs: The outputs of the chain.
-            **kwargs: Additional keyword arguments.
+            outputs: chain의 출력입니다.
+            **kwargs: 추가 키워드 인수입니다.
         """
         print("\n\033[1m> Finished chain.\033[0m")  # noqa: T201
 
@@ -57,12 +57,12 @@ class StdOutCallbackHandler(BaseCallbackHandler):
     def on_agent_action(
         self, action: AgentAction, color: str | None = None, **kwargs: Any
     ) -> Any:
-        """Run on agent action.
+        """에이전트 액션 시 실행합니다.
 
         Args:
-            action: The agent action.
-            color: The color to use for the text.
-            **kwargs: Additional keyword arguments.
+            action: 에이전트 액션입니다.
+            color: 텍스트에 사용할 색상입니다.
+            **kwargs: 추가 키워드 인수입니다.
         """
         print_text(action.log, color=color or self.color)
 
@@ -75,14 +75,14 @@ class StdOutCallbackHandler(BaseCallbackHandler):
         llm_prefix: str | None = None,
         **kwargs: Any,
     ) -> None:
-        """If not the final action, print out observation.
+        """최종 액션이 아닌 경우 관찰을 출력합니다.
 
         Args:
-            output: The output to print.
-            color: The color to use for the text.
-            observation_prefix: The observation prefix.
-            llm_prefix: The LLM prefix.
-            **kwargs: Additional keyword arguments.
+            output: 출력할 출력입니다.
+            color: 텍스트에 사용할 색상입니다.
+            observation_prefix: 관찰 접두사입니다.
+            llm_prefix: LLM 접두사입니다.
+            **kwargs: 추가 키워드 인수입니다.
         """
         output = str(output)
         if observation_prefix is not None:
@@ -99,13 +99,13 @@ class StdOutCallbackHandler(BaseCallbackHandler):
         end: str = "",
         **kwargs: Any,
     ) -> None:
-        """Run when the agent ends.
+        """에이전트가 종료될 때 실행합니다.
 
         Args:
-            text: The text to print.
-            color: The color to use for the text.
-            end: The end character to use.
-            **kwargs: Additional keyword arguments.
+            text: 출력할 텍스트입니다.
+            color: 텍스트에 사용할 색상입니다.
+            end: 사용할 종료 문자입니다.
+            **kwargs: 추가 키워드 인수입니다.
         """
         print_text(text, color=color or self.color, end=end)
 
@@ -113,11 +113,11 @@ class StdOutCallbackHandler(BaseCallbackHandler):
     def on_agent_finish(
         self, finish: AgentFinish, color: str | None = None, **kwargs: Any
     ) -> None:
-        """Run on the agent end.
+        """에이전트 종료 시 실행합니다.
 
         Args:
-            finish: The agent finish.
-            color: The color to use for the text.
-            **kwargs: Additional keyword arguments.
+            finish: 에이전트 완료입니다.
+            color: 텍스트에 사용할 색상입니다.
+            **kwargs: 추가 키워드 인수입니다.
         """
         print_text(finish.log, color=color or self.color, end="\n")

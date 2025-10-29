@@ -1,4 +1,4 @@
-"""Base classes and utilities for `Runnable`s."""
+"""`Runnable`을 위한 기본 클래스 및 유틸리티."""
 
 from __future__ import annotations
 
@@ -120,64 +120,60 @@ Other = TypeVar("Other")
 
 
 class Runnable(ABC, Generic[Input, Output]):
-    """A unit of work that can be invoked, batched, streamed, transformed and composed.
+    """호출, 배치, 스트리밍, 변환 및 조합이 가능한 작업 단위입니다.
 
-    Key Methods
+    주요 메서드
     ===========
 
-    - **`invoke`/`ainvoke`**: Transforms a single input into an output.
-    - **`batch`/`abatch`**: Efficiently transforms multiple inputs into outputs.
-    - **`stream`/`astream`**: Streams output from a single input as it's produced.
-    - **`astream_log`**: Streams output and selected intermediate results from an
-        input.
+    - **`invoke`/`ainvoke`**: 단일 입력을 출력으로 변환합니다.
+    - **`batch`/`abatch`**: 여러 입력을 효율적으로 출력으로 변환합니다.
+    - **`stream`/`astream`**: 단일 입력에서 생성되는 출력을 스트리밍합니다.
+    - **`astream_log`**: 입력에서 출력과 선택된 중간 결과를 스트리밍합니다.
 
-    Built-in optimizations:
+    내장 최적화:
 
-    - **Batch**: By default, batch runs invoke() in parallel using a thread pool
-        executor. Override to optimize batching.
+    - **Batch**: 기본적으로 배치는 스레드 풀 실행자를 사용하여 invoke()를 병렬로 실행합니다.
+        배치 최적화를 위해 오버라이드할 수 있습니다.
 
-    - **Async**: Methods with `'a'` suffix are asynchronous. By default, they execute
-        the sync counterpart using asyncio's thread pool.
-        Override for native async.
+    - **Async**: `'a'` 접두사가 있는 메서드는 비동기입니다. 기본적으로 asyncio의 스레드 풀을
+        사용하여 동기 메서드를 실행합니다.
+        네이티브 비동기를 위해 오버라이드할 수 있습니다.
 
-    All methods accept an optional config argument, which can be used to configure
-    execution, add tags and metadata for tracing and debugging etc.
+    모든 메서드는 선택적 config 인수를 받으며, 이를 통해 실행 구성, 추적 및 디버깅을 위한
+    태그 및 메타데이터 추가 등이 가능합니다.
 
-    Runnables expose schematic information about their input, output and config via
-    the `input_schema` property, the `output_schema` property and `config_schema`
-    method.
+    Runnable은 `input_schema` 속성, `output_schema` 속성 및 `config_schema` 메서드를
+    통해 입력, 출력 및 구성에 대한 스키마 정보를 노출합니다.
 
-    LCEL and Composition
+    LCEL 및 조합
     ====================
 
-    The LangChain Expression Language (LCEL) is a declarative way to compose
-    `Runnable` objectsinto chains.
-    Any chain constructed this way will automatically have sync, async, batch, and
-    streaming support.
+    LangChain Expression Language(LCEL)는 `Runnable` 객체를 체인으로 조합하는 선언적
+    방법입니다.
+    이 방식으로 구성된 모든 체인은 자동으로 동기, 비동기, 배치 및 스트리밍을 지원합니다.
 
-    The main composition primitives are `RunnableSequence` and `RunnableParallel`.
+    주요 조합 기본 요소는 `RunnableSequence`와 `RunnableParallel`입니다.
 
-    **`RunnableSequence`** invokes a series of runnables sequentially, with
-    one Runnable's output serving as the next's input. Construct using
-    the `|` operator or by passing a list of runnables to `RunnableSequence`.
+    **`RunnableSequence`**는 일련의 runnable을 순차적으로 호출하며, 한 Runnable의 출력이
+    다음 Runnable의 입력이 됩니다. `|` 연산자를 사용하거나 runnable 리스트를
+    `RunnableSequence`에 전달하여 구성합니다.
 
-    **`RunnableParallel`** invokes runnables concurrently, providing the same input
-    to each. Construct it using a dict literal within a sequence or by passing a
-    dict to `RunnableParallel`.
+    **`RunnableParallel`**은 runnable을 동시에 호출하며, 각각에 동일한 입력을 제공합니다.
+    시퀀스 내의 dict 리터럴을 사용하거나 dict를 `RunnableParallel`에 전달하여 구성합니다.
 
 
-    For example,
+    예를 들어,
 
     ```python
     from langchain_core.runnables import RunnableLambda
 
-    # A RunnableSequence constructed using the `|` operator
+    # `|` 연산자를 사용하여 구성된 RunnableSequence
     sequence = RunnableLambda(lambda x: x + 1) | RunnableLambda(lambda x: x * 2)
     sequence.invoke(1)  # 4
     sequence.batch([1, 2, 3])  # [4, 6, 8]
 
 
-    # A sequence that contains a RunnableParallel constructed using a dict literal
+    # dict 리터럴을 사용하여 구성된 RunnableParallel을 포함하는 시퀀스
     sequence = RunnableLambda(lambda x: x + 1) | {
         "mul_2": RunnableLambda(lambda x: x * 2),
         "mul_5": RunnableLambda(lambda x: x * 5),
@@ -185,18 +181,17 @@ class Runnable(ABC, Generic[Input, Output]):
     sequence.invoke(1)  # {'mul_2': 4, 'mul_5': 10}
     ```
 
-    Standard Methods
+    표준 메서드
     ================
 
-    All `Runnable`s expose additional methods that can be used to modify their
-    behavior (e.g., add a retry policy, add lifecycle listeners, make them
-    configurable, etc.).
+    모든 `Runnable`은 동작을 수정하는 데 사용할 수 있는 추가 메서드를 노출합니다
+    (예: 재시도 정책 추가, 라이프사이클 리스너 추가, 구성 가능하게 만들기 등).
 
-    These methods will work on any `Runnable`, including `Runnable` chains
-    constructed by composing other `Runnable`s.
-    See the individual methods for details.
+    이러한 메서드는 다른 `Runnable`을 조합하여 구성된 `Runnable` 체인을 포함한 모든
+    `Runnable`에서 작동합니다.
+    자세한 내용은 개별 메서드를 참조하세요.
 
-    For example,
+    예를 들어,
 
     ```python
     from langchain_core.runnables import RunnableLambda
@@ -208,32 +203,31 @@ class Runnable(ABC, Generic[Input, Output]):
 
 
     def buggy_double(y: int) -> int:
-        \"\"\"Buggy code that will fail 70% of the time\"\"\"
+        \"\"\"70%의 확률로 실패하는 버그가 있는 코드\"\"\"
         if random.random() > 0.3:
-            print('This code failed, and will probably be retried!')  # noqa: T201
-            raise ValueError('Triggered buggy code')
+            print('이 코드가 실패했으며, 재시도될 것입니다!')  # noqa: T201
+            raise ValueError('버그가 있는 코드가 트리거됨')
         return y * 2
 
     sequence = (
         RunnableLambda(add_one) |
-        RunnableLambda(buggy_double).with_retry( # Retry on failure
+        RunnableLambda(buggy_double).with_retry( # 실패 시 재시도
             stop_after_attempt=10,
             wait_exponential_jitter=False
         )
     )
 
-    print(sequence.input_schema.model_json_schema()) # Show inferred input schema
-    print(sequence.output_schema.model_json_schema()) # Show inferred output schema
-    print(sequence.invoke(2)) # invoke the sequence (note the retry above!!)
+    print(sequence.input_schema.model_json_schema()) # 추론된 입력 스키마 표시
+    print(sequence.output_schema.model_json_schema()) # 추론된 출력 스키마 표시
+    print(sequence.invoke(2)) # 시퀀스 호출 (위의 재시도에 주목!)
     ```
 
-    Debugging and tracing
+    디버깅 및 추적
     =====================
 
-    As the chains get longer, it can be useful to be able to see intermediate results
-    to debug and trace the chain.
+    체인이 길어지면 중간 결과를 확인하여 체인을 디버깅하고 추적하는 것이 유용할 수 있습니다.
 
-    You can set the global debug flag to True to enable debug output for all chains:
+    모든 체인에 대한 디버그 출력을 활성화하려면 전역 디버그 플래그를 True로 설정할 수 있습니다:
 
         ```python
         from langchain_core.globals import set_debug
@@ -241,7 +235,7 @@ class Runnable(ABC, Generic[Input, Output]):
         set_debug(True)
         ```
 
-    Alternatively, you can pass existing or custom callbacks to any given chain:
+    또는 기존 또는 사용자 정의 콜백을 특정 체인에 전달할 수 있습니다:
 
         ```python
         from langchain_core.tracers import ConsoleCallbackHandler
@@ -249,33 +243,32 @@ class Runnable(ABC, Generic[Input, Output]):
         chain.invoke(..., config={"callbacks": [ConsoleCallbackHandler()]})
         ```
 
-    For a UI (and much more) checkout [LangSmith](https://docs.smith.langchain.com/).
+    UI 등 더 많은 기능은 [LangSmith](https://docs.smith.langchain.com/)를 확인하세요.
 
     """
 
     name: str | None
-    """The name of the `Runnable`. Used for debugging and tracing."""
+    """`Runnable`의 이름입니다. 디버깅 및 추적에 사용됩니다."""
 
     def get_name(self, suffix: str | None = None, *, name: str | None = None) -> str:
-        """Get the name of the `Runnable`.
+        """`Runnable`의 이름을 가져옵니다.
 
         Args:
-            suffix: An optional suffix to append to the name.
-            name: An optional name to use instead of the `Runnable`'s name.
+            suffix: 이름에 추가할 선택적 접미사입니다.
+            name: `Runnable`의 이름 대신 사용할 선택적 이름입니다.
 
         Returns:
-            The name of the `Runnable`.
+            `Runnable`의 이름입니다.
         """
         if name:
             name_ = name
         elif hasattr(self, "name") and self.name:
             name_ = self.name
         else:
-            # Here we handle a case where the runnable subclass is also a pydantic
-            # model.
+            # runnable 서브클래스가 pydantic 모델이기도 한 경우를 처리합니다.
             cls = self.__class__
-            # Then it's a pydantic sub-class, and we have to check
-            # whether it's a generic, and if so recover the original name.
+            # pydantic 서브클래스인 경우, 제네릭인지 확인하고
+            # 그렇다면 원래 이름을 복원합니다.
             if (
                 hasattr(
                     cls,
@@ -296,25 +289,25 @@ class Runnable(ABC, Generic[Input, Output]):
 
     @property
     def InputType(self) -> type[Input]:  # noqa: N802
-        """Input type.
+        """입력 타입입니다.
 
-        The type of input this `Runnable` accepts specified as a type annotation.
+        이 `Runnable`이 받는 입력의 타입을 타입 어노테이션으로 지정합니다.
 
         Raises:
-            TypeError: If the input type cannot be inferred.
+            TypeError: 입력 타입을 추론할 수 없는 경우 발생합니다.
         """
-        # First loop through all parent classes and if any of them is
-        # a Pydantic model, we will pick up the generic parameterization
-        # from that model via the __pydantic_generic_metadata__ attribute.
+        # 먼저 모든 부모 클래스를 순회하여 그 중 하나가 Pydantic 모델인 경우
+        # __pydantic_generic_metadata__ 속성을 통해 해당 모델에서
+        # 제네릭 매개변수화를 가져옵니다.
         for base in self.__class__.mro():
             if hasattr(base, "__pydantic_generic_metadata__"):
                 metadata = base.__pydantic_generic_metadata__
                 if "args" in metadata and len(metadata["args"]) == 2:
                     return metadata["args"][0]
 
-        # If we didn't find a Pydantic model in the parent classes,
-        # then loop through __orig_bases__. This corresponds to
-        # Runnables that are not pydantic models.
+        # 부모 클래스에서 Pydantic 모델을 찾지 못한 경우
+        # __orig_bases__를 순회합니다. 이는 pydantic 모델이 아닌
+        # Runnable에 해당합니다.
         for cls in self.__class__.__orig_bases__:  # type: ignore[attr-defined]
             type_args = get_args(cls)
             if type_args and len(type_args) == 2:
@@ -328,15 +321,15 @@ class Runnable(ABC, Generic[Input, Output]):
 
     @property
     def OutputType(self) -> type[Output]:  # noqa: N802
-        """Output Type.
+        """출력 타입입니다.
 
-        The type of output this `Runnable` produces specified as a type annotation.
+        이 `Runnable`이 생성하는 출력의 타입을 타입 어노테이션으로 지정합니다.
 
         Raises:
-            TypeError: If the output type cannot be inferred.
+            TypeError: 출력 타입을 추론할 수 없는 경우 발생합니다.
         """
-        # First loop through bases -- this will help generic
-        # any pydantic models.
+        # 먼저 베이스를 순회합니다 - 이는 모든 pydantic 모델을
+        # 제네릭화하는 데 도움이 됩니다.
         for base in self.__class__.mro():
             if hasattr(base, "__pydantic_generic_metadata__"):
                 metadata = base.__pydantic_generic_metadata__
@@ -356,26 +349,25 @@ class Runnable(ABC, Generic[Input, Output]):
 
     @property
     def input_schema(self) -> type[BaseModel]:
-        """The type of input this `Runnable` accepts specified as a Pydantic model."""
+        """이 `Runnable`이 받는 입력의 타입을 Pydantic 모델로 지정합니다."""
         return self.get_input_schema()
 
     def get_input_schema(
         self,
         config: RunnableConfig | None = None,  # noqa: ARG002
     ) -> type[BaseModel]:
-        """Get a Pydantic model that can be used to validate input to the `Runnable`.
+        """`Runnable`에 대한 입력을 검증하는 데 사용할 수 있는 Pydantic 모델을 가져옵니다.
 
-        `Runnable` objects that leverage the `configurable_fields` and
-        `configurable_alternatives` methods will have a dynamic input schema that
-        depends on which configuration the `Runnable` is invoked with.
+        `configurable_fields` 및 `configurable_alternatives` 메서드를 활용하는
+        `Runnable` 객체는 호출되는 구성에 따라 동적 입력 스키마를 갖습니다.
 
-        This method allows to get an input schema for a specific configuration.
+        이 메서드를 사용하면 특정 구성에 대한 입력 스키마를 가져올 수 있습니다.
 
         Args:
-            config: A config to use when generating the schema.
+            config: 스키마 생성 시 사용할 구성입니다.
 
         Returns:
-            A Pydantic model that can be used to validate input.
+            입력을 검증하는 데 사용할 수 있는 Pydantic 모델입니다.
         """
         root_type = self.InputType
 
@@ -389,26 +381,26 @@ class Runnable(ABC, Generic[Input, Output]):
         return create_model_v2(
             self.get_name("Input"),
             root=root_type,
-            # create model needs access to appropriate type annotations to be
-            # able to construct the Pydantic model.
-            # When we create the model, we pass information about the namespace
-            # where the model is being created, so the type annotations can
-            # be resolved correctly as well.
-            # self.__class__.__module__ handles the case when the Runnable is
-            # being sub-classed in a different module.
+            # create model이 Pydantic 모델을 생성하기 위해
+            # 적절한 타입 어노테이션에 접근해야 합니다.
+            # 모델을 생성할 때 모델이 생성되는 네임스페이스에 대한
+            # 정보를 전달하므로 타입 어노테이션도 올바르게
+            # 해결될 수 있습니다.
+            # self.__class__.__module__은 Runnable이 다른 모듈에서
+            # 서브클래스화되는 경우를 처리합니다.
             module_name=self.__class__.__module__,
         )
 
     def get_input_jsonschema(
         self, config: RunnableConfig | None = None
     ) -> dict[str, Any]:
-        """Get a JSON schema that represents the input to the `Runnable`.
+        """`Runnable`에 대한 입력을 나타내는 JSON 스키마를 가져옵니다.
 
         Args:
-            config: A config to use when generating the schema.
+            config: 스키마 생성 시 사용할 구성입니다.
 
         Returns:
-            A JSON schema that represents the input to the `Runnable`.
+            `Runnable`에 대한 입력을 나타내는 JSON 스키마입니다.
 
         Example:
             ```python
@@ -431,9 +423,9 @@ class Runnable(ABC, Generic[Input, Output]):
 
     @property
     def output_schema(self) -> type[BaseModel]:
-        """Output schema.
+        """출력 스키마입니다.
 
-        The type of output this `Runnable` produces specified as a Pydantic model.
+        이 `Runnable`이 생성하는 출력의 타입을 Pydantic 모델로 지정합니다.
         """
         return self.get_output_schema()
 
@@ -441,19 +433,18 @@ class Runnable(ABC, Generic[Input, Output]):
         self,
         config: RunnableConfig | None = None,  # noqa: ARG002
     ) -> type[BaseModel]:
-        """Get a Pydantic model that can be used to validate output to the `Runnable`.
+        """`Runnable`에 대한 출력을 검증하는 데 사용할 수 있는 Pydantic 모델을 가져옵니다.
 
-        `Runnable` objects that leverage the `configurable_fields` and
-        `configurable_alternatives` methods will have a dynamic output schema that
-        depends on which configuration the `Runnable` is invoked with.
+        `configurable_fields` 및 `configurable_alternatives` 메서드를 활용하는
+        `Runnable` 객체는 호출되는 구성에 따라 동적 출력 스키마를 갖습니다.
 
-        This method allows to get an output schema for a specific configuration.
+        이 메서드를 사용하면 특정 구성에 대한 출력 스키마를 가져올 수 있습니다.
 
         Args:
-            config: A config to use when generating the schema.
+            config: 스키마 생성 시 사용할 구성입니다.
 
         Returns:
-            A Pydantic model that can be used to validate output.
+            출력을 검증하는 데 사용할 수 있는 Pydantic 모델입니다.
         """
         root_type = self.OutputType
 
@@ -467,26 +458,26 @@ class Runnable(ABC, Generic[Input, Output]):
         return create_model_v2(
             self.get_name("Output"),
             root=root_type,
-            # create model needs access to appropriate type annotations to be
-            # able to construct the Pydantic model.
-            # When we create the model, we pass information about the namespace
-            # where the model is being created, so the type annotations can
-            # be resolved correctly as well.
-            # self.__class__.__module__ handles the case when the Runnable is
-            # being sub-classed in a different module.
+            # create model이 Pydantic 모델을 생성하기 위해
+            # 적절한 타입 어노테이션에 접근해야 합니다.
+            # 모델을 생성할 때 모델이 생성되는 네임스페이스에 대한
+            # 정보를 전달하므로 타입 어노테이션도 올바르게
+            # 해결될 수 있습니다.
+            # self.__class__.__module__은 Runnable이 다른 모듈에서
+            # 서브클래스화되는 경우를 처리합니다.
             module_name=self.__class__.__module__,
         )
 
     def get_output_jsonschema(
         self, config: RunnableConfig | None = None
     ) -> dict[str, Any]:
-        """Get a JSON schema that represents the output of the `Runnable`.
+        """`Runnable`의 출력을 나타내는 JSON 스키마를 가져옵니다.
 
         Args:
-            config: A config to use when generating the schema.
+            config: 스키마 생성 시 사용할 구성입니다.
 
         Returns:
-            A JSON schema that represents the output of the `Runnable`.
+            `Runnable`의 출력을 나타내는 JSON 스키마입니다.
 
         Example:
             ```python
@@ -509,20 +500,20 @@ class Runnable(ABC, Generic[Input, Output]):
 
     @property
     def config_specs(self) -> list[ConfigurableFieldSpec]:
-        """List configurable fields for this `Runnable`."""
+        """이 `Runnable`에 대한 구성 가능한 필드 목록입니다."""
         return []
 
     def config_schema(self, *, include: Sequence[str] | None = None) -> type[BaseModel]:
-        """The type of config this `Runnable` accepts specified as a Pydantic model.
+        """이 `Runnable`이 받는 구성의 타입을 Pydantic 모델로 지정합니다.
 
-        To mark a field as configurable, see the `configurable_fields`
-        and `configurable_alternatives` methods.
+        필드를 구성 가능하게 표시하려면 `configurable_fields` 및
+        `configurable_alternatives` 메서드를 참조하세요.
 
         Args:
-            include: A list of fields to include in the config schema.
+            include: 구성 스키마에 포함할 필드 목록입니다.
 
         Returns:
-            A Pydantic model that can be used to validate config.
+            구성을 검증하는 데 사용할 수 있는 Pydantic 모델입니다.
 
         """
         include = include or []
@@ -544,7 +535,7 @@ class Runnable(ABC, Generic[Input, Output]):
             else None
         )
 
-        # Many need to create a typed dict instead to implement NotRequired!
+        # NotRequired를 구현하려면 대신 typed dict를 생성해야 하는 경우가 많습니다!
         all_fields = {
             **({"configurable": (configurable, None)} if configurable else {}),
             **{
@@ -558,13 +549,13 @@ class Runnable(ABC, Generic[Input, Output]):
     def get_config_jsonschema(
         self, *, include: Sequence[str] | None = None
     ) -> dict[str, Any]:
-        """Get a JSON schema that represents the config of the `Runnable`.
+        """`Runnable`의 구성을 나타내는 JSON 스키마를 가져옵니다.
 
         Args:
-            include: A list of fields to include in the config schema.
+            include: 구성 스키마에 포함할 필드 목록입니다.
 
         Returns:
-            A JSON schema that represents the config of the `Runnable`.
+            `Runnable`의 구성을 나타내는 JSON 스키마입니다.
 
         !!! version-added "Added in version 0.3.0"
 
@@ -572,8 +563,8 @@ class Runnable(ABC, Generic[Input, Output]):
         return self.config_schema(include=include).model_json_schema()
 
     def get_graph(self, config: RunnableConfig | None = None) -> Graph:
-        """Return a graph representation of this `Runnable`."""
-        # Import locally to prevent circular import
+        """이 `Runnable`의 그래프 표현을 반환합니다."""
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.runnables.graph import Graph  # noqa: PLC0415
 
         graph = Graph()
@@ -595,8 +586,8 @@ class Runnable(ABC, Generic[Input, Output]):
     def get_prompts(
         self, config: RunnableConfig | None = None
     ) -> list[BasePromptTemplate]:
-        """Return a list of prompts used by this `Runnable`."""
-        # Import locally to prevent circular import
+        """이 `Runnable`에서 사용하는 프롬프트 목록을 반환합니다."""
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.prompts.base import BasePromptTemplate  # noqa: PLC0415
 
         return [
@@ -613,16 +604,16 @@ class Runnable(ABC, Generic[Input, Output]):
         | Callable[[Any], Other]
         | Mapping[str, Runnable[Any, Other] | Callable[[Any], Other] | Any],
     ) -> RunnableSerializable[Input, Other]:
-        """Runnable "or" operator.
+        """Runnable "or" 연산자입니다.
 
-        Compose this `Runnable` with another object to create a
-        `RunnableSequence`.
+        이 `Runnable`을 다른 객체와 조합하여
+        `RunnableSequence`를 생성합니다.
 
         Args:
-            other: Another `Runnable` or a `Runnable`-like object.
+            other: 다른 `Runnable` 또는 `Runnable`과 유사한 객체입니다.
 
         Returns:
-            A new `Runnable`.
+            새로운 `Runnable`입니다.
         """
         return RunnableSequence(self, coerce_to_runnable(other))
 
@@ -634,16 +625,16 @@ class Runnable(ABC, Generic[Input, Output]):
         | Callable[[Other], Any]
         | Mapping[str, Runnable[Other, Any] | Callable[[Other], Any] | Any],
     ) -> RunnableSerializable[Other, Output]:
-        """Runnable "reverse-or" operator.
+        """Runnable "reverse-or" 연산자입니다.
 
-        Compose this `Runnable` with another object to create a
-        `RunnableSequence`.
+        이 `Runnable`을 다른 객체와 조합하여
+        `RunnableSequence`를 생성합니다.
 
         Args:
-            other: Another `Runnable` or a `Runnable`-like object.
+            other: 다른 `Runnable` 또는 `Runnable`과 유사한 객체입니다.
 
         Returns:
-            A new `Runnable`.
+            새로운 `Runnable`입니다.
         """
         return RunnableSequence(coerce_to_runnable(other), self)
 
@@ -652,12 +643,12 @@ class Runnable(ABC, Generic[Input, Output]):
         *others: Runnable[Any, Other] | Callable[[Any], Other],
         name: str | None = None,
     ) -> RunnableSerializable[Input, Other]:
-        """Pipe `Runnable` objects.
+        """`Runnable` 객체를 파이프합니다.
 
-        Compose this `Runnable` with `Runnable`-like objects to make a
-        `RunnableSequence`.
+        이 `Runnable`을 `Runnable`과 유사한 객체들과 조합하여
+        `RunnableSequence`를 만듭니다.
 
-        Equivalent to `RunnableSequence(self, *others)` or `self | others[0] | ...`
+        `RunnableSequence(self, *others)` 또는 `self | others[0] | ...`와 동일합니다.
 
         Example:
             ```python
@@ -675,7 +666,7 @@ class Runnable(ABC, Generic[Input, Output]):
             runnable_1 = RunnableLambda(add_one)
             runnable_2 = RunnableLambda(mul_two)
             sequence = runnable_1.pipe(runnable_2)
-            # Or equivalently:
+            # 또는 동등하게:
             # sequence = runnable_1 | runnable_2
             # sequence = RunnableSequence(first=runnable_1, last=runnable_2)
             sequence.invoke(1)
@@ -688,18 +679,18 @@ class Runnable(ABC, Generic[Input, Output]):
             ```
 
         Args:
-            *others: Other `Runnable` or `Runnable`-like objects to compose
-            name: An optional name for the resulting `RunnableSequence`.
+            *others: 조합할 다른 `Runnable` 또는 `Runnable`과 유사한 객체들입니다.
+            name: 결과 `RunnableSequence`의 선택적 이름입니다.
 
         Returns:
-            A new `Runnable`.
+            새로운 `Runnable`입니다.
         """
         return RunnableSequence(self, *others, name=name)
 
     def pick(self, keys: str | list[str]) -> RunnableSerializable[Any, Any]:
-        """Pick keys from the output `dict` of this `Runnable`.
+        """이 `Runnable`의 출력 `dict`에서 키를 선택합니다.
 
-        Pick a single key:
+        단일 키 선택:
 
         ```python
         import json
@@ -718,7 +709,7 @@ class Runnable(ABC, Generic[Input, Output]):
         # -> [1, 2, 3]
         ```
 
-        Pick a list of keys:
+        키 리스트 선택:
 
         ```python
         from typing import Any
@@ -746,13 +737,13 @@ class Runnable(ABC, Generic[Input, Output]):
         ```
 
         Args:
-            keys: A key or list of keys to pick from the output dict.
+            keys: 출력 dict에서 선택할 키 또는 키 리스트입니다.
 
         Returns:
-            a new `Runnable`.
+            새로운 `Runnable`입니다.
 
         """
-        # Import locally to prevent circular import
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.runnables.passthrough import RunnablePick  # noqa: PLC0415
 
         return self | RunnablePick(keys)
@@ -763,7 +754,7 @@ class Runnable(ABC, Generic[Input, Output]):
         | Callable[[dict[str, Any]], Any]
         | Mapping[str, Runnable[dict[str, Any], Any] | Callable[[dict[str, Any]], Any]],
     ) -> RunnableSerializable[Any, Any]:
-        """Assigns new fields to the `dict` output of this `Runnable`.
+        """이 `Runnable`의 `dict` 출력에 새 필드를 할당합니다.
 
         ```python
         from langchain_community.llms.fake import FakeStreamingListLLM
@@ -792,14 +783,14 @@ class Runnable(ABC, Generic[Input, Output]):
         ```
 
         Args:
-            **kwargs: A mapping of keys to `Runnable` or `Runnable`-like objects
-                that will be invoked with the entire output dict of this `Runnable`.
+            **kwargs: 이 `Runnable`의 전체 출력 dict로 호출될 `Runnable` 또는
+                `Runnable`과 유사한 객체에 대한 키 매핑입니다.
 
         Returns:
-            A new `Runnable`.
+            새로운 `Runnable`입니다.
 
         """
-        # Import locally to prevent circular import
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.runnables.passthrough import RunnableAssign  # noqa: PLC0415
 
         return self | RunnableAssign(RunnableParallel[dict[str, Any]](kwargs))
@@ -813,18 +804,17 @@ class Runnable(ABC, Generic[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any,
     ) -> Output:
-        """Transform a single input into an output.
+        """단일 입력을 출력으로 변환합니다.
 
         Args:
-            input: The input to the `Runnable`.
-            config: A config to use when invoking the `Runnable`.
-                The config supports standard keys like `'tags'`, `'metadata'` for
-                tracing purposes, `'max_concurrency'` for controlling how much work to
-                do in parallel, and other keys. Please refer to the `RunnableConfig`
-                for more details.
+            input: `Runnable`에 대한 입력입니다.
+            config: `Runnable`을 호출할 때 사용할 구성입니다.
+                구성은 추적 목적의 `'tags'`, `'metadata'`, 병렬로 수행할 작업의 양을
+                제어하는 `'max_concurrency'` 및 기타 키와 같은 표준 키를 지원합니다.
+                자세한 내용은 `RunnableConfig`를 참조하세요.
 
         Returns:
-            The output of the `Runnable`.
+            `Runnable`의 출력입니다.
         """
 
     async def ainvoke(
@@ -833,18 +823,17 @@ class Runnable(ABC, Generic[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any,
     ) -> Output:
-        """Transform a single input into an output.
+        """단일 입력을 출력으로 변환합니다.
 
         Args:
-            input: The input to the `Runnable`.
-            config: A config to use when invoking the `Runnable`.
-                The config supports standard keys like `'tags'`, `'metadata'` for
-                tracing purposes, `'max_concurrency'` for controlling how much work to
-                do in parallel, and other keys. Please refer to the `RunnableConfig`
-                for more details.
+            input: `Runnable`에 대한 입력입니다.
+            config: `Runnable`을 호출할 때 사용할 구성입니다.
+                구성은 추적 목적의 `'tags'`, `'metadata'`, 병렬로 수행할 작업의 양을
+                제어하는 `'max_concurrency'` 및 기타 키와 같은 표준 키를 지원합니다.
+                자세한 내용은 `RunnableConfig`를 참조하세요.
 
         Returns:
-            The output of the `Runnable`.
+            `Runnable`의 출력입니다.
         """
         return await run_in_executor(config, self.invoke, input, config, **kwargs)
 
@@ -856,25 +845,24 @@ class Runnable(ABC, Generic[Input, Output]):
         return_exceptions: bool = False,
         **kwargs: Any | None,
     ) -> list[Output]:
-        """Default implementation runs invoke in parallel using a thread pool executor.
+        """기본 구현은 스레드 풀 실행자를 사용하여 invoke를 병렬로 실행합니다.
 
-        The default implementation of batch works well for IO bound runnables.
+        배치의 기본 구현은 IO 바운드 runnable에 잘 작동합니다.
 
-        Subclasses must override this method if they can batch more efficiently;
-        e.g., if the underlying `Runnable` uses an API which supports a batch mode.
+        하위 클래스는 더 효율적으로 배치를 처리할 수 있는 경우 이 메서드를 오버라이드해야 합니다.
+        예를 들어, 기본 `Runnable`이 배치 모드를 지원하는 API를 사용하는 경우입니다.
 
         Args:
-            inputs: A list of inputs to the `Runnable`.
-            config: A config to use when invoking the `Runnable`. The config supports
-                standard keys like `'tags'`, `'metadata'` for
-                tracing purposes, `'max_concurrency'` for controlling how much work
-                to do in parallel, and other keys. Please refer to the
-                `RunnableConfig` for more details.
-            return_exceptions: Whether to return exceptions instead of raising them.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            inputs: `Runnable`에 대한 입력 리스트입니다.
+            config: `Runnable`을 호출할 때 사용할 구성입니다. 구성은
+                추적 목적의 `'tags'`, `'metadata'`, 병렬로 수행할 작업의 양을
+                제어하는 `'max_concurrency'` 및 기타 키와 같은 표준 키를 지원합니다.
+                자세한 내용은 `RunnableConfig`를 참조하세요.
+            return_exceptions: 예외를 발생시키는 대신 반환할지 여부입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Returns:
-            A list of outputs from the `Runnable`.
+            `Runnable`의 출력 리스트입니다.
         """
         if not inputs:
             return []
@@ -890,7 +878,7 @@ class Runnable(ABC, Generic[Input, Output]):
             else:
                 return self.invoke(input_, config, **kwargs)
 
-        # If there's only one input, don't bother with the executor
+        # 입력이 하나뿐인 경우 executor를 사용하지 않습니다
         if len(inputs) == 1:
             return cast("list[Output]", [invoke(inputs[0], configs[0])])
 
@@ -925,22 +913,21 @@ class Runnable(ABC, Generic[Input, Output]):
         return_exceptions: bool = False,
         **kwargs: Any | None,
     ) -> Iterator[tuple[int, Output | Exception]]:
-        """Run `invoke` in parallel on a list of inputs.
+        """입력 리스트에 대해 병렬로 `invoke`를 실행합니다.
 
-        Yields results as they complete.
+        완료되는 대로 결과를 생성합니다.
 
         Args:
-            inputs: A list of inputs to the `Runnable`.
-            config: A config to use when invoking the `Runnable`.
-                The config supports standard keys like `'tags'`, `'metadata'` for
-                tracing purposes, `'max_concurrency'` for controlling how much work to
-                do in parallel, and other keys. Please refer to the `RunnableConfig`
-                for more details.
-            return_exceptions: Whether to return exceptions instead of raising them.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            inputs: `Runnable`에 대한 입력 리스트입니다.
+            config: `Runnable`을 호출할 때 사용할 구성입니다.
+                구성은 추적 목적의 `'tags'`, `'metadata'`, 병렬로 수행할 작업의 양을
+                제어하는 `'max_concurrency'` 및 기타 키와 같은 표준 키를 지원합니다.
+                자세한 내용은 `RunnableConfig`를 참조하세요.
+            return_exceptions: 예외를 발생시키는 대신 반환할지 여부입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            Tuples of the index of the input and the output from the `Runnable`.
+            입력의 인덱스와 `Runnable`의 출력으로 구성된 튜플입니다.
 
         """
         if not inputs:
@@ -988,25 +975,24 @@ class Runnable(ABC, Generic[Input, Output]):
         return_exceptions: bool = False,
         **kwargs: Any | None,
     ) -> list[Output]:
-        """Default implementation runs `ainvoke` in parallel using `asyncio.gather`.
+        """기본 구현은 `asyncio.gather`를 사용하여 `ainvoke`를 병렬로 실행합니다.
 
-        The default implementation of `batch` works well for IO bound runnables.
+        기본 배치 구현은 IO 바운드 runnable에 잘 작동합니다.
 
-        Subclasses must override this method if they can batch more efficiently;
-        e.g., if the underlying `Runnable` uses an API which supports a batch mode.
+        하위 클래스는 더 효율적으로 배치를 처리할 수 있는 경우 이 메서드를 오버라이드해야 합니다.
+        예를 들어, 기본 `Runnable`이 배치 모드를 지원하는 API를 사용하는 경우입니다.
 
         Args:
-            inputs: A list of inputs to the `Runnable`.
-            config: A config to use when invoking the `Runnable`.
-                The config supports standard keys like `'tags'`, `'metadata'` for
-                tracing purposes, `'max_concurrency'` for controlling how much work to
-                do in parallel, and other keys. Please refer to the `RunnableConfig`
-                for more details.
-            return_exceptions: Whether to return exceptions instead of raising them.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            inputs: `Runnable`에 대한 입력 리스트입니다.
+            config: `Runnable`을 호출할 때 사용할 구성입니다.
+                구성은 추적 목적의 `'tags'`, `'metadata'`, 병렬로 수행할 작업의 양을
+                제어하는 `'max_concurrency'` 및 기타 키와 같은 표준 키를 지원합니다.
+                자세한 내용은 `RunnableConfig`를 참조하세요.
+            return_exceptions: 예외를 발생시키는 대신 반환할지 여부입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Returns:
-            A list of outputs from the `Runnable`.
+            `Runnable`의 출력 리스트입니다.
 
         """
         if not inputs:
@@ -1054,29 +1040,28 @@ class Runnable(ABC, Generic[Input, Output]):
         return_exceptions: bool = False,
         **kwargs: Any | None,
     ) -> AsyncIterator[tuple[int, Output | Exception]]:
-        """Run `ainvoke` in parallel on a list of inputs.
+        """입력 리스트에 대해 병렬로 `ainvoke`를 실행합니다.
 
-        Yields results as they complete.
+        완료되는 대로 결과를 생성합니다.
 
         Args:
-            inputs: A list of inputs to the `Runnable`.
-            config: A config to use when invoking the `Runnable`.
-                The config supports standard keys like `'tags'`, `'metadata'` for
-                tracing purposes, `'max_concurrency'` for controlling how much work to
-                do in parallel, and other keys. Please refer to the `RunnableConfig`
-                for more details.
-            return_exceptions: Whether to return exceptions instead of raising them.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            inputs: `Runnable`에 대한 입력 리스트입니다.
+            config: `Runnable`을 호출할 때 사용할 구성입니다.
+                구성은 추적 목적의 `'tags'`, `'metadata'`, 병렬로 수행할 작업의 양을
+                제어하는 `'max_concurrency'` 및 기타 키와 같은 표준 키를 지원합니다.
+                자세한 내용은 `RunnableConfig`를 참조하세요.
+            return_exceptions: 예외를 발생시키는 대신 반환할지 여부입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            A tuple of the index of the input and the output from the `Runnable`.
+            입력의 인덱스와 `Runnable`의 출력으로 구성된 튜플입니다.
 
         """
         if not inputs:
             return
 
         configs = get_config_list(config, len(inputs))
-        # Get max_concurrency from first config, defaulting to None (unlimited)
+        # 첫 번째 config에서 max_concurrency를 가져오며, 기본값은 None(무제한)입니다
         max_concurrency = configs[0].get("max_concurrency") if configs else None
         semaphore = asyncio.Semaphore(max_concurrency) if max_concurrency else None
 
@@ -1110,17 +1095,17 @@ class Runnable(ABC, Generic[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> Iterator[Output]:
-        """Default implementation of `stream`, which calls `invoke`.
+        """`stream`의 기본 구현으로, `invoke`를 호출합니다.
 
-        Subclasses must override this method if they support streaming output.
+        하위 클래스는 스트리밍 출력을 지원하는 경우 이 메서드를 오버라이드해야 합니다.
 
         Args:
-            input: The input to the `Runnable`.
-            config: The config to use for the `Runnable`.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            input: `Runnable`에 대한 입력입니다.
+            config: `Runnable`에 사용할 구성입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            The output of the `Runnable`.
+            `Runnable`의 출력입니다.
 
         """
         yield self.invoke(input, config, **kwargs)
@@ -1131,17 +1116,17 @@ class Runnable(ABC, Generic[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> AsyncIterator[Output]:
-        """Default implementation of `astream`, which calls `ainvoke`.
+        """`astream`의 기본 구현으로, `ainvoke`를 호출합니다.
 
-        Subclasses must override this method if they support streaming output.
+        하위 클래스는 스트리밍 출력을 지원하는 경우 이 메서드를 오버라이드해야 합니다.
 
         Args:
-            input: The input to the `Runnable`.
-            config: The config to use for the `Runnable`.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            input: `Runnable`에 대한 입력입니다.
+            config: `Runnable`에 사용할 구성입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            The output of the `Runnable`.
+            `Runnable`의 출력입니다.
 
         """
         yield await self.ainvoke(input, config, **kwargs)
@@ -1195,31 +1180,30 @@ class Runnable(ABC, Generic[Input, Output]):
         exclude_tags: Sequence[str] | None = None,
         **kwargs: Any,
     ) -> AsyncIterator[RunLogPatch] | AsyncIterator[RunLog]:
-        """Stream all output from a `Runnable`, as reported to the callback system.
+        """콜백 시스템에 보고된 대로 `Runnable`의 모든 출력을 스트리밍합니다.
 
-        This includes all inner runs of LLMs, Retrievers, Tools, etc.
+        LLM, Retriever, Tool 등의 모든 내부 실행을 포함합니다.
 
-        Output is streamed as Log objects, which include a list of
-        Jsonpatch ops that describe how the state of the run has changed in each
-        step, and the final state of the run.
+        출력은 Log 객체로 스트리밍되며, 각 단계에서 실행 상태가 어떻게 변경되었는지를
+        설명하는 Jsonpatch 연산 목록과 실행의 최종 상태를 포함합니다.
 
-        The Jsonpatch ops can be applied in order to construct state.
+        Jsonpatch 연산은 순서대로 적용하여 상태를 구성할 수 있습니다.
 
         Args:
-            input: The input to the `Runnable`.
-            config: The config to use for the `Runnable`.
-            diff: Whether to yield diffs between each step or the current state.
-            with_streamed_output_list: Whether to yield the `streamed_output` list.
-            include_names: Only include logs with these names.
-            include_types: Only include logs with these types.
-            include_tags: Only include logs with these tags.
-            exclude_names: Exclude logs with these names.
-            exclude_types: Exclude logs with these types.
-            exclude_tags: Exclude logs with these tags.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            input: `Runnable`에 대한 입력입니다.
+            config: `Runnable`에 사용할 구성입니다.
+            diff: 각 단계 간의 차이를 생성할지 아니면 현재 상태를 생성할지 여부입니다.
+            with_streamed_output_list: `streamed_output` 리스트를 생성할지 여부입니다.
+            include_names: 이 이름을 가진 로그만 포함합니다.
+            include_types: 이 타입을 가진 로그만 포함합니다.
+            include_tags: 이 태그를 가진 로그만 포함합니다.
+            exclude_names: 이 이름을 가진 로그를 제외합니다.
+            exclude_types: 이 타입을 가진 로그를 제외합니다.
+            exclude_tags: 이 태그를 가진 로그를 제외합니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            A `RunLogPatch` or `RunLog` object.
+            `RunLogPatch` 또는 `RunLog` 객체입니다.
 
         """
         stream = LogStreamCallbackHandler(
@@ -1233,9 +1217,8 @@ class Runnable(ABC, Generic[Input, Output]):
             _schema_format="original",
         )
 
-        # Mypy isn't resolving the overloads here
-        # Likely an issue b/c `self` is being passed through
-        # and it's can't map it to Runnable[Input,Output]?
+        # Mypy가 여기서 오버로드를 해결하지 못합니다
+        # `self`가 전달되어 Runnable[Input,Output]으로 매핑할 수 없기 때문일 가능성이 높습니다
         async for item in _astream_log_implementation(  # type: ignore[call-overload]
             self,
             input,
@@ -1261,35 +1244,32 @@ class Runnable(ABC, Generic[Input, Output]):
         exclude_tags: Sequence[str] | None = None,
         **kwargs: Any,
     ) -> AsyncIterator[StreamEvent]:
-        """Generate a stream of events.
+        """이벤트 스트림을 생성합니다.
 
-        Use to create an iterator over `StreamEvent` that provide real-time information
-        about the progress of the `Runnable`, including `StreamEvent` from intermediate
-        results.
+        `Runnable`의 진행 상황에 대한 실시간 정보를 제공하는 `StreamEvent`에 대한 이터레이터를
+        생성하는 데 사용합니다. 중간 결과의 `StreamEvent`도 포함됩니다.
 
-        A `StreamEvent` is a dictionary with the following schema:
+        `StreamEvent`는 다음 스키마를 가진 딕셔너리입니다:
 
-        - `event`: Event names are of the format:
-            `on_[runnable_type]_(start|stream|end)`.
-        - `name`: The name of the `Runnable` that generated the event.
-        - `run_id`: Randomly generated ID associated with the given execution of the
-            `Runnable` that emitted the event. A child `Runnable` that gets invoked as
-            part of the execution of a parent `Runnable` is assigned its own unique ID.
-        - `parent_ids`: The IDs of the parent runnables that generated the event. The
-            root `Runnable` will have an empty list. The order of the parent IDs is from
-            the root to the immediate parent. Only available for v2 version of the API.
-            The v1 version of the API will return an empty list.
-        - `tags`: The tags of the `Runnable` that generated the event.
-        - `metadata`: The metadata of the `Runnable` that generated the event.
-        - `data`: The data associated with the event. The contents of this field
-            depend on the type of event. See the table below for more details.
+        - `event`: 이벤트 이름은 `on_[runnable_type]_(start|stream|end)` 형식입니다.
+        - `name`: 이벤트를 생성한 `Runnable`의 이름입니다.
+        - `run_id`: 이벤트를 발생시킨 `Runnable`의 주어진 실행과 관련된 무작위 생성 ID입니다.
+            부모 `Runnable`의 실행의 일부로 호출되는 자식 `Runnable`은 자체 고유 ID가 할당됩니다.
+        - `parent_ids`: 이벤트를 생성한 부모 runnable의 ID입니다.
+            루트 `Runnable`은 빈 리스트를 가집니다. 부모 ID의 순서는 루트에서 직계 부모까지입니다.
+            API의 v2 버전에서만 사용할 수 있습니다.
+            API의 v1 버전은 빈 리스트를 반환합니다.
+        - `tags`: 이벤트를 생성한 `Runnable`의 태그입니다.
+        - `metadata`: 이벤트를 생성한 `Runnable`의 메타데이터입니다.
+        - `data`: 이벤트와 관련된 데이터입니다. 이 필드의 내용은 이벤트 타입에 따라 다릅니다.
+            자세한 내용은 아래 표를 참조하세요.
 
-        Below is a table that illustrates some events that might be emitted by various
-        chains. Metadata fields have been omitted from the table for brevity.
-        Chain definitions have been included after the table.
+        다음은 다양한 체인에서 발생할 수 있는 일부 이벤트를 보여주는 표입니다.
+        간결성을 위해 메타데이터 필드는 표에서 생략되었습니다.
+        체인 정의는 표 뒤에 포함되어 있습니다.
 
         !!! note
-            This reference table is for the v2 version of the schema.
+            이 참조 표는 스키마의 v2 버전에 대한 것입니다.
 
         | event                  | name                 | chunk                               | input                                             | output                                              |
         | ---------------------- | -------------------- | ----------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
@@ -1309,18 +1289,18 @@ class Runnable(ABC, Generic[Input, Output]):
         | `on_prompt_start`      | `'[template_name]'`  |                                     | `{"question": "hello"}`                           |                                                     |
         | `on_prompt_end`        | `'[template_name]'`  |                                     | `{"question": "hello"}`                           | `ChatPromptValue(messages: [SystemMessage, ...])`   |
 
-        In addition to the standard events, users can also dispatch custom events (see example below).
+        표준 이벤트 외에도 사용자는 커스텀 이벤트를 전송할 수 있습니다(아래 예제 참조).
 
-        Custom events will be only be surfaced with in the v2 version of the API!
+        커스텀 이벤트는 API의 v2 버전에서만 노출됩니다!
 
-        A custom event has following format:
+        커스텀 이벤트는 다음 형식을 가집니다:
 
         | Attribute   | Type   | Description                                                                                               |
         | ----------- | ------ | --------------------------------------------------------------------------------------------------------- |
-        | `name`      | `str`  | A user defined name for the event.                                                                        |
-        | `data`      | `Any`  | The data associated with the event. This can be anything, though we suggest making it JSON serializable.  |
+        | `name`      | `str`  | 이벤트에 대한 사용자 정의 이름입니다.                                                                        |
+        | `data`      | `Any`  | 이벤트와 관련된 데이터입니다. 무엇이든 될 수 있지만 JSON 직렬화 가능하게 만드는 것을 권장합니다.                  |
 
-        Here are declarations associated with the standard events shown above:
+        다음은 위에 표시된 표준 이벤트와 관련된 선언입니다:
 
         `format_docs`:
 
@@ -1426,29 +1406,28 @@ class Runnable(ABC, Generic[Input, Output]):
         ```
 
         Args:
-            input: The input to the `Runnable`.
-            config: The config to use for the `Runnable`.
-            version: The version of the schema to use either `'v2'` or `'v1'`.
-                Users should use `'v2'`.
-                `'v1'` is for backwards compatibility and will be deprecated
-                in `0.4.0`.
-                No default will be assigned until the API is stabilized.
-                custom events will only be surfaced in `'v2'`.
-            include_names: Only include events from `Runnable` objects with matching names.
-            include_types: Only include events from `Runnable` objects with matching types.
-            include_tags: Only include events from `Runnable` objects with matching tags.
-            exclude_names: Exclude events from `Runnable` objects with matching names.
-            exclude_types: Exclude events from `Runnable` objects with matching types.
-            exclude_tags: Exclude events from `Runnable` objects with matching tags.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
-                These will be passed to `astream_log` as this implementation
-                of `astream_events` is built on top of `astream_log`.
+            input: `Runnable`에 대한 입력입니다.
+            config: `Runnable`에 사용할 구성입니다.
+            version: 사용할 스키마 버전으로 `'v2'` 또는 `'v1'`입니다.
+                사용자는 `'v2'`를 사용해야 합니다.
+                `'v1'`은 하위 호환성을 위한 것이며 `0.4.0`에서 deprecated될 예정입니다.
+                API가 안정화될 때까지 기본값이 할당되지 않습니다.
+                커스텀 이벤트는 `'v2'`에서만 노출됩니다.
+            include_names: 일치하는 이름을 가진 `Runnable` 객체의 이벤트만 포함합니다.
+            include_types: 일치하는 타입을 가진 `Runnable` 객체의 이벤트만 포함합니다.
+            include_tags: 일치하는 태그를 가진 `Runnable` 객체의 이벤트만 포함합니다.
+            exclude_names: 일치하는 이름을 가진 `Runnable` 객체의 이벤트를 제외합니다.
+            exclude_types: 일치하는 타입을 가진 `Runnable` 객체의 이벤트를 제외합니다.
+            exclude_tags: 일치하는 태그를 가진 `Runnable` 객체의 이벤트를 제외합니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
+                이 `astream_events` 구현은 `astream_log` 위에 구축되므로
+                이들은 `astream_log`에 전달됩니다.
 
         Yields:
-            An async stream of `StreamEvent`.
+            `StreamEvent`의 비동기 스트림입니다.
 
         Raises:
-            NotImplementedError: If the version is not `'v1'` or `'v2'`.
+            NotImplementedError: 버전이 `'v1'` 또는 `'v2'`가 아닌 경우 발생합니다.
 
         """  # noqa: E501
         if version == "v2":
@@ -1465,8 +1444,8 @@ class Runnable(ABC, Generic[Input, Output]):
                 **kwargs,
             )
         elif version == "v1":
-            # First implementation, built on top of astream_log API
-            # This implementation will be deprecated as of 0.2.0
+            # astream_log API 위에 구축된 첫 번째 구현입니다
+            # 이 구현은 0.2.0부터 deprecated될 예정입니다
             event_stream = _astream_events_implementation_v1(
                 self,
                 input,
@@ -1493,33 +1472,31 @@ class Runnable(ABC, Generic[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> Iterator[Output]:
-        """Transform inputs to outputs.
+        """입력을 출력으로 변환합니다.
 
-        Default implementation of transform, which buffers input and calls `astream`.
+        기본 transform 구현으로, 입력을 버퍼링하고 `stream`을 호출합니다.
 
-        Subclasses must override this method if they can start producing output while
-        input is still being generated.
+        입력이 아직 생성되는 동안 출력을 생성할 수 있는 경우 하위 클래스는 이 메서드를
+        오버라이드해야 합니다.
 
         Args:
-            input: An iterator of inputs to the `Runnable`.
-            config: The config to use for the `Runnable`.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            input: `Runnable`에 대한 입력의 이터레이터입니다.
+            config: `Runnable`에 사용할 구성입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            The output of the `Runnable`.
+            `Runnable`의 출력입니다.
 
         """
         final: Input
         got_first_val = False
 
         for ichunk in input:
-            # The default implementation of transform is to buffer input and
-            # then call stream.
-            # It'll attempt to gather all input into a single chunk using
-            # the `+` operator.
-            # If the input is not addable, then we'll assume that we can
-            # only operate on the last chunk,
-            # and we'll iterate until we get to the last chunk.
+            # transform의 기본 구현은 입력을 버퍼링한 후
+            # stream을 호출하는 것입니다.
+            # `+` 연산자를 사용하여 모든 입력을 하나의 청크로 모으려고 시도합니다.
+            # 입력이 더할 수 없는 경우, 마지막 청크에서만 작동할 수 있다고 가정하고
+            # 마지막 청크를 얻을 때까지 반복합니다.
             if not got_first_val:
                 final = ichunk
                 got_first_val = True
@@ -1538,33 +1515,31 @@ class Runnable(ABC, Generic[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> AsyncIterator[Output]:
-        """Transform inputs to outputs.
+        """입력을 출력으로 변환합니다.
 
-        Default implementation of atransform, which buffers input and calls `astream`.
+        기본 atransform 구현으로, 입력을 버퍼링하고 `astream`을 호출합니다.
 
-        Subclasses must override this method if they can start producing output while
-        input is still being generated.
+        입력이 아직 생성되는 동안 출력을 생성할 수 있는 경우 하위 클래스는 이 메서드를
+        오버라이드해야 합니다.
 
         Args:
-            input: An async iterator of inputs to the `Runnable`.
-            config: The config to use for the `Runnable`.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            input: `Runnable`에 대한 입력의 비동기 이터레이터입니다.
+            config: `Runnable`에 사용할 구성입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            The output of the `Runnable`.
+            `Runnable`의 출력입니다.
 
         """
         final: Input
         got_first_val = False
 
         async for ichunk in input:
-            # The default implementation of transform is to buffer input and
-            # then call stream.
-            # It'll attempt to gather all input into a single chunk using
-            # the `+` operator.
-            # If the input is not addable, then we'll assume that we can
-            # only operate on the last chunk,
-            # and we'll iterate until we get to the last chunk.
+            # transform의 기본 구현은 입력을 버퍼링한 후
+            # stream을 호출하는 것입니다.
+            # `+` 연산자를 사용하여 모든 입력을 하나의 청크로 모으려고 시도합니다.
+            # 입력이 더할 수 없는 경우, 마지막 청크에서만 작동할 수 있다고 가정하고
+            # 마지막 청크를 얻을 때까지 반복합니다.
             if not got_first_val:
                 final = ichunk
                 got_first_val = True
@@ -1579,16 +1554,16 @@ class Runnable(ABC, Generic[Input, Output]):
                 yield output
 
     def bind(self, **kwargs: Any) -> Runnable[Input, Output]:
-        """Bind arguments to a `Runnable`, returning a new `Runnable`.
+        """`Runnable`에 인수를 바인딩하여 새로운 `Runnable`을 반환합니다.
 
-        Useful when a `Runnable` in a chain requires an argument that is not
-        in the output of the previous `Runnable` or included in the user input.
+        체인의 `Runnable`이 이전 `Runnable`의 출력이나 사용자 입력에 포함되지 않은
+        인수를 필요로 할 때 유용합니다.
 
         Args:
-            **kwargs: The arguments to bind to the `Runnable`.
+            **kwargs: `Runnable`에 바인딩할 인수입니다.
 
         Returns:
-            A new `Runnable` with the arguments bound.
+            인수가 바인딩된 새로운 `Runnable`입니다.
 
         Example:
             ```python
@@ -1597,17 +1572,17 @@ class Runnable(ABC, Generic[Input, Output]):
 
             model = ChatOllama(model="llama3.1")
 
-            # Without bind
+            # bind 없이
             chain = model | StrOutputParser()
 
             chain.invoke("Repeat quoted words exactly: 'One two three four five.'")
-            # Output is 'One two three four five.'
+            # 출력은 'One two three four five.'
 
-            # With bind
+            # bind 사용
             chain = model.bind(stop=["three"]) | StrOutputParser()
 
             chain.invoke("Repeat quoted words exactly: 'One two three four five.'")
-            # Output is 'One two'
+            # 출력은 'One two'
             ```
         """
         return RunnableBinding(bound=self, kwargs=kwargs, config={})
@@ -1618,14 +1593,14 @@ class Runnable(ABC, Generic[Input, Output]):
         # Sadly Unpack is not well-supported by mypy so this will have to be untyped
         **kwargs: Any,
     ) -> Runnable[Input, Output]:
-        """Bind config to a `Runnable`, returning a new `Runnable`.
+        """`Runnable`에 구성을 바인딩하여 새로운 `Runnable`을 반환합니다.
 
         Args:
-            config: The config to bind to the `Runnable`.
-            **kwargs: Additional keyword arguments to pass to the `Runnable`.
+            config: `Runnable`에 바인딩할 구성입니다.
+            **kwargs: `Runnable`에 전달할 추가 키워드 인수입니다.
 
         Returns:
-            A new `Runnable` with the config bound.
+            구성이 바인딩된 새로운 `Runnable`입니다.
 
         """
         return RunnableBinding(
@@ -1650,22 +1625,18 @@ class Runnable(ABC, Generic[Input, Output]):
         | Callable[[Run, RunnableConfig], None]
         | None = None,
     ) -> Runnable[Input, Output]:
-        """Bind lifecycle listeners to a `Runnable`, returning a new `Runnable`.
+        """`Runnable`에 라이프사이클 리스너를 바인딩하여 새로운 `Runnable`을 반환합니다.
 
-        The Run object contains information about the run, including its `id`,
-        `type`, `input`, `output`, `error`, `start_time`, `end_time`, and
-        any tags or metadata added to the run.
+        Run 객체에는 실행에 대한 정보가 포함되며, 여기에는 `id`, `type`, `input`, `output`,
+        `error`, `start_time`, `end_time` 및 실행에 추가된 태그나 메타데이터가 포함됩니다.
 
         Args:
-            on_start: Called before the `Runnable` starts running, with the `Run`
-                object.
-            on_end: Called after the `Runnable` finishes running, with the `Run`
-                object.
-            on_error: Called if the `Runnable` throws an error, with the `Run`
-                object.
+            on_start: `Runnable`이 실행을 시작하기 전에 `Run` 객체와 함께 호출됩니다.
+            on_end: `Runnable`이 실행을 완료한 후 `Run` 객체와 함께 호출됩니다.
+            on_error: `Runnable`이 오류를 발생시킬 경우 `Run` 객체와 함께 호출됩니다.
 
         Returns:
-            A new `Runnable` with the listeners bound.
+            리스너가 바인딩된 새로운 `Runnable`입니다.
 
         Example:
             ```python
@@ -1716,24 +1687,22 @@ class Runnable(ABC, Generic[Input, Output]):
         on_end: AsyncListener | None = None,
         on_error: AsyncListener | None = None,
     ) -> Runnable[Input, Output]:
-        """Bind async lifecycle listeners to a `Runnable`.
+        """`Runnable`에 비동기 라이프사이클 리스너를 바인딩합니다.
 
-        Returns a new `Runnable`.
+        새로운 `Runnable`을 반환합니다.
 
-        The Run object contains information about the run, including its `id`,
-        `type`, `input`, `output`, `error`, `start_time`, `end_time`, and
-        any tags or metadata added to the run.
+        Run 객체에는 실행에 대한 정보가 포함되며, 여기에는 `id`, `type`, `input`, `output`,
+        `error`, `start_time`, `end_time` 및 실행에 추가된 태그나 메타데이터가 포함됩니다.
 
         Args:
-            on_start: Called asynchronously before the `Runnable` starts running,
-                with the `Run` object.
-            on_end: Called asynchronously after the `Runnable` finishes running,
-                with the `Run` object.
-            on_error: Called asynchronously if the `Runnable` throws an error,
-                with the `Run` object.
+            on_start: `Runnable`이 실행을 시작하기 전에 `Run` 객체와 함께 비동기로
+                호출됩니다.
+            on_end: `Runnable`이 실행을 완료한 후 `Run` 객체와 함께 비동기로 호출됩니다.
+            on_error: `Runnable`이 오류를 발생시킬 경우 `Run` 객체와 함께 비동기로
+                호출됩니다.
 
         Returns:
-            A new `Runnable` with the listeners bound.
+            리스너가 바인딩된 새로운 `Runnable`입니다.
 
         Example:
             ```python
@@ -1806,14 +1775,14 @@ class Runnable(ABC, Generic[Input, Output]):
         input_type: type[Input] | None = None,
         output_type: type[Output] | None = None,
     ) -> Runnable[Input, Output]:
-        """Bind input and output types to a `Runnable`, returning a new `Runnable`.
+        """`Runnable`에 입력 및 출력 타입을 바인딩하여 새로운 `Runnable`을 반환합니다.
 
         Args:
-            input_type: The input type to bind to the `Runnable`.
-            output_type: The output type to bind to the `Runnable`.
+            input_type: `Runnable`에 바인딩할 입력 타입입니다.
+            output_type: `Runnable`에 바인딩할 출력 타입입니다.
 
         Returns:
-            A new `Runnable` with the types bound.
+            타입이 바인딩된 새로운 `Runnable`입니다.
         """
         return RunnableBinding(
             bound=self,
@@ -1830,20 +1799,17 @@ class Runnable(ABC, Generic[Input, Output]):
         exponential_jitter_params: ExponentialJitterParams | None = None,
         stop_after_attempt: int = 3,
     ) -> Runnable[Input, Output]:
-        """Create a new `Runnable` that retries the original `Runnable` on exceptions.
+        """예외 발생 시 원본 `Runnable`을 재시도하는 새로운 `Runnable`을 생성합니다.
 
         Args:
-            retry_if_exception_type: A tuple of exception types to retry on.
-            wait_exponential_jitter: Whether to add jitter to the wait
-                time between retries.
-            stop_after_attempt: The maximum number of attempts to make before
-                giving up.
-            exponential_jitter_params: Parameters for
-                `tenacity.wait_exponential_jitter`. Namely: `initial`, `max`,
-                `exp_base`, and `jitter` (all `float` values).
+            retry_if_exception_type: 재시도할 예외 타입의 튜플입니다.
+            wait_exponential_jitter: 재시도 사이의 대기 시간에 지터를 추가할지 여부입니다.
+            stop_after_attempt: 포기하기 전 최대 시도 횟수입니다.
+            exponential_jitter_params: `tenacity.wait_exponential_jitter`에 대한
+                매개변수입니다. 즉: `initial`, `max`, `exp_base`, `jitter` (모두 `float` 값).
 
         Returns:
-            A new Runnable that retries the original Runnable on exceptions.
+            예외 발생 시 원본 Runnable을 재시도하는 새로운 Runnable입니다.
 
         Example:
             ```python
@@ -1887,12 +1853,12 @@ class Runnable(ABC, Generic[Input, Output]):
         )
 
     def map(self) -> Runnable[list[Input], list[Output]]:
-        """Return a new `Runnable` that maps a list of inputs to a list of outputs.
+        """입력 리스트를 출력 리스트로 매핑하는 새로운 `Runnable`을 반환합니다.
 
-        Calls `invoke` with each input.
+        각 입력에 대해 `invoke`를 호출합니다.
 
         Returns:
-            A new `Runnable` that maps a list of inputs to a list of outputs.
+            입력 리스트를 출력 리스트로 매핑하는 새로운 `Runnable`입니다.
 
         Example:
             ```python
@@ -1916,24 +1882,23 @@ class Runnable(ABC, Generic[Input, Output]):
         exceptions_to_handle: tuple[type[BaseException], ...] = (Exception,),
         exception_key: str | None = None,
     ) -> RunnableWithFallbacksT[Input, Output]:
-        """Add fallbacks to a `Runnable`, returning a new `Runnable`.
+        """`Runnable`에 대체 동작을 추가하여 새로운 `Runnable`을 반환합니다.
 
-        The new `Runnable` will try the original `Runnable`, and then each fallback
-        in order, upon failures.
+        새로운 `Runnable`은 원본 `Runnable`을 시도하고, 실패 시 각 대체 동작을 순서대로
+        시도합니다.
 
         Args:
-            fallbacks: A sequence of runnables to try if the original `Runnable`
-                fails.
-            exceptions_to_handle: A tuple of exception types to handle.
-            exception_key: If `string` is specified then handled exceptions will be
-                passed to fallbacks as part of the input under the specified key.
-                If `None`, exceptions will not be passed to fallbacks.
-                If used, the base `Runnable` and its fallbacks must accept a
-                dictionary as input.
+            fallbacks: 원본 `Runnable`이 실패할 경우 시도할 runnable의 시퀀스입니다.
+            exceptions_to_handle: 처리할 예외 타입의 튜플입니다.
+            exception_key: `string`이 지정되면 처리된 예외가 지정된 키 아래 입력의
+                일부로 대체 동작에 전달됩니다.
+                `None`이면 예외가 대체 동작에 전달되지 않습니다.
+                사용되는 경우, 기본 `Runnable`과 그 대체 동작은 딕셔너리를 입력으로
+                받아야 합니다.
 
         Returns:
-            A new `Runnable` that will try the original `Runnable`, and then each
-                Fallback in order, upon failures.
+            원본 `Runnable`을 시도하고, 실패 시 각 대체 동작을 순서대로 시도하는 새로운
+                `Runnable`입니다.
 
         Example:
             ```python
@@ -1958,18 +1923,17 @@ class Runnable(ABC, Generic[Input, Output]):
             ```
 
         Args:
-            fallbacks: A sequence of runnables to try if the original `Runnable`
-                fails.
-            exceptions_to_handle: A tuple of exception types to handle.
-            exception_key: If `string` is specified then handled exceptions will be
-                passed to fallbacks as part of the input under the specified key.
-                If `None`, exceptions will not be passed to fallbacks.
-                If used, the base `Runnable` and its fallbacks must accept a
-                dictionary as input.
+            fallbacks: 원본 `Runnable`이 실패할 경우 시도할 runnable의 시퀀스입니다.
+            exceptions_to_handle: 처리할 예외 타입의 튜플입니다.
+            exception_key: `string`이 지정되면 처리된 예외가 지정된 키 아래 입력의
+                일부로 대체 동작에 전달됩니다.
+                `None`이면 예외가 대체 동작에 전달되지 않습니다.
+                사용되는 경우, 기본 `Runnable`과 그 대체 동작은 딕셔너리를 입력으로
+                받아야 합니다.
 
         Returns:
-            A new `Runnable` that will try the original `Runnable`, and then each
-                Fallback in order, upon failures.
+            원본 `Runnable`을 시도하고, 실패 시 각 대체 동작을 순서대로 시도하는 새로운
+                `Runnable`입니다.
         """
         # Import locally to prevent circular import
         from langchain_core.runnables.fallbacks import (  # noqa: PLC0415
@@ -1996,12 +1960,11 @@ class Runnable(ABC, Generic[Input, Output]):
         serialized: dict[str, Any] | None = None,
         **kwargs: Any | None,
     ) -> Output:
-        """Call with config.
+        """config와 함께 호출합니다.
 
-        Helper method to transform an `Input` value to an `Output` value,
-        with callbacks.
+        콜백과 함께 `Input` 값을 `Output` 값으로 변환하는 헬퍼 메서드입니다.
 
-        Use this method to implement `invoke` in subclasses.
+        서브클래스에서 `invoke`를 구현할 때 이 메서드를 사용하세요.
 
         """
         config = ensure_config(config)
@@ -2047,12 +2010,11 @@ class Runnable(ABC, Generic[Input, Output]):
         serialized: dict[str, Any] | None = None,
         **kwargs: Any | None,
     ) -> Output:
-        """Async call with config.
+        """config와 함께 비동기 호출합니다.
 
-        Helper method to transform an `Input` value to an `Output` value,
-        with callbacks.
+        콜백과 함께 `Input` 값을 `Output` 값으로 변환하는 헬퍼 메서드입니다.
 
-        Use this method to implement `ainvoke` in subclasses.
+        서브클래스에서 `ainvoke`를 구현할 때 이 메서드를 사용하세요.
         """
         config = ensure_config(config)
         callback_manager = get_async_callback_manager_for_config(config)
@@ -2094,10 +2056,10 @@ class Runnable(ABC, Generic[Input, Output]):
         run_type: str | None = None,
         **kwargs: Any | None,
     ) -> list[Output]:
-        """Transform a list of inputs to a list of outputs, with callbacks.
+        """콜백과 함께 입력 리스트를 출력 리스트로 변환합니다.
 
-        Helper method to transform an `Input` value to an `Output` value,
-        with callbacks. Use this method to implement `invoke` in subclasses.
+        콜백과 함께 `Input` 값을 `Output` 값으로 변환하는 헬퍼 메서드입니다.
+        서브클래스에서 `invoke`를 구현할 때 이 메서드를 사용하세요.
 
         """
         if not inputs:
@@ -2162,12 +2124,11 @@ class Runnable(ABC, Generic[Input, Output]):
         run_type: str | None = None,
         **kwargs: Any | None,
     ) -> list[Output]:
-        """Transform a list of inputs to a list of outputs, with callbacks.
+        """콜백과 함께 입력 리스트를 출력 리스트로 변환합니다.
 
-        Helper method to transform an `Input` value to an `Output` value,
-        with callbacks.
+        콜백과 함께 `Input` 값을 `Output` 값으로 변환하는 헬퍼 메서드입니다.
 
-        Use this method to implement `invoke` in subclasses.
+        서브클래스에서 `invoke`를 구현할 때 이 메서드를 사용하세요.
 
         """
         if not inputs:
@@ -2232,17 +2193,17 @@ class Runnable(ABC, Generic[Input, Output]):
         run_type: str | None = None,
         **kwargs: Any | None,
     ) -> Iterator[Output]:
-        """Transform a stream with config.
+        """config와 함께 스트림을 변환합니다.
 
-        Helper method to transform an `Iterator` of `Input` values into an
-        `Iterator` of `Output` values, with callbacks.
+        콜백과 함께 `Input` 값의 `Iterator`를 `Output` 값의 `Iterator`로
+        변환하는 헬퍼 메서드입니다.
 
-        Use this to implement `stream` or `transform` in `Runnable` subclasses.
+        `Runnable` 서브클래스에서 `stream` 또는 `transform`을 구현할 때 사용하세요.
 
         """
-        # tee the input so we can iterate over it twice
+        # 입력을 tee하여 두 번 반복할 수 있도록 합니다
         input_for_tracing, input_for_transform = tee(inputs, 2)
-        # Start the input iterator to ensure the input Runnable starts before this one
+        # 입력 Runnable이 이것보다 먼저 시작하도록 입력 이터레이터를 시작합니다
         final_input: Input | None = next(input_for_tracing, None)
         final_input_supported = True
         final_output: Output | None = None
@@ -2269,12 +2230,12 @@ class Runnable(ABC, Generic[Input, Output]):
                     (
                         cast("_StreamingCallbackHandler", h)
                         for h in run_manager.handlers
-                        # instance check OK here, it's a mixin
+                        # 여기서 인스턴스 체크는 문제없습니다, mixin이기 때문입니다
                         if isinstance(h, _StreamingCallbackHandler)
                     ),
                     None,
                 ):
-                    # populates streamed_output in astream_log() output if needed
+                    # 필요한 경우 astream_log() 출력에서 streamed_output을 채웁니다
                     iterator = stream_handler.tap_output_iter(
                         run_manager.run_id, iterator
                     )
@@ -2329,17 +2290,17 @@ class Runnable(ABC, Generic[Input, Output]):
         run_type: str | None = None,
         **kwargs: Any | None,
     ) -> AsyncIterator[Output]:
-        """Transform a stream with config.
+        """config와 함께 스트림을 변환합니다.
 
-        Helper method to transform an Async `Iterator` of `Input` values into an
-        Async `Iterator` of `Output` values, with callbacks.
+        콜백과 함께 `Input` 값의 비동기 `Iterator`를 `Output` 값의
+        비동기 `Iterator`로 변환하는 헬퍼 메서드입니다.
 
-        Use this to implement `astream` or `atransform` in `Runnable` subclasses.
+        `Runnable` 서브클래스에서 `astream` 또는 `atransform`을 구현할 때 사용하세요.
 
         """
-        # tee the input so we can iterate over it twice
+        # 입력을 tee하여 두 번 반복할 수 있도록 합니다
         input_for_tracing, input_for_transform = atee(inputs, 2)
-        # Start the input iterator to ensure the input Runnable starts before this one
+        # 입력 Runnable이 이것보다 먼저 시작하도록 입력 이터레이터를 시작합니다
         final_input: Input | None = await py_anext(input_for_tracing, None)
         final_input_supported = True
         final_output: Output | None = None
@@ -2367,12 +2328,12 @@ class Runnable(ABC, Generic[Input, Output]):
                     (
                         cast("_StreamingCallbackHandler", h)
                         for h in run_manager.handlers
-                        # instance check OK here, it's a mixin
+                        # 여기서 인스턴스 체크는 문제없습니다, mixin이기 때문입니다
                         if isinstance(h, _StreamingCallbackHandler)
                     ),
                     None,
                 ):
-                    # populates streamed_output in astream_log() output if needed
+                    # 필요한 경우 astream_log() 출력에서 streamed_output을 채웁니다
                     iterator = stream_handler.tap_output_aiter(
                         run_manager.run_id, iterator_
                     )
@@ -2416,7 +2377,7 @@ class Runnable(ABC, Generic[Input, Output]):
             if iterator_ is not None and hasattr(iterator_, "aclose"):
                 await iterator_.aclose()
 
-    @beta_decorator.beta(message="This API is in beta and may change in the future.")
+    @beta_decorator.beta(message="이 API는 베타 버전이며 향후 변경될 수 있습니다.")
     def as_tool(
         self,
         args_schema: type[BaseModel] | None = None,
@@ -2425,23 +2386,22 @@ class Runnable(ABC, Generic[Input, Output]):
         description: str | None = None,
         arg_types: dict[str, type] | None = None,
     ) -> BaseTool:
-        """Create a `BaseTool` from a `Runnable`.
+        """`Runnable`에서 `BaseTool`을 생성합니다.
 
-        `as_tool` will instantiate a `BaseTool` with a name, description, and
-        `args_schema` from a `Runnable`. Where possible, schemas are inferred
-        from `runnable.get_input_schema`. Alternatively (e.g., if the
-        `Runnable` takes a dict as input and the specific dict keys are not typed),
-        the schema can be specified directly with `args_schema`. You can also
-        pass `arg_types` to just specify the required arguments and their types.
+        `as_tool`은 `Runnable`에서 이름, 설명 및 `args_schema`를 가진 `BaseTool`을
+        인스턴스화합니다. 가능한 경우 스키마는 `runnable.get_input_schema`에서 추론됩니다.
+        또는 (`Runnable`이 dict를 입력으로 받고 특정 dict 키가 타입 지정되지 않은 경우 등)
+        스키마를 `args_schema`로 직접 지정할 수 있습니다. 필수 인수와 그 타입만 지정하려면
+        `arg_types`를 전달할 수도 있습니다.
 
         Args:
-            args_schema: The schema for the tool.
-            name: The name of the tool.
-            description: The description of the tool.
-            arg_types: A dictionary of argument names to types.
+            args_schema: 도구의 스키마입니다.
+            name: 도구의 이름입니다.
+            description: 도구의 설명입니다.
+            arg_types: 인수 이름과 타입의 딕셔너리입니다.
 
         Returns:
-            A `BaseTool` instance.
+            `BaseTool` 인스턴스입니다.
 
         Typed dict input:
 
@@ -2520,7 +2480,7 @@ class Runnable(ABC, Generic[Input, Output]):
         as_tool.invoke("b")
         ```
         """
-        # Avoid circular import
+        # 순환 임포트를 방지합니다
         from langchain_core.tools import convert_runnable_to_tool  # noqa: PLC0415
 
         return convert_runnable_to_tool(
@@ -2533,22 +2493,22 @@ class Runnable(ABC, Generic[Input, Output]):
 
 
 class RunnableSerializable(Serializable, Runnable[Input, Output]):
-    """Runnable that can be serialized to JSON."""
+    """JSON으로 직렬화할 수 있는 Runnable입니다."""
 
     name: str | None = None
 
     model_config = ConfigDict(
-        # Suppress warnings from pydantic protected namespaces
-        # (e.g., `model_`)
+        # pydantic protected namespace 경고를 억제합니다
+        # (예: `model_`)
         protected_namespaces=(),
     )
 
     @override
     def to_json(self) -> SerializedConstructor | SerializedNotImplemented:
-        """Serialize the `Runnable` to JSON.
+        """`Runnable`을 JSON으로 직렬화합니다.
 
         Returns:
-            A JSON-serializable representation of the `Runnable`.
+            `Runnable`의 JSON 직렬화 가능한 표현입니다.
 
         """
         dumped = super().to_json()
@@ -2559,16 +2519,16 @@ class RunnableSerializable(Serializable, Runnable[Input, Output]):
     def configurable_fields(
         self, **kwargs: AnyConfigurableField
     ) -> RunnableSerializable[Input, Output]:
-        """Configure particular `Runnable` fields at runtime.
+        """런타임에 특정 `Runnable` 필드를 구성합니다.
 
         Args:
-            **kwargs: A dictionary of `ConfigurableField` instances to configure.
+            **kwargs: 구성할 `ConfigurableField` 인스턴스의 딕셔너리입니다.
 
         Raises:
-            ValueError: If a configuration key is not found in the `Runnable`.
+            ValueError: `Runnable`에서 구성 키를 찾을 수 없는 경우 발생합니다.
 
         Returns:
-            A new `Runnable` with the fields configured.
+            필드가 구성된 새로운 `Runnable`입니다.
 
         ```python
         from langchain_core.runnables import ConfigurableField
@@ -2594,7 +2554,7 @@ class RunnableSerializable(Serializable, Runnable[Input, Output]):
         )
         ```
         """
-        # Import locally to prevent circular import
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.runnables.configurable import (  # noqa: PLC0415
             RunnableConfigurableFields,
         )
@@ -2618,18 +2578,17 @@ class RunnableSerializable(Serializable, Runnable[Input, Output]):
         prefix_keys: bool = False,
         **kwargs: Runnable[Input, Output] | Callable[[], Runnable[Input, Output]],
     ) -> RunnableSerializable[Input, Output]:
-        """Configure alternatives for `Runnable` objects that can be set at runtime.
+        """런타임에 설정할 수 있는 `Runnable` 객체의 대안을 구성합니다.
 
         Args:
-            which: The `ConfigurableField` instance that will be used to select the
-                alternative.
-            default_key: The default key to use if no alternative is selected.
-            prefix_keys: Whether to prefix the keys with the `ConfigurableField` id.
-            **kwargs: A dictionary of keys to `Runnable` instances or callables that
-                return `Runnable` instances.
+            which: 대안을 선택하는 데 사용될 `ConfigurableField` 인스턴스입니다.
+            default_key: 대안이 선택되지 않은 경우 사용할 기본 키입니다.
+            prefix_keys: `ConfigurableField` id로 키에 접두사를 붙일지 여부입니다.
+            **kwargs: 키에서 `Runnable` 인스턴스 또는 `Runnable` 인스턴스를 반환하는
+                호출 가능 객체로의 딕셔너리입니다.
 
         Returns:
-            A new `Runnable` with the alternatives configured.
+            대안이 구성된 새로운 `Runnable`입니다.
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -2655,7 +2614,7 @@ class RunnableSerializable(Serializable, Runnable[Input, Output]):
         )
         ```
         """
-        # Import locally to prevent circular import
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.runnables.configurable import (  # noqa: PLC0415
             RunnableConfigurableAlternatives,
         )
@@ -2672,7 +2631,7 @@ class RunnableSerializable(Serializable, Runnable[Input, Output]):
 def _seq_input_schema(
     steps: list[Runnable[Any, Any]], config: RunnableConfig | None
 ) -> type[BaseModel]:
-    # Import locally to prevent circular import
+    # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
     from langchain_core.runnables.passthrough import (  # noqa: PLC0415
         RunnableAssign,
         RunnablePick,
@@ -2684,7 +2643,7 @@ def _seq_input_schema(
     if isinstance(first, RunnableAssign):
         next_input_schema = _seq_input_schema(steps[1:], config)
         if not issubclass(next_input_schema, RootModel):
-            # it's a dict as expected
+            # 예상대로 dict입니다
             return create_model_v2(
                 "RunnableSequenceInput",
                 field_definitions={
@@ -2702,7 +2661,7 @@ def _seq_input_schema(
 def _seq_output_schema(
     steps: list[Runnable[Any, Any]], config: RunnableConfig | None
 ) -> type[BaseModel]:
-    # Import locally to prevent circular import
+    # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
     from langchain_core.runnables.passthrough import (  # noqa: PLC0415
         RunnableAssign,
         RunnablePick,
@@ -2715,7 +2674,7 @@ def _seq_output_schema(
         mapper_output_schema = last.mapper.get_output_schema(config)
         prev_output_schema = _seq_output_schema(steps[:-1], config)
         if not issubclass(prev_output_schema, RootModel):
-            # it's a dict as expected
+            # 예상대로 dict입니다
             return create_model_v2(
                 "RunnableSequenceOutput",
                 field_definitions={
@@ -2751,43 +2710,39 @@ def _seq_output_schema(
 
 
 class RunnableSequence(RunnableSerializable[Input, Output]):
-    """Sequence of `Runnable` objects, where the output of one is the input of the next.
+    """하나의 출력이 다음의 입력이 되는 `Runnable` 객체들의 시퀀스입니다.
 
-    **`RunnableSequence`** is the most important composition operator in LangChain
-    as it is used in virtually every chain.
+    **`RunnableSequence`**는 LangChain에서 가장 중요한 조합 연산자로,
+    거의 모든 체인에서 사용됩니다.
 
-    A `RunnableSequence` can be instantiated directly or more commonly by using the
-    `|` operator where either the left or right operands (or both) must be a
-    `Runnable`.
+    `RunnableSequence`는 직접 인스턴스화하거나, 더 일반적으로는 왼쪽 또는 오른쪽 피연산자
+    (또는 둘 다)가 `Runnable`이어야 하는 `|` 연산자를 사용하여 생성할 수 있습니다.
 
-    Any `RunnableSequence` automatically supports sync, async, batch.
+    모든 `RunnableSequence`는 자동으로 동기, 비동기, 배치를 지원합니다.
 
-    The default implementations of `batch` and `abatch` utilize threadpools and
-    asyncio gather and will be faster than naive invocation of `invoke` or `ainvoke`
-    for IO bound `Runnable`s.
+    `batch` 및 `abatch`의 기본 구현은 스레드 풀과 asyncio gather를 활용하며,
+    IO 바운드 `Runnable`에 대해 순진한 `invoke` 또는 `ainvoke` 호출보다 빠릅니다.
 
-    Batching is implemented by invoking the batch method on each component of the
-    `RunnableSequence` in order.
+    배치는 `RunnableSequence`의 각 구성 요소에서 배치 메서드를 순서대로 호출하여
+    구현됩니다.
 
-    A `RunnableSequence` preserves the streaming properties of its components, so if
-    all components of the sequence implement a `transform` method -- which
-    is the method that implements the logic to map a streaming input to a streaming
-    output -- then the sequence will be able to stream input to output!
+    `RunnableSequence`는 구성 요소의 스트리밍 속성을 보존합니다. 따라서 시퀀스의 모든
+    구성 요소가 `transform` 메서드(스트리밍 입력을 스트리밍 출력으로 매핑하는 로직을
+    구현하는 메서드)를 구현하면 시퀀스가 입력을 출력으로 스트리밍할 수 있습니다!
 
-    If any component of the sequence does not implement transform then the
-    streaming will only begin after this component is run. If there are
-    multiple blocking components, streaming begins after the last one.
+    시퀀스의 구성 요소 중 하나라도 transform을 구현하지 않으면 이 구성 요소가 실행된
+    후에만 스트리밍이 시작됩니다. 여러 개의 블로킹 구성 요소가 있는 경우 마지막 구성
+    요소 이후에 스트리밍이 시작됩니다.
 
     !!! note
-        `RunnableLambdas` do not support `transform` by default! So if you need to
-        use a `RunnableLambdas` be careful about where you place them in a
-        `RunnableSequence` (if you need to use the `stream`/`astream` methods).
+        `RunnableLambdas`는 기본적으로 `transform`을 지원하지 않습니다! 따라서
+        `RunnableLambdas`를 사용해야 하는 경우 (`stream`/`astream` 메서드를 사용해야
+        하는 경우) `RunnableSequence`에서 배치하는 위치에 주의하세요.
 
-        If you need arbitrary logic and need streaming, you can subclass
-        Runnable, and implement `transform` for whatever logic you need.
+        임의의 로직이 필요하고 스트리밍이 필요한 경우 Runnable을 서브클래싱하고
+        필요한 로직에 대해 `transform`을 구현할 수 있습니다.
 
-    Here is a simple example that uses simple functions to illustrate the use of
-    `RunnableSequence`:
+    다음은 `RunnableSequence`의 사용을 설명하기 위해 간단한 함수를 사용하는 예제입니다:
 
         ```python
         from langchain_core.runnables import RunnableLambda
@@ -2813,7 +2768,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         await sequence.abatch([1, 2, 3])
         ```
 
-    Here's an example that uses streams JSON output generated by an LLM:
+    다음은 LLM이 생성한 JSON 출력을 스트리밍하는 예제입니다:
 
         ```python
         from langchain_core.output_parsers.json import SimpleJsonOutputParser
@@ -2838,11 +2793,11 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
     # purposes. It allows specifying the `Input` on the first type, the `Output` of
     # the last type.
     first: Runnable[Input, Any]
-    """The first `Runnable` in the sequence."""
+    """시퀀스의 첫 번째 `Runnable`입니다."""
     middle: list[Runnable[Any, Any]] = Field(default_factory=list)
-    """The middle `Runnable` in the sequence."""
+    """시퀀스의 중간 `Runnable`입니다."""
     last: Runnable[Any, Output]
-    """The last `Runnable` in the sequence."""
+    """시퀀스의 마지막 `Runnable`입니다."""
 
     def __init__(
         self,
@@ -2885,7 +2840,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -2904,7 +2859,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     model_config = ConfigDict(
@@ -2914,7 +2869,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
     @property
     @override
     def InputType(self) -> type[Input]:
-        """The type of the input to the `Runnable`."""
+        """`Runnable`의 입력 타입입니다."""
         return self.first.InputType
 
     @property
@@ -2925,13 +2880,13 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
 
     @override
     def get_input_schema(self, config: RunnableConfig | None = None) -> type[BaseModel]:
-        """Get the input schema of the `Runnable`.
+        """`Runnable`의 입력 스키마를 가져옵니다.
 
         Args:
-            config: The config to use.
+            config: 사용할 config입니다.
 
         Returns:
-            The input schema of the `Runnable`.
+            `Runnable`의 입력 스키마입니다.
 
         """
         return _seq_input_schema(self.steps, config)
@@ -2940,13 +2895,13 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
     def get_output_schema(
         self, config: RunnableConfig | None = None
     ) -> type[BaseModel]:
-        """Get the output schema of the `Runnable`.
+        """`Runnable`의 출력 스키마를 가져옵니다.
 
         Args:
-            config: The config to use.
+            config: 사용할 config입니다.
 
         Returns:
-            The output schema of the `Runnable`.
+            `Runnable`의 출력 스키마입니다.
 
         """
         return _seq_output_schema(self.steps, config)
@@ -2954,10 +2909,10 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
     @property
     @override
     def config_specs(self) -> list[ConfigurableFieldSpec]:
-        """Get the config specs of the `Runnable`.
+        """`Runnable`의 config 스펙을 가져옵니다.
 
         Returns:
-            The config specs of the `Runnable`.
+            `Runnable`의 config 스펙입니다.
 
         """
         # Import locally to prevent circular import
@@ -2967,19 +2922,19 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
 
     @override
     def get_graph(self, config: RunnableConfig | None = None) -> Graph:
-        """Get the graph representation of the `Runnable`.
+        """`Runnable`의 그래프 표현을 가져옵니다.
 
         Args:
-            config: The config to use.
+            config: 사용할 config입니다.
 
         Returns:
-            The graph representation of the `Runnable`.
+            `Runnable`의 그래프 표현입니다.
 
         Raises:
-            ValueError: If a `Runnable` has no first or last node.
+            ValueError: `Runnable`에 첫 번째 또는 마지막 노드가 없는 경우 발생합니다.
 
         """
-        # Import locally to prevent circular import
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.runnables.graph import Graph  # noqa: PLC0415
 
         graph = Graph()
@@ -3064,10 +3019,10 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
     def invoke(
         self, input: Input, config: RunnableConfig | None = None, **kwargs: Any
     ) -> Output:
-        # setup callbacks and context
+        # 콜백과 컨텍스트를 설정합니다
         config = ensure_config(config)
         callback_manager = get_callback_manager_for_config(config)
-        # start the root run
+        # 루트 실행을 시작합니다
         run_manager = callback_manager.on_chain_start(
             None,
             input,
@@ -3076,10 +3031,10 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         )
         input_ = input
 
-        # invoke all steps in sequence
+        # 모든 단계를 순서대로 호출합니다
         try:
             for i, step in enumerate(self.steps):
-                # mark each step as a child run
+                # 각 단계를 자식 실행으로 표시합니다
                 config = patch_config(
                     config, callbacks=run_manager.get_child(f"seq:step:{i + 1}")
                 )
@@ -3088,7 +3043,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                         input_ = context.run(step.invoke, input_, config, **kwargs)
                     else:
                         input_ = context.run(step.invoke, input_, config)
-        # finish the root run
+        # 루트 실행을 종료합니다
         except BaseException as e:
             run_manager.on_chain_error(e)
             raise
@@ -3103,10 +3058,10 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> Output:
-        # setup callbacks and context
+        # 콜백과 컨텍스트를 설정합니다
         config = ensure_config(config)
         callback_manager = get_async_callback_manager_for_config(config)
-        # start the root run
+        # 루트 실행을 시작합니다
         run_manager = await callback_manager.on_chain_start(
             None,
             input,
@@ -3115,10 +3070,10 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         )
         input_ = input
 
-        # invoke all steps in sequence
+        # 모든 단계를 순서대로 호출합니다
         try:
             for i, step in enumerate(self.steps):
-                # mark each step as a child run
+                # 각 단계를 자식 실행으로 표시합니다
                 config = patch_config(
                     config, callbacks=run_manager.get_child(f"seq:step:{i + 1}")
                 )
@@ -3128,7 +3083,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                     else:
                         part = functools.partial(step.ainvoke, input_, config)
                     input_ = await coro_with_context(part(), context, create_task=True)
-            # finish the root run
+            # 루트 실행을 종료합니다
         except BaseException as e:
             await run_manager.on_chain_error(e)
             raise
@@ -3148,7 +3103,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         if not inputs:
             return []
 
-        # setup callbacks and context
+        # 콜백과 컨텍스트를 설정합니다
         configs = get_config_list(config, len(inputs))
         callback_managers = [
             CallbackManager.configure(
@@ -3162,7 +3117,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
             )
             for config in configs
         ]
-        # start the root runs, one per input
+        # 각 입력에 대해 하나씩 루트 실행을 시작합니다
         run_managers = [
             cm.on_chain_start(
                 None,
@@ -3175,20 +3130,20 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
             )
         ]
 
-        # invoke
+        # 호출합니다
         try:
             if return_exceptions:
-                # Track which inputs (by index) failed so far
-                # If an input has failed it will be present in this map,
-                # and the value will be the exception that was raised.
+                # 지금까지 실패한 입력(인덱스별)을 추적합니다
+                # 입력이 실패한 경우 이 맵에 존재하며,
+                # 값은 발생한 예외입니다.
                 failed_inputs_map: dict[int, Exception] = {}
                 for stepidx, step in enumerate(self.steps):
-                    # Assemble the original indexes of the remaining inputs
-                    # (i.e. the ones that haven't failed yet)
+                    # 남은 입력의 원래 인덱스를 조합합니다
+                    # (즉, 아직 실패하지 않은 입력들)
                     remaining_idxs = [
                         i for i in range(len(configs)) if i not in failed_inputs_map
                     ]
-                    # Invoke the step on the remaining inputs
+                    # 남은 입력에 대해 단계를 호출합니다
                     inputs = step.batch(
                         [
                             inp
@@ -3196,7 +3151,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                             if i not in failed_inputs_map
                         ],
                         [
-                            # each step a child run of the corresponding root run
+                            # 각 단계는 해당 루트 실행의 자식 실행입니다
                             patch_config(
                                 config,
                                 callbacks=rm.get_child(f"seq:step:{stepidx + 1}"),
@@ -3209,7 +3164,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                         return_exceptions=return_exceptions,
                         **(kwargs if stepidx == 0 else {}),
                     )
-                    # If an input failed, add it to the map
+                    # 입력이 실패한 경우 맵에 추가합니다
                     failed_inputs_map.update(
                         {
                             i: inp
@@ -3218,11 +3173,11 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                         }
                     )
                     inputs = [inp for inp in inputs if not isinstance(inp, Exception)]
-                    # If all inputs have failed, stop processing
+                    # 모든 입력이 실패한 경우 처리를 중지합니다
                     if len(failed_inputs_map) == len(configs):
                         break
 
-                # Reassemble the outputs, inserting Exceptions for failed inputs
+                # 실패한 입력에 대한 Exception을 삽입하여 출력을 재조합합니다
                 inputs_copy = inputs.copy()
                 inputs = []
                 for i in range(len(configs)):
@@ -3235,7 +3190,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                     inputs = step.batch(
                         inputs,
                         [
-                            # each step a child run of the corresponding root run
+                            # 각 단계는 해당 루트 실행의 자식 실행입니다
                             patch_config(
                                 config, callbacks=rm.get_child(f"seq:step:{i + 1}")
                             )
@@ -3245,7 +3200,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                         **(kwargs if i == 0 else {}),
                     )
 
-        # finish the root runs
+        # 루트 실행을 종료합니다
         except BaseException as e:
             for rm in run_managers:
                 rm.on_chain_error(e)
@@ -3276,7 +3231,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         if not inputs:
             return []
 
-        # setup callbacks and context
+        # 콜백과 컨텍스트를 설정합니다
         configs = get_config_list(config, len(inputs))
         callback_managers = [
             AsyncCallbackManager.configure(
@@ -3290,7 +3245,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
             )
             for config in configs
         ]
-        # start the root runs, one per input
+        # 각 입력에 대해 하나씩 루트 실행을 시작합니다
         run_managers: list[AsyncCallbackManagerForChainRun] = await asyncio.gather(
             *(
                 cm.on_chain_start(
@@ -3305,21 +3260,21 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
             )
         )
 
-        # invoke .batch() on each step
-        # this uses batching optimizations in Runnable subclasses, like LLM
+        # 각 단계에서 .batch()를 호출합니다
+        # 이는 LLM과 같은 Runnable 서브클래스의 배칭 최적화를 사용합니다
         try:
             if return_exceptions:
-                # Track which inputs (by index) failed so far
-                # If an input has failed it will be present in this map,
-                # and the value will be the exception that was raised.
+                # 지금까지 실패한 입력(인덱스별)을 추적합니다
+                # 입력이 실패한 경우 이 맵에 존재하며,
+                # 값은 발생한 예외입니다.
                 failed_inputs_map: dict[int, Exception] = {}
                 for stepidx, step in enumerate(self.steps):
-                    # Assemble the original indexes of the remaining inputs
-                    # (i.e. the ones that haven't failed yet)
+                    # 남은 입력의 원래 인덱스를 조합합니다
+                    # (즉, 아직 실패하지 않은 입력들)
                     remaining_idxs = [
                         i for i in range(len(configs)) if i not in failed_inputs_map
                     ]
-                    # Invoke the step on the remaining inputs
+                    # 남은 입력에 대해 단계를 호출합니다
                     inputs = await step.abatch(
                         [
                             inp
@@ -3327,7 +3282,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                             if i not in failed_inputs_map
                         ],
                         [
-                            # each step a child run of the corresponding root run
+                            # 각 단계는 해당 루트 실행의 자식 실행입니다
                             patch_config(
                                 config,
                                 callbacks=rm.get_child(f"seq:step:{stepidx + 1}"),
@@ -3340,7 +3295,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                         return_exceptions=return_exceptions,
                         **(kwargs if stepidx == 0 else {}),
                     )
-                    # If an input failed, add it to the map
+                    # 입력이 실패한 경우 맵에 추가합니다
                     failed_inputs_map.update(
                         {
                             i: inp
@@ -3349,11 +3304,11 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                         }
                     )
                     inputs = [inp for inp in inputs if not isinstance(inp, Exception)]
-                    # If all inputs have failed, stop processing
+                    # 모든 입력이 실패한 경우 처리를 중지합니다
                     if len(failed_inputs_map) == len(configs):
                         break
 
-                # Reassemble the outputs, inserting Exceptions for failed inputs
+                # 실패한 입력에 대한 Exception을 삽입하여 출력을 재조합합니다
                 inputs_copy = inputs.copy()
                 inputs = []
                 for i in range(len(configs)):
@@ -3366,7 +3321,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                     inputs = await step.abatch(
                         inputs,
                         [
-                            # each step a child run of the corresponding root run
+                            # 각 단계는 해당 루트 실행의 자식 실행입니다
                             patch_config(
                                 config, callbacks=rm.get_child(f"seq:step:{i + 1}")
                             )
@@ -3375,7 +3330,7 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
                         return_exceptions=return_exceptions,
                         **(kwargs if i == 0 else {}),
                     )
-        # finish the root runs
+        # 루트 실행을 종료합니다
         except BaseException as e:
             await asyncio.gather(*(rm.on_chain_error(e) for rm in run_managers))
             if return_exceptions:
@@ -3403,9 +3358,9 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         **kwargs: Any,
     ) -> Iterator[Output]:
         steps = [self.first, *self.middle, self.last]
-        # transform the input stream of each step with the next
-        # steps that don't natively support transforming an input stream will
-        # buffer input in memory until all available, and then start emitting output
+        # 각 단계의 입력 스트림을 다음 단계로 변환합니다
+        # 입력 스트림 변환을 기본적으로 지원하지 않는 단계는
+        # 모든 입력이 사용 가능할 때까지 메모리에 버퍼링한 후 출력을 내보내기 시작합니다
         final_pipeline = cast("Iterator[Output]", inputs)
         for idx, step in enumerate(steps):
             config = patch_config(
@@ -3426,10 +3381,10 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
         **kwargs: Any,
     ) -> AsyncIterator[Output]:
         steps = [self.first, *self.middle, self.last]
-        # stream the last steps
-        # transform the input stream of each step with the next
-        # steps that don't natively support transforming an input stream will
-        # buffer input in memory until all available, and then start emitting output
+        # 마지막 단계를 스트리밍합니다
+        # 각 단계의 입력 스트림을 다음 단계로 변환합니다
+        # 입력 스트림 변환을 기본적으로 지원하지 않는 단계는
+        # 모든 입력이 사용 가능할 때까지 메모리에 버퍼링한 후 출력을 내보내기 시작합니다
         final_pipeline = cast("AsyncIterator[Output]", inputs)
         for idx, step in enumerate(steps):
             config = patch_config(
@@ -3496,19 +3451,17 @@ class RunnableSequence(RunnableSerializable[Input, Output]):
 
 
 class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
-    """Runnable that runs a mapping of `Runnable`s in parallel.
+    """`Runnable`의 매핑을 병렬로 실행하는 Runnable입니다.
 
-    Returns a mapping of their outputs.
+    출력의 매핑을 반환합니다.
 
-    `RunnableParallel` is one of the two main composition primitives for the LCEL,
-    alongside `RunnableSequence`. It invokes `Runnable`s concurrently, providing the
-    same input to each.
+    `RunnableParallel`은 `RunnableSequence`와 함께 LCEL의 두 가지 주요 조합 기본 요소 중
+    하나입니다. `Runnable`을 동시에 호출하며, 각각에 동일한 입력을 제공합니다.
 
-    A `RunnableParallel` can be instantiated directly or by using a dict literal
-    within a sequence.
+    `RunnableParallel`은 직접 인스턴스화하거나 시퀀스 내에서 dict 리터럴을 사용하여
+    만들 수 있습니다.
 
-    Here is a simple example that uses functions to illustrate the use of
-    `RunnableParallel`:
+    다음은 `RunnableParallel`의 사용을 보여주기 위해 함수를 사용하는 간단한 예제입니다:
 
         ```python
         from langchain_core.runnables import RunnableLambda
@@ -3551,8 +3504,8 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
         await sequence.abatch([1, 2, 3])
         ```
 
-    `RunnableParallel` makes it easy to run `Runnable`s in parallel. In the below
-    example, we simultaneously stream output from two different `Runnable` objects:
+    `RunnableParallel`을 사용하면 `Runnable`을 병렬로 쉽게 실행할 수 있습니다. 아래 예제에서는
+    두 개의 다른 `Runnable` 객체에서 동시에 출력을 스트리밍합니다:
 
         ```python
         from langchain_core.prompts import ChatPromptTemplate
@@ -3594,11 +3547,11 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
         | Callable[[Input], Any]
         | Mapping[str, Runnable[Input, Any] | Callable[[Input], Any]],
     ) -> None:
-        """Create a `RunnableParallel`.
+        """`RunnableParallel`을 생성합니다.
 
         Args:
-            steps__: The steps to include.
-            **kwargs: Additional steps to include.
+            steps__: 포함할 단계입니다.
+            **kwargs: 포함할 추가 단계입니다.
 
         """
         merged = {**steps__} if steps__ is not None else {}
@@ -3610,13 +3563,13 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -3629,14 +3582,14 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
 
     @override
     def get_name(self, suffix: str | None = None, *, name: str | None = None) -> str:
-        """Get the name of the `Runnable`.
+        """`Runnable`의 이름을 가져옵니다.
 
         Args:
-            suffix: The suffix to use.
-            name: The name to use.
+            suffix: 사용할 접미사입니다.
+            name: 사용할 이름입니다.
 
         Returns:
-            The name of the `Runnable`.
+            `Runnable`의 이름입니다.
 
         """
         name = name or self.name or f"RunnableParallel<{','.join(self.steps__.keys())}>"
@@ -3645,7 +3598,7 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
     @property
     @override
     def InputType(self) -> Any:
-        """The type of the input to the `Runnable`."""
+        """`Runnable`의 입력 타입입니다."""
         for step in self.steps__.values():
             if step.InputType:
                 return step.InputType
@@ -3654,13 +3607,13 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
 
     @override
     def get_input_schema(self, config: RunnableConfig | None = None) -> type[BaseModel]:
-        """Get the input schema of the `Runnable`.
+        """`Runnable`의 입력 스키마를 가져옵니다.
 
         Args:
-            config: The config to use.
+            config: 사용할 config입니다.
 
         Returns:
-            The input schema of the `Runnable`.
+            `Runnable`의 입력 스키마입니다.
 
         """
         if all(
@@ -3668,7 +3621,7 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
             == "object"
             for s in self.steps__.values()
         ):
-            # This is correct, but pydantic typings/mypy don't think so.
+            # 이것은 정확하지만, pydantic 타이핑/mypy는 그렇게 생각하지 않습니다.
             return create_model_v2(
                 self.get_name("Input"),
                 field_definitions={
@@ -3685,13 +3638,13 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
     def get_output_schema(
         self, config: RunnableConfig | None = None
     ) -> type[BaseModel]:
-        """Get the output schema of the `Runnable`.
+        """`Runnable`의 출력 스키마를 가져옵니다.
 
         Args:
-            config: The config to use.
+            config: 사용할 config입니다.
 
         Returns:
-            The output schema of the `Runnable`.
+            `Runnable`의 출력 스키마입니다.
 
         """
         fields = {k: (v.OutputType, ...) for k, v in self.steps__.items()}
@@ -3700,10 +3653,10 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
     @property
     @override
     def config_specs(self) -> list[ConfigurableFieldSpec]:
-        """Get the config specs of the `Runnable`.
+        """`Runnable`의 config 스펙을 가져옵니다.
 
         Returns:
-            The config specs of the `Runnable`.
+            `Runnable`의 config 스펙입니다.
 
         """
         return get_unique_config_specs(
@@ -3712,19 +3665,19 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
 
     @override
     def get_graph(self, config: RunnableConfig | None = None) -> Graph:
-        """Get the graph representation of the `Runnable`.
+        """`Runnable`의 그래프 표현을 가져옵니다.
 
         Args:
-            config: The config to use.
+            config: 사용할 config입니다.
 
         Returns:
-            The graph representation of the `Runnable`.
+            `Runnable`의 그래프 표현입니다.
 
         Raises:
-            ValueError: If a `Runnable` has no first or last node.
+            ValueError: `Runnable`에 첫 번째 또는 마지막 노드가 없는 경우 발생합니다.
 
         """
-        # Import locally to prevent circular import
+        # 순환 임포트를 방지하기 위해 로컬에서 임포트합니다
         from langchain_core.runnables.graph import Graph  # noqa: PLC0415
 
         graph = Graph()
@@ -3761,7 +3714,7 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
     def invoke(
         self, input: Input, config: RunnableConfig | None = None, **kwargs: Any
     ) -> dict[str, Any]:
-        # setup callbacks
+        # 콜백을 설정합니다
         config = ensure_config(config)
         callback_manager = CallbackManager.configure(
             inheritable_callbacks=config.get("callbacks"),
@@ -3772,7 +3725,7 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
             inheritable_metadata=config.get("metadata"),
             local_metadata=None,
         )
-        # start the root run
+        # 루트 실행을 시작합니다
         run_manager = callback_manager.on_chain_start(
             None,
             input,
@@ -3785,7 +3738,7 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
         ) -> Any:
             child_config = patch_config(
                 config,
-                # mark each step as a child run
+                # 각 단계를 자식 실행으로 표시합니다
                 callbacks=run_manager.get_child(f"map:key:{key}"),
             )
             with set_config_context(child_config) as context:
@@ -3795,9 +3748,9 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
                     child_config,
                 )
 
-        # gather results from all steps
+        # 모든 단계의 결과를 수집합니다
         try:
-            # copy to avoid issues from the caller mutating the steps during invoke()
+            # invoke() 중에 호출자가 단계를 변경하는 문제를 방지하기 위해 복사합니다
             steps = dict(self.steps__)
 
             with get_executor_for_config(config) as executor:
@@ -3824,10 +3777,10 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> dict[str, Any]:
-        # setup callbacks
+        # 콜백을 설정합니다
         config = ensure_config(config)
         callback_manager = get_async_callback_manager_for_config(config)
-        # start the root run
+        # 루트 실행을 시작합니다
         run_manager = await callback_manager.on_chain_start(
             None,
             input,
@@ -3847,16 +3800,16 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
                     step.ainvoke(input_, child_config), context, create_task=True
                 )
 
-        # gather results from all steps
+        # 모든 단계의 결과를 수집합니다
         try:
-            # copy to avoid issues from the caller mutating the steps during invoke()
+            # invoke() 중에 호출자가 단계를 변경하는 문제를 방지하기 위해 복사합니다
             steps = dict(self.steps__)
             results = await asyncio.gather(
                 *(
                     _ainvoke_step(
                         step,
                         input,
-                        # mark each step as a child run
+                        # 각 단계를 자식 실행으로 표시합니다
                         config,
                         key,
                     )
@@ -3878,13 +3831,13 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
         run_manager: CallbackManagerForChainRun,
         config: RunnableConfig,
     ) -> Iterator[AddableDict]:
-        # Shallow copy steps to ignore mutations while in progress
+        # 진행 중 변경 사항을 무시하기 위해 단계를 얕은 복사합니다
         steps = dict(self.steps__)
-        # Each step gets a copy of the input iterator,
-        # which is consumed in parallel in a separate thread.
+        # 각 단계는 입력 이터레이터의 복사본을 받으며,
+        # 이는 별도의 스레드에서 병렬로 소비됩니다.
         input_copies = list(safetee(inputs, len(steps), lock=threading.Lock()))
         with get_executor_for_config(config) as executor:
-            # Create the transform() generator for each step
+            # 각 단계에 대한 transform() 생성기를 생성합니다
             named_generators = [
                 (
                     name,
@@ -3897,14 +3850,14 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
                 )
                 for name, step in steps.items()
             ]
-            # Start the first iteration of each generator
+            # 각 생성기의 첫 번째 반복을 시작합니다
             futures = {
                 executor.submit(next, generator): (step_name, generator)
                 for step_name, generator in named_generators
             }
-            # Yield chunks from each as they become available,
-            # and start the next iteration of that generator that yielded it.
-            # When all generators are exhausted, stop.
+            # 사용 가능해지면 각각에서 청크를 생성하고,
+            # 이를 생성한 생성기의 다음 반복을 시작합니다.
+            # 모든 생성기가 소진되면 중지합니다.
             while futures:
                 completed_futures, _ = wait(futures, return_when=FIRST_COMPLETED)
                 for future in completed_futures:
@@ -3945,10 +3898,10 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
         run_manager: AsyncCallbackManagerForChainRun,
         config: RunnableConfig,
     ) -> AsyncIterator[AddableDict]:
-        # Shallow copy steps to ignore mutations while in progress
+        # 진행 중 변경 사항을 무시하기 위해 단계를 얕은 복사합니다
         steps = dict(self.steps__)
-        # Each step gets a copy of the input iterator,
-        # which is consumed in parallel in a separate thread.
+        # 각 단계는 입력 이터레이터의 복사본을 받으며,
+        # 이는 별도의 스레드에서 병렬로 소비됩니다.
         input_copies = list(atee(inputs, len(steps), lock=asyncio.Lock()))
         # Create the transform() generator for each step
         named_generators = [
@@ -3964,7 +3917,7 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
             for name, step in steps.items()
         ]
 
-        # Wrap in a coroutine to satisfy linter
+        # 린터를 만족시키기 위해 코루틴으로 래핑합니다
         async def get_next_chunk(generator: AsyncIterator) -> Output | None:
             return await py_anext(generator)
 
@@ -3973,9 +3926,9 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
             asyncio.create_task(get_next_chunk(generator)): (step_name, generator)
             for step_name, generator in named_generators
         }
-        # Yield chunks from each as they become available,
-        # and start the next iteration of the generator that yielded it.
-        # When all generators are exhausted, stop.
+        # 사용 가능해지면 각각에서 청크를 생성하고,
+        # 이를 생성한 생성기의 다음 반복을 시작합니다.
+        # 모든 생성기가 소진되면 중지합니다.
         while tasks:
             completed_tasks, _ = await asyncio.wait(
                 tasks, return_when=asyncio.FIRST_COMPLETED
@@ -4016,7 +3969,7 @@ class RunnableParallel(RunnableSerializable[Input, dict[str, Any]]):
             yield chunk
 
 
-# We support both names
+# 두 이름 모두 지원합니다
 RunnableMap = RunnableParallel
 
 
@@ -4121,15 +4074,15 @@ class RunnableGenerator(Runnable[Input, Output]):
         *,
         name: str | None = None,
     ) -> None:
-        """Initialize a `RunnableGenerator`.
+        """`RunnableGenerator`를 초기화합니다.
 
         Args:
-            transform: The transform function.
-            atransform: The async transform function.
-            name: The name of the `Runnable`.
+            transform: 변환 함수입니다.
+            atransform: 비동기 변환 함수입니다.
+            name: `Runnable`의 이름입니다.
 
         Raises:
-            TypeError: If the transform is not a generator function.
+            TypeError: 변환이 생성기 함수가 아닌 경우 발생합니다.
 
         """
         if atransform is not None:
@@ -4169,9 +4122,9 @@ class RunnableGenerator(Runnable[Input, Output]):
 
     @override
     def get_input_schema(self, config: RunnableConfig | None = None) -> type[BaseModel]:
-        # Override the default implementation.
-        # For a runnable generator, we need to bring to provide the
-        # module of the underlying function when creating the model.
+        # 기본 구현을 재정의합니다.
+        # runnable generator의 경우 모델을 생성할 때
+        # 기본 함수의 모듈을 제공해야 합니다.
         root_type = self.InputType
 
         func = getattr(self, "_transform", None) or self._atransform
@@ -4187,9 +4140,9 @@ class RunnableGenerator(Runnable[Input, Output]):
         return create_model_v2(
             self.get_name("Input"),
             root=root_type,
-            # To create the schema, we need to provide the module
-            # where the underlying function is defined.
-            # This allows pydantic to resolve type annotations appropriately.
+            # 스키마를 생성하려면 기본 함수가 정의된
+            # 모듈을 제공해야 합니다.
+            # 이를 통해 pydantic이 타입 어노테이션을 적절하게 해결할 수 있습니다.
             module_name=module,
         )
 
@@ -4211,9 +4164,9 @@ class RunnableGenerator(Runnable[Input, Output]):
     def get_output_schema(
         self, config: RunnableConfig | None = None
     ) -> type[BaseModel]:
-        # Override the default implementation.
-        # For a runnable generator, we need to bring to provide the
-        # module of the underlying function when creating the model.
+        # 기본 구현을 재정의합니다.
+        # runnable generator의 경우 모델을 생성할 때
+        # 기본 함수의 모듈을 제공해야 합니다.
         root_type = self.OutputType
         func = getattr(self, "_transform", None) or self._atransform
         module = getattr(func, "__module__", None)
@@ -4228,9 +4181,9 @@ class RunnableGenerator(Runnable[Input, Output]):
         return create_model_v2(
             self.get_name("Output"),
             root=root_type,
-            # To create the schema, we need to provide the module
-            # where the underlying function is defined.
-            # This allows pydantic to resolve type annotations appropriately.
+            # 스키마를 생성하려면 기본 함수가 정의된
+            # 모듈을 제공해야 합니다.
+            # 이를 통해 pydantic이 타입 어노테이션을 적절하게 해결할 수 있습니다.
             module_name=module,
         )
 
@@ -4395,20 +4348,20 @@ class RunnableLambda(Runnable[Input, Output]):
         | None = None,
         name: str | None = None,
     ) -> None:
-        """Create a `RunnableLambda` from a callable, and async callable or both.
+        """호출 가능 객체, 비동기 호출 가능 객체 또는 둘 다에서 `RunnableLambda`를 생성합니다.
 
-        Accepts both sync and async variants to allow providing efficient
-        implementations for sync and async execution.
+        동기 및 비동기 실행을 위한 효율적인 구현을 제공할 수 있도록
+        동기 및 비동기 변형을 모두 허용합니다.
 
         Args:
-            func: Either sync or async callable
-            afunc: An async callable that takes an input and returns an output.
+            func: 동기 또는 비동기 호출 가능 객체입니다.
+            afunc: 입력을 받아 출력을 반환하는 비동기 호출 가능 객체입니다.
 
-            name: The name of the `Runnable`.
+            name: `Runnable`의 이름입니다.
 
         Raises:
-            TypeError: If the `func` is not a callable type.
-            TypeError: If both `func` and `afunc` are provided.
+            TypeError: `func`가 호출 가능 타입이 아닌 경우 발생합니다.
+            TypeError: `func`와 `afunc`가 모두 제공된 경우 발생합니다.
 
         """
         if afunc is not None:
@@ -4461,26 +4414,26 @@ class RunnableLambda(Runnable[Input, Output]):
 
     @override
     def get_input_schema(self, config: RunnableConfig | None = None) -> type[BaseModel]:
-        """The Pydantic schema for the input to this `Runnable`.
+        """이 `Runnable`의 입력에 대한 Pydantic 스키마입니다.
 
         Args:
-            config: The config to use.
+            config: 사용할 config입니다.
 
         Returns:
-            The input schema for this `Runnable`.
+            이 `Runnable`의 입력 스키마입니다.
 
         """
         func = getattr(self, "func", None) or self.afunc
 
         if isinstance(func, itemgetter):
-            # This is terrible, but afaict it's not possible to access _items
-            # on itemgetter objects, so we have to parse the repr
+            # 이것은 끔찍하지만, itemgetter 객체에서 _items에
+            # 접근할 수 없으므로 repr을 파싱해야 합니다
             items = str(func).replace("operator.itemgetter(", "")[:-1].split(", ")
             if all(
                 item[0] == "'" and item[-1] == "'" and len(item) > 2 for item in items
             ):
                 fields = {item[1:-1]: (Any, ...) for item in items}
-                # It's a dict, lol
+                # dict입니다, lol
                 return create_model_v2(self.get_name("Input"), field_definitions=fields)
             module = getattr(func, "__module__", None)
             return create_model_v2(
@@ -4506,17 +4459,17 @@ class RunnableLambda(Runnable[Input, Output]):
     @property
     @override
     def OutputType(self) -> Any:
-        """The type of the output of this `Runnable` as a type annotation.
+        """타입 어노테이션으로서 이 `Runnable`의 출력 타입입니다.
 
         Returns:
-            The type of the output of this `Runnable`.
+            이 `Runnable`의 출력 타입입니다.
 
         """
         func = getattr(self, "func", None) or self.afunc
         try:
             sig = inspect.signature(func)
             if sig.return_annotation != inspect.Signature.empty:
-                # unwrap iterator types
+                # 이터레이터 타입을 언래핑합니다
                 if getattr(sig.return_annotation, "__origin__", None) in {
                     collections.abc.Iterator,
                     collections.abc.AsyncIterator,
@@ -4531,9 +4484,9 @@ class RunnableLambda(Runnable[Input, Output]):
     def get_output_schema(
         self, config: RunnableConfig | None = None
     ) -> type[BaseModel]:
-        # Override the default implementation.
-        # For a runnable lambda, we need to bring to provide the
-        # module of the underlying function when creating the model.
+        # 기본 구현을 재정의합니다.
+        # runnable lambda의 경우 모델을 생성할 때
+        # 기본 함수의 모듈을 제공해야 합니다.
         root_type = self.OutputType
         func = getattr(self, "func", None) or self.afunc
         module = getattr(func, "__module__", None)
@@ -4548,19 +4501,19 @@ class RunnableLambda(Runnable[Input, Output]):
         return create_model_v2(
             self.get_name("Output"),
             root=root_type,
-            # To create the schema, we need to provide the module
-            # where the underlying function is defined.
-            # This allows pydantic to resolve type annotations appropriately.
+            # 스키마를 생성하려면 기본 함수가 정의된
+            # 모듈을 제공해야 합니다.
+            # 이를 통해 pydantic이 타입 어노테이션을 적절하게 해결할 수 있습니다.
             module_name=module,
         )
 
     @functools.cached_property
     def deps(self) -> list[Runnable]:
-        """The dependencies of this `Runnable`.
+        """이 `Runnable`의 의존성입니다.
 
         Returns:
-            The dependencies of this `Runnable`. If the function has nonlocal
-            variables that are `Runnable`s, they are considered dependencies.
+            이 `Runnable`의 의존성입니다. 함수에 `Runnable`인 nonlocal
+            변수가 있는 경우 의존성으로 간주됩니다.
 
         """
         if hasattr(self, "func"):
@@ -4628,7 +4581,7 @@ class RunnableLambda(Runnable[Input, Output]):
     __hash__ = None  # type: ignore[assignment]
 
     def __repr__(self) -> str:
-        """Return a string representation of this `Runnable`."""
+        """이 `Runnable`의 문자열 표현을 반환합니다."""
         if self._repr is None:
             if hasattr(self, "func") and isinstance(self.func, itemgetter):
                 self._repr = f"RunnableLambda({str(self.func)[len('operator.') :]})"
@@ -4669,7 +4622,7 @@ class RunnableLambda(Runnable[Input, Output]):
             output = call_func_with_variable_args(
                 self.func, input_, config, run_manager, **kwargs
             )
-        # If the output is a Runnable, invoke it
+        # 출력이 Runnable인 경우 호출합니다
         if isinstance(output, Runnable):
             recursion_limit = config["recursion_limit"]
             if recursion_limit <= 0:
@@ -4769,7 +4722,7 @@ class RunnableLambda(Runnable[Input, Output]):
             output = await acall_func_with_variable_args(
                 cast("Callable", afunc), value, config, run_manager, **kwargs
             )
-        # If the output is a Runnable, invoke it
+        # 출력이 Runnable인 경우 호출합니다
         if isinstance(output, Runnable):
             recursion_limit = config["recursion_limit"]
             if recursion_limit <= 0:
@@ -4794,18 +4747,18 @@ class RunnableLambda(Runnable[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> Output:
-        """Invoke this `Runnable` synchronously.
+        """이 `Runnable`을 동기적으로 호출합니다.
 
         Args:
-            input: The input to this `Runnable`.
-            config: The config to use.
-            **kwargs: Additional keyword arguments.
+            input: 이 `Runnable`의 입력입니다.
+            config: 사용할 config입니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         Returns:
-            The output of this `Runnable`.
+            이 `Runnable`의 출력입니다.
 
         Raises:
-            TypeError: If the `Runnable` is a coroutine function.
+            TypeError: `Runnable`이 코루틴 함수인 경우 발생합니다.
 
         """
         if hasattr(self, "func"):
@@ -4825,15 +4778,15 @@ class RunnableLambda(Runnable[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> Output:
-        """Invoke this `Runnable` asynchronously.
+        """이 `Runnable`을 비동기적으로 호출합니다.
 
         Args:
-            input: The input to this `Runnable`.
-            config: The config to use.
-            **kwargs: Additional keyword arguments.
+            input: 이 `Runnable`의 입력입니다.
+            config: 사용할 config입니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         Returns:
-            The output of this `Runnable`.
+            이 `Runnable`의 출력입니다.
 
         """
         return await self._acall_with_config(
@@ -4853,10 +4806,9 @@ class RunnableLambda(Runnable[Input, Output]):
         final: Input
         got_first_val = False
         for ichunk in chunks:
-            # By definitions, RunnableLambdas consume all input before emitting output.
-            # If the input is not addable, then we'll assume that we can
-            # only operate on the last chunk.
-            # So we'll iterate until we get to the last chunk!
+            # 정의상 RunnableLambda는 출력을 내보내기 전에 모든 입력을 소비합니다.
+            # 입력이 더할 수 없는 경우, 마지막 청크에서만 작동할 수 있다고 가정합니다.
+            # 따라서 마지막 청크에 도달할 때까지 반복합니다!
             if not got_first_val:
                 final = ichunk
                 got_first_val = True
@@ -4884,7 +4836,7 @@ class RunnableLambda(Runnable[Input, Output]):
                 self.func, final, config, run_manager, **kwargs
             )
 
-        # If the output is a Runnable, use its stream output
+        # 출력이 Runnable인 경우 해당 스트림 출력을 사용합니다
         if isinstance(output, Runnable):
             recursion_limit = config["recursion_limit"]
             if recursion_limit <= 0:
@@ -4902,7 +4854,7 @@ class RunnableLambda(Runnable[Input, Output]):
             ):
                 yield chunk
         elif not inspect.isgeneratorfunction(self.func):
-            # Otherwise, just yield it
+            # 그렇지 않으면 그냥 생성합니다
             yield cast("Output", output)
 
     @override
@@ -4945,10 +4897,9 @@ class RunnableLambda(Runnable[Input, Output]):
         final: Input
         got_first_val = False
         async for ichunk in chunks:
-            # By definitions, RunnableLambdas consume all input before emitting output.
-            # If the input is not addable, then we'll assume that we can
-            # only operate on the last chunk.
-            # So we'll iterate until we get to the last chunk!
+            # 정의상 RunnableLambda는 출력을 내보내기 전에 모든 입력을 소비합니다.
+            # 입력이 더할 수 없는 경우, 마지막 청크에서만 작동할 수 있다고 가정합니다.
+            # 따라서 마지막 청크에 도달할 때까지 반복합니다!
             if not got_first_val:
                 final = ichunk
                 got_first_val = True
@@ -5013,7 +4964,7 @@ class RunnableLambda(Runnable[Input, Output]):
                 **kwargs,
             )
 
-        # If the output is a Runnable, use its astream output
+        # 출력이 Runnable인 경우 해당 astream 출력을 사용합니다
         if isinstance(output, Runnable):
             recursion_limit = config["recursion_limit"]
             if recursion_limit <= 0:
@@ -5031,7 +4982,7 @@ class RunnableLambda(Runnable[Input, Output]):
             ):
                 yield chunk
         elif not is_async_generator(afunc):
-            # Otherwise, just yield it
+            # 그렇지 않으면 그냥 생성합니다
             yield cast("Output", output)
 
     @override
@@ -5094,13 +5045,12 @@ class RunnableEachBase(RunnableSerializable[list[Input], list[Output]]):
                 list[self.bound.get_input_schema(config)],  # type: ignore[misc]
                 None,
             ),
-            # create model needs access to appropriate type annotations to be
-            # able to construct the Pydantic model.
-            # When we create the model, we pass information about the namespace
-            # where the model is being created, so the type annotations can
-            # be resolved correctly as well.
-            # self.__class__.__module__ handles the case when the Runnable is
-            # being sub-classed in a different module.
+            # create model은 Pydantic 모델을 구성하기 위해
+            # 적절한 타입 어노테이션에 접근해야 합니다.
+            # 모델을 생성할 때 모델이 생성되는 네임스페이스에 대한
+            # 정보를 전달하여 타입 어노테이션도 올바르게 해결될 수 있도록 합니다.
+            # self.__class__.__module__은 Runnable이 다른 모듈에서
+            # 서브클래싱되는 경우를 처리합니다.
             module_name=self.__class__.__module__,
         )
 
@@ -5117,13 +5067,12 @@ class RunnableEachBase(RunnableSerializable[list[Input], list[Output]]):
         return create_model_v2(
             self.get_name("Output"),
             root=list[schema],  # type: ignore[valid-type]
-            # create model needs access to appropriate type annotations to be
-            # able to construct the Pydantic model.
-            # When we create the model, we pass information about the namespace
-            # where the model is being created, so the type annotations can
-            # be resolved correctly as well.
-            # self.__class__.__module__ handles the case when the Runnable is
-            # being sub-classed in a different module.
+            # create model은 Pydantic 모델을 구성하기 위해
+            # 적절한 타입 어노테이션에 접근해야 합니다.
+            # 모델을 생성할 때 모델이 생성되는 네임스페이스에 대한
+            # 정보를 전달하여 타입 어노테이션도 올바르게 해결될 수 있도록 합니다.
+            # self.__class__.__module__은 Runnable이 다른 모듈에서
+            # 서브클래싱되는 경우를 처리합니다.
             module_name=self.__class__.__module__,
         )
 
@@ -5139,13 +5088,13 @@ class RunnableEachBase(RunnableSerializable[list[Input], list[Output]]):
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -5263,22 +5212,18 @@ class RunnableEach(RunnableEachBase[Input, Output]):
         | Callable[[Run, RunnableConfig], None]
         | None = None,
     ) -> RunnableEach[Input, Output]:
-        """Bind lifecycle listeners to a `Runnable`, returning a new `Runnable`.
+        """`Runnable`에 라이프사이클 리스너를 바인딩하여 새로운 `Runnable`을 반환합니다.
 
-        The `Run` object contains information about the run, including its `id`,
-        `type`, `input`, `output`, `error`, `start_time`, `end_time`, and
-        any tags or metadata added to the run.
+        `Run` 객체는 실행에 대한 정보를 포함하며, `id`, `type`, `input`, `output`,
+        `error`, `start_time`, `end_time` 및 실행에 추가된 태그나 메타데이터를 담고 있습니다.
 
         Args:
-            on_start: Called before the `Runnable` starts running, with the `Run`
-                object.
-            on_end: Called after the `Runnable` finishes running, with the `Run`
-                object.
-            on_error: Called if the `Runnable` throws an error, with the `Run`
-                object.
+            on_start: `Runnable`이 실행을 시작하기 전에 `Run` 객체와 함께 호출됩니다.
+            on_end: `Runnable`이 실행을 완료한 후에 `Run` 객체와 함께 호출됩니다.
+            on_error: `Runnable`이 에러를 발생시키면 `Run` 객체와 함께 호출됩니다.
 
         Returns:
-            A new `Runnable` with the listeners bound.
+            리스너가 바인딩된 새로운 `Runnable`입니다.
 
         """
         return RunnableEach(
@@ -5294,24 +5239,23 @@ class RunnableEach(RunnableEachBase[Input, Output]):
         on_end: AsyncListener | None = None,
         on_error: AsyncListener | None = None,
     ) -> RunnableEach[Input, Output]:
-        """Bind async lifecycle listeners to a `Runnable`.
+        """`Runnable`에 비동기 라이프사이클 리스너를 바인딩합니다.
 
-        Returns a new `Runnable`.
+        새로운 `Runnable`을 반환합니다.
 
-        The `Run` object contains information about the run, including its `id`,
-        `type`, `input`, `output`, `error`, `start_time`, `end_time`, and
-        any tags or metadata added to the run.
+        `Run` 객체는 실행에 대한 정보를 포함하며, `id`, `type`, `input`, `output`,
+        `error`, `start_time`, `end_time` 및 실행에 추가된 태그나 메타데이터를 담고 있습니다.
 
         Args:
-            on_start: Called asynchronously before the `Runnable` starts running,
-                with the `Run` object.
-            on_end: Called asynchronously after the `Runnable` finishes running,
-                with the `Run` object.
-            on_error: Called asynchronously if the `Runnable` throws an error,
-                with the `Run` object.
+            on_start: `Runnable`이 실행을 시작하기 전에 `Run` 객체와 함께
+                비동기적으로 호출됩니다.
+            on_end: `Runnable`이 실행을 완료한 후에 `Run` 객체와 함께
+                비동기적으로 호출됩니다.
+            on_error: `Runnable`이 에러를 발생시키면 `Run` 객체와 함께
+                비동기적으로 호출됩니다.
 
         Returns:
-            A new `Runnable` with the listeners bound.
+            리스너가 바인딩된 새로운 `Runnable`입니다.
 
         """
         return RunnableEach(
@@ -5380,25 +5324,24 @@ class RunnableBindingBase(RunnableSerializable[Input, Output]):  # type: ignore[
         custom_output_type: type[Output] | BaseModel | None = None,
         **other_kwargs: Any,
     ) -> None:
-        """Create a `RunnableBinding` from a `Runnable` and kwargs.
+        """`Runnable`과 kwargs에서 `RunnableBinding`을 생성합니다.
 
         Args:
-            bound: The underlying `Runnable` that this `Runnable` delegates calls
-                to.
-            kwargs: optional kwargs to pass to the underlying `Runnable`, when running
-                the underlying `Runnable` (e.g., via `invoke`, `batch`,
-                `transform`, or `stream` or async variants)
+            bound: 이 `Runnable`이 호출을 위임하는 기본 `Runnable`입니다.
+            kwargs: 기본 `Runnable`을 실행할 때 (예: `invoke`, `batch`,
+                `transform`, `stream` 또는 비동기 변형을 통해) 기본 `Runnable`에
+                전달할 선택적 kwargs입니다.
 
-            config: optional config to bind to the underlying `Runnable`.
+            config: 기본 `Runnable`에 바인딩할 선택적 config입니다.
 
-            config_factories: optional list of config factories to apply to the
-                config before binding to the underlying `Runnable`.
+            config_factories: 기본 `Runnable`에 바인딩하기 전에 config에 적용할
+                선택적 config 팩토리 리스트입니다.
 
-            custom_input_type: Specify to override the input type of the underlying
-                `Runnable` with a custom type.
-            custom_output_type: Specify to override the output type of the underlying
-                `Runnable` with a custom type.
-            **other_kwargs: Unpacked into the base class.
+            custom_input_type: 기본 `Runnable`의 입력 타입을 사용자 정의 타입으로
+                재정의하려면 지정합니다.
+            custom_output_type: 기본 `Runnable`의 출력 타입을 사용자 정의 타입으로
+                재정의하려면 지정합니다.
+            **other_kwargs: 기본 클래스로 언팩됩니다.
         """
         super().__init__(
             bound=bound,
@@ -5409,9 +5352,9 @@ class RunnableBindingBase(RunnableSerializable[Input, Output]):  # type: ignore[
             custom_output_type=custom_output_type,
             **other_kwargs,
         )
-        # if we don't explicitly set config to the TypedDict here,
-        # the pydantic init above will strip out any of the "extra"
-        # fields even though total=False on the typed dict.
+        # 여기서 config를 TypedDict로 명시적으로 설정하지 않으면,
+        # typed dict에 total=False가 있음에도 불구하고 위의 pydantic init이
+        # "extra" 필드를 모두 제거합니다.
         self.config = config or {}
 
     @override
@@ -5462,13 +5405,13 @@ class RunnableBindingBase(RunnableSerializable[Input, Output]):  # type: ignore[
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -5777,14 +5720,14 @@ class RunnableBinding(RunnableBindingBase[Input, Output]):  # type: ignore[no-re
 
     @override
     def bind(self, **kwargs: Any) -> Runnable[Input, Output]:
-        """Bind additional kwargs to a `Runnable`, returning a new `Runnable`.
+        """`Runnable`에 추가 kwargs를 바인딩하여 새로운 `Runnable`을 반환합니다.
 
         Args:
-            **kwargs: The kwargs to bind to the `Runnable`.
+            **kwargs: `Runnable`에 바인딩할 kwargs입니다.
 
         Returns:
-            A new `Runnable` with the same type and config as the original,
-            but with the additional kwargs bound.
+            원본과 동일한 타입 및 config를 가지지만
+            추가 kwargs가 바인딩된 새로운 `Runnable`입니다.
 
         """
         return self.__class__(
@@ -5968,16 +5911,16 @@ RunnableLike = (
 
 
 def coerce_to_runnable(thing: RunnableLike) -> Runnable[Input, Output]:
-    """Coerce a `Runnable`-like object into a `Runnable`.
+    """`Runnable`과 유사한 객체를 `Runnable`로 강제 변환합니다.
 
     Args:
-        thing: A `Runnable`-like object.
+        thing: `Runnable`과 유사한 객체입니다.
 
     Returns:
-        A `Runnable`.
+        `Runnable`입니다.
 
     Raises:
-        TypeError: If the object is not `Runnable`-like.
+        TypeError: 객체가 `Runnable`과 유사하지 않은 경우 발생합니다.
     """
     if isinstance(thing, Runnable):
         return thing
@@ -6024,16 +5967,16 @@ def chain(
     | Callable[[Input], Coroutine[Any, Any, Output]]
     | Callable[[Input], AsyncIterator[Output]],
 ) -> Runnable[Input, Output]:
-    """Decorate a function to make it a `Runnable`.
+    """함수를 데코레이트하여 `Runnable`로 만듭니다.
 
-    Sets the name of the `Runnable` to the name of the function.
-    Any runnables called by the function will be traced as dependencies.
+    `Runnable`의 이름을 함수 이름으로 설정합니다.
+    함수에서 호출된 모든 runnable은 의존성으로 추적됩니다.
 
     Args:
-        func: A `Callable`.
+        func: `Callable`입니다.
 
     Returns:
-        A `Runnable`.
+        `Runnable`입니다.
 
     Example:
         ```python

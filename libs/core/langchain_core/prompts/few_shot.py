@@ -1,4 +1,4 @@
-"""Prompt template that contains few shot examples."""
+"""Few-shot 예제를 포함하는 프롬프트 템플릿."""
 
 from __future__ import annotations
 
@@ -31,15 +31,15 @@ if TYPE_CHECKING:
 
 
 class _FewShotPromptTemplateMixin(BaseModel):
-    """Prompt template that contains few shot examples."""
+    """Few-shot 예제를 포함하는 프롬프트 템플릿."""
 
     examples: list[dict] | None = None
-    """Examples to format into the prompt.
-    Either this or example_selector should be provided."""
+    """프롬프트에 형식화할 예제.
+    이것 또는 example_selector 중 하나를 제공해야 합니다."""
 
     example_selector: BaseExampleSelector | None = None
-    """ExampleSelector to choose the examples to format into the prompt.
-    Either this or examples should be provided."""
+    """프롬프트에 형식화할 예제를 선택하는 ExampleSelector.
+    이것 또는 examples 중 하나를 제공해야 합니다."""
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -49,17 +49,17 @@ class _FewShotPromptTemplateMixin(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def check_examples_and_selector(cls, values: dict) -> Any:
-        """Check that one and only one of examples/example_selector are provided.
+        """examples/example_selector 중 하나만 제공되었는지 확인합니다.
 
         Args:
-            values: The values to check.
+            values: 확인할 값.
 
         Returns:
-            The values if they are valid.
+            유효한 경우 값.
 
         Raises:
-            ValueError: If neither or both examples and example_selector are provided.
-            ValueError: If both examples and example_selector are provided.
+            ValueError: examples와 example_selector가 둘 다 제공되지 않은 경우.
+            ValueError: examples와 example_selector가 둘 다 제공된 경우.
         """
         examples = values.get("examples")
         example_selector = values.get("example_selector")
@@ -74,16 +74,16 @@ class _FewShotPromptTemplateMixin(BaseModel):
         return values
 
     def _get_examples(self, **kwargs: Any) -> list[dict]:
-        """Get the examples to use for formatting the prompt.
+        """프롬프트 형식화에 사용할 예제를 가져옵니다.
 
         Args:
-            **kwargs: Keyword arguments to be passed to the example selector.
+            **kwargs: 예제 선택기에 전달할 키워드 인자.
 
         Returns:
-            List of examples.
+            예제 리스트.
 
         Raises:
-            ValueError: If neither examples nor example_selector are provided.
+            ValueError: examples와 example_selector가 둘 다 제공되지 않은 경우.
         """
         if self.examples is not None:
             return self.examples
@@ -93,16 +93,16 @@ class _FewShotPromptTemplateMixin(BaseModel):
         raise ValueError(msg)
 
     async def _aget_examples(self, **kwargs: Any) -> list[dict]:
-        """Async get the examples to use for formatting the prompt.
+        """프롬프트 형식화에 사용할 예제를 비동기적으로 가져옵니다.
 
         Args:
-            **kwargs: Keyword arguments to be passed to the example selector.
+            **kwargs: 예제 선택기에 전달할 키워드 인자.
 
         Returns:
-            List of examples.
+            예제 리스트.
 
         Raises:
-            ValueError: If neither examples nor example_selector are provided.
+            ValueError: examples와 example_selector가 둘 다 제공되지 않은 경우.
         """
         if self.examples is not None:
             return self.examples
@@ -113,40 +113,40 @@ class _FewShotPromptTemplateMixin(BaseModel):
 
 
 class FewShotPromptTemplate(_FewShotPromptTemplateMixin, StringPromptTemplate):
-    """Prompt template that contains few shot examples."""
+    """Few-shot 예제를 포함하는 프롬프트 템플릿."""
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return False as this class is not serializable."""
+        """이 클래스는 직렬화할 수 없으므로 False를 반환합니다."""
         return False
 
     validate_template: bool = False
-    """Whether or not to try validating the template."""
+    """템플릿 유효성 검사를 시도할지 여부."""
 
     example_prompt: PromptTemplate
-    """PromptTemplate used to format an individual example."""
+    """개별 예제를 형식화하는 데 사용되는 PromptTemplate."""
 
     suffix: str
-    """A prompt template string to put after the examples."""
+    """예제 뒤에 넣을 프롬프트 템플릿 문자열."""
 
     example_separator: str = "\n\n"
-    """String separator used to join the prefix, the examples, and suffix."""
+    """접두사, 예제 및 접미사를 결합하는 데 사용되는 문자열 구분자."""
 
     prefix: str = ""
-    """A prompt template string to put before the examples."""
+    """예제 앞에 넣을 프롬프트 템플릿 문자열."""
 
     template_format: Literal["f-string", "jinja2"] = "f-string"
-    """The format of the prompt template. Options are: 'f-string', 'jinja2'."""
+    """프롬프트 템플릿의 형식. 옵션: 'f-string', 'jinja2'."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Initialize the few shot prompt template."""
+        """Few-shot 프롬프트 템플릿을 초기화합니다."""
         if "input_variables" not in kwargs and "example_prompt" in kwargs:
             kwargs["input_variables"] = kwargs["example_prompt"].input_variables
         super().__init__(**kwargs)
 
     @model_validator(mode="after")
     def template_is_valid(self) -> Self:
-        """Check that prefix, suffix, and input variables are consistent."""
+        """접두사, 접미사 및 입력 변수가 일관성이 있는지 확인합니다."""
         if self.validate_template:
             check_valid_template(
                 self.prefix + self.suffix,
@@ -169,15 +169,15 @@ class FewShotPromptTemplate(_FewShotPromptTemplateMixin, StringPromptTemplate):
     )
 
     def format(self, **kwargs: Any) -> str:
-        """Format the prompt with inputs generating a string.
+        """입력으로 프롬프트를 형식화하여 문자열을 생성합니다.
 
-        Use this method to generate a string representation of a prompt.
+        이 메서드를 사용하여 프롬프트의 문자열 표현을 생성합니다.
 
         Args:
-            **kwargs: keyword arguments to use for formatting.
+            **kwargs: 형식화에 사용할 키워드 인자.
 
         Returns:
-            A string representation of the prompt.
+            프롬프트의 문자열 표현.
         """
         kwargs = self._merge_partial_and_user_variables(**kwargs)
         # Get the examples to use.
@@ -197,15 +197,15 @@ class FewShotPromptTemplate(_FewShotPromptTemplateMixin, StringPromptTemplate):
         return DEFAULT_FORMATTER_MAPPING[self.template_format](template, **kwargs)
 
     async def aformat(self, **kwargs: Any) -> str:
-        """Async format the prompt with inputs generating a string.
+        """입력으로 프롬프트를 비동기적으로 형식화하여 문자열을 생성합니다.
 
-        Use this method to generate a string representation of a prompt.
+        이 메서드를 사용하여 프롬프트의 문자열 표현을 생성합니다.
 
         Args:
-            **kwargs: keyword arguments to use for formatting.
+            **kwargs: 형식화에 사용할 키워드 인자.
 
         Returns:
-            A string representation of the prompt.
+            프롬프트의 문자열 표현.
         """
         kwargs = self._merge_partial_and_user_variables(**kwargs)
         # Get the examples to use.
@@ -226,17 +226,17 @@ class FewShotPromptTemplate(_FewShotPromptTemplateMixin, StringPromptTemplate):
 
     @property
     def _prompt_type(self) -> str:
-        """Return the prompt type key."""
+        """프롬프트 타입 키를 반환합니다."""
         return "few_shot"
 
     def save(self, file_path: Path | str) -> None:
-        """Save the prompt template to a file.
+        """프롬프트 템플릿을 파일에 저장합니다.
 
         Args:
-            file_path: The path to save the prompt template to.
+            file_path: 프롬프트 템플릿을 저장할 경로.
 
         Raises:
-            ValueError: If example_selector is provided.
+            ValueError: example_selector가 제공된 경우.
         """
         if self.example_selector:
             msg = "Saving an example selector is not currently supported"
@@ -247,12 +247,12 @@ class FewShotPromptTemplate(_FewShotPromptTemplateMixin, StringPromptTemplate):
 class FewShotChatMessagePromptTemplate(
     BaseChatPromptTemplate, _FewShotPromptTemplateMixin
 ):
-    """Chat prompt template that supports few-shot examples.
+    """Few-shot 예제를 지원하는 채팅 프롬프트 템플릿.
 
-    The high level structure of produced by this prompt template is a list of messages
-    consisting of prefix message(s), example message(s), and suffix message(s).
+    이 프롬프트 템플릿이 생성하는 상위 레벨 구조는 접두사 메시지, 예제 메시지 및
+    접미사 메시지로 구성된 메시지 리스트입니다.
 
-    This structure enables creating a conversation with intermediate examples like:
+    이 구조를 사용하면 다음과 같이 중간 예제가 있는 대화를 만들 수 있습니다:
 
         System: You are a helpful AI Assistant
         Human: What is 2+2?
@@ -261,8 +261,8 @@ class FewShotChatMessagePromptTemplate(
         AI: 5
         Human: What is 4+4?
 
-    This prompt template can be used to generate a fixed list of examples or else
-    to dynamically select examples based on the input.
+    이 프롬프트 템플릿은 고정된 예제 리스트를 생성하거나 입력을 기반으로
+    동적으로 예제를 선택하는 데 사용할 수 있습니다.
 
     Examples:
         Prompt template with a fixed list of examples (matching the sample
@@ -355,15 +355,15 @@ class FewShotChatMessagePromptTemplate(
     """
 
     input_variables: list[str] = Field(default_factory=list)
-    """A list of the names of the variables the prompt template will use
-    to pass to the example_selector, if provided."""
+    """프롬프트 템플릿이 example_selector에 전달할 변수 이름의 리스트
+    (제공된 경우)."""
 
     example_prompt: BaseMessagePromptTemplate | BaseChatPromptTemplate
-    """The class to format each example."""
+    """각 예제를 형식화하는 클래스."""
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return False as this class is not serializable."""
+        """이 클래스는 직렬화할 수 없으므로 False를 반환합니다."""
         return False
 
     model_config = ConfigDict(
@@ -372,13 +372,13 @@ class FewShotChatMessagePromptTemplate(
     )
 
     def format_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Format kwargs into a list of messages.
+        """kwargs를 메시지 리스트로 형식화합니다.
 
         Args:
-            **kwargs: keyword arguments to use for filling in templates in messages.
+            **kwargs: 메시지의 템플릿을 채우는 데 사용할 키워드 인자.
 
         Returns:
-            A list of formatted messages with all template variables filled in.
+            모든 템플릿 변수가 채워진 형식화된 메시지 리스트.
         """
         # Get the examples to use.
         examples = self._get_examples(**kwargs)
@@ -393,13 +393,13 @@ class FewShotChatMessagePromptTemplate(
         ]
 
     async def aformat_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Async format kwargs into a list of messages.
+        """kwargs를 비동기적으로 메시지 리스트로 형식화합니다.
 
         Args:
-            **kwargs: keyword arguments to use for filling in templates in messages.
+            **kwargs: 메시지의 템플릿을 채우는 데 사용할 키워드 인자.
 
         Returns:
-            A list of formatted messages with all template variables filled in.
+            모든 템플릿 변수가 채워진 형식화된 메시지 리스트.
         """
         # Get the examples to use.
         examples = await self._aget_examples(**kwargs)
@@ -414,47 +414,47 @@ class FewShotChatMessagePromptTemplate(
         ]
 
     def format(self, **kwargs: Any) -> str:
-        """Format the prompt with inputs generating a string.
+        """입력으로 프롬프트를 형식화하여 문자열을 생성합니다.
 
-        Use this method to generate a string representation of a prompt consisting
-        of chat messages.
+        이 메서드를 사용하여 채팅 메시지로 구성된 프롬프트의 문자열 표현을
+        생성합니다.
 
-        Useful for feeding into a string-based completion language model or debugging.
+        문자열 기반 완성 언어 모델에 제공하거나 디버깅하는 데 유용합니다.
 
         Args:
-            **kwargs: keyword arguments to use for formatting.
+            **kwargs: 형식화에 사용할 키워드 인자.
 
         Returns:
-            A string representation of the prompt
+            프롬프트의 문자열 표현
         """
         messages = self.format_messages(**kwargs)
         return get_buffer_string(messages)
 
     async def aformat(self, **kwargs: Any) -> str:
-        """Async format the prompt with inputs generating a string.
+        """입력으로 프롬프트를 비동기적으로 형식화하여 문자열을 생성합니다.
 
-        Use this method to generate a string representation of a prompt consisting
-        of chat messages.
+        이 메서드를 사용하여 채팅 메시지로 구성된 프롬프트의 문자열 표현을
+        생성합니다.
 
-        Useful for feeding into a string-based completion language model or debugging.
+        문자열 기반 완성 언어 모델에 제공하거나 디버깅하는 데 유용합니다.
 
         Args:
-            **kwargs: keyword arguments to use for formatting.
+            **kwargs: 형식화에 사용할 키워드 인자.
 
         Returns:
-            A string representation of the prompt
+            프롬프트의 문자열 표현
         """
         messages = await self.aformat_messages(**kwargs)
         return get_buffer_string(messages)
 
     @override
     def pretty_repr(self, html: bool = False) -> str:
-        """Return a pretty representation of the prompt template.
+        """프롬프트 템플릿의 예쁜 표현을 반환합니다.
 
         Args:
-            html: Whether or not to return an HTML formatted string.
+            html: HTML 형식의 문자열을 반환할지 여부.
 
         Returns:
-            A pretty representation of the prompt template.
+            프롬프트 템플릿의 예쁜 표현.
         """
         raise NotImplementedError

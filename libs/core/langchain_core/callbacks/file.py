@@ -1,4 +1,4 @@
-"""Callback Handler that writes to a file."""
+"""파일에 기록하는 콜백 핸들러입니다."""
 
 from __future__ import annotations
 
@@ -19,52 +19,52 @@ _GLOBAL_DEPRECATION_WARNED = False
 
 
 class FileCallbackHandler(BaseCallbackHandler):
-    """Callback Handler that writes to a file.
+    """파일에 기록하는 콜백 핸들러입니다.
 
-    This handler supports both context manager usage (recommended) and direct
-    instantiation (deprecated) for backwards compatibility.
+    이 핸들러는 하위 호환성을 위해 컨텍스트 관리자 사용(권장)과
+    직접 인스턴스화(더 이상 사용되지 않음)를 모두 지원합니다.
 
     Examples:
-        Using as a context manager (recommended):
+        컨텍스트 관리자로 사용(권장):
 
         ```python
         with FileCallbackHandler("output.txt") as handler:
-            # Use handler with your chain/agent
+            # chain/agent와 함께 핸들러 사용
             chain.invoke(inputs, config={"callbacks": [handler]})
         ```
 
-        Direct instantiation (deprecated):
+        직접 인스턴스화(더 이상 사용되지 않음):
 
         ```python
         handler = FileCallbackHandler("output.txt")
-        # File remains open until handler is garbage collected
+        # 핸들러가 가비지 수집될 때까지 파일이 열린 상태로 유지됨
         try:
             chain.invoke(inputs, config={"callbacks": [handler]})
         finally:
-            handler.close()  # Explicit cleanup recommended
+            handler.close()  # 명시적 정리 권장
         ```
 
     Args:
-        filename: The file path to write to.
-        mode: The file open mode. Defaults to `'a'` (append).
-        color: Default color for text output.
+        filename: 쓸 파일 경로입니다.
+        mode: 파일 열기 모드입니다.
+        color: 텍스트 출력의 기본 색상입니다.
 
     !!! note
-        When not used as a context manager, a deprecation warning will be issued
-        on first use. The file will be opened immediately in `__init__` and closed
-        in `__del__` or when `close()` is called explicitly.
+        컨텍스트 관리자로 사용하지 않으면 첫 사용 시 더 이상 사용되지 않음 경고가 발행됩니다.
+        파일은 `__init__`에서 즉시 열리고 `__del__`에서 또는 `close()`가 명시적으로
+        호출될 때 닫힙니다.
 
     """
 
     def __init__(
         self, filename: str, mode: str = "a", color: str | None = None
     ) -> None:
-        """Initialize the file callback handler.
+        """파일 콜백 핸들러를 초기화합니다.
 
         Args:
-            filename: Path to the output file.
-            mode: File open mode (e.g., `'w'`, `'a'`, `'x'`). Defaults to `'a'`.
-            color: Default text color for output.
+            filename: 출력 파일의 경로입니다.
+            mode: 파일 열기 모드(예: `'w'`, `'a'`, `'x'`)입니다.
+            color: 출력의 기본 텍스트 색상입니다.
 
         """
         self.filename = filename
@@ -78,14 +78,14 @@ class FileCallbackHandler(BaseCallbackHandler):
         )
 
     def __enter__(self) -> Self:
-        """Enter the context manager.
+        """컨텍스트 관리자에 진입합니다.
 
         Returns:
-            The FileCallbackHandler instance.
+            FileCallbackHandler 인스턴스입니다.
 
         !!! note
-            The file is already opened in `__init__`, so this just marks that
-            the handler is being used as a context manager.
+            파일은 이미 `__init__`에서 열려 있으므로, 핸들러가 컨텍스트 관리자로
+            사용되고 있음을 표시하기만 합니다.
 
         """
         self._file_opened_in_context = True
@@ -97,25 +97,25 @@ class FileCallbackHandler(BaseCallbackHandler):
         exc_val: BaseException | None,
         exc_tb: object,
     ) -> None:
-        """Exit the context manager and close the file.
+        """컨텍스트 관리자를 종료하고 파일을 닫습니다.
 
         Args:
-            exc_type: Exception type if an exception occurred.
-            exc_val: Exception value if an exception occurred.
-            exc_tb: Exception traceback if an exception occurred.
+            exc_type: 예외가 발생한 경우 예외 유형입니다.
+            exc_val: 예외가 발생한 경우 예외 값입니다.
+            exc_tb: 예외가 발생한 경우 예외 traceback입니다.
 
         """
         self.close()
 
     def __del__(self) -> None:
-        """Destructor to cleanup when done."""
+        """완료 시 정리하는 소멸자입니다."""
         self.close()
 
     def close(self) -> None:
-        """Close the file if it's open.
+        """파일이 열려 있으면 닫습니다.
 
-        This method is safe to call multiple times and will only close
-        the file if it's currently open.
+        이 메서드는 여러 번 호출해도 안전하며 현재 열려 있는 경우에만
+        파일을 닫습니다.
 
         """
         if hasattr(self, "file") and self.file and not self.file.closed:
@@ -127,16 +127,16 @@ class FileCallbackHandler(BaseCallbackHandler):
         color: str | None = None,
         end: str = "",
     ) -> None:
-        """Write text to the file with deprecation warning if needed.
+        """필요한 경우 더 이상 사용되지 않음 경고와 함께 파일에 텍스트를 씁니다.
 
         Args:
-            text: The text to write to the file.
-            color: Optional color for the text. Defaults to `self.color`.
-            end: String appended after the text.
-            file: Optional file to write to. Defaults to `self.file`.
+            text: 파일에 쓸 텍스트입니다.
+            color: 텍스트의 선택적 색상입니다.
+            end: 텍스트 뒤에 추가되는 문자열입니다.
+            file: 쓸 선택적 파일입니다.
 
         Raises:
-            RuntimeError: If the file is closed or not available.
+            RuntimeError: 파일이 닫혀 있거나 사용할 수 없는 경우 발생합니다.
 
         """
         global _GLOBAL_DEPRECATION_WARNED  # noqa: PLW0603
@@ -162,12 +162,12 @@ class FileCallbackHandler(BaseCallbackHandler):
     def on_chain_start(
         self, serialized: dict[str, Any], inputs: dict[str, Any], **kwargs: Any
     ) -> None:
-        """Print that we are entering a chain.
+        """chain에 진입하고 있음을 출력합니다.
 
         Args:
-            serialized: The serialized chain information.
-            inputs: The inputs to the chain.
-            **kwargs: Additional keyword arguments that may contain `'name'`.
+            serialized: 직렬화된 chain 정보입니다.
+            inputs: chain에 대한 입력입니다.
+            **kwargs: `'name'`을 포함할 수 있는 추가 키워드 인수입니다.
 
         """
         name = (
@@ -179,11 +179,11 @@ class FileCallbackHandler(BaseCallbackHandler):
 
     @override
     def on_chain_end(self, outputs: dict[str, Any], **kwargs: Any) -> None:
-        """Print that we finished a chain.
+        """chain을 완료했음을 출력합니다.
 
         Args:
-            outputs: The outputs of the chain.
-            **kwargs: Additional keyword arguments.
+            outputs: chain의 출력입니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         """
         self._write("\n> Finished chain.", end="\n")
@@ -192,13 +192,12 @@ class FileCallbackHandler(BaseCallbackHandler):
     def on_agent_action(
         self, action: AgentAction, color: str | None = None, **kwargs: Any
     ) -> Any:
-        """Handle agent action by writing the action log.
+        """액션 로그를 작성하여 에이전트 액션을 처리합니다.
 
         Args:
-            action: The agent action containing the log to write.
-            color: Color override for this specific output. If `None`, uses
-                `self.color`.
-            **kwargs: Additional keyword arguments.
+            action: 쓸 로그를 포함하는 에이전트 액션입니다.
+            color: 이 특정 출력의 색상 재정의입니다. `None`이면 `self.color`를 사용합니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         """
         self._write(action.log, color=color or self.color)
@@ -212,15 +211,14 @@ class FileCallbackHandler(BaseCallbackHandler):
         llm_prefix: str | None = None,
         **kwargs: Any,
     ) -> None:
-        """Handle tool end by writing the output with optional prefixes.
+        """선택적 접두사와 함께 출력을 작성하여 도구 종료를 처리합니다.
 
         Args:
-            output: The tool output to write.
-            color: Color override for this specific output. If `None`, uses
-                `self.color`.
-            observation_prefix: Optional prefix to write before the output.
-            llm_prefix: Optional prefix to write after the output.
-            **kwargs: Additional keyword arguments.
+            output: 쓸 도구 출력입니다.
+            color: 이 특정 출력의 색상 재정의입니다. `None`이면 `self.color`를 사용합니다.
+            observation_prefix: 출력 전에 쓸 선택적 접두사입니다.
+            llm_prefix: 출력 후에 쓸 선택적 접두사입니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         """
         if observation_prefix is not None:
@@ -233,14 +231,13 @@ class FileCallbackHandler(BaseCallbackHandler):
     def on_text(
         self, text: str, color: str | None = None, end: str = "", **kwargs: Any
     ) -> None:
-        """Handle text output.
+        """텍스트 출력을 처리합니다.
 
         Args:
-            text: The text to write.
-            color: Color override for this specific output. If `None`, uses
-                `self.color`.
-            end: String appended after the text.
-            **kwargs: Additional keyword arguments.
+            text: 쓸 텍스트입니다.
+            color: 이 특정 출력의 색상 재정의입니다. `None`이면 `self.color`를 사용합니다.
+            end: 텍스트 뒤에 추가되는 문자열입니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         """
         self._write(text, color=color or self.color, end=end)
@@ -249,13 +246,12 @@ class FileCallbackHandler(BaseCallbackHandler):
     def on_agent_finish(
         self, finish: AgentFinish, color: str | None = None, **kwargs: Any
     ) -> None:
-        """Handle agent finish by writing the finish log.
+        """완료 로그를 작성하여 에이전트 완료를 처리합니다.
 
         Args:
-            finish: The agent finish object containing the log to write.
-            color: Color override for this specific output. If `None`, uses
-                `self.color`.
-            **kwargs: Additional keyword arguments.
+            finish: 쓸 로그를 포함하는 에이전트 완료 객체입니다.
+            color: 이 특정 출력의 색상 재정의입니다. `None`이면 `self.color`를 사용합니다.
+            **kwargs: 추가 키워드 인수입니다.
 
         """
         self._write(finish.log, color=color or self.color, end="\n")

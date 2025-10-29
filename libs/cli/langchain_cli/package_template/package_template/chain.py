@@ -1,4 +1,4 @@
-"""Chain definition."""
+"""체인 정의."""
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI

@@ -1,6 +1,6 @@
-"""Standard tests for the BaseStore abstraction.
+"""BaseStore 추상화를 위한 표준 테스트.
 
-We don't recommend implementing externally managed BaseStore abstractions at this time.
+현재 외부에서 관리되는 BaseStore 추상화를 구현하는 것은 권장하지 않습니다.
 """
 
 from abc import abstractmethod
@@ -16,36 +16,36 @@ V = TypeVar("V")
 
 
 class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
-    """Test suite for checking the key-value API of a BaseStore.
+    """BaseStore의 키-값 API를 확인하기 위한 테스트 스위트.
 
-    This test suite verifies the basic key-value API of a BaseStore.
+    이 테스트 스위트는 BaseStore의 기본 키-값 API를 검증합니다.
 
-    The test suite is designed for synchronous key-value stores.
+    이 테스트 스위트는 동기 키-값 저장소를 위해 설계되었습니다.
 
-    Implementers should subclass this test suite and provide a fixture
-    that returns an empty key-value store for each test.
+    구현자는 이 테스트 스위트를 서브클래싱하고 각 테스트에 대해 빈 키-값 저장소를
+    반환하는 픽스처를 제공해야 합니다.
     """
 
     @abstractmethod
     @pytest.fixture
     def kv_store(self) -> BaseStore[str, V]:
-        """Get the key-value store class to test.
+        """테스트할 키-값 저장소 클래스를 가져옵니다.
 
-        The returned key-value store should be EMPTY.
+        반환된 키-값 저장소는 비어 있어야 합니다.
         """
 
     @abstractmethod
     @pytest.fixture
     def three_values(self) -> tuple[V, V, V]:
-        """Three example values that will be used in the tests."""
+        """테스트에서 사용될 세 가지 예제 값."""
 
     def test_three_values(self, three_values: tuple[V, V, V]) -> None:
-        """Test that the fixture provides three values."""
+        """픽스처가 세 가지 값을 제공하는지 테스트합니다."""
         assert isinstance(three_values, tuple)
         assert len(three_values) == 3
 
     def test_kv_store_is_empty(self, kv_store: BaseStore[str, V]) -> None:
-        """Test that the key-value store is empty."""
+        """키-값 저장소가 비어 있는지 테스트합니다."""
         keys = ["foo", "bar", "buzz"]
         assert kv_store.mget(keys) == [None, None, None]
 
@@ -54,7 +54,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test setting and getting values in the key-value store."""
+        """키-값 저장소에서 값을 설정하고 가져오는 것을 테스트합니다."""
         foo = three_values[0]
         bar = three_values[1]
         key_value_pairs = [("foo", foo), ("bar", bar)]
@@ -62,12 +62,11 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         assert kv_store.mget(["foo", "bar"]) == [foo, bar]
 
     def test_store_still_empty(self, kv_store: BaseStore[str, V]) -> None:
-        """Test that the store is still empty.
+        """저장소가 여전히 비어 있는지 테스트합니다.
 
-        This test should follow a test that sets values.
+        이 테스트는 값을 설정하는 테스트 다음에 와야 합니다.
 
-        This just verifies that the fixture is set up properly to be empty
-        after each test.
+        이는 각 테스트 후에 픽스처가 비어 있도록 올바르게 설정되었는지만 확인합니다.
         """
         keys = ["foo"]
         assert kv_store.mget(keys) == [None]
@@ -77,7 +76,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test deleting values from the key-value store."""
+        """키-값 저장소에서 값을 삭제하는 것을 테스트합니다."""
         foo = three_values[0]
         bar = three_values[1]
         key_value_pairs = [("foo", foo), ("bar", bar)]
@@ -90,7 +89,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that we can delete several values at once."""
+        """여러 값을 한 번에 삭제할 수 있는지 테스트합니다."""
         foo, bar, buz = three_values
         key_values = [("foo", foo), ("bar", bar), ("buz", buz)]
         kv_store.mset(key_values)
@@ -98,7 +97,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         assert kv_store.mget(["foo", "bar", "buz"]) == [None, bar, None]
 
     def test_delete_missing_keys(self, kv_store: BaseStore[str, V]) -> None:
-        """Deleting missing keys should not raise an exception."""
+        """누락된 키를 삭제해도 예외가 발생하지 않아야 합니다."""
         kv_store.mdelete(["foo"])
         kv_store.mdelete(["foo", "bar", "baz"])
 
@@ -107,7 +106,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Setting values by key should be idempotent."""
+        """키로 값을 설정하는 것은 멱등성이 있어야 합니다."""
         foo, bar, _ = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         kv_store.mset(key_value_pairs)
@@ -120,7 +119,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that the same value can be retrieved multiple times."""
+        """동일한 값을 여러 번 검색할 수 있는지 테스트합니다."""
         foo, bar, _ = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         kv_store.mset(key_value_pairs)
@@ -132,7 +131,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that we can overwrite values by key using mset."""
+        """mset을 사용하여 키로 값을 덮어쓸 수 있는지 테스트합니다."""
         foo, bar, buzz = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         kv_store.mset(key_value_pairs)
@@ -149,7 +148,7 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that we can yield keys from the store."""
+        """저장소에서 키를 yield할 수 있는지 테스트합니다."""
         foo, bar, _buzz = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         kv_store.mset(key_value_pairs)
@@ -162,36 +161,36 @@ class BaseStoreSyncTests(BaseStandardTests, Generic[V]):
 
 
 class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
-    """Test suite for checking the key-value API of a BaseStore.
+    """BaseStore의 키-값 API를 확인하기 위한 테스트 스위트.
 
-    This test suite verifies the basic key-value API of a BaseStore.
+    이 테스트 스위트는 BaseStore의 기본 키-값 API를 검증합니다.
 
-    The test suite is designed for synchronous key-value stores.
+    이 테스트 스위트는 비동기 키-값 저장소를 위해 설계되었습니다.
 
-    Implementers should subclass this test suite and provide a fixture
-    that returns an empty key-value store for each test.
+    구현자는 이 테스트 스위트를 서브클래싱하고 각 테스트에 대해 빈 키-값 저장소를
+    반환하는 픽스처를 제공해야 합니다.
     """
 
     @abstractmethod
     @pytest.fixture
     async def kv_store(self) -> BaseStore[str, V]:
-        """Get the key-value store class to test.
+        """테스트할 키-값 저장소 클래스를 가져옵니다.
 
-        The returned key-value store should be EMPTY.
+        반환된 키-값 저장소는 비어 있어야 합니다.
         """
 
     @abstractmethod
     @pytest.fixture
     def three_values(self) -> tuple[V, V, V]:
-        """Three example values that will be used in the tests."""
+        """테스트에서 사용될 세 가지 예제 값."""
 
     async def test_three_values(self, three_values: tuple[V, V, V]) -> None:
-        """Test that the fixture provides three values."""
+        """픽스처가 세 가지 값을 제공하는지 테스트합니다."""
         assert isinstance(three_values, tuple)
         assert len(three_values) == 3
 
     async def test_kv_store_is_empty(self, kv_store: BaseStore[str, V]) -> None:
-        """Test that the key-value store is empty."""
+        """키-값 저장소가 비어 있는지 테스트합니다."""
         keys = ["foo", "bar", "buzz"]
         assert await kv_store.amget(keys) == [None, None, None]
 
@@ -200,7 +199,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test setting and getting values in the key-value store."""
+        """키-값 저장소에서 값을 설정하고 가져오는 것을 테스트합니다."""
         foo = three_values[0]
         bar = three_values[1]
         key_value_pairs = [("foo", foo), ("bar", bar)]
@@ -208,12 +207,11 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         assert await kv_store.amget(["foo", "bar"]) == [foo, bar]
 
     async def test_store_still_empty(self, kv_store: BaseStore[str, V]) -> None:
-        """Test that the store is still empty.
+        """저장소가 여전히 비어 있는지 테스트합니다.
 
-        This test should follow a test that sets values.
+        이 테스트는 값을 설정하는 테스트 다음에 와야 합니다.
 
-        This just verifies that the fixture is set up properly to be empty
-        after each test.
+        이는 각 테스트 후에 픽스처가 비어 있도록 올바르게 설정되었는지만 확인합니다.
         """
         keys = ["foo"]
         assert await kv_store.amget(keys) == [None]
@@ -223,7 +221,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test deleting values from the key-value store."""
+        """키-값 저장소에서 값을 삭제하는 것을 테스트합니다."""
         foo = three_values[0]
         bar = three_values[1]
         key_value_pairs = [("foo", foo), ("bar", bar)]
@@ -236,7 +234,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that we can delete several values at once."""
+        """여러 값을 한 번에 삭제할 수 있는지 테스트합니다."""
         foo, bar, buz = three_values
         key_values = [("foo", foo), ("bar", bar), ("buz", buz)]
         await kv_store.amset(key_values)
@@ -244,7 +242,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         assert await kv_store.amget(["foo", "bar", "buz"]) == [None, bar, None]
 
     async def test_delete_missing_keys(self, kv_store: BaseStore[str, V]) -> None:
-        """Deleting missing keys should not raise an exception."""
+        """누락된 키를 삭제해도 예외가 발생하지 않아야 합니다."""
         await kv_store.amdelete(["foo"])
         await kv_store.amdelete(["foo", "bar", "baz"])
 
@@ -253,7 +251,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Setting values by key should be idempotent."""
+        """키로 값을 설정하는 것은 멱등성이 있어야 합니다."""
         foo, bar, _ = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         await kv_store.amset(key_value_pairs)
@@ -266,7 +264,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that the same value can be retrieved multiple times."""
+        """동일한 값을 여러 번 검색할 수 있는지 테스트합니다."""
         foo, bar, _ = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         await kv_store.amset(key_value_pairs)
@@ -283,7 +281,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that we can overwrite values by key using mset."""
+        """mset을 사용하여 키로 값을 덮어쓸 수 있는지 테스트합니다."""
         foo, bar, buzz = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         await kv_store.amset(key_value_pairs)
@@ -300,7 +298,7 @@ class BaseStoreAsyncTests(BaseStandardTests, Generic[V]):
         kv_store: BaseStore[str, V],
         three_values: tuple[V, V, V],
     ) -> None:
-        """Test that we can yield keys from the store."""
+        """저장소에서 키를 yield할 수 있는지 테스트합니다."""
         foo, bar, _buzz = three_values
         key_value_pairs = [("foo", foo), ("bar", bar)]
         await kv_store.amset(key_value_pairs)

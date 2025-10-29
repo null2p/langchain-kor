@@ -1,4 +1,4 @@
-"""Utility code for runnables."""
+"""Runnable을 위한 유틸리티 코드입니다."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from typing import (
 
 from typing_extensions import override
 
-# Re-export create-model for backwards compatibility
+# 하위 호환성을 위해 create-model을 재내보내기합니다
 from langchain_core.utils.pydantic import create_model  # noqa: F401
 
 if TYPE_CHECKING:
@@ -38,33 +38,33 @@ if TYPE_CHECKING:
     from langchain_core.runnables.schema import StreamEvent
 
 Input = TypeVar("Input", contravariant=True)  # noqa: PLC0105
-# Output type should implement __concat__, as eg str, list, dict do
+# Output 타입은 str, list, dict처럼 __concat__를 구현해야 합니다
 Output = TypeVar("Output", covariant=True)  # noqa: PLC0105
 
 
 async def gated_coro(semaphore: asyncio.Semaphore, coro: Coroutine) -> Any:
-    """Run a coroutine with a semaphore.
+    """세마포어와 함께 코루틴을 실행합니다.
 
     Args:
-        semaphore: The semaphore to use.
-        coro: The coroutine to run.
+        semaphore: 사용할 세마포어입니다.
+        coro: 실행할 코루틴입니다.
 
     Returns:
-        The result of the coroutine.
+        코루틴의 결과입니다.
     """
     async with semaphore:
         return await coro
 
 
 async def gather_with_concurrency(n: int | None, *coros: Coroutine) -> list:
-    """Gather coroutines with a limit on the number of concurrent coroutines.
+    """동시 코루틴 수를 제한하여 코루틴들을 수집합니다.
 
     Args:
-        n: The number of coroutines to run concurrently.
-        *coros: The coroutines to run.
+        n: 동시에 실행할 코루틴의 수입니다.
+        *coros: 실행할 코루틴들입니다.
 
     Returns:
-        The results of the coroutines.
+        코루틴들의 결과입니다.
     """
     if n is None:
         return await asyncio.gather(*coros)
@@ -75,13 +75,13 @@ async def gather_with_concurrency(n: int | None, *coros: Coroutine) -> list:
 
 
 def accepts_run_manager(callable: Callable[..., Any]) -> bool:  # noqa: A002
-    """Check if a callable accepts a run_manager argument.
+    """호출 가능한 객체가 run_manager 인수를 받는지 확인합니다.
 
     Args:
-        callable: The callable to check.
+        callable: 확인할 호출 가능한 객체입니다.
 
     Returns:
-        `True` if the callable accepts a run_manager argument, `False` otherwise.
+        호출 가능한 객체가 run_manager 인수를 받으면 `True`, 그렇지 않으면 `False`입니다.
     """
     try:
         return signature(callable).parameters.get("run_manager") is not None
@@ -90,13 +90,13 @@ def accepts_run_manager(callable: Callable[..., Any]) -> bool:  # noqa: A002
 
 
 def accepts_config(callable: Callable[..., Any]) -> bool:  # noqa: A002
-    """Check if a callable accepts a config argument.
+    """호출 가능한 객체가 config 인수를 받는지 확인합니다.
 
     Args:
-        callable: The callable to check.
+        callable: 확인할 호출 가능한 객체입니다.
 
     Returns:
-        `True` if the callable accepts a config argument, `False` otherwise.
+        호출 가능한 객체가 config 인수를 받으면 `True`, 그렇지 않으면 `False`입니다.
     """
     try:
         return signature(callable).parameters.get("config") is not None
@@ -105,13 +105,13 @@ def accepts_config(callable: Callable[..., Any]) -> bool:  # noqa: A002
 
 
 def accepts_context(callable: Callable[..., Any]) -> bool:  # noqa: A002
-    """Check if a callable accepts a context argument.
+    """호출 가능한 객체가 context 인수를 받는지 확인합니다.
 
     Args:
-        callable: The callable to check.
+        callable: 확인할 호출 가능한 객체입니다.
 
     Returns:
-        `True` if the callable accepts a context argument, `False` otherwise.
+        호출 가능한 객체가 context 인수를 받으면 `True`, 그렇지 않으면 `False`입니다.
     """
     try:
         return signature(callable).parameters.get("context") is not None
@@ -120,10 +120,10 @@ def accepts_context(callable: Callable[..., Any]) -> bool:  # noqa: A002
 
 
 def asyncio_accepts_context() -> bool:
-    """Check if asyncio.create_task accepts a `context` arg.
+    """asyncio.create_task가 `context` 인수를 받는지 확인합니다.
 
     Returns:
-        True if `asyncio.create_task` accepts a context argument, `False` otherwise.
+        `asyncio.create_task`가 context 인수를 받으면 True, 그렇지 않으면 `False`입니다.
     """
     return sys.version_info >= (3, 11)
 
@@ -131,15 +131,15 @@ def asyncio_accepts_context() -> bool:
 def coro_with_context(
     coro: Awaitable[Any], context: Context, *, create_task: bool = False
 ) -> Awaitable[Any]:
-    """Await a coroutine with a context.
+    """컨텍스트와 함께 코루틴을 await합니다.
 
     Args:
-        coro: The coroutine to await.
-        context: The context to use.
-        create_task: Whether to create a task.
+        coro: await할 코루틴입니다.
+        context: 사용할 컨텍스트입니다.
+        create_task: 태스크를 생성할지 여부입니다.
 
     Returns:
-        The coroutine with the context.
+        컨텍스트가 포함된 코루틴입니다.
     """
     if asyncio_accepts_context():
         return asyncio.create_task(coro, context=context)  # type: ignore[arg-type,call-arg,unused-ignore]
@@ -149,24 +149,24 @@ def coro_with_context(
 
 
 class IsLocalDict(ast.NodeVisitor):
-    """Check if a name is a local dict."""
+    """이름이 로컬 딕셔너리인지 확인합니다."""
 
     def __init__(self, name: str, keys: set[str]) -> None:
-        """Initialize the visitor.
+        """방문자를 초기화합니다.
 
         Args:
-            name: The name to check.
-            keys: The keys to populate.
+            name: 확인할 이름입니다.
+            keys: 채울 키들입니다.
         """
         self.name = name
         self.keys = keys
 
     @override
     def visit_Subscript(self, node: ast.Subscript) -> None:
-        """Visit a subscript node.
+        """서브스크립트 노드를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         if (
             isinstance(node.ctx, ast.Load)
@@ -175,15 +175,15 @@ class IsLocalDict(ast.NodeVisitor):
             and isinstance(node.slice, ast.Constant)
             and isinstance(node.slice.value, str)
         ):
-            # we've found a subscript access on the name we're looking for
+            # 찾고 있는 이름에 대한 서브스크립트 접근을 찾았습니다
             self.keys.add(node.slice.value)
 
     @override
     def visit_Call(self, node: ast.Call) -> None:
-        """Visit a call node.
+        """호출 노드를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         if (
             isinstance(node.func, ast.Attribute)
@@ -194,23 +194,23 @@ class IsLocalDict(ast.NodeVisitor):
             and isinstance(node.args[0], ast.Constant)
             and isinstance(node.args[0].value, str)
         ):
-            # we've found a .get() call on the name we're looking for
+            # 찾고 있는 이름에 대한 .get() 호출을 찾았습니다
             self.keys.add(node.args[0].value)
 
 
 class IsFunctionArgDict(ast.NodeVisitor):
-    """Check if the first argument of a function is a dict."""
+    """함수의 첫 번째 인수가 딕셔너리인지 확인합니다."""
 
     def __init__(self) -> None:
-        """Create a IsFunctionArgDict visitor."""
+        """IsFunctionArgDict 방문자를 생성합니다."""
         self.keys: set[str] = set()
 
     @override
     def visit_Lambda(self, node: ast.Lambda) -> None:
-        """Visit a lambda function.
+        """람다 함수를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         if not node.args.args:
             return
@@ -219,10 +219,10 @@ class IsFunctionArgDict(ast.NodeVisitor):
 
     @override
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        """Visit a function definition.
+        """함수 정의를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         if not node.args.args:
             return
@@ -231,10 +231,10 @@ class IsFunctionArgDict(ast.NodeVisitor):
 
     @override
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
-        """Visit an async function definition.
+        """비동기 함수 정의를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         if not node.args.args:
             return
@@ -243,19 +243,19 @@ class IsFunctionArgDict(ast.NodeVisitor):
 
 
 class NonLocals(ast.NodeVisitor):
-    """Get nonlocal variables accessed."""
+    """접근된 비로컬 변수를 가져옵니다."""
 
     def __init__(self) -> None:
-        """Create a NonLocals visitor."""
+        """NonLocals 방문자를 생성합니다."""
         self.loads: set[str] = set()
         self.stores: set[str] = set()
 
     @override
     def visit_Name(self, node: ast.Name) -> None:
-        """Visit a name node.
+        """이름 노드를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         if isinstance(node.ctx, ast.Load):
             self.loads.add(node.id)
@@ -264,10 +264,10 @@ class NonLocals(ast.NodeVisitor):
 
     @override
     def visit_Attribute(self, node: ast.Attribute) -> None:
-        """Visit an attribute node.
+        """속성 노드를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         if isinstance(node.ctx, ast.Load):
             parent = node.value
@@ -295,18 +295,18 @@ class NonLocals(ast.NodeVisitor):
 
 
 class FunctionNonLocals(ast.NodeVisitor):
-    """Get the nonlocal variables accessed of a function."""
+    """함수에서 접근된 비로컬 변수를 가져옵니다."""
 
     def __init__(self) -> None:
-        """Create a FunctionNonLocals visitor."""
+        """FunctionNonLocals 방문자를 생성합니다."""
         self.nonlocals: set[str] = set()
 
     @override
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        """Visit a function definition.
+        """함수 정의를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         visitor = NonLocals()
         visitor.visit(node)
@@ -314,10 +314,10 @@ class FunctionNonLocals(ast.NodeVisitor):
 
     @override
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
-        """Visit an async function definition.
+        """비동기 함수 정의를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         visitor = NonLocals()
         visitor.visit(node)
@@ -325,10 +325,10 @@ class FunctionNonLocals(ast.NodeVisitor):
 
     @override
     def visit_Lambda(self, node: ast.Lambda) -> None:
-        """Visit a lambda function.
+        """람다 함수를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         visitor = NonLocals()
         visitor.visit(node)
@@ -336,19 +336,19 @@ class FunctionNonLocals(ast.NodeVisitor):
 
 
 class GetLambdaSource(ast.NodeVisitor):
-    """Get the source code of a lambda function."""
+    """람다 함수의 소스 코드를 가져옵니다."""
 
     def __init__(self) -> None:
-        """Initialize the visitor."""
+        """방문자를 초기화합니다."""
         self.source: str | None = None
         self.count = 0
 
     @override
     def visit_Lambda(self, node: ast.Lambda) -> None:
-        """Visit a lambda function.
+        """람다 함수를 방문합니다.
 
         Args:
-            node: The node to visit.
+            node: 방문할 노드입니다.
         """
         self.count += 1
         if hasattr(ast, "unparse"):
@@ -356,13 +356,13 @@ class GetLambdaSource(ast.NodeVisitor):
 
 
 def get_function_first_arg_dict_keys(func: Callable) -> list[str] | None:
-    """Get the keys of the first argument of a function if it is a dict.
+    """함수의 첫 번째 인수가 딕셔너리인 경우 키를 가져옵니다.
 
     Args:
-        func: The function to check.
+        func: 확인할 함수입니다.
 
     Returns:
-        The keys of the first argument if it is a dict, None otherwise.
+        첫 번째 인수가 딕셔너리인 경우 키, 그렇지 않으면 None입니다.
     """
     try:
         code = inspect.getsource(func)
@@ -375,13 +375,13 @@ def get_function_first_arg_dict_keys(func: Callable) -> list[str] | None:
 
 
 def get_lambda_source(func: Callable) -> str | None:
-    """Get the source code of a lambda function.
+    """람다 함수의 소스 코드를 가져옵니다.
 
     Args:
-        func: a Callable that can be a lambda function.
+        func: 람다 함수일 수 있는 호출 가능한 객체입니다.
 
     Returns:
-        the source code of the lambda function.
+        람다 함수의 소스 코드입니다.
     """
     try:
         name = func.__name__ if func.__name__ != "<lambda>" else None
@@ -399,13 +399,13 @@ def get_lambda_source(func: Callable) -> str | None:
 
 @lru_cache(maxsize=256)
 def get_function_nonlocals(func: Callable) -> list[Any]:
-    """Get the nonlocal variables accessed by a function.
+    """함수에서 접근된 비로컬 변수를 가져옵니다.
 
     Args:
-        func: The function to check.
+        func: 확인할 함수입니다.
 
     Returns:
-        The nonlocal variables accessed by the function.
+        함수에서 접근된 비로컬 변수입니다.
     """
     try:
         code = inspect.getsource(func)
@@ -441,14 +441,14 @@ def get_function_nonlocals(func: Callable) -> list[Any]:
 
 
 def indent_lines_after_first(text: str, prefix: str) -> str:
-    """Indent all lines of text after the first line.
+    """첫 번째 줄 이후의 모든 텍스트 줄을 들여쓰기합니다.
 
     Args:
-        text: The text to indent.
-        prefix: Used to determine the number of spaces to indent.
+        text: 들여쓰기할 텍스트입니다.
+        prefix: 들여쓰기할 공백 수를 결정하는 데 사용됩니다.
 
     Returns:
-        The indented text.
+        들여쓰기된 텍스트입니다.
     """
     n_spaces = len(prefix)
     spaces = " " * n_spaces
@@ -457,16 +457,16 @@ def indent_lines_after_first(text: str, prefix: str) -> str:
 
 
 class AddableDict(dict[str, Any]):
-    """Dictionary that can be added to another dictionary."""
+    """다른 딕셔너리에 추가할 수 있는 딕셔너리입니다."""
 
     def __add__(self, other: AddableDict) -> AddableDict:
-        """Add a dictionary to this dictionary.
+        """이 딕셔너리에 다른 딕셔너리를 추가합니다.
 
         Args:
-            other: The other dictionary to add.
+            other: 추가할 다른 딕셔너리입니다.
 
         Returns:
-            A dictionary that is the result of adding the two dictionaries.
+            두 딕셔너리를 더한 결과 딕셔너리입니다.
         """
         chunk = AddableDict(self)
         for key in other:
@@ -481,13 +481,13 @@ class AddableDict(dict[str, Any]):
         return chunk
 
     def __radd__(self, other: AddableDict) -> AddableDict:
-        """Add this dictionary to another dictionary.
+        """다른 딕셔너리에 이 딕셔너리를 추가합니다.
 
         Args:
-            other: The other dictionary to be added to.
+            other: 추가될 다른 딕셔너리입니다.
 
         Returns:
-            A dictionary that is the result of adding the two dictionaries.
+            두 딕셔너리를 더한 결과 딕셔너리입니다.
         """
         chunk = AddableDict(other)
         for key in self:
@@ -507,23 +507,23 @@ _T_contra = TypeVar("_T_contra", contravariant=True)
 
 
 class SupportsAdd(Protocol[_T_contra, _T_co]):
-    """Protocol for objects that support addition."""
+    """덧셈을 지원하는 객체에 대한 프로토콜입니다."""
 
     def __add__(self, x: _T_contra, /) -> _T_co:
-        """Add the object to another object."""
+        """이 객체를 다른 객체에 추가합니다."""
 
 
 Addable = TypeVar("Addable", bound=SupportsAdd[Any, Any])
 
 
 def add(addables: Iterable[Addable]) -> Addable | None:
-    """Add a sequence of addable objects together.
+    """덧셈 가능한 객체들의 시퀀스를 더합니다.
 
     Args:
-        addables: The addable objects to add.
+        addables: 더할 덧셈 가능한 객체들입니다.
 
     Returns:
-        The result of adding the addable objects.
+        덧셈 가능한 객체들을 더한 결과입니다.
     """
     final: Addable | None = None
     for chunk in addables:
@@ -532,13 +532,13 @@ def add(addables: Iterable[Addable]) -> Addable | None:
 
 
 async def aadd(addables: AsyncIterable[Addable]) -> Addable | None:
-    """Asynchronously add a sequence of addable objects together.
+    """덧셈 가능한 객체들의 시퀀스를 비동기적으로 더합니다.
 
     Args:
-        addables: The addable objects to add.
+        addables: 더할 덧셈 가능한 객체들입니다.
 
     Returns:
-        The result of adding the addable objects.
+        덧셈 가능한 객체들을 더한 결과입니다.
     """
     final: Addable | None = None
     async for chunk in addables:
@@ -547,18 +547,18 @@ async def aadd(addables: AsyncIterable[Addable]) -> Addable | None:
 
 
 class ConfigurableField(NamedTuple):
-    """Field that can be configured by the user."""
+    """사용자가 구성할 수 있는 필드입니다."""
 
     id: str
-    """The unique identifier of the field."""
+    """필드의 고유 식별자입니다."""
     name: str | None = None
-    """The name of the field. """
+    """필드의 이름입니다. """
     description: str | None = None
-    """The description of the field. """
+    """필드의 설명입니다. """
     annotation: Any | None = None
-    """The annotation of the field. """
+    """필드의 주석입니다. """
     is_shared: bool = False
-    """Whether the field is shared."""
+    """필드가 공유되는지 여부입니다."""
 
     @override
     def __hash__(self) -> int:
@@ -566,20 +566,20 @@ class ConfigurableField(NamedTuple):
 
 
 class ConfigurableFieldSingleOption(NamedTuple):
-    """Field that can be configured by the user with a default value."""
+    """기본값이 있는 사용자가 구성할 수 있는 필드입니다."""
 
     id: str
-    """The unique identifier of the field."""
+    """필드의 고유 식별자입니다."""
     options: Mapping[str, Any]
-    """The options for the field."""
+    """필드의 옵션입니다."""
     default: str
-    """The default value for the field."""
+    """필드의 기본값입니다."""
     name: str | None = None
-    """The name of the field. """
+    """필드의 이름입니다. """
     description: str | None = None
-    """The description of the field. """
+    """필드의 설명입니다. """
     is_shared: bool = False
-    """Whether the field is shared."""
+    """필드가 공유되는지 여부입니다."""
 
     @override
     def __hash__(self) -> int:
@@ -587,20 +587,20 @@ class ConfigurableFieldSingleOption(NamedTuple):
 
 
 class ConfigurableFieldMultiOption(NamedTuple):
-    """Field that can be configured by the user with multiple default values."""
+    """여러 기본값이 있는 사용자가 구성할 수 있는 필드입니다."""
 
     id: str
-    """The unique identifier of the field."""
+    """필드의 고유 식별자입니다."""
     options: Mapping[str, Any]
-    """The options for the field."""
+    """필드의 옵션입니다."""
     default: Sequence[str]
-    """The default values for the field."""
+    """필드의 기본값들입니다."""
     name: str | None = None
-    """The name of the field. """
+    """필드의 이름입니다. """
     description: str | None = None
-    """The description of the field. """
+    """필드의 설명입니다. """
     is_shared: bool = False
-    """Whether the field is shared."""
+    """필드가 공유되는지 여부입니다."""
 
     @override
     def __hash__(self) -> int:
@@ -613,37 +613,37 @@ AnyConfigurableField = (
 
 
 class ConfigurableFieldSpec(NamedTuple):
-    """Field that can be configured by the user. It is a specification of a field."""
+    """사용자가 구성할 수 있는 필드입니다. 필드의 명세입니다."""
 
     id: str
-    """The unique identifier of the field."""
+    """필드의 고유 식별자입니다."""
     annotation: Any
-    """The annotation of the field."""
+    """필드의 주석입니다."""
     name: str | None = None
-    """The name of the field. """
+    """필드의 이름입니다. """
     description: str | None = None
-    """The description of the field. """
+    """필드의 설명입니다. """
     default: Any = None
-    """The default value for the field. """
+    """필드의 기본값입니다. """
     is_shared: bool = False
-    """Whether the field is shared."""
+    """필드가 공유되는지 여부입니다."""
     dependencies: list[str] | None = None
-    """The dependencies of the field. """
+    """필드의 의존성입니다. """
 
 
 def get_unique_config_specs(
     specs: Iterable[ConfigurableFieldSpec],
 ) -> list[ConfigurableFieldSpec]:
-    """Get the unique config specs from a sequence of config specs.
+    """설정 명세 시퀀스에서 고유한 설정 명세를 가져옵니다.
 
     Args:
-        specs: The config specs.
+        specs: 설정 명세들입니다.
 
     Returns:
-        The unique config specs.
+        고유한 설정 명세입니다.
 
     Raises:
-        ValueError: If the runnable sequence contains conflicting config specs.
+        ValueError: Runnable 시퀀스에 충돌하는 설정 명세가 포함된 경우입니다.
     """
     grouped = groupby(
         sorted(specs, key=lambda s: (s.id, *(s.dependencies or []))), lambda s: s.id
@@ -674,10 +674,10 @@ class _RootEventFilter:
         exclude_types: Sequence[str] | None = None,
         exclude_tags: Sequence[str] | None = None,
     ) -> None:
-        """Utility to filter the root event in the astream_events implementation.
+        """astream_events 구현에서 루트 이벤트를 필터링하는 유틸리티입니다.
 
-        This is simply binding the arguments to the namespace to make save on
-        a bit of typing in the astream_events implementation.
+        이것은 단순히 인수를 네임스페이스에 바인딩하여 astream_events 구현에서
+        타이핑을 약간 절약합니다.
         """
         self.include_names = include_names
         self.include_types = include_types
@@ -687,7 +687,7 @@ class _RootEventFilter:
         self.exclude_tags = exclude_tags
 
     def include_event(self, event: StreamEvent, root_type: str) -> bool:
-        """Determine whether to include an event."""
+        """이벤트를 포함할지 여부를 결정합니다."""
         if (
             self.include_names is None
             and self.include_types is None
@@ -721,13 +721,13 @@ class _RootEventFilter:
 def is_async_generator(
     func: Any,
 ) -> TypeGuard[Callable[..., AsyncIterator]]:
-    """Check if a function is an async generator.
+    """함수가 비동기 제너레이터인지 확인합니다.
 
     Args:
-        func: The function to check.
+        func: 확인할 함수입니다.
 
     Returns:
-        `True` if the function is an async generator, `False` otherwise.
+        함수가 비동기 제너레이터이면 `True`, 그렇지 않으면 `False`입니다.
     """
     return inspect.isasyncgenfunction(func) or (
         hasattr(func, "__call__")  # noqa: B004
@@ -738,13 +738,13 @@ def is_async_generator(
 def is_async_callable(
     func: Any,
 ) -> TypeGuard[Callable[..., Awaitable]]:
-    """Check if a function is async.
+    """함수가 비동기인지 확인합니다.
 
     Args:
-        func: The function to check.
+        func: 확인할 함수입니다.
 
     Returns:
-        `True` if the function is async, `False` otherwise.
+        함수가 비동기이면 `True`, 그렇지 않으면 `False`입니다.
     """
     return asyncio.iscoroutinefunction(func) or (
         hasattr(func, "__call__")  # noqa: B004

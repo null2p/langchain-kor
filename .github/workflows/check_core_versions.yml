@@ -1,8 +1,8 @@
-# Ensures version numbers in pyproject.toml and version.py stay in sync.
+# pyproject.toml과 version.py의 버전 번호가 동기화 상태를 유지하는지 확인합니다.
 #
-# (Prevents releases with mismatched version numbers)
+# (버전 번호가 일치하지 않는 릴리스를 방지)
 
-name: "🔍 Check Version Equality"
+name: "🔍 버전 일치 확인"
 
 on:
   pull_request:
@@ -20,32 +20,32 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: "✅ Verify pyproject.toml & version.py Match"
+      - name: "✅ pyproject.toml과 version.py 일치 확인"
         run: |
-          # Check core versions
+          # core 버전 확인
           CORE_PYPROJECT_VERSION=$(grep -Po '(?<=^version = ")[^"]*' libs/core/pyproject.toml)
           CORE_VERSION_PY_VERSION=$(grep -Po '(?<=^VERSION = ")[^"]*' libs/core/langchain_core/version.py)
 
-          # Compare core versions
+          # core 버전 비교
           if [ "$CORE_PYPROJECT_VERSION" != "$CORE_VERSION_PY_VERSION" ]; then
-            echo "langchain-core versions in pyproject.toml and version.py do not match!"
-            echo "pyproject.toml version: $CORE_PYPROJECT_VERSION"
-            echo "version.py version: $CORE_VERSION_PY_VERSION"
+            echo "pyproject.toml과 version.py의 langchain-core 버전이 일치하지 않습니다!"
+            echo "pyproject.toml 버전: $CORE_PYPROJECT_VERSION"
+            echo "version.py 버전: $CORE_VERSION_PY_VERSION"
             exit 1
           else
-            echo "Core versions match: $CORE_PYPROJECT_VERSION"
+            echo "Core 버전 일치: $CORE_PYPROJECT_VERSION"
           fi
 
-          # Check langchain_v1 versions
+          # langchain_v1 버전 확인
           LANGCHAIN_PYPROJECT_VERSION=$(grep -Po '(?<=^version = ")[^"]*' libs/langchain_v1/pyproject.toml)
           LANGCHAIN_INIT_PY_VERSION=$(grep -Po '(?<=^__version__ = ")[^"]*' libs/langchain_v1/langchain/__init__.py)
 
-          # Compare langchain_v1 versions
+          # langchain_v1 버전 비교
           if [ "$LANGCHAIN_PYPROJECT_VERSION" != "$LANGCHAIN_INIT_PY_VERSION" ]; then
-            echo "langchain_v1 versions in pyproject.toml and __init__.py do not match!"
-            echo "pyproject.toml version: $LANGCHAIN_PYPROJECT_VERSION"
-            echo "version.py version: $LANGCHAIN_INIT_PY_VERSION"
+            echo "pyproject.toml과 __init__.py의 langchain_v1 버전이 일치하지 않습니다!"
+            echo "pyproject.toml 버전: $LANGCHAIN_PYPROJECT_VERSION"
+            echo "version.py 버전: $LANGCHAIN_INIT_PY_VERSION"
             exit 1
           else
-            echo "Langchain v1 versions match: $LANGCHAIN_PYPROJECT_VERSION"
+            echo "Langchain v1 버전 일치: $LANGCHAIN_PYPROJECT_VERSION"
           fi

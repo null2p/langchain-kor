@@ -1,4 +1,4 @@
-"""**Tracers** are classes for tracing runs."""
+"""**Tracer**는 실행을 추적하기 위한 클래스입니다."""
 
 from typing import TYPE_CHECKING
 

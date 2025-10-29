@@ -1,4 +1,4 @@
-"""A tracer that runs evaluators over completed runs."""
+"""완료된 실행에 대해 평가자를 실행하는 트레이서."""
 
 from __future__ import annotations
 
@@ -28,35 +28,35 @@ _TRACERS: weakref.WeakSet[EvaluatorCallbackHandler] = weakref.WeakSet()
 
 
 def wait_for_all_evaluators() -> None:
-    """Wait for all tracers to finish."""
+    """모든 트레이서가 완료될 때까지 기다립니다."""
     for tracer in list(_TRACERS):
         if tracer is not None:
             tracer.wait_for_futures()
 
 
 class EvaluatorCallbackHandler(BaseTracer):
-    """Tracer that runs a run evaluator whenever a run is persisted.
+    """실행이 영속화될 때마다 실행 평가자를 실행하는 트레이서.
 
     Attributes:
         client : Client
-            The LangSmith client instance used for evaluating the runs.
+            실행을 평가하는 데 사용되는 LangSmith 클라이언트 인스턴스.
     """
 
     name: str = "evaluator_callback_handler"
     example_id: UUID | None = None
-    """The example ID associated with the runs."""
+    """실행과 연결된 예제 ID."""
     client: langsmith.Client
-    """The LangSmith client instance used for evaluating the runs."""
+    """실행을 평가하는 데 사용되는 LangSmith 클라이언트 인스턴스."""
     evaluators: Sequence[langsmith.RunEvaluator] = ()
-    """The sequence of run evaluators to be executed."""
+    """실행될 실행 평가자의 시퀀스."""
     executor: ThreadPoolExecutor | None = None
-    """The thread pool executor used for running the evaluators."""
+    """평가자를 실행하는 데 사용되는 스레드 풀 실행자."""
     futures: weakref.WeakSet[Future] = weakref.WeakSet()
-    """The set of futures representing the running evaluators."""
+    """실행 중인 평가자를 나타내는 futures 집합."""
     skip_unfinished: bool = True
-    """Whether to skip runs that are not finished or raised an error."""
+    """완료되지 않았거나 오류가 발생한 실행을 건너뛸지 여부."""
     project_name: str | None = None
-    """The LangSmith project name to be organize eval chain runs under."""
+    """평가 체인 실행을 구성할 LangSmith 프로젝트 이름."""
     logged_eval_results: dict[tuple[str, str], list[EvaluationResult]]
     lock: threading.Lock
 
@@ -70,22 +70,22 @@ class EvaluatorCallbackHandler(BaseTracer):
         max_concurrency: int | None = None,
         **kwargs: Any,
     ) -> None:
-        """Create an EvaluatorCallbackHandler.
+        """EvaluatorCallbackHandler를 생성합니다.
 
         Args:
             evaluators : Sequence[RunEvaluator]
-                The run evaluators to apply to all top level runs.
+                모든 최상위 실행에 적용할 실행 평가자.
             client : LangSmith Client, optional
-                The LangSmith client instance to use for evaluating the runs.
-                If not specified, a new instance will be created.
+                실행을 평가하는 데 사용할 LangSmith 클라이언트 인스턴스.
+                지정되지 않은 경우 새 인스턴스가 생성됩니다.
             example_id : Union[UUID, str], optional
-                The example ID to be associated with the runs.
+                실행과 연결될 예제 ID.
             skip_unfinished: bool, optional
-                Whether to skip unfinished runs.
+                완료되지 않은 실행을 건너뛸지 여부.
             project_name : str, optional
-                The LangSmith project name to be organize eval chain runs under.
+                평가 체인 실행을 구성할 LangSmith 프로젝트 이름.
             max_concurrency : int, optional
-                The maximum number of concurrent evaluators to run.
+                실행할 최대 동시 평가자 수.
         """
         super().__init__(**kwargs)
         self.example_id = (
@@ -111,11 +111,11 @@ class EvaluatorCallbackHandler(BaseTracer):
         _TRACERS.add(self)
 
     def _evaluate_in_project(self, run: Run, evaluator: langsmith.RunEvaluator) -> None:
-        """Evaluate the run in the project.
+        """프로젝트에서 실행을 평가합니다.
 
         Args:
-            run: The run to be evaluated.
-            evaluator: The evaluator to use for evaluating the run.
+            run: 평가할 실행.
+            evaluator: 실행을 평가하는 데 사용할 평가자.
         """
         try:
             if self.project_name is None:
@@ -198,10 +198,10 @@ class EvaluatorCallbackHandler(BaseTracer):
         return results
 
     def _persist_run(self, run: Run) -> None:
-        """Run the evaluator on the run.
+        """실행에 대해 평가자를 실행합니다.
 
         Args:
-            run: The run to be evaluated.
+            run: 평가할 실행.
         """
         if self.skip_unfinished and not run.outputs:
             logger.debug("Skipping unfinished run %s", run.id)
@@ -217,5 +217,5 @@ class EvaluatorCallbackHandler(BaseTracer):
                 )
 
     def wait_for_futures(self) -> None:
-        """Wait for all futures to complete."""
+        """모든 futures가 완료될 때까지 기다립니다."""
         wait(self.futures)

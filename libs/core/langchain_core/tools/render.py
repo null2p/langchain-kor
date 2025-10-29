@@ -1,4 +1,4 @@
-"""Utilities to render tools."""
+"""도구를 렌더링하는 유틸리티입니다."""
 
 from __future__ import annotations
 
@@ -11,15 +11,15 @@ ToolsRenderer = Callable[[list[BaseTool]], str]
 
 
 def render_text_description(tools: list[BaseTool]) -> str:
-    """Render the tool name and description in plain text.
+    """도구 이름과 설명을 일반 텍스트로 렌더링합니다.
 
     Args:
-        tools: The tools to render.
+        tools: 렌더링할 도구들입니다.
 
     Returns:
-        The rendered text.
+        렌더링된 텍스트.
 
-    Output will be in the format of:
+    출력은 다음 형식으로 제공됩니다:
 
     ```txt
     search: This tool is used for search
@@ -39,15 +39,15 @@ def render_text_description(tools: list[BaseTool]) -> str:
 
 
 def render_text_description_and_args(tools: list[BaseTool]) -> str:
-    """Render the tool name, description, and args in plain text.
+    """도구 이름, 설명 및 인자를 일반 텍스트로 렌더링합니다.
 
     Args:
-        tools: The tools to render.
+        tools: 렌더링할 도구들입니다.
 
     Returns:
-        The rendered text.
+        렌더링된 텍스트.
 
-    Output will be in the format of:
+    출력은 다음 형식으로 제공됩니다:
 
     ```txt
     search: This tool is used for search, args: {"query": {"type": "string"}}

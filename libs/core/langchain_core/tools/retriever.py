@@ -1,4 +1,4 @@
-"""Retriever tool."""
+"""리트리버 도구입니다."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 
 class RetrieverInput(BaseModel):
-    """Input to the retriever."""
+    """리트리버에 대한 입력입니다."""
 
     query: str = Field(description="query to look up in retriever")
 
@@ -73,24 +73,23 @@ def create_retriever_tool(
     document_separator: str = "\n\n",
     response_format: Literal["content", "content_and_artifact"] = "content",
 ) -> Tool:
-    r"""Create a tool to do retrieval of documents.
+    r"""문서 검색을 수행하는 도구를 생성합니다.
 
     Args:
-        retriever: The retriever to use for the retrieval
-        name: The name for the tool. This will be passed to the language model,
-            so should be unique and somewhat descriptive.
-        description: The description for the tool. This will be passed to the language
-            model, so should be descriptive.
-        document_prompt: The prompt to use for the document.
-        document_separator: The separator to use between documents.
-        response_format: The tool response format. If `"content"` then the output of
-            the tool is interpreted as the contents of a `ToolMessage`. If
-            `"content_and_artifact"` then the output is expected to be a two-tuple
-            corresponding to the `(content, artifact)` of a `ToolMessage` (artifact
-            being a list of documents in this case).
+        retriever: 검색에 사용할 리트리버입니다
+        name: 도구의 이름입니다. 이는 언어 모델에 전달되므로
+            고유하고 어느 정도 설명적이어야 합니다.
+        description: 도구의 설명입니다. 이는 언어 모델에 전달되므로
+            설명적이어야 합니다.
+        document_prompt: 문서에 사용할 프롬프트입니다.
+        document_separator: 문서 간에 사용할 구분자입니다.
+        response_format: 도구 응답 형식입니다. `"content"`인 경우 도구의 출력이
+            `ToolMessage`의 내용으로 해석됩니다. `"content_and_artifact"`인 경우
+            출력은 `ToolMessage`의 `(content, artifact)`에 해당하는 두 요소 튜플이어야 합니다
+            (이 경우 artifact는 문서 목록입니다).
 
     Returns:
-        Tool class to pass to an agent.
+        에이전트에 전달할 도구 클래스.
     """
     document_prompt = document_prompt or PromptTemplate.from_template("{page_content}")
     func = partial(

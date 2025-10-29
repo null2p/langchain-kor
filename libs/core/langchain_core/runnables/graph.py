@@ -1,4 +1,4 @@
-"""Graph used in Runnables."""
+"""Runnable에서 사용되는 그래프입니다."""
 
 from __future__ import annotations
 
@@ -30,29 +30,29 @@ if TYPE_CHECKING:
 
 
 class Stringifiable(Protocol):
-    """Protocol for objects that can be converted to a string."""
+    """문자열로 변환할 수 있는 객체를 위한 프로토콜입니다."""
 
     def __str__(self) -> str:
-        """Convert the object to a string."""
+        """객체를 문자열로 변환합니다."""
 
 
 class LabelsDict(TypedDict):
-    """Dictionary of labels for nodes and edges in a graph."""
+    """그래프의 노드와 엣지에 대한 레이블 딕셔너리입니다."""
 
     nodes: dict[str, str]
-    """Labels for nodes."""
+    """노드에 대한 레이블입니다."""
     edges: dict[str, str]
-    """Labels for edges."""
+    """엣지에 대한 레이블입니다."""
 
 
 def is_uuid(value: str) -> bool:
-    """Check if a string is a valid UUID.
+    """문자열이 유효한 UUID인지 확인합니다.
 
     Args:
-        value: The string to check.
+        value: 확인할 문자열입니다.
 
     Returns:
-        `True` if the string is a valid UUID, `False` otherwise.
+        문자열이 유효한 UUID이면 `True`, 그렇지 않으면 `False`를 반환합니다.
     """
     try:
         UUID(value)
@@ -62,26 +62,26 @@ def is_uuid(value: str) -> bool:
 
 
 class Edge(NamedTuple):
-    """Edge in a graph."""
+    """그래프의 엣지입니다."""
 
     source: str
-    """The source node id."""
+    """출발 노드 ID입니다."""
     target: str
-    """The target node id."""
+    """도착 노드 ID입니다."""
     data: Stringifiable | None = None
-    """Optional data associated with the edge. """
+    """엣지와 연관된 선택적 데이터입니다."""
     conditional: bool = False
-    """Whether the edge is conditional."""
+    """엣지가 조건부인지 여부입니다."""
 
     def copy(self, *, source: str | None = None, target: str | None = None) -> Edge:
-        """Return a copy of the edge with optional new source and target nodes.
+        """선택적으로 새로운 출발 노드와 도착 노드를 가진 엣지의 복사본을 반환합니다.
 
         Args:
-            source: The new source node id.
-            target: The new target node id.
+            source: 새로운 출발 노드 ID입니다.
+            target: 새로운 도착 노드 ID입니다.
 
         Returns:
-            A copy of the edge with the new source and target nodes.
+            새로운 출발 노드와 도착 노드를 가진 엣지의 복사본입니다.
         """
         return Edge(
             source=source or self.source,
@@ -92,16 +92,16 @@ class Edge(NamedTuple):
 
 
 class Node(NamedTuple):
-    """Node in a graph."""
+    """그래프의 노드입니다."""
 
     id: str
-    """The unique identifier of the node."""
+    """노드의 고유 식별자입니다."""
     name: str
-    """The name of the node."""
+    """노드의 이름입니다."""
     data: type[BaseModel] | RunnableType | None
-    """The data of the node."""
+    """노드의 데이터입니다."""
     metadata: dict[str, Any] | None
-    """Optional metadata for the node. """
+    """노드에 대한 선택적 메타데이터입니다."""
 
     def copy(
         self,
@@ -109,14 +109,14 @@ class Node(NamedTuple):
         id: str | None = None,
         name: str | None = None,
     ) -> Node:
-        """Return a copy of the node with optional new id and name.
+        """선택적으로 새로운 ID와 이름을 가진 노드의 복사본을 반환합니다.
 
         Args:
-            id: The new node id.
-            name: The new node name.
+            id: 새로운 노드 ID입니다.
+            name: 새로운 노드 이름입니다.
 
         Returns:
-            A copy of the node with the new id and name.
+            새로운 ID와 이름을 가진 노드의 복사본입니다.
         """
         return Node(
             id=id or self.id,
@@ -127,16 +127,16 @@ class Node(NamedTuple):
 
 
 class Branch(NamedTuple):
-    """Branch in a graph."""
+    """그래프의 분기입니다."""
 
     condition: Callable[..., str]
-    """A callable that returns a string representation of the condition."""
+    """조건의 문자열 표현을 반환하는 호출 가능 객체입니다."""
     ends: dict[str, str] | None
-    """Optional dictionary of end node ids for the branches. """
+    """분기의 종료 노드 ID에 대한 선택적 딕셔너리입니다."""
 
 
 class CurveStyle(Enum):
-    """Enum for different curve styles supported by Mermaid."""
+    """Mermaid에서 지원하는 다양한 곡선 스타일에 대한 열거형입니다."""
 
     BASIS = "basis"
     BUMP_X = "bumpX"
@@ -154,12 +154,12 @@ class CurveStyle(Enum):
 
 @dataclass
 class NodeStyles:
-    """Schema for Hexadecimal color codes for different node types.
+    """다양한 노드 유형에 대한 16진수 색상 코드의 스키마입니다.
 
     Args:
-        default: The default color code.
-        first: The color code for the first node.
-        last: The color code for the last node.
+        default: 기본 색상 코드입니다.
+        first: 첫 번째 노드의 색상 코드입니다.
+        last: 마지막 노드의 색상 코드입니다.
     """
 
     default: str = "fill:#f2f0ff,line-height:1.2"
@@ -168,26 +168,26 @@ class NodeStyles:
 
 
 class MermaidDrawMethod(Enum):
-    """Enum for different draw methods supported by Mermaid."""
+    """Mermaid에서 지원하는 다양한 그리기 방법에 대한 열거형입니다."""
 
     PYPPETEER = "pyppeteer"
-    """Uses Pyppeteer to render the graph"""
+    """Pyppeteer를 사용하여 그래프를 렌더링합니다."""
     API = "api"
-    """Uses Mermaid.INK API to render the graph"""
+    """Mermaid.INK API를 사용하여 그래프를 렌더링합니다."""
 
 
 def node_data_str(
     id: str,
     data: type[BaseModel] | RunnableType | None,
 ) -> str:
-    """Convert the data of a node to a string.
+    """노드의 데이터를 문자열로 변환합니다.
 
     Args:
-        id: The node id.
-        data: The node data.
+        id: 노드 ID입니다.
+        data: 노드 데이터입니다.
 
     Returns:
-        A string representation of the data.
+        데이터의 문자열 표현입니다.
     """
     if not is_uuid(id) or data is None:
         return id
@@ -198,15 +198,14 @@ def node_data_str(
 def node_data_json(
     node: Node, *, with_schemas: bool = False
 ) -> dict[str, str | dict[str, Any]]:
-    """Convert the data of a node to a JSON-serializable format.
+    """노드의 데이터를 JSON 직렬화 가능한 형식으로 변환합니다.
 
     Args:
-        node: The `Node` to convert.
-        with_schemas: Whether to include the schema of the data if it is a Pydantic
-            model.
+        node: 변환할 `Node`입니다.
+        with_schemas: 데이터가 Pydantic 모델인 경우 스키마를 포함할지 여부입니다.
 
     Returns:
-        A dictionary with the type of the data and the data itself.
+        데이터의 타입과 데이터 자체를 포함하는 딕셔너리입니다.
     """
     if node.data is None:
         json: dict[str, Any] = {}
@@ -252,25 +251,24 @@ def node_data_json(
 
 @dataclass
 class Graph:
-    """Graph of nodes and edges.
+    """노드와 엣지로 구성된 그래프입니다.
 
     Args:
-        nodes: Dictionary of nodes in the graph. Defaults to an empty dictionary.
-        edges: List of edges in the graph. Defaults to an empty list.
+        nodes: 그래프의 노드 딕셔너리입니다. 기본값은 빈 딕셔너리입니다.
+        edges: 그래프의 엣지 리스트입니다. 기본값은 빈 리스트입니다.
     """
 
     nodes: dict[str, Node] = field(default_factory=dict)
     edges: list[Edge] = field(default_factory=list)
 
     def to_json(self, *, with_schemas: bool = False) -> dict[str, list[dict[str, Any]]]:
-        """Convert the graph to a JSON-serializable format.
+        """그래프를 JSON 직렬화 가능한 형식으로 변환합니다.
 
         Args:
-            with_schemas: Whether to include the schemas of the nodes if they are
-                Pydantic models.
+            with_schemas: 노드가 Pydantic 모델인 경우 스키마를 포함할지 여부입니다.
 
         Returns:
-            A dictionary with the nodes and edges of the graph.
+            그래프의 노드와 엣지를 포함하는 딕셔너리입니다.
         """
         stable_node_ids = {
             node.id: i if is_uuid(node.id) else node.id
@@ -300,14 +298,11 @@ class Graph:
         }
 
     def __bool__(self) -> bool:
-        """Return whether the graph has any nodes."""
+        """그래프에 노드가 있는지 여부를 반환합니다."""
         return bool(self.nodes)
 
     def next_id(self) -> str:
-        """Return a new unique node identifier.
-
-        It that can be used to add a node to the graph.
-        """
+        """그래프에 노드를 추가하는 데 사용할 수 있는 새로운 고유 노드 식별자를 반환합니다."""
         return uuid4().hex
 
     def add_node(
@@ -317,18 +312,18 @@ class Graph:
         *,
         metadata: dict[str, Any] | None = None,
     ) -> Node:
-        """Add a node to the graph and return it.
+        """그래프에 노드를 추가하고 반환합니다.
 
         Args:
-            data: The data of the node.
-            id: The id of the node.
-            metadata: Optional metadata for the node.
+            data: 노드의 데이터입니다.
+            id: 노드의 ID입니다.
+            metadata: 노드에 대한 선택적 메타데이터입니다.
 
         Returns:
-            The node that was added to the graph.
+            그래프에 추가된 노드입니다.
 
         Raises:
-            ValueError: If a node with the same id already exists.
+            ValueError: 동일한 ID를 가진 노드가 이미 존재하는 경우 발생합니다.
         """
         if id is not None and id in self.nodes:
             msg = f"Node with id {id} already exists"
@@ -339,10 +334,10 @@ class Graph:
         return node
 
     def remove_node(self, node: Node) -> None:
-        """Remove a node from the graph and all edges connected to it.
+        """그래프에서 노드와 연결된 모든 엣지를 제거합니다.
 
         Args:
-            node: The node to remove.
+            node: 제거할 노드입니다.
         """
         self.nodes.pop(node.id)
         self.edges = [
@@ -356,19 +351,19 @@ class Graph:
         data: Stringifiable | None = None,
         conditional: bool = False,  # noqa: FBT001,FBT002
     ) -> Edge:
-        """Add an edge to the graph and return it.
+        """그래프에 엣지를 추가하고 반환합니다.
 
         Args:
-            source: The source node of the edge.
-            target: The target node of the edge.
-            data: Optional data associated with the edge.
-            conditional: Whether the edge is conditional.
+            source: 엣지의 출발 노드입니다.
+            target: 엣지의 도착 노드입니다.
+            data: 엣지와 연관된 선택적 데이터입니다.
+            conditional: 엣지가 조건부인지 여부입니다.
 
         Returns:
-            The edge that was added to the graph.
+            그래프에 추가된 엣지입니다.
 
         Raises:
-            ValueError: If the source or target node is not in the graph.
+            ValueError: 출발 노드 또는 도착 노드가 그래프에 없는 경우 발생합니다.
         """
         if source.id not in self.nodes:
             msg = f"Source node {source.id} not in graph"
@@ -385,16 +380,16 @@ class Graph:
     def extend(
         self, graph: Graph, *, prefix: str = ""
     ) -> tuple[Node | None, Node | None]:
-        """Add all nodes and edges from another graph.
+        """다른 그래프의 모든 노드와 엣지를 추가합니다.
 
-        Note this doesn't check for duplicates, nor does it connect the graphs.
+        이 메서드는 중복을 확인하지 않으며 그래프를 연결하지도 않습니다.
 
         Args:
-            graph: The graph to add.
-            prefix: The prefix to add to the node ids.
+            graph: 추가할 그래프입니다.
+            prefix: 노드 ID에 추가할 접두사입니다.
 
         Returns:
-            A tuple of the first and last nodes of the subgraph.
+            하위 그래프의 첫 번째 노드와 마지막 노드의 튜플입니다.
         """
         if all(is_uuid(node.id) for node in graph.nodes.values()):
             prefix = ""
@@ -421,9 +416,9 @@ class Graph:
         )
 
     def reid(self) -> Graph:
-        """Return a new graph with all nodes re-identified.
+        """모든 노드가 재식별된 새로운 그래프를 반환합니다.
 
-        Uses their unique, readable names where possible.
+        가능한 경우 고유하고 읽기 쉬운 이름을 사용합니다.
         """
         node_name_to_ids = defaultdict(list)
         for node in self.nodes.values():
@@ -456,33 +451,31 @@ class Graph:
         )
 
     def first_node(self) -> Node | None:
-        """Find the single node that is not a target of any edge.
+        """어떤 엣지의 도착 노드도 아닌 단일 노드를 찾습니다.
 
-        If there is no such node, or there are multiple, return `None`.
-        When drawing the graph, this node would be the origin.
+        해당 노드가 없거나 여러 개인 경우 `None`을 반환합니다.
+        그래프를 그릴 때 이 노드가 시작점이 됩니다.
 
         Returns:
-            The first node, or None if there is no such node or multiple
-            candidates.
+            첫 번째 노드이거나, 해당 노드가 없거나 여러 후보가 있는 경우 None입니다.
         """
         return _first_node(self)
 
     def last_node(self) -> Node | None:
-        """Find the single node that is not a source of any edge.
+        """어떤 엣지의 출발 노드도 아닌 단일 노드를 찾습니다.
 
-        If there is no such node, or there are multiple, return `None`.
-        When drawing the graph, this node would be the destination.
+        해당 노드가 없거나 여러 개인 경우 `None`을 반환합니다.
+        그래프를 그릴 때 이 노드가 도착점이 됩니다.
 
         Returns:
-            The last node, or None if there is no such node or multiple
-            candidates.
+            마지막 노드이거나, 해당 노드가 없거나 여러 후보가 있는 경우 None입니다.
         """
         return _last_node(self)
 
     def trim_first_node(self) -> None:
-        """Remove the first node if it exists and has a single outgoing edge.
+        """첫 번째 노드가 존재하고 단일 나가는 엣지를 가진 경우 제거합니다.
 
-        i.e., if removing it would not leave the graph without a "first" node.
+        즉, 제거해도 그래프에 "첫 번째" 노드가 없어지지 않는 경우에만 제거합니다.
         """
         first_node = self.first_node()
         if (
@@ -493,9 +486,9 @@ class Graph:
             self.remove_node(first_node)
 
     def trim_last_node(self) -> None:
-        """Remove the last node if it exists and has a single incoming edge.
+        """마지막 노드가 존재하고 단일 들어오는 엣지를 가진 경우 제거합니다.
 
-        i.e., if removing it would not leave the graph without a "last" node.
+        즉, 제거해도 그래프에 "마지막" 노드가 없어지지 않는 경우에만 제거합니다.
         """
         last_node = self.last_node()
         if (
@@ -506,10 +499,10 @@ class Graph:
             self.remove_node(last_node)
 
     def draw_ascii(self) -> str:
-        """Draw the graph as an ASCII art string.
+        """그래프를 ASCII 아트 문자열로 그립니다.
 
         Returns:
-            The ASCII art string.
+            ASCII 아트 문자열입니다.
         """
         # Import locally to prevent circular import
         from langchain_core.runnables.graph_ascii import draw_ascii  # noqa: PLC0415
@@ -520,7 +513,7 @@ class Graph:
         )
 
     def print_ascii(self) -> None:
-        """Print the graph as an ASCII art string."""
+        """그래프를 ASCII 아트 문자열로 출력합니다."""
         print(self.draw_ascii())  # noqa: T201
 
     @overload
@@ -545,17 +538,15 @@ class Graph:
         fontname: str | None = None,
         labels: LabelsDict | None = None,
     ) -> bytes | None:
-        """Draw the graph as a PNG image.
+        """그래프를 PNG 이미지로 그립니다.
 
         Args:
-            output_file_path: The path to save the image to. If `None`, the image
-                is not saved.
-            fontname: The name of the font to use.
-            labels: Optional labels for nodes and edges in the graph. Defaults to
-                `None`.
+            output_file_path: 이미지를 저장할 경로입니다. `None`인 경우 이미지가 저장되지 않습니다.
+            fontname: 사용할 폰트의 이름입니다.
+            labels: 그래프의 노드와 엣지에 대한 선택적 레이블입니다. 기본값은 `None`입니다.
 
         Returns:
-            The PNG image as bytes if output_file_path is None, None otherwise.
+            output_file_path가 None인 경우 바이트로 된 PNG 이미지이고, 그렇지 않으면 None입니다.
         """
         # Import locally to prevent circular import
         from langchain_core.runnables.graph_png import PngDrawer  # noqa: PLC0415
@@ -582,20 +573,20 @@ class Graph:
         wrap_label_n_words: int = 9,
         frontmatter_config: dict[str, Any] | None = None,
     ) -> str:
-        """Draw the graph as a Mermaid syntax string.
+        """그래프를 Mermaid 구문 문자열로 그립니다.
 
         Args:
-            with_styles: Whether to include styles in the syntax.
-            curve_style: The style of the edges.
-            node_colors: The colors of the nodes.
-            wrap_label_n_words: The number of words to wrap the node labels at.
-            frontmatter_config: Mermaid frontmatter config.
-                Can be used to customize theme and styles. Will be converted to YAML and
-                added to the beginning of the mermaid graph.
+            with_styles: 구문에 스타일을 포함할지 여부입니다.
+            curve_style: 엣지의 스타일입니다.
+            node_colors: 노드의 색상입니다.
+            wrap_label_n_words: 노드 레이블을 줄바꿈할 단어 수입니다.
+            frontmatter_config: Mermaid 프론트매터 설정입니다.
+                테마와 스타일을 사용자 정의하는 데 사용할 수 있습니다. YAML로 변환되어
+                Mermaid 그래프의 시작 부분에 추가됩니다.
 
-                See more here: https://mermaid.js.org/config/configuration.html.
+                자세한 내용은 https://mermaid.js.org/config/configuration.html을 참조하세요.
 
-                Example config:
+                예제 설정:
 
                 ```python
                 {
@@ -607,7 +598,7 @@ class Graph:
                 }
                 ```
         Returns:
-            The Mermaid syntax string.
+            Mermaid 구문 문자열입니다.
         """
         # Import locally to prevent circular import
         from langchain_core.runnables.graph_mermaid import draw_mermaid  # noqa: PLC0415
@@ -643,26 +634,25 @@ class Graph:
         frontmatter_config: dict[str, Any] | None = None,
         base_url: str | None = None,
     ) -> bytes:
-        """Draw the graph as a PNG image using Mermaid.
+        """Mermaid를 사용하여 그래프를 PNG 이미지로 그립니다.
 
         Args:
-            curve_style: The style of the edges.
-            node_colors: The colors of the nodes.
-            wrap_label_n_words: The number of words to wrap the node labels at.
-            output_file_path: The path to save the image to. If `None`, the image
-                is not saved.
-            draw_method: The method to use to draw the graph.
-            background_color: The color of the background.
-            padding: The padding around the graph.
-            max_retries: The maximum number of retries (`MermaidDrawMethod.API`).
-            retry_delay: The delay between retries (`MermaidDrawMethod.API`).
-            frontmatter_config: Mermaid frontmatter config.
-                Can be used to customize theme and styles. Will be converted to YAML and
-                added to the beginning of the mermaid graph.
+            curve_style: 엣지의 스타일입니다.
+            node_colors: 노드의 색상입니다.
+            wrap_label_n_words: 노드 레이블을 줄바꿈할 단어 수입니다.
+            output_file_path: 이미지를 저장할 경로입니다. `None`인 경우 이미지가 저장되지 않습니다.
+            draw_method: 그래프를 그리는 데 사용할 방법입니다.
+            background_color: 배경의 색상입니다.
+            padding: 그래프 주변의 패딩입니다.
+            max_retries: 최대 재시도 횟수입니다 (`MermaidDrawMethod.API`).
+            retry_delay: 재시도 사이의 지연 시간입니다 (`MermaidDrawMethod.API`).
+            frontmatter_config: Mermaid 프론트매터 설정입니다.
+                테마와 스타일을 사용자 정의하는 데 사용할 수 있습니다. YAML로 변환되어
+                Mermaid 그래프의 시작 부분에 추가됩니다.
 
-                See more here: https://mermaid.js.org/config/configuration.html.
+                자세한 내용은 https://mermaid.js.org/config/configuration.html을 참조하세요.
 
-                Example config:
+                예제 설정:
 
                 ```python
                 {
@@ -673,11 +663,11 @@ class Graph:
                     }
                 }
                 ```
-            base_url: The base URL of the Mermaid server for rendering via API.
+            base_url: API를 통한 렌더링을 위한 Mermaid 서버의 기본 URL입니다.
 
 
         Returns:
-            The PNG image as bytes.
+            바이트로 된 PNG 이미지입니다.
 
         """
         # Import locally to prevent circular import
@@ -704,11 +694,11 @@ class Graph:
 
 
 def _first_node(graph: Graph, exclude: Sequence[str] = ()) -> Node | None:
-    """Find the single node that is not a target of any edge.
+    """어떤 엣지의 도착 노드도 아닌 단일 노드를 찾습니다.
 
-    Exclude nodes/sources with ids in the exclude list.
-    If there is no such node, or there are multiple, return `None`.
-    When drawing the graph, this node would be the origin.
+    제외 리스트에 있는 ID를 가진 노드/출발점은 제외합니다.
+    해당 노드가 없거나 여러 개인 경우 `None`을 반환합니다.
+    그래프를 그릴 때 이 노드가 시작점이 됩니다.
     """
     targets = {edge.target for edge in graph.edges if edge.source not in exclude}
     found: list[Node] = [
@@ -720,11 +710,11 @@ def _first_node(graph: Graph, exclude: Sequence[str] = ()) -> Node | None:
 
 
 def _last_node(graph: Graph, exclude: Sequence[str] = ()) -> Node | None:
-    """Find the single node that is not a source of any edge.
+    """어떤 엣지의 출발 노드도 아닌 단일 노드를 찾습니다.
 
-    Exclude nodes/targets with ids in the exclude list.
-    If there is no such node, or there are multiple, return `None`.
-    When drawing the graph, this node would be the destination.
+    제외 리스트에 있는 ID를 가진 노드/도착점은 제외합니다.
+    해당 노드가 없거나 여러 개인 경우 `None`을 반환합니다.
+    그래프를 그릴 때 이 노드가 도착점이 됩니다.
     """
     sources = {edge.source for edge in graph.edges if edge.target not in exclude}
     found: list[Node] = [

@@ -1,7 +1,7 @@
-# Label PRs (config)
-# Automatically applies labels based on changed files and branch patterns
+# PR 라벨링 (설정)
+# 변경된 파일 및 브랜치 패턴을 기반으로 자동으로 라벨을 적용합니다
 
-# Core packages
+# 핵심 패키지
 core:
   - changed-files:
       - any-glob-to-any-file:
@@ -33,13 +33,13 @@ text-splitters:
       - any-glob-to-any-file:
           - "libs/text-splitters/**/*"
 
-# Partner integrations
+# 파트너 통합
 integration:
   - changed-files:
       - any-glob-to-any-file:
           - "libs/partners/**/*"
 
-# Infrastructure and DevOps
+# 인프라 및 DevOps
 infra:
   - changed-files:
       - any-glob-to-any-file:
@@ -64,7 +64,7 @@ dependencies:
           - "**/requirements*.txt"
           - "**/poetry.lock"
 
-# Documentation
+# 문서
 documentation:
   - changed-files:
       - any-glob-to-any-file:
@@ -72,7 +72,7 @@ documentation:
           - "**/*.rst"
           - "**/README*"
 
-# Security related changes
+# 보안 관련 변경 사항
 security:
   - changed-files:
       - any-glob-to-any-file:

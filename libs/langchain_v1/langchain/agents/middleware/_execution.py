@@ -1,4 +1,4 @@
-"""Execution policies for the persistent shell middleware."""
+"""지속적 셸 미들웨어를 위한 실행 정책입니다."""
 
 from __future__ import annotations
 
@@ -53,14 +53,14 @@ if typing.TYPE_CHECKING:
 
 @dataclass
 class BaseExecutionPolicy(abc.ABC):
-    """Configuration contract for persistent shell sessions.
+    """지속적 셸 세션을 위한 구성 계약입니다.
 
-    Concrete subclasses encapsulate how a shell process is launched and constrained.
-    Each policy documents its security guarantees and the operating environments in
-    which it is appropriate. Use :class:`HostExecutionPolicy` for trusted, same-host
-    execution; :class:`CodexSandboxExecutionPolicy` when the Codex CLI sandbox is
-    available and you want additional syscall restrictions; and
-    :class:`DockerExecutionPolicy` for container-level isolation using Docker.
+    구체적인 하위 클래스는 셸 프로세스가 실행되고 제한되는 방식을 캡슐화합니다.
+    각 정책은 보안 보장사항과 적절한 운영 환경을 문서화합니다. 신뢰할 수 있는
+    동일 호스트 실행에는 :class:`HostExecutionPolicy`를 사용하고, Codex CLI 샌드박스가
+    사용 가능하고 추가 시스템 호출 제한이 필요한 경우 :class:`CodexSandboxExecutionPolicy`를
+    사용하며, Docker를 사용한 컨테이너 수준 격리에는 :class:`DockerExecutionPolicy`를
+    사용하세요.
     """
 
     command_timeout: float = 30.0
@@ -71,7 +71,7 @@ class BaseExecutionPolicy(abc.ABC):
 
     def __post_init__(self) -> None:
         if self.max_output_lines <= 0:
-            msg = "max_output_lines must be positive."
+            msg = "max_output_lines는 양수여야 합니다."
             raise ValueError(msg)
 
     @abc.abstractmethod
@@ -82,23 +82,23 @@ class BaseExecutionPolicy(abc.ABC):
         env: Mapping[str, str],
         command: Sequence[str],
     ) -> subprocess.Popen[str]:
-        """Launch the persistent shell process."""
+        """지속적 셸 프로세스를 실행합니다."""
 
 
 @dataclass
 class HostExecutionPolicy(BaseExecutionPolicy):
-    """Run the shell directly on the host process.
+    """호스트 프로세스에서 직접 셸을 실행합니다.
 
-    This policy is best suited for trusted or single-tenant environments (CI jobs,
-    developer workstations, pre-sandboxed containers) where the agent must access the
-    host filesystem and tooling without additional isolation. It enforces optional CPU
-    and memory limits to prevent runaway commands but offers **no** filesystem or network
-    sandboxing; commands can modify anything the process user can reach.
+    이 정책은 에이전트가 추가 격리 없이 호스트 파일시스템 및 도구에 액세스해야 하는
+    신뢰할 수 있는 환경 또는 단일 테넌트 환경(CI 작업, 개발자 워크스테이션, 사전 샌드박스
+    컨테이너)에 가장 적합합니다. 폭주하는 명령을 방지하기 위해 선택적 CPU 및 메모리
+    제한을 적용하지만 파일시스템 또는 네트워크 샌드박싱은 **제공하지 않습니다**.
+    명령은 프로세스 사용자가 도달할 수 있는 모든 것을 수정할 수 있습니다.
 
-    On Linux platforms resource limits are applied with ``resource.prlimit`` after the
-    shell starts. On macOS, where ``prlimit`` is unavailable, limits are set in a
-    ``preexec_fn`` before ``exec``. In both cases the shell runs in its own process group
-    so timeouts can terminate the full subtree.
+    Linux 플랫폼에서는 셸이 시작된 후 ``resource.prlimit``으로 리소스 제한이 적용됩니다.
+    ``prlimit``을 사용할 수 없는 macOS에서는 ``exec`` 전에 ``preexec_fn``에서 제한이
+    설정됩니다. 두 경우 모두 셸은 자체 프로세스 그룹에서 실행되므로 시간 초과 시
+    전체 하위 트리를 종료할 수 있습니다.
     """
 
     cpu_time_seconds: int | None = None
@@ -110,18 +110,18 @@ class HostExecutionPolicy(BaseExecutionPolicy):
     def __post_init__(self) -> None:
         super().__post_init__()
         if self.cpu_time_seconds is not None and self.cpu_time_seconds <= 0:
-            msg = "cpu_time_seconds must be positive if provided."
+            msg = "cpu_time_seconds는 제공되는 경우 양수여야 합니다."
             raise ValueError(msg)
         if self.memory_bytes is not None and self.memory_bytes <= 0:
-            msg = "memory_bytes must be positive if provided."
+            msg = "memory_bytes는 제공되는 경우 양수여야 합니다."
             raise ValueError(msg)
         self._limits_requested = any(
             value is not None for value in (self.cpu_time_seconds, self.memory_bytes)
         )
         if self._limits_requested and resource is None:
             msg = (
-                "HostExecutionPolicy cpu/memory limits require the Python 'resource' module. "
-                "Either remove the limits or run on a POSIX platform."
+                "HostExecutionPolicy CPU/메모리 제한은 Python 'resource' 모듈이 필요합니다. "
+                "제한을 제거하거나 POSIX 플랫폼에서 실행하세요."
             )
             raise RuntimeError(msg)
 
@@ -178,7 +178,7 @@ class HostExecutionPolicy(BaseExecutionPolicy):
                 elif hasattr(resource, "RLIMIT_DATA"):
                     prlimit(pid, resource.RLIMIT_DATA, limit)
         except OSError as exc:  # pragma: no cover - depends on platform support
-            msg = "Failed to apply resource limits via prlimit."
+            msg = "prlimit을 통한 리소스 제한 적용에 실패했습니다."
             raise RuntimeError(msg) from exc
 
     @staticmethod
@@ -192,18 +192,17 @@ class HostExecutionPolicy(BaseExecutionPolicy):
 
 @dataclass
 class CodexSandboxExecutionPolicy(BaseExecutionPolicy):
-    """Launch the shell through the Codex CLI sandbox.
+    """Codex CLI 샌드박스를 통해 셸을 실행합니다.
 
-    Ideal when you have the Codex CLI installed and want the additional syscall and
-    filesystem restrictions provided by Anthropic's Seatbelt (macOS) or Landlock/seccomp
-    (Linux) profiles. Commands still run on the host, but within the sandbox requested by
-    the CLI. If the Codex binary is unavailable or the runtime lacks the required
-    kernel features (e.g., Landlock inside some containers), process startup fails with a
-    :class:`RuntimeError`.
+    Codex CLI가 설치되어 있고 Anthropic의 Seatbelt(macOS) 또는 Landlock/seccomp(Linux)
+    프로필에서 제공하는 추가 시스템 호출 및 파일시스템 제한이 필요한 경우 이상적입니다.
+    명령은 여전히 호스트에서 실행되지만 CLI에서 요청한 샌드박스 내에서 실행됩니다.
+    Codex 바이너리를 사용할 수 없거나 런타임에 필요한 커널 기능이 없는 경우(예: 일부
+    컨테이너 내부의 Landlock), 프로세스 시작이 :class:`RuntimeError`와 함께 실패합니다.
 
-    Configure sandbox behaviour via ``config_overrides`` to align with your Codex CLI
-    profile. This policy does not add its own resource limits; combine it with
-    host-level guards (cgroups, container resource limits) as needed.
+    Codex CLI 프로필과 정렬하려면 ``config_overrides``를 통해 샌드박스 동작을 구성하세요.
+    이 정책은 자체 리소스 제한을 추가하지 않으므로 필요에 따라 호스트 수준
+    보호(cgroups, 컨테이너 리소스 제한)와 결합하세요.
     """
 
     binary: str = "codex"
@@ -240,7 +239,7 @@ class CodexSandboxExecutionPolicy(BaseExecutionPolicy):
         path = shutil.which(self.binary)
         if path is None:
             msg = (
-                "Codex sandbox policy requires the '%s' CLI to be installed and available on PATH."
+                "Codex 샌드박스 정책은 '%s' CLI가 설치되어 있고 PATH에서 사용 가능해야 합니다."
             )
             raise RuntimeError(msg % self.binary)
         return path
@@ -253,8 +252,8 @@ class CodexSandboxExecutionPolicy(BaseExecutionPolicy):
         if sys.platform == "darwin":
             return "macos"
         msg = (
-            "Codex sandbox policy could not determine a supported platform; "
-            "set 'platform' explicitly."
+            "Codex 샌드박스 정책이 지원되는 플랫폼을 확인할 수 없습니다; "
+            "'platform'을 명시적으로 설정하세요."
         )
         raise RuntimeError(msg)
 
@@ -268,20 +267,19 @@ class CodexSandboxExecutionPolicy(BaseExecutionPolicy):
 
 @dataclass
 class DockerExecutionPolicy(BaseExecutionPolicy):
-    """Run the shell inside a dedicated Docker container.
+    """전용 Docker 컨테이너 내부에서 셸을 실행합니다.
 
-    Choose this policy when commands originate from untrusted users or you require
-    strong isolation between sessions. By default the workspace is bind-mounted only when
-    it refers to an existing non-temporary directory; ephemeral sessions run without a
-    mount to minimise host exposure. The container's network namespace is disabled by
-    default (``--network none``) and you can enable further hardening via
-    ``read_only_rootfs`` and ``user``.
+    신뢰할 수 없는 사용자로부터 명령이 발생하거나 세션 간 강력한 격리가 필요한 경우
+    이 정책을 선택하세요. 기본적으로 작업 공간은 기존의 임시가 아닌 디렉터리를
+    참조하는 경우에만 바인드 마운트됩니다. 임시 세션은 호스트 노출을 최소화하기 위해
+    마운트 없이 실행됩니다. 컨테이너의 네트워크 네임스페이스는 기본적으로 비활성화되며
+    (``--network none``) ``read_only_rootfs`` 및 ``user``를 통해 추가 강화를 활성화할
+    수 있습니다.
 
-    The security guarantees depend on your Docker daemon configuration. Run the agent on
-    a host where Docker is locked down (rootless mode, AppArmor/SELinux, etc.) and review
-    any additional volumes or capabilities passed through ``extra_run_args``. The default
-    image is ``python:3.12-alpine3.19``; supply a custom image if you need preinstalled
-    tooling.
+    보안 보장은 Docker 데몬 구성에 따라 다릅니다. Docker가 잠긴 호스트(rootless 모드,
+    AppArmor/SELinux 등)에서 에이전트를 실행하고 ``extra_run_args``를 통해 전달되는
+    추가 볼륨이나 기능을 검토하세요. 기본 이미지는 ``python:3.12-alpine3.19``이며,
+    사전 설치된 도구가 필요한 경우 사용자 정의 이미지를 제공하세요.
     """
 
     binary: str = "docker"
@@ -298,19 +296,19 @@ class DockerExecutionPolicy(BaseExecutionPolicy):
     def __post_init__(self) -> None:
         super().__post_init__()
         if self.memory_bytes is not None and self.memory_bytes <= 0:
-            msg = "memory_bytes must be positive if provided."
+            msg = "memory_bytes는 제공되는 경우 양수여야 합니다."
             raise ValueError(msg)
         if self.cpu_time_seconds is not None:
             msg = (
-                "DockerExecutionPolicy does not support cpu_time_seconds; configure CPU limits "
-                "using Docker run options such as '--cpus'."
+                "DockerExecutionPolicy는 cpu_time_seconds를 지원하지 않습니다; '--cpus'와 같은 "
+                "Docker 실행 옵션을 사용하여 CPU 제한을 구성하세요."
             )
             raise RuntimeError(msg)
         if self.cpus is not None and not self.cpus.strip():
-            msg = "cpus must be a non-empty string when provided."
+            msg = "cpus는 제공되는 경우 비어 있지 않은 문자열이어야 합니다."
             raise ValueError(msg)
         if self.user is not None and not self.user.strip():
-            msg = "user must be a non-empty string when provided."
+            msg = "user는 제공되는 경우 비어 있지 않은 문자열이어야 합니다."
             raise ValueError(msg)
         self.extra_run_args = tuple(self.extra_run_args or ())
 
@@ -373,8 +371,8 @@ class DockerExecutionPolicy(BaseExecutionPolicy):
         path = shutil.which(self.binary)
         if path is None:
             msg = (
-                "Docker execution policy requires the '%s' CLI to be installed"
-                " and available on PATH."
+                "Docker 실행 정책은 '%s' CLI가 설치되어 있고"
+                " PATH에서 사용 가능해야 합니다."
             )
             raise RuntimeError(msg % self.binary)
         return path

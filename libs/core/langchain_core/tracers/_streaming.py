@@ -1,4 +1,4 @@
-"""Internal tracers used for stream_log and astream events implementations."""
+"""stream_log 및 astream events 구현에 사용되는 내부 tracer입니다."""
 
 import typing
 from collections.abc import AsyncIterator, Iterator
@@ -10,22 +10,22 @@ T = typing.TypeVar("T")
 # THIS IS USED IN LANGGRAPH.
 @typing.runtime_checkable
 class _StreamingCallbackHandler(typing.Protocol[T]):
-    """Types for streaming callback handlers.
+    """스트리밍 콜백 핸들러를 위한 타입입니다.
 
-    This is a common mixin that the callback handlers
-    for both astream events and astream log inherit from.
+    이것은 astream events와 astream log의 콜백 핸들러가
+    모두 상속하는 공통 믹스인입니다.
 
-    The `tap_output_aiter` method is invoked in some contexts
-    to produce callbacks for intermediate results.
+    `tap_output_aiter` 메서드는 중간 결과에 대한 콜백을 생성하기 위해
+    일부 컨텍스트에서 호출됩니다.
     """
 
     def tap_output_aiter(
         self, run_id: UUID, output: AsyncIterator[T]
     ) -> AsyncIterator[T]:
-        """Used for internal astream_log and astream events implementations."""
+        """내부 astream_log 및 astream events 구현에 사용됩니다."""
 
     def tap_output_iter(self, run_id: UUID, output: Iterator[T]) -> Iterator[T]:
-        """Used for internal astream_log and astream events implementations."""
+        """내부 astream_log 및 astream events 구현에 사용됩니다."""
 
 
 __all__ = [

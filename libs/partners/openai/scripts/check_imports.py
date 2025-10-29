@@ -1,4 +1,4 @@
-"""Script to check for import errors in specified Python files."""
+"""지정된 Python 파일의 임포트 오류를 확인하는 스크립트."""
 
 import sys
 import traceback

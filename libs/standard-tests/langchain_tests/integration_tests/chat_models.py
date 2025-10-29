@@ -1,4 +1,4 @@
-"""Integration tests for chat models."""
+"""채팅 모델 통합 테스트."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _get_joke_class(  # noqa: RET503
     schema_type: Literal["pydantic", "typeddict", "json_schema"],
 ) -> Any:
     class Joke(BaseModel):
-        """Joke to tell user."""
+        """사용자에게 말할 농담."""
 
         setup: str = Field(description="question to set up a joke")
         punchline: str = Field(description="answer to resolve the joke")
@@ -50,7 +50,7 @@ def _get_joke_class(  # noqa: RET503
         return isinstance(result, Joke)
 
     class JokeDict(TypedDict):
-        """Joke to tell user."""
+        """사용자에게 말할 농담."""
 
         setup: Annotated[str, ..., "question to set up a joke"]
         punchline: Annotated[str, ..., "answer to resolve the joke"]
@@ -93,13 +93,13 @@ class _MagicFunctionSchema(BaseModel):
 
 @tool(args_schema=_MagicFunctionSchema)
 def magic_function(_input: int) -> int:
-    """Apply a magic function to an input."""
+    """입력에 마법 함수를 적용합니다."""
     return _input + 2
 
 
 @tool
 def magic_function_no_args() -> int:
-    """Calculate a magic function."""
+    """마법 함수를 계산합니다."""
     return 5
 
 
@@ -136,14 +136,14 @@ def _validate_tool_call_message_no_args(message: BaseMessage) -> None:
 
 @tool
 def unicode_customer(customer_name: str, description: str) -> str:
-    """Tool for creating a customer with Unicode name.
+    """유니코드 이름으로 고객을 생성하는 도구.
 
     Args:
-        customer_name: The customer's name in their native language.
-        description: Description of the customer.
+        customer_name: 모국어로 된 고객 이름.
+        description: 고객 설명.
 
     Returns:
-        A confirmation message about the customer creation.
+        고객 생성에 대한 확인 메시지.
 
     """
     return f"Created customer: {customer_name} - {description}"

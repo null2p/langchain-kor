@@ -1,3 +1,5 @@
+"""HuggingFace 채팅 모델."""
+
 from langchain_huggingface.chat_models.huggingface import (  # type: ignore[import-not-found]
     TGI_MESSAGE,
     TGI_RESPONSE,

@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from mistral content."""
+"""Mistral 콘텐츠로부터 표준 콘텐츠 블록 파생."""
 
 from __future__ import annotations
 

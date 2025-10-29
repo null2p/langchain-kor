@@ -1,4 +1,4 @@
-"""Dump objects to json."""
+"""객체를 JSON으로 덤프합니다."""
 
 import json
 from typing import Any
@@ -11,13 +11,13 @@ from langchain_core.outputs import ChatGeneration
 
 
 def default(obj: Any) -> Any:
-    """Return a default value for an object.
+    """객체의 기본값을 반환합니다.
 
     Args:
-        obj: The object to serialize to json if it is a Serializable object.
+        obj: Serializable 객체인 경우 JSON으로 직렬화할 객체입니다.
 
     Returns:
-        A json serializable object or a SerializedNotImplemented object.
+        JSON 직렬화 가능한 객체 또는 SerializedNotImplemented 객체입니다.
     """
     if isinstance(obj, Serializable):
         return obj.to_json()
@@ -38,19 +38,19 @@ def _dump_pydantic_models(obj: Any) -> Any:
 
 
 def dumps(obj: Any, *, pretty: bool = False, **kwargs: Any) -> str:
-    """Return a JSON string representation of an object.
+    """객체의 JSON 문자열 표현을 반환합니다.
 
     Args:
-        obj: The object to dump.
-        pretty: Whether to pretty print the json. If `True`, the json will be
-            indented with 2 spaces (if no indent is provided as part of `kwargs`).
-        **kwargs: Additional arguments to pass to `json.dumps`
+        obj: 덤프할 객체입니다.
+        pretty: JSON을 보기 좋게 출력할지 여부입니다. `True`인 경우, JSON이
+            2칸 들여쓰기됩니다(`kwargs`의 일부로 indent가 제공되지 않은 경우).
+        **kwargs: `json.dumps`에 전달할 추가 인자입니다.
 
     Returns:
-        A JSON string representation of the object.
+        객체의 JSON 문자열 표현입니다.
 
     Raises:
-        ValueError: If `default` is passed as a kwarg.
+        ValueError: `default`가 kwarg로 전달된 경우 발생합니다.
     """
     if "default" in kwargs:
         msg = "`default` should not be passed to dumps"
@@ -69,13 +69,13 @@ def dumps(obj: Any, *, pretty: bool = False, **kwargs: Any) -> str:
 
 
 def dumpd(obj: Any) -> Any:
-    """Return a dict representation of an object.
+    """객체의 딕셔너리 표현을 반환합니다.
 
     Args:
-        obj: The object to dump.
+        obj: 덤프할 객체입니다.
 
     Returns:
-        Dictionary that can be serialized to json using `json.dumps`.
+        `json.dumps`를 사용하여 JSON으로 직렬화할 수 있는 딕셔너리입니다.
     """
     # Unfortunately this function is not as efficient as it could be because it first
     # dumps the object to a json string and then loads it back into a dictionary.

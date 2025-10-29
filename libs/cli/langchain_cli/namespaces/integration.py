@@ -1,4 +1,4 @@
-"""Develop integration packages for LangChain."""
+"""LangChain을 위한 통합 패키지를 개발합니다."""
 
 import os
 import re
@@ -16,7 +16,7 @@ integration_cli = typer.Typer(no_args_is_help=True, add_completion=False)
 
 
 class Replacements(TypedDict):
-    """Replacements."""
+    """치환."""
 
     __package_name__: str
     __module_name__: str
@@ -88,7 +88,7 @@ def new(
         ),
     ] = None,
 ) -> None:
-    """Create a new integration package."""
+    """새로운 통합 패키지를 생성합니다."""
     try:
         replacements = _process_name(name)
     except ValueError as e:
@@ -245,7 +245,7 @@ def create_doc(
         ),
     ] = "docs/docs/integrations/chat/",
 ) -> None:
-    """Create a new integration doc."""
+    """새로운 통합 문서를 생성합니다."""
     if component_type not in TEMPLATE_MAP:
         typer.echo(
             f"Unrecognized {component_type=}. Expected one of {_component_types_str}.",

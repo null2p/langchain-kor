@@ -1,4 +1,4 @@
-"""Migrate LangChain to the most recent version."""
+"""LangChain을 최신 버전으로 마이그레이트합니다."""
 
 from pathlib import Path
 
@@ -9,7 +9,7 @@ from typer import Option
 
 
 def get_gritdir_path() -> Path:
-    """Get the path to the grit directory."""
+    """grit 디렉토리의 경로를 가져옵니다."""
     script_dir = Path(__file__).parent
     return script_dir / ".grit"
 
@@ -28,9 +28,9 @@ def migrate(
         help="Prompt for confirmation before making each change",
     ),
 ) -> None:
-    """Migrate langchain to the most recent version.
+    """langchain을 최신 버전으로 마이그레이트합니다.
 
-    Any undocumented arguments will be passed to the Grit CLI.
+    문서화되지 않은 인수는 Grit CLI로 전달됩니다.
     """
     rich.print(
         "✈️ This script will help you migrate to a LangChain 0.3. "

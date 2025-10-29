@@ -1,4 +1,4 @@
-"""Serializable base class."""
+"""직렬화 가능한 기본 클래스입니다."""
 
 import contextlib
 import logging
@@ -18,53 +18,53 @@ logger = logging.getLogger(__name__)
 
 
 class BaseSerialized(TypedDict):
-    """Base class for serialized objects."""
+    """직렬화된 객체의 기본 클래스입니다."""
 
     lc: int
-    """The version of the serialization format."""
+    """직렬화 형식의 버전입니다."""
     id: list[str]
-    """The unique identifier of the object."""
+    """객체의 고유 식별자입니다."""
     name: NotRequired[str]
-    """The name of the object."""
+    """객체의 이름입니다."""
     graph: NotRequired[dict[str, Any]]
-    """The graph of the object."""
+    """객체의 그래프입니다."""
 
 
 class SerializedConstructor(BaseSerialized):
-    """Serialized constructor."""
+    """직렬화된 생성자입니다."""
 
     type: Literal["constructor"]
-    """The type of the object. Must be `'constructor'`."""
+    """객체의 타입입니다. `'constructor'`여야 합니다."""
     kwargs: dict[str, Any]
-    """The constructor arguments."""
+    """생성자 인자입니다."""
 
 
 class SerializedSecret(BaseSerialized):
-    """Serialized secret."""
+    """직렬화된 시크릿입니다."""
 
     type: Literal["secret"]
-    """The type of the object. Must be `'secret'`."""
+    """객체의 타입입니다. `'secret'`이어야 합니다."""
 
 
 class SerializedNotImplemented(BaseSerialized):
-    """Serialized not implemented."""
+    """직렬화되지 않은 구현입니다."""
 
     type: Literal["not_implemented"]
-    """The type of the object. Must be `'not_implemented'`."""
+    """객체의 타입입니다. `'not_implemented'`여야 합니다."""
     repr: str | None
-    """The representation of the object."""
+    """객체의 표현입니다."""
 
 
 def try_neq_default(value: Any, key: str, model: BaseModel) -> bool:
-    """Try to determine if a value is different from the default.
+    """값이 기본값과 다른지 확인을 시도합니다.
 
     Args:
-        value: The value.
-        key: The key.
-        model: The Pydantic model.
+        value: 값입니다.
+        key: 키입니다.
+        model: Pydantic 모델입니다.
 
     Returns:
-        Whether the value is different from the default.
+        값이 기본값과 다른지 여부입니다.
     """
     field = type(model).model_fields[key]
     return _try_neq_default(value, field)
@@ -86,25 +86,25 @@ def _try_neq_default(value: Any, field: FieldInfo) -> bool:
 
 
 class Serializable(BaseModel, ABC):
-    """Serializable base class.
+    """직렬화 가능한 기본 클래스입니다.
 
-    This class is used to serialize objects to JSON.
+    이 클래스는 객체를 JSON으로 직렬화하는 데 사용됩니다.
 
-    It relies on the following methods and properties:
+    다음 메서드와 속성에 의존합니다:
 
-    - `is_lc_serializable`: Is this class serializable?
-        By design, even if a class inherits from `Serializable`, it is not serializable
-        by default. This is to prevent accidental serialization of objects that should
-        not be serialized.
-    - `get_lc_namespace`: Get the namespace of the LangChain object.
-        During deserialization, this namespace is used to identify
-        the correct class to instantiate.
-        Please see the `Reviver` class in `langchain_core.load.load` for more details.
-        During deserialization an additional mapping is handle classes that have moved
-        or been renamed across package versions.
-    - `lc_secrets`: A map of constructor argument names to secret ids.
-    - `lc_attributes`: List of additional attribute names that should be included
-        as part of the serialized representation.
+    - `is_lc_serializable`: 이 클래스는 직렬화 가능한가요?
+        설계상, 클래스가 `Serializable`을 상속하더라도 기본적으로는
+        직렬화할 수 없습니다. 이는 직렬화되지 말아야 할 객체가 실수로
+        직렬화되는 것을 방지하기 위함입니다.
+    - `get_lc_namespace`: LangChain 객체의 네임스페이스를 가져옵니다.
+        역직렬화 중에 이 네임스페이스는 인스턴스화할 올바른 클래스를
+        식별하는 데 사용됩니다.
+        자세한 내용은 `langchain_core.load.load`의 `Reviver` 클래스를 참조하세요.
+        역직렬화 중에 추가 매핑은 패키지 버전 간에 이동되거나
+        이름이 변경된 클래스를 처리합니다.
+    - `lc_secrets`: 생성자 인자 이름과 시크릿 ID의 맵입니다.
+    - `lc_attributes`: 직렬화된 표현의 일부로 포함되어야 하는
+        추가 속성 이름 목록입니다.
     """
 
     # Remove default BaseModel init docstring.
@@ -114,56 +114,55 @@ class Serializable(BaseModel, ABC):
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Is this class serializable?
+        """이 클래스는 직렬화 가능한가요?
 
-        By design, even if a class inherits from `Serializable`, it is not serializable
-        by default. This is to prevent accidental serialization of objects that should
-        not be serialized.
+        설계상, 클래스가 `Serializable`을 상속하더라도 기본적으로는
+        직렬화할 수 없습니다. 이는 직렬화되지 말아야 할 객체가 실수로
+        직렬화되는 것을 방지하기 위함입니다.
 
         Returns:
-            Whether the class is serializable. Default is `False`.
+            클래스가 직렬화 가능한지 여부입니다. 기본값은 `False`입니다.
         """
         return False
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
-        For example, if the class is `langchain.llms.openai.OpenAI`, then the
-        namespace is `["langchain", "llms", "openai"]`
+        예를 들어, 클래스가 `langchain.llms.openai.OpenAI`인 경우,
+        네임스페이스는 `["langchain", "llms", "openai"]`입니다.
 
         Returns:
-            The namespace.
+            네임스페이스입니다.
         """
         return cls.__module__.split(".")
 
     @property
     def lc_secrets(self) -> dict[str, str]:
-        """A map of constructor argument names to secret ids.
+        """생성자 인자 이름과 시크릿 ID의 맵입니다.
 
-        For example, `{"openai_api_key": "OPENAI_API_KEY"}`
+        예를 들어, `{"openai_api_key": "OPENAI_API_KEY"}`
         """
         return {}
 
     @property
     def lc_attributes(self) -> dict:
-        """List of attribute names that should be included in the serialized kwargs.
+        """직렬화된 kwargs에 포함되어야 하는 속성 이름 목록입니다.
 
-        These attributes must be accepted by the constructor.
+        이러한 속성은 생성자에서 허용되어야 합니다.
 
-        Default is an empty dictionary.
+        기본값은 빈 딕셔너리입니다.
         """
         return {}
 
     @classmethod
     def lc_id(cls) -> list[str]:
-        """Return a unique identifier for this class for serialization purposes.
+        """직렬화 목적으로 이 클래스의 고유 식별자를 반환합니다.
 
-        The unique identifier is a list of strings that describes the path
-        to the object.
+        고유 식별자는 객체의 경로를 설명하는 문자열 목록입니다.
 
-        For example, for the class `langchain.llms.openai.OpenAI`, the id is
-        `["langchain", "llms", "openai", "OpenAI"]`.
+        예를 들어, `langchain.llms.openai.OpenAI` 클래스의 경우,
+        ID는 `["langchain", "llms", "openai", "OpenAI"]`입니다.
         """
         # Pydantic generics change the class name. So we need to do the following
         if (
@@ -188,13 +187,13 @@ class Serializable(BaseModel, ABC):
         ]
 
     def to_json(self) -> SerializedConstructor | SerializedNotImplemented:
-        """Serialize the object to JSON.
+        """객체를 JSON으로 직렬화합니다.
 
         Raises:
-            ValueError: If the class has deprecated attributes.
+            ValueError: 클래스에 사용 중단된 속성이 있는 경우 발생합니다.
 
         Returns:
-            A json serializable object or a `SerializedNotImplemented` object.
+            JSON 직렬화 가능한 객체 또는 `SerializedNotImplemented` 객체입니다.
         """
         if not self.is_lc_serializable():
             return self.to_json_not_implemented()
@@ -266,27 +265,27 @@ class Serializable(BaseModel, ABC):
         }
 
     def to_json_not_implemented(self) -> SerializedNotImplemented:
-        """Serialize a "not implemented" object.
+        """'구현되지 않음' 객체를 직렬화합니다.
 
         Returns:
-            `SerializedNotImplemented`.
+            `SerializedNotImplemented`입니다.
         """
         return to_json_not_implemented(self)
 
 
 def _is_field_useful(inst: Serializable, key: str, value: Any) -> bool:
-    """Check if a field is useful as a constructor argument.
+    """필드가 생성자 인자로 유용한지 확인합니다.
 
     Args:
-        inst: The instance.
-        key: The key.
-        value: The value.
+        inst: 인스턴스입니다.
+        key: 키입니다.
+        value: 값입니다.
 
     Returns:
-        Whether the field is useful. If the field is required, it is useful.
-        If the field is not required, it is useful if the value is not `None`.
-        If the field is not required and the value is `None`, it is useful if the
-        default value is different from the value.
+        필드가 유용한지 여부입니다. 필드가 필수인 경우 유용합니다.
+        필드가 필수가 아닌 경우, 값이 `None`이 아니면 유용합니다.
+        필드가 필수가 아니고 값이 `None`인 경우, 기본값이 값과
+        다르면 유용합니다.
     """
     field = type(inst).model_fields.get(key)
     if not field:
@@ -341,13 +340,13 @@ def _replace_secrets(
 
 
 def to_json_not_implemented(obj: object) -> SerializedNotImplemented:
-    """Serialize a "not implemented" object.
+    """'구현되지 않음' 객체를 직렬화합니다.
 
     Args:
-        obj: Object to serialize.
+        obj: 직렬화할 객체입니다.
 
     Returns:
-        `SerializedNotImplemented`
+        `SerializedNotImplemented`입니다.
     """
     id_: list[str] = []
     try:

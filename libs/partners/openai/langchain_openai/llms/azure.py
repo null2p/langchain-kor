@@ -1,4 +1,4 @@
-"""Azure OpenAI large language models. Not to be confused with chat models."""
+"""Azure OpenAI 대규모 언어 모델. 채팅 모델과 혼동하지 마세요."""
 
 from __future__ import annotations
 
@@ -18,13 +18,13 @@ logger = logging.getLogger(__name__)
 
 
 class AzureOpenAI(BaseOpenAI):
-    """Azure-specific OpenAI large language models.
+    """Azure 전용 OpenAI 대규모 언어 모델.
 
-    To use, you should have the `openai` python package installed, and the
-    environment variable `OPENAI_API_KEY` set with your API key.
+    사용하려면 `openai` 파이썬 패키지가 설치되어 있어야 하며,
+    환경 변수 `OPENAI_API_KEY`에 API 키가 설정되어 있어야 합니다.
 
-    Any parameters that are valid to be passed to the openai.create call can be passed
-    in, even if not explicitly saved on this class.
+    openai.create 호출에 전달할 수 있는 모든 매개변수는 이 클래스에 명시적으로
+    저장되지 않더라도 전달할 수 있습니다.
 
     Example:
         ```python
@@ -37,29 +37,29 @@ class AzureOpenAI(BaseOpenAI):
     azure_endpoint: str | None = Field(
         default_factory=from_env("AZURE_OPENAI_ENDPOINT", default=None)
     )
-    """Your Azure endpoint, including the resource.
+    """리소스를 포함한 Azure 엔드포인트.
 
-        Automatically inferred from env var `AZURE_OPENAI_ENDPOINT` if not provided.
+        제공되지 않으면 환경 변수 `AZURE_OPENAI_ENDPOINT`에서 자동으로 추론됩니다.
 
         Example: `'https://example-resource.azure.openai.com/'`
     """
     deployment_name: str | None = Field(default=None, alias="azure_deployment")
-    """A model deployment.
+    """모델 배포.
 
-        If given sets the base client URL to include `/deployments/{azure_deployment}`.
+        제공되면 기본 클라이언트 URL에 `/deployments/{azure_deployment}`를 포함하도록 설정됩니다.
 
         !!! note
-            This means you won't be able to use non-deployment endpoints.
+            이는 배포가 아닌 엔드포인트를 사용할 수 없음을 의미합니다.
 
     """
     openai_api_version: str | None = Field(
         alias="api_version",
         default_factory=from_env("OPENAI_API_VERSION", default=None),
     )
-    """Automatically inferred from env var `OPENAI_API_VERSION` if not provided."""
-    # Check OPENAI_KEY for backwards compatibility.
-    # TODO: Remove OPENAI_API_KEY support to avoid possible conflict when using
-    # other forms of azure credentials.
+    """제공되지 않으면 환경 변수 `OPENAI_API_VERSION`에서 자동으로 추론됩니다."""
+    # 하위 호환성을 위해 OPENAI_KEY를 확인합니다.
+    # TODO: Azure 자격 증명의 다른 형식을 사용할 때 발생할 수 있는 충돌을 피하기 위해
+    # OPENAI_API_KEY 지원을 제거합니다.
     openai_api_key: SecretStr | None = Field(
         alias="api_key",
         default_factory=secret_from_env(
@@ -69,40 +69,40 @@ class AzureOpenAI(BaseOpenAI):
     azure_ad_token: SecretStr | None = Field(
         default_factory=secret_from_env("AZURE_OPENAI_AD_TOKEN", default=None)
     )
-    """Your Azure Active Directory token.
+    """Azure Active Directory 토큰.
 
-        Automatically inferred from env var `AZURE_OPENAI_AD_TOKEN` if not provided.
+        제공되지 않으면 환경 변수 `AZURE_OPENAI_AD_TOKEN`에서 자동으로 추론됩니다.
 
-        `For more, see this page <https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id>.`__
+        `자세한 내용은 이 페이지를 참조하세요 <https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id>.`__
     """
     azure_ad_token_provider: Callable[[], str] | None = None
-    """A function that returns an Azure Active Directory token.
+    """Azure Active Directory 토큰을 반환하는 함수.
 
-        Will be invoked on every sync request. For async requests,
-        will be invoked if `azure_ad_async_token_provider` is not provided.
+        모든 동기 요청에서 호출됩니다. 비동기 요청의 경우,
+        `azure_ad_async_token_provider`가 제공되지 않으면 호출됩니다.
     """
     azure_ad_async_token_provider: Callable[[], Awaitable[str]] | None = None
-    """A function that returns an Azure Active Directory token.
+    """Azure Active Directory 토큰을 반환하는 함수.
 
-        Will be invoked on every async request.
+        모든 비동기 요청에서 호출됩니다.
     """
     openai_api_type: str | None = Field(
         default_factory=from_env("OPENAI_API_TYPE", default="azure")
     )
-    """Legacy, for `openai<1.0.0` support."""
+    """레거시, `openai<1.0.0` 지원용."""
     validate_base_url: bool = True
-    """For backwards compatibility. If legacy val openai_api_base is passed in, try to
-        infer if it is a base_url or azure_endpoint and update accordingly.
+    """하위 호환성을 위해. 레거시 값 openai_api_base가 전달된 경우, base_url인지
+        azure_endpoint인지 추론하고 그에 따라 업데이트를 시도합니다.
     """
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object."""
+        """LangChain 객체의 네임스페이스를 가져옵니다."""
         return ["langchain", "llms", "openai"]
 
     @property
     def lc_secrets(self) -> dict[str, str]:
-        """Mapping of secret keys to environment variables."""
+        """비밀 키의 환경 변수 매핑."""
         return {
             "openai_api_key": "AZURE_OPENAI_API_KEY",
             "azure_ad_token": "AZURE_OPENAI_AD_TOKEN",
@@ -110,12 +110,12 @@ class AzureOpenAI(BaseOpenAI):
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return whether this model can be serialized by LangChain."""
+        """이 모델을 LangChain에서 직렬화할 수 있는지 반환합니다."""
         return True
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        """Validate that api key and python package exists in environment."""
+        """환경에 api key와 python 패키지가 존재하는지 검증합니다."""
         if self.n < 1:
             msg = "n must be at least 1."
             raise ValueError(msg)
@@ -125,8 +125,8 @@ class AzureOpenAI(BaseOpenAI):
         if self.streaming and self.best_of > 1:
             msg = "Cannot stream results when best_of > 1."
             raise ValueError(msg)
-        # For backwards compatibility. Before openai v1, no distinction was made
-        # between azure_endpoint and base_url (openai_api_base).
+        # 하위 호환성을 위해. openai v1 이전에는 azure_endpoint와
+        # base_url (openai_api_base) 간에 구분이 없었습니다.
         openai_api_base = self.openai_api_base
         if openai_api_base and self.validate_base_url:
             if "/openai" not in openai_api_base:
@@ -206,7 +206,7 @@ class AzureOpenAI(BaseOpenAI):
     def _get_ls_params(
         self, stop: list[str] | None = None, **kwargs: Any
     ) -> LangSmithParams:
-        """Get standard params for tracing."""
+        """추적을 위한 표준 매개변수를 가져옵니다."""
         params = super()._get_ls_params(stop=stop, **kwargs)
         invocation_params = self._invocation_params
         params["ls_provider"] = "azure"
@@ -216,12 +216,12 @@ class AzureOpenAI(BaseOpenAI):
 
     @property
     def _llm_type(self) -> str:
-        """Return type of llm."""
+        """llm의 타입을 반환합니다."""
         return "azure"
 
     @property
     def lc_attributes(self) -> dict[str, Any]:
-        """Attributes relevant to tracing."""
+        """추적과 관련된 속성."""
         return {
             "openai_api_type": self.openai_api_type,
             "openai_api_version": self.openai_api_version,

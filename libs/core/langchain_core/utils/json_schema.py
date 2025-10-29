@@ -1,4 +1,4 @@
-"""Utilities for JSON Schema."""
+"""JSON 스키마 유틸리티."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def _process_dict_properties(
     *,
     shallow_refs: bool,
 ) -> dict[str, Any]:
-    """Process dictionary properties, recursing into nested structures."""
+    """중첩된 구조로 재귀하면서 딕셔너리 속성을 처리합니다."""
     result: dict[str, Any] = {}
     for key, value in properties.items():
         if key in skip_keys:
@@ -71,24 +71,24 @@ def _dereference_refs_helper(
     skip_keys: Sequence[str],
     shallow_refs: bool,  # noqa: FBT001
 ) -> Any:
-    """Dereference JSON Schema $ref objects, handling both pure and mixed references.
+    """순수 및 혼합 참조를 모두 처리하면서 JSON 스키마 $ref 객체의 참조를 해제합니다.
 
-    This function processes JSON Schema objects containing $ref properties by resolving
-    the references and merging any additional properties. It handles:
+    이 함수는 $ref 속성을 포함하는 JSON 스키마 객체를 처리하여
+    참조를 해결하고 추가 속성을 병합합니다. 다음을 처리합니다:
 
-    - Pure $ref objects: {"$ref": "#/path/to/definition"}
-    - Mixed $ref objects: {"$ref": "#/path", "title": "Custom Title", ...}
-    - Circular references by breaking cycles and preserving non-ref properties
+    - 순수 $ref 객체: {"$ref": "#/path/to/definition"}
+    - 혼합 $ref 객체: {"$ref": "#/path", "title": "Custom Title", ...}
+    - 순환 참조를 중단하고 비참조 속성을 보존
 
     Args:
-        obj: The object to process (can be dict, list, or primitive)
-        full_schema: The complete schema containing all definitions
-        processed_refs: Set tracking currently processing refs (for cycle detection)
-        skip_keys: Keys under which to skip recursion
-        shallow_refs: If `True`, only break cycles; if False, deep-inline all refs
+        obj: 처리할 객체 (dict, list 또는 primitive 가능)
+        full_schema: 모든 정의를 포함하는 전체 스키마
+        processed_refs: 현재 처리 중인 참조를 추적하는 집합 (순환 감지용)
+        skip_keys: 재귀를 건너뛸 키
+        shallow_refs: `True`인 경우 순환만 중단, False인 경우 모든 참조를 깊게 인라인
 
     Returns:
-        The object with $ref properties resolved and merged with other properties.
+        $ref 속성이 해결되고 다른 속성과 병합된 객체.
     """
     if processed_refs is None:
         processed_refs = set()
@@ -170,31 +170,30 @@ def dereference_refs(
     full_schema: dict | None = None,
     skip_keys: Sequence[str] | None = None,
 ) -> dict:
-    """Resolve and inline JSON Schema $ref references in a schema object.
+    """스키마 객체에서 JSON 스키마 $ref 참조를 해결하고 인라인합니다.
 
-    This function processes a JSON Schema and resolves all $ref references by replacing
-    them with the actual referenced content. It handles both simple references and
-    complex cases like circular references and mixed $ref objects that contain
-    additional properties alongside the $ref.
+    이 함수는 JSON 스키마를 처리하고 모든 $ref 참조를 실제 참조된 내용으로
+    대체하여 해결합니다. 단순 참조와 순환 참조 및 $ref와 함께 추가 속성을
+    포함하는 혼합 $ref 객체와 같은 복잡한 경우를 모두 처리합니다.
 
     Args:
-        schema_obj: The JSON Schema object or fragment to process. This can be a
-            complete schema or just a portion of one.
-        full_schema: The complete schema containing all definitions that $refs might
-            point to. If not provided, defaults to schema_obj (useful when the
-            schema is self-contained).
-        skip_keys: Controls recursion behavior and reference resolution depth:
-            - If `None` (Default): Only recurse under '$defs' and use shallow reference
-              resolution (break cycles but don't deep-inline nested refs)
-            - If provided (even as []): Recurse under all keys and use deep reference
-              resolution (fully inline all nested references)
+        schema_obj: 처리할 JSON 스키마 객체 또는 단편. 완전한 스키마이거나
+            그 일부일 수 있습니다.
+        full_schema: $ref가 가리킬 수 있는 모든 정의를 포함하는 전체 스키마.
+            제공되지 않으면 schema_obj로 기본 설정됩니다 (스키마가
+            자체 포함된 경우 유용).
+        skip_keys: 재귀 동작 및 참조 해결 깊이를 제어합니다:
+            - `None` (기본값): '$defs' 아래에서만 재귀하고 얕은 참조
+              해결 사용 (순환 중단하지만 중첩된 참조를 깊게 인라인하지 않음)
+            - 제공된 경우 ([] 포함): 모든 키 아래에서 재귀하고 깊은 참조
+              해결 사용 (모든 중첩된 참조를 완전히 인라인)
 
     Returns:
-        A new dictionary with all $ref references resolved and inlined. The original
-        schema_obj is not modified.
+        모든 $ref 참조가 해결되고 인라인된 새로운 딕셔너리. 원본
+        schema_obj는 수정되지 않습니다.
 
     Examples:
-        Basic reference resolution:
+        기본 참조 해결:
         >>> schema = {
         ...     "type": "object",
         ...     "properties": {"name": {"$ref": "#/$defs/string_type"}},
@@ -203,7 +202,7 @@ def dereference_refs(
         >>> result = dereference_refs(schema)
         >>> result["properties"]["name"]  # {"type": "string"}
 
-        Mixed $ref with additional properties:
+        추가 속성이 있는 혼합 $ref:
         >>> schema = {
         ...     "properties": {
         ...         "name": {"$ref": "#/$defs/base", "description": "User name"}
@@ -214,7 +213,7 @@ def dereference_refs(
         >>> result["properties"]["name"]
         # {"type": "string", "minLength": 1, "description": "User name"}
 
-        Handling circular references:
+        순환 참조 처리:
         >>> schema = {
         ...     "properties": {"user": {"$ref": "#/$defs/User"}},
         ...     "$defs": {
@@ -224,13 +223,13 @@ def dereference_refs(
         ...         }
         ...     },
         ... }
-        >>> result = dereference_refs(schema)  # Won't cause infinite recursion
+        >>> result = dereference_refs(schema)  # 무한 재귀를 일으키지 않음
 
     !!! note
-        - Circular references are handled gracefully by breaking cycles
-        - Mixed $ref objects (with both $ref and other properties) are supported
-        - Additional properties in mixed $refs override resolved properties
-        - The $defs section is preserved in the output by default
+        - 순환 참조는 순환을 중단하여 우아하게 처리됩니다
+        - 혼합 $ref 객체 ($ref와 다른 속성 모두 포함)가 지원됩니다
+        - 혼합 $ref의 추가 속성은 해결된 속성을 재정의합니다
+        - $defs 섹션은 기본적으로 출력에 보존됩니다
     """
     full = full_schema or schema_obj
     keys_to_skip = list(skip_keys) if skip_keys is not None else ["$defs"]

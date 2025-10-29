@@ -1,4 +1,4 @@
-"""Example selector that selects examples based on SemanticSimilarity."""
+"""의미적 유사도를 기반으로 예제를 선택하는 예제 선택기."""
 
 from __future__ import annotations
 
@@ -16,32 +16,30 @@ if TYPE_CHECKING:
 
 
 def sorted_values(values: dict[str, str]) -> list[Any]:
-    """Return a list of values in dict sorted by key.
+    """키로 정렬된 딕셔너리의 값 목록을 반환합니다.
 
     Args:
-        values: A dictionary with keys as input variables
-            and values as their values.
+        values: 입력 변수를 키로, 해당 값을 값으로 하는 딕셔너리.
 
     Returns:
-        A list of values in dict sorted by key.
+        키로 정렬된 딕셔너리의 값 목록.
     """
     return [values[val] for val in sorted(values)]
 
 
 class _VectorStoreExampleSelector(BaseExampleSelector, BaseModel, ABC):
-    """Example selector that selects examples based on SemanticSimilarity."""
+    """의미적 유사도를 기반으로 예제를 선택하는 예제 선택기."""
 
     vectorstore: VectorStore
-    """VectorStore that contains information about examples."""
+    """예제에 대한 정보를 포함하는 VectorStore."""
     k: int = 4
-    """Number of examples to select."""
+    """선택할 예제의 수."""
     example_keys: list[str] | None = None
-    """Optional keys to filter examples to."""
+    """예제를 필터링할 선택적 키."""
     input_keys: list[str] | None = None
-    """Optional keys to filter input to. If provided, the search is based on
-    the input variables instead of all variables."""
+    """입력을 필터링할 선택적 키. 제공되면 모든 변수 대신 입력 변수를 기반으로 검색이 수행됩니다."""
     vectorstore_kwargs: dict[str, Any] | None = None
-    """Extra arguments passed to similarity_search function of the vectorstore."""
+    """vectorstore의 similarity_search 함수에 전달되는 추가 인자."""
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -64,14 +62,13 @@ class _VectorStoreExampleSelector(BaseExampleSelector, BaseModel, ABC):
         return examples
 
     def add_example(self, example: dict[str, str]) -> str:
-        """Add a new example to vectorstore.
+        """vectorstore에 새로운 예제를 추가합니다.
 
         Args:
-            example: A dictionary with keys as input variables
-                and values as their values.
+            example: 입력 변수를 키로, 해당 값을 값으로 하는 딕셔너리.
 
         Returns:
-            The ID of the added example.
+            추가된 예제의 ID.
         """
         ids = self.vectorstore.add_texts(
             [self._example_to_text(example, self.input_keys)], metadatas=[example]
@@ -79,14 +76,13 @@ class _VectorStoreExampleSelector(BaseExampleSelector, BaseModel, ABC):
         return ids[0]
 
     async def aadd_example(self, example: dict[str, str]) -> str:
-        """Async add new example to vectorstore.
+        """vectorstore에 새로운 예제를 비동기로 추가합니다.
 
         Args:
-            example: A dictionary with keys as input variables
-                and values as their values.
+            example: 입력 변수를 키로, 해당 값을 값으로 하는 딕셔너리.
 
         Returns:
-            The ID of the added example.
+            추가된 예제의 ID.
         """
         ids = await self.vectorstore.aadd_texts(
             [self._example_to_text(example, self.input_keys)], metadatas=[example]
@@ -95,16 +91,16 @@ class _VectorStoreExampleSelector(BaseExampleSelector, BaseModel, ABC):
 
 
 class SemanticSimilarityExampleSelector(_VectorStoreExampleSelector):
-    """Select examples based on semantic similarity."""
+    """의미적 유사도를 기반으로 예제를 선택합니다."""
 
     def select_examples(self, input_variables: dict[str, str]) -> list[dict]:
-        """Select examples based on semantic similarity.
+        """의미적 유사도를 기반으로 예제를 선택합니다.
 
         Args:
-            input_variables: The input variables to use for search.
+            input_variables: 검색에 사용할 입력 변수.
 
         Returns:
-            The selected examples.
+            선택된 예제.
         """
         # Get the docs with the highest similarity.
         vectorstore_kwargs = self.vectorstore_kwargs or {}
@@ -116,13 +112,13 @@ class SemanticSimilarityExampleSelector(_VectorStoreExampleSelector):
         return self._documents_to_examples(example_docs)
 
     async def aselect_examples(self, input_variables: dict[str, str]) -> list[dict]:
-        """Asynchronously select examples based on semantic similarity.
+        """의미적 유사도를 기반으로 예제를 비동기로 선택합니다.
 
         Args:
-            input_variables: The input variables to use for search.
+            input_variables: 검색에 사용할 입력 변수.
 
         Returns:
-            The selected examples.
+            선택된 예제.
         """
         # Get the docs with the highest similarity.
         vectorstore_kwargs = self.vectorstore_kwargs or {}
@@ -146,24 +142,22 @@ class SemanticSimilarityExampleSelector(_VectorStoreExampleSelector):
         vectorstore_kwargs: dict | None = None,
         **vectorstore_cls_kwargs: Any,
     ) -> SemanticSimilarityExampleSelector:
-        """Create k-shot example selector using example list and embeddings.
+        """예제 목록과 임베딩을 사용하여 k-shot 예제 선택기를 생성합니다.
 
-        Reshuffles examples dynamically based on query similarity.
+        쿼리 유사도를 기반으로 예제를 동적으로 재정렬합니다.
 
         Args:
-            examples: List of examples to use in the prompt.
-            embeddings: An initialized embedding API interface, e.g. OpenAIEmbeddings().
-            vectorstore_cls: A vector store DB interface class, e.g. FAISS.
-            k: Number of examples to select.
-            input_keys: If provided, the search is based on the input variables
-                instead of all variables.
-            example_keys: If provided, keys to filter examples to.
-            vectorstore_kwargs: Extra arguments passed to similarity_search function
-                of the vectorstore.
-            vectorstore_cls_kwargs: optional kwargs containing url for vector store
+            examples: 프롬프트에 사용할 예제 목록.
+            embeddings: 초기화된 임베딩 API 인터페이스 (예: OpenAIEmbeddings()).
+            vectorstore_cls: 벡터 스토어 DB 인터페이스 클래스 (예: FAISS).
+            k: 선택할 예제의 수.
+            input_keys: 제공되면 모든 변수 대신 입력 변수를 기반으로 검색이 수행됩니다.
+            example_keys: 제공되면 예제를 필터링할 키.
+            vectorstore_kwargs: vectorstore의 similarity_search 함수에 전달되는 추가 인자.
+            vectorstore_cls_kwargs: 벡터 스토어의 URL을 포함하는 선택적 kwargs.
 
         Returns:
-            The ExampleSelector instantiated, backed by a vector store.
+            벡터 스토어로 백업된 인스턴스화된 ExampleSelector.
         """
         string_examples = [cls._example_to_text(eg, input_keys) for eg in examples]
         vectorstore = vectorstore_cls.from_texts(
@@ -190,24 +184,22 @@ class SemanticSimilarityExampleSelector(_VectorStoreExampleSelector):
         vectorstore_kwargs: dict | None = None,
         **vectorstore_cls_kwargs: Any,
     ) -> SemanticSimilarityExampleSelector:
-        """Async create k-shot example selector using example list and embeddings.
+        """예제 목록과 임베딩을 사용하여 k-shot 예제 선택기를 비동기로 생성합니다.
 
-        Reshuffles examples dynamically based on query similarity.
+        쿼리 유사도를 기반으로 예제를 동적으로 재정렬합니다.
 
         Args:
-            examples: List of examples to use in the prompt.
-            embeddings: An initialized embedding API interface, e.g. OpenAIEmbeddings().
-            vectorstore_cls: A vector store DB interface class, e.g. FAISS.
-            k: Number of examples to select.
-            input_keys: If provided, the search is based on the input variables
-                instead of all variables.
-            example_keys: If provided, keys to filter examples to.
-            vectorstore_kwargs: Extra arguments passed to similarity_search function
-                of the vectorstore.
-            vectorstore_cls_kwargs: optional kwargs containing url for vector store
+            examples: 프롬프트에 사용할 예제 목록.
+            embeddings: 초기화된 임베딩 API 인터페이스 (예: OpenAIEmbeddings()).
+            vectorstore_cls: 벡터 스토어 DB 인터페이스 클래스 (예: FAISS).
+            k: 선택할 예제의 수.
+            input_keys: 제공되면 모든 변수 대신 입력 변수를 기반으로 검색이 수행됩니다.
+            example_keys: 제공되면 예제를 필터링할 키.
+            vectorstore_kwargs: vectorstore의 similarity_search 함수에 전달되는 추가 인자.
+            vectorstore_cls_kwargs: 벡터 스토어의 URL을 포함하는 선택적 kwargs.
 
         Returns:
-            The ExampleSelector instantiated, backed by a vector store.
+            벡터 스토어로 백업된 인스턴스화된 ExampleSelector.
         """
         string_examples = [cls._example_to_text(eg, input_keys) for eg in examples]
         vectorstore = await vectorstore_cls.afrom_texts(
@@ -223,23 +215,23 @@ class SemanticSimilarityExampleSelector(_VectorStoreExampleSelector):
 
 
 class MaxMarginalRelevanceExampleSelector(_VectorStoreExampleSelector):
-    """Select examples based on Max Marginal Relevance.
+    """최대 한계 관련성(Max Marginal Relevance)을 기반으로 예제를 선택합니다.
 
-    This was shown to improve performance in this paper:
+    이 방법은 다음 논문에서 성능 향상을 보였습니다:
     https://arxiv.org/pdf/2211.13892.pdf
     """
 
     fetch_k: int = 20
-    """Number of examples to fetch to rerank."""
+    """재정렬을 위해 가져올 예제의 수."""
 
     def select_examples(self, input_variables: dict[str, str]) -> list[dict]:
-        """Select examples based on Max Marginal Relevance.
+        """최대 한계 관련성을 기반으로 예제를 선택합니다.
 
         Args:
-            input_variables: The input variables to use for search.
+            input_variables: 검색에 사용할 입력 변수.
 
         Returns:
-            The selected examples.
+            선택된 예제.
         """
         example_docs = self.vectorstore.max_marginal_relevance_search(
             self._example_to_text(input_variables, self.input_keys),
@@ -249,13 +241,13 @@ class MaxMarginalRelevanceExampleSelector(_VectorStoreExampleSelector):
         return self._documents_to_examples(example_docs)
 
     async def aselect_examples(self, input_variables: dict[str, str]) -> list[dict]:
-        """Asynchronously select examples based on Max Marginal Relevance.
+        """최대 한계 관련성을 기반으로 예제를 비동기로 선택합니다.
 
         Args:
-            input_variables: The input variables to use for search.
+            input_variables: 검색에 사용할 입력 변수.
 
         Returns:
-            The selected examples.
+            선택된 예제.
         """
         example_docs = await self.vectorstore.amax_marginal_relevance_search(
             self._example_to_text(input_variables, self.input_keys),
@@ -277,25 +269,23 @@ class MaxMarginalRelevanceExampleSelector(_VectorStoreExampleSelector):
         vectorstore_kwargs: dict | None = None,
         **vectorstore_cls_kwargs: Any,
     ) -> MaxMarginalRelevanceExampleSelector:
-        """Create k-shot example selector using example list and embeddings.
+        """예제 목록과 임베딩을 사용하여 k-shot 예제 선택기를 생성합니다.
 
-        Reshuffles examples dynamically based on Max Marginal Relevance.
+        최대 한계 관련성을 기반으로 예제를 동적으로 재정렬합니다.
 
         Args:
-            examples: List of examples to use in the prompt.
-            embeddings: An initialized embedding API interface, e.g. OpenAIEmbeddings().
-            vectorstore_cls: A vector store DB interface class, e.g. FAISS.
-            k: Number of examples to select.
-            fetch_k: Number of Documents to fetch to pass to MMR algorithm.
-            input_keys: If provided, the search is based on the input variables
-                instead of all variables.
-            example_keys: If provided, keys to filter examples to.
-            vectorstore_kwargs: Extra arguments passed to similarity_search function
-                of the vectorstore.
-            vectorstore_cls_kwargs: optional kwargs containing url for vector store
+            examples: 프롬프트에 사용할 예제 목록.
+            embeddings: 초기화된 임베딩 API 인터페이스 (예: OpenAIEmbeddings()).
+            vectorstore_cls: 벡터 스토어 DB 인터페이스 클래스 (예: FAISS).
+            k: 선택할 예제의 수.
+            fetch_k: MMR 알고리즘에 전달할 문서의 수.
+            input_keys: 제공되면 모든 변수 대신 입력 변수를 기반으로 검색이 수행됩니다.
+            example_keys: 제공되면 예제를 필터링할 키.
+            vectorstore_kwargs: vectorstore의 similarity_search 함수에 전달되는 추가 인자.
+            vectorstore_cls_kwargs: 벡터 스토어의 URL을 포함하는 선택적 kwargs.
 
         Returns:
-            The ExampleSelector instantiated, backed by a vector store.
+            벡터 스토어로 백업된 인스턴스화된 ExampleSelector.
         """
         string_examples = [cls._example_to_text(eg, input_keys) for eg in examples]
         vectorstore = vectorstore_cls.from_texts(
@@ -324,25 +314,23 @@ class MaxMarginalRelevanceExampleSelector(_VectorStoreExampleSelector):
         vectorstore_kwargs: dict | None = None,
         **vectorstore_cls_kwargs: Any,
     ) -> MaxMarginalRelevanceExampleSelector:
-        """Create k-shot example selector using example list and embeddings.
+        """예제 목록과 임베딩을 사용하여 k-shot 예제 선택기를 생성합니다.
 
-        Reshuffles examples dynamically based on Max Marginal Relevance.
+        최대 한계 관련성을 기반으로 예제를 동적으로 재정렬합니다.
 
         Args:
-            examples: List of examples to use in the prompt.
-            embeddings: An initialized embedding API interface, e.g. OpenAIEmbeddings().
-            vectorstore_cls: A vector store DB interface class, e.g. FAISS.
-            k: Number of examples to select.
-            fetch_k: Number of Documents to fetch to pass to MMR algorithm.
-            input_keys: If provided, the search is based on the input variables
-                instead of all variables.
-            example_keys: If provided, keys to filter examples to.
-            vectorstore_kwargs: Extra arguments passed to similarity_search function
-                of the vectorstore.
-            vectorstore_cls_kwargs: optional kwargs containing url for vector store
+            examples: 프롬프트에 사용할 예제 목록.
+            embeddings: 초기화된 임베딩 API 인터페이스 (예: OpenAIEmbeddings()).
+            vectorstore_cls: 벡터 스토어 DB 인터페이스 클래스 (예: FAISS).
+            k: 선택할 예제의 수.
+            fetch_k: MMR 알고리즘에 전달할 문서의 수.
+            input_keys: 제공되면 모든 변수 대신 입력 변수를 기반으로 검색이 수행됩니다.
+            example_keys: 제공되면 예제를 필터링할 키.
+            vectorstore_kwargs: vectorstore의 similarity_search 함수에 전달되는 추가 인자.
+            vectorstore_cls_kwargs: 벡터 스토어의 URL을 포함하는 선택적 kwargs.
 
         Returns:
-            The ExampleSelector instantiated, backed by a vector store.
+            벡터 스토어로 백업된 인스턴스화된 ExampleSelector.
         """
         string_examples = [cls._example_to_text(eg, input_keys) for eg in examples]
         vectorstore = await vectorstore_cls.afrom_texts(

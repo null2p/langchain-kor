@@ -1,4 +1,4 @@
-"""Runnable that selects which branch to run based on a condition."""
+"""조건에 따라 실행할 분기를 선택하는 Runnable입니다."""
 
 from collections.abc import (
     AsyncIterator,
@@ -38,15 +38,15 @@ from langchain_core.runnables.utils import (
 
 
 class RunnableBranch(RunnableSerializable[Input, Output]):
-    """Runnable that selects which branch to run based on a condition.
+    """조건에 따라 실행할 분기를 선택하는 Runnable입니다.
 
-    The Runnable is initialized with a list of `(condition, Runnable)` pairs and
-    a default branch.
+    Runnable은 `(condition, Runnable)` 쌍의 리스트와
+    기본 분기로 초기화됩니다.
 
-    When operating on an input, the first condition that evaluates to True is
-    selected, and the corresponding `Runnable` is run on the input.
+    입력에 대해 작동할 때, True로 평가되는 첫 번째 조건이
+    선택되고, 해당 `Runnable`이 입력에 대해 실행됩니다.
 
-    If no condition evaluates to `True`, the default branch is run on the input.
+    어떤 조건도 `True`로 평가되지 않으면, 기본 분기가 입력에 대해 실행됩니다.
 
     Examples:
         ```python
@@ -65,9 +65,9 @@ class RunnableBranch(RunnableSerializable[Input, Output]):
     """
 
     branches: Sequence[tuple[Runnable[Input, bool], Runnable[Input, Output]]]
-    """A list of `(condition, Runnable)` pairs."""
+    """'(조건, Runnable)' 쌍의 리스트입니다."""
     default: Runnable[Input, Output]
-    """A `Runnable` to run if no condition is met."""
+    """어떤 조건도 충족되지 않을 때 실행할 `Runnable`입니다."""
 
     def __init__(
         self,
@@ -79,17 +79,17 @@ class RunnableBranch(RunnableSerializable[Input, Output]):
         ]
         | RunnableLike,
     ) -> None:
-        """A `Runnable` that runs one of two branches based on a condition.
+        """조건에 따라 두 개의 분기 중 하나를 실행하는 `Runnable`입니다.
 
         Args:
-            *branches: A list of `(condition, Runnable)` pairs.
-                Defaults a `Runnable` to run if no condition is met.
+            *branches: `(condition, Runnable)` 쌍의 리스트입니다.
+                어떤 조건도 충족되지 않을 때 실행할 `Runnable`이 기본값입니다.
 
         Raises:
-            ValueError: If the number of branches is less than 2.
-            TypeError: If the default branch is not `Runnable`, `Callable` or `Mapping`.
-            TypeError: If a branch is not a tuple or list.
-            ValueError: If a branch is not of length 2.
+            ValueError: 분기의 개수가 2보다 작을 경우.
+            TypeError: 기본 분기가 `Runnable`, `Callable` 또는 `Mapping`이 아닐 경우.
+            TypeError: 분기가 튜플이나 리스트가 아닐 경우.
+            ValueError: 분기의 길이가 2가 아닐 경우.
         """
         if len(branches) < 2:
             msg = "RunnableBranch requires at least two branches"
@@ -140,13 +140,13 @@ class RunnableBranch(RunnableSerializable[Input, Output]):
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -187,15 +187,15 @@ class RunnableBranch(RunnableSerializable[Input, Output]):
     def invoke(
         self, input: Input, config: RunnableConfig | None = None, **kwargs: Any
     ) -> Output:
-        """First evaluates the condition, then delegate to true or false branch.
+        """먼저 조건을 평가한 다음, true 또는 false 분기로 위임합니다.
 
         Args:
-            input: The input to the Runnable.
-            config: The configuration for the Runnable.
-            **kwargs: Additional keyword arguments to pass to the Runnable.
+            input: Runnable에 대한 입력입니다.
+            config: Runnable에 대한 구성입니다.
+            **kwargs: Runnable에 전달할 추가 키워드 인수입니다.
 
         Returns:
-            The output of the branch that was run.
+            실행된 분기의 출력입니다.
         """
         config = ensure_config(config)
         callback_manager = get_callback_manager_for_config(config)
@@ -297,15 +297,15 @@ class RunnableBranch(RunnableSerializable[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> Iterator[Output]:
-        """First evaluates the condition, then delegate to true or false branch.
+        """먼저 조건을 평가한 다음, true 또는 false 분기로 위임합니다.
 
         Args:
-            input: The input to the Runnable.
-            config: The configuration for the Runnable.
-            **kwargs: Additional keyword arguments to pass to the Runnable.
+            input: Runnable에 대한 입력입니다.
+            config: Runnable에 대한 구성입니다.
+            **kwargs: Runnable에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            The output of the branch that was run.
+            실행된 분기의 출력입니다.
         """
         config = ensure_config(config)
         callback_manager = get_callback_manager_for_config(config)
@@ -381,15 +381,15 @@ class RunnableBranch(RunnableSerializable[Input, Output]):
         config: RunnableConfig | None = None,
         **kwargs: Any | None,
     ) -> AsyncIterator[Output]:
-        """First evaluates the condition, then delegate to true or false branch.
+        """먼저 조건을 평가한 다음, true 또는 false 분기로 위임합니다.
 
         Args:
-            input: The input to the Runnable.
-            config: The configuration for the Runnable.
-            **kwargs: Additional keyword arguments to pass to the Runnable.
+            input: Runnable에 대한 입력입니다.
+            config: Runnable에 대한 구성입니다.
+            **kwargs: Runnable에 전달할 추가 키워드 인수입니다.
 
         Yields:
-            The output of the branch that was run.
+            실행된 분기의 출력입니다.
         """
         config = ensure_config(config)
         callback_manager = get_async_callback_manager_for_config(config)

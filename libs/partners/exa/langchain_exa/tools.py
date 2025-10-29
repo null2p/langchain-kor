@@ -1,4 +1,4 @@
-"""Tool for the Exa Search API."""
+"""Exa Search API용 도구."""
 
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
-"""Utilities for working with pydantic models."""
+"""Pydantic 모델 작업을 위한 유틸리티."""
 
 
 def get_pydantic_major_version() -> int:
-    """Get the major version of Pydantic."""
+    """Pydantic의 메이저 버전을 가져옵니다."""
     try:
         import pydantic  # noqa: PLC0415
 

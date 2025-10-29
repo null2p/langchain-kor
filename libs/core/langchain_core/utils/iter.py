@@ -1,4 +1,4 @@
-"""Utilities for working with iterators."""
+"""반복자 작업을 위한 유틸리티."""
 
 from collections import deque
 from collections.abc import Generator, Iterable, Iterator
@@ -17,10 +17,10 @@ T = TypeVar("T")
 
 
 class NoLock:
-    """Dummy lock that provides the proper interface but no protection."""
+    """적절한 인터페이스를 제공하지만 보호 기능은 없는 더미 락입니다."""
 
     def __enter__(self) -> None:
-        """Do nothing."""
+        """아무것도 하지 않습니다."""
 
     def __exit__(
         self,
@@ -28,7 +28,7 @@ class NoLock:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> Literal[False]:
-        """Return False (exception not suppressed)."""
+        """False를 반환합니다 (예외가 억제되지 않음)."""
         return False
 
 
@@ -40,20 +40,20 @@ def tee_peer(
     peers: list[deque[T]],
     lock: AbstractContextManager[Any],
 ) -> Generator[T, None, None]:
-    """An individual iterator of a `.tee`.
+    """`.tee`의 개별 반복자입니다.
 
-    This function is a generator that yields items from the shared iterator
-    `iterator`. It buffers items until the least advanced iterator has
-    yielded them as well. The buffer is shared with all other peers.
+    이 함수는 공유 반복자 `iterator`에서 항목을 생성하는 제너레이터입니다.
+    가장 뒤처진 반복자도 항목을 생성할 때까지 항목을 버퍼링합니다.
+    버퍼는 모든 다른 피어와 공유됩니다.
 
     Args:
-        iterator: The shared iterator.
-        buffer: The buffer for this peer.
-        peers: The buffers of all peers.
-        lock: The lock to synchronise access to the shared buffers.
+        iterator: 공유 반복자.
+        buffer: 이 피어의 버퍼.
+        peers: 모든 피어의 버퍼.
+        lock: 공유 버퍼에 대한 접근을 동기화하는 락.
 
     Yields:
-        The next item from the shared iterator.
+        공유 반복자의 다음 항목.
     """
     try:
         while True:
@@ -89,15 +89,12 @@ def tee_peer(
 
 
 class Tee(Generic[T]):
-    """Create `n` separate asynchronous iterators over `iterable`.
+    """`iterable`에 대해 `n`개의 개별 비동기 반복자를 생성합니다.
 
-    This splits a single `iterable` into multiple iterators, each providing
-    the same items in the same order.
-    All child iterators may advance separately but share the same items
-    from `iterable` -- when the most advanced iterator retrieves an item,
-    it is buffered until the least advanced iterator has yielded it as well.
-    A `tee` works lazily and can handle an infinite `iterable`, provided
-    that all iterators advance.
+    단일 `iterable`을 여러 반복자로 분할하며, 각 반복자는 동일한 순서로 동일한 항목을 제공합니다.
+    모든 자식 반복자는 개별적으로 진행될 수 있지만 `iterable`의 동일한 항목을 공유합니다.
+    가장 앞선 반복자가 항목을 검색하면, 가장 뒤처진 반복자도 해당 항목을 생성할 때까지 버퍼링됩니다.
+    `tee`는 지연 방식으로 작동하며, 모든 반복자가 진행되는 한 무한 `iterable`을 처리할 수 있습니다.
 
     ```python
     async def derivative(sensor_data):
@@ -106,23 +103,21 @@ class Tee(Generic[T]):
         return a.map(operator.sub, previous, current)
     ```
 
-    Unlike `itertools.tee`, `.tee` returns a custom type instead
-    of a :py`tuple`. Like a tuple, it can be indexed, iterated and unpacked
-    to get the child iterators. In addition, its `.tee.aclose` method
-    immediately closes all children, and it can be used in an `async with` context
-    for the same effect.
+    `itertools.tee`와 달리, `.tee`는 :py`tuple` 대신 사용자 정의 타입을 반환합니다.
+    튜플처럼 인덱싱, 반복 및 언팩하여 자식 반복자를 가져올 수 있습니다.
+    또한 `.tee.aclose` 메서드는 모든 자식을 즉시 닫으며,
+    동일한 효과를 위해 `async with` 컨텍스트에서 사용할 수 있습니다.
 
-    If `iterable` is an iterator and read elsewhere, `tee` will *not*
-    provide these items. Also, `tee` must internally buffer each item until the
-    last iterator has yielded it; if the most and least advanced iterator differ
-    by most data, using a :py`list` is more efficient (but not lazy).
+    `iterable`이 반복자이고 다른 곳에서 읽는 경우, `tee`는 이러한 항목을 제공하지 *않습니다*.
+    또한 `tee`는 마지막 반복자가 항목을 생성할 때까지 각 항목을 내부적으로 버퍼링해야 합니다.
+    가장 앞선 반복자와 가장 뒤처진 반복자가 대부분의 데이터로 차이가 나는 경우,
+    :py`list`를 사용하는 것이 더 효율적입니다(하지만 지연 방식은 아님).
 
-    If the underlying iterable is concurrency safe (`anext` may be awaited
-    concurrently) the resulting iterators are concurrency safe as well. Otherwise,
-    the iterators are safe if there is only ever one single "most advanced" iterator.
-    To enforce sequential use of `anext`, provide a `lock`
-    - e.g. an :py`asyncio.Lock` instance in an :py:mod:`asyncio` application -
-    and access is automatically synchronised.
+    기본 iterable이 동시성 안전(`anext`가 동시에 대기될 수 있음)한 경우,
+    결과 반복자도 동시성 안전합니다. 그렇지 않으면, 단 하나의 "가장 앞선" 반복자만 있는 경우에만 반복자가 안전합니다.
+    `anext`의 순차적 사용을 강제하려면 `lock`을 제공하십시오.
+    예를 들어 :py:mod:`asyncio` 애플리케이션의 :py`asyncio.Lock` 인스턴스를 사용하면
+    액세스가 자동으로 동기화됩니다.
 
     """
 
@@ -133,12 +128,12 @@ class Tee(Generic[T]):
         *,
         lock: AbstractContextManager[Any] | None = None,
     ):
-        """Create a `tee`.
+        """`tee`를 생성합니다.
 
         Args:
-            iterable: The iterable to split.
-            n: The number of iterators to create.
-            lock: The lock to synchronise access to the shared buffers.
+            iterable: 분할할 iterable.
+            n: 생성할 반복자의 수.
+            lock: 공유 버퍼에 대한 접근을 동기화하는 락.
 
         """
         self._iterator = iter(iterable)
@@ -154,7 +149,7 @@ class Tee(Generic[T]):
         )
 
     def __len__(self) -> int:
-        """Return the number of child iterators."""
+        """자식 반복자의 수를 반환합니다."""
         return len(self._children)
 
     @overload
@@ -164,19 +159,19 @@ class Tee(Generic[T]):
     def __getitem__(self, item: slice) -> tuple[Iterator[T], ...]: ...
 
     def __getitem__(self, item: int | slice) -> Iterator[T] | tuple[Iterator[T], ...]:
-        """Return the child iterator(s) at the given index or slice."""
+        """주어진 인덱스 또는 슬라이스의 자식 반복자를 반환합니다."""
         return self._children[item]
 
     def __iter__(self) -> Iterator[Iterator[T]]:
-        """Return an iterator over the child iterators.
+        """자식 반복자에 대한 반복자를 반환합니다.
 
         Yields:
-            The child iterators.
+            자식 반복자들.
         """
         yield from self._children
 
     def __enter__(self) -> "Tee[T]":
-        """Return Tee instance."""
+        """Tee 인스턴스를 반환합니다."""
         return self
 
     def __exit__(
@@ -185,16 +180,16 @@ class Tee(Generic[T]):
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> Literal[False]:
-        """Close all child iterators.
+        """모든 자식 반복자를 닫습니다.
 
         Returns:
-            False (exception not suppressed).
+            False (예외가 억제되지 않음).
         """
         self.close()
         return False
 
     def close(self) -> None:
-        """Close all child iterators."""
+        """모든 자식 반복자를 닫습니다."""
         for child in self._children:
             child.close()
 
@@ -204,14 +199,14 @@ safetee = Tee
 
 
 def batch_iterate(size: int | None, iterable: Iterable[T]) -> Iterator[list[T]]:
-    """Utility batching function.
+    """배치 처리 유틸리티 함수입니다.
 
     Args:
-        size: The size of the batch. If `None`, returns a single batch.
-        iterable: The iterable to batch.
+        size: 배치의 크기. `None`인 경우 단일 배치를 반환합니다.
+        iterable: 배치 처리할 iterable.
 
     Yields:
-        The batches of the iterable.
+        iterable의 배치들.
     """
     it = iter(iterable)
     while True:

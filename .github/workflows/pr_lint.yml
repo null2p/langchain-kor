@@ -1,48 +1,48 @@
-# PR title linting.
+# PR 제목 린팅.
 #
-# FORMAT (Conventional Commits 1.0.0):
+# 형식 (Conventional Commits 1.0.0):
 #
 #   <type>[optional scope]: <description>
 #   [optional body]
 #   [optional footer(s)]
 #
-# Examples:
+# 예시:
 #     feat(core): add multi‐tenant support
 #     fix(cli): resolve flag parsing error
 #     docs: update API usage examples
 #     docs(openai): update API usage examples
 #
-# Allowed Types:
-#   * feat       — a new feature (MINOR)
-#   * fix        — a bug fix (PATCH)
-#   * docs       — documentation only changes
-#   * style      — formatting, linting, etc.; no code change or typing refactors
-#   * refactor   — code change that neither fixes a bug nor adds a feature
-#   * perf       — code change that improves performance
-#   * test       — adding tests or correcting existing
-#   * build      — changes that affect the build system/external dependencies
-#   * ci         — continuous integration/configuration changes
-#   * chore      — other changes that don't modify source or test files
-#   * revert     — reverts a previous commit
-#   * release    — prepare a new release
+# 허용되는 타입:
+#   * feat       — 새로운 기능 (MINOR)
+#   * fix        — 버그 수정 (PATCH)
+#   * docs       — 문서 전용 변경
+#   * style      — 포맷팅, 린팅 등; 코드 변경이나 타이핑 리팩토링 없음
+#   * refactor   — 버그를 수정하거나 기능을 추가하지 않는 코드 변경
+#   * perf       — 성능을 개선하는 코드 변경
+#   * test       — 테스트 추가 또는 기존 테스트 수정
+#   * build      — 빌드 시스템/외부 의존성에 영향을 주는 변경
+#   * ci         — 지속적 통합/설정 변경
+#   * chore      — 소스나 테스트 파일을 수정하지 않는 기타 변경
+#   * revert     — 이전 커밋을 되돌림
+#   * release    — 새 릴리스 준비
 #
-# Allowed Scopes (optional):
+# 허용되는 스코프 (선택사항):
 #   core, cli, langchain, langchain_v1, langchain-classic, standard-tests,
 #   text-splitters, docs, anthropic, chroma, deepseek, exa, fireworks, groq,
 #   huggingface, mistralai, nomic, ollama, openai, perplexity, prompty, qdrant,
 #   xai, infra
 #
-# Rules:
-#   1. The 'Type' must start with a lowercase letter.
-#   2. Breaking changes: append "!" after type/scope (e.g., feat!: drop x support)
-#   3. When releasing (updating the pyproject.toml and uv.lock), the commit message
-#      should be: `release(scope): x.y.z` (e.g., `release(core): 1.2.0` with no
-#      body, footer, or preceeding/proceeding text).
+# 규칙:
+#   1. 'Type'은 소문자로 시작해야 합니다.
+#   2. Breaking changes: type/scope 뒤에 "!"를 추가 (예: feat!: drop x support)
+#   3. 릴리스 시 (pyproject.toml 및 uv.lock 업데이트), 커밋 메시지는
+#      `release(scope): x.y.z` 형식이어야 합니다 (예: `release(core): 1.2.0`,
+#      body, footer, 전후 텍스트 없음).
 #
-# Enforces Conventional Commits format for pull request titles to maintain a clear and
-# machine-readable change history.
+# Pull Request 제목에 대해 Conventional Commits 형식을 강제하여 명확하고
+# 기계가 읽을 수 있는 변경 이력을 유지합니다.
 
-name: "🏷️ PR Title Lint"
+name: "🏷️ PR 제목 린트"
 
 permissions:
   pull-requests: read
@@ -52,12 +52,12 @@ on:
     types: [opened, edited, synchronize]
 
 jobs:
-  # Validates that PR title follows Conventional Commits 1.0.0 specification
+  # PR 제목이 Conventional Commits 1.0.0 사양을 따르는지 검증
   lint-pr-title:
-    name: "validate format"
+    name: "형식 검증"
     runs-on: ubuntu-latest
     steps:
-      - name: "✅ Validate Conventional Commits Format"
+      - name: "✅ Conventional Commits 형식 검증"
         uses: amannn/action-semantic-pull-request@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

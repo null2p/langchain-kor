@@ -1,4 +1,4 @@
-"""Chat generation output classes."""
+"""채팅 생성 출력 클래스입니다."""
 
 from __future__ import annotations
 
@@ -13,44 +13,42 @@ from langchain_core.utils._merge import merge_dicts
 
 
 class ChatGeneration(Generation):
-    """A single chat generation output.
+    """단일 채팅 생성 출력입니다.
 
-    A subclass of `Generation` that represents the response from a chat model
-    that generates chat messages.
+    채팅 메시지를 생성하는 채팅 모델의 응답을 나타내는 `Generation`의 하위 클래스입니다.
 
-    The `message` attribute is a structured representation of the chat message.
-    Most of the time, the message will be of type `AIMessage`.
+    `message` 속성은 채팅 메시지의 구조화된 표현입니다.
+    대부분의 경우 메시지는 `AIMessage` 타입입니다.
 
-    Users working with chat models will usually access information via either
-    `AIMessage` (returned from runnable interfaces) or `LLMResult` (available
-    via callbacks).
+    채팅 모델을 사용하는 사용자는 일반적으로 `AIMessage`(실행 가능한 인터페이스에서 반환됨) 또는
+    `LLMResult`(콜백을 통해 사용 가능)를 통해 정보에 접근합니다.
     """
 
     text: str = ""
-    """The text contents of the output message.
+    """출력 메시지의 텍스트 내용입니다.
 
     !!! warning
-        SHOULD NOT BE SET DIRECTLY!
+        직접 설정해서는 안 됩니다!
 
     """
     message: BaseMessage
-    """The message output by the chat model."""
+    """채팅 모델이 출력한 메시지입니다."""
     # Override type to be ChatGeneration, ignore mypy error as this is intentional
     type: Literal["ChatGeneration"] = "ChatGeneration"  # type: ignore[assignment]
-    """Type is used exclusively for serialization purposes."""
+    """타입은 직렬화 목적으로만 사용됩니다."""
 
     @model_validator(mode="after")
     def set_text(self) -> Self:
-        """Set the text attribute to be the contents of the message.
+        """text 속성을 메시지의 내용으로 설정합니다.
 
         Args:
-            values: The values of the object.
+            values: 객체의 값입니다.
 
         Returns:
-            The values of the object with the text attribute set.
+            text 속성이 설정된 객체의 값입니다.
 
         Raises:
-            ValueError: If the message is not a string or a list.
+            ValueError: 메시지가 문자열이나 리스트가 아닌 경우 발생합니다.
         """
         text = ""
         if isinstance(self.message.content, str):
@@ -70,32 +68,31 @@ class ChatGeneration(Generation):
 
 
 class ChatGenerationChunk(ChatGeneration):
-    """`ChatGeneration` chunk.
+    """`ChatGeneration` 청크입니다.
 
-    `ChatGeneration` chunks can be concatenated with other `ChatGeneration` chunks.
+    `ChatGeneration` 청크는 다른 `ChatGeneration` 청크와 연결될 수 있습니다.
     """
 
     message: BaseMessageChunk
-    """The message chunk output by the chat model."""
+    """채팅 모델이 출력한 메시지 청크입니다."""
     # Override type to be ChatGeneration, ignore mypy error as this is intentional
     type: Literal["ChatGenerationChunk"] = "ChatGenerationChunk"  # type: ignore[assignment]
-    """Type is used exclusively for serialization purposes."""
+    """타입은 직렬화 목적으로만 사용됩니다."""
 
     def __add__(
         self, other: ChatGenerationChunk | list[ChatGenerationChunk]
     ) -> ChatGenerationChunk:
-        """Concatenate two `ChatGenerationChunk`s.
+        """두 개의 `ChatGenerationChunk`를 연결합니다.
 
         Args:
-            other: The other `ChatGenerationChunk` or list of `ChatGenerationChunk`
-                to concatenate.
+            other: 연결할 다른 `ChatGenerationChunk` 또는 `ChatGenerationChunk`의 리스트입니다.
 
         Raises:
-            TypeError: If other is not a `ChatGenerationChunk` or list of
-                `ChatGenerationChunk`.
+            TypeError: other가 `ChatGenerationChunk` 또는 `ChatGenerationChunk`의
+                리스트가 아닌 경우 발생합니다.
 
         Returns:
-            A new `ChatGenerationChunk` concatenated from self and other.
+            self와 other로부터 연결된 새로운 `ChatGenerationChunk`입니다.
         """
         if isinstance(other, ChatGenerationChunk):
             generation_info = merge_dicts(
@@ -124,13 +121,13 @@ class ChatGenerationChunk(ChatGeneration):
 def merge_chat_generation_chunks(
     chunks: list[ChatGenerationChunk],
 ) -> ChatGenerationChunk | None:
-    """Merge a list of `ChatGenerationChunk`s into a single `ChatGenerationChunk`.
+    """`ChatGenerationChunk`의 리스트를 단일 `ChatGenerationChunk`로 병합합니다.
 
     Args:
-        chunks: A list of `ChatGenerationChunk` to merge.
+        chunks: 병합할 `ChatGenerationChunk`의 리스트입니다.
 
     Returns:
-        A merged `ChatGenerationChunk`, or None if the input list is empty.
+        병합된 `ChatGenerationChunk`입니다. 입력 리스트가 비어있으면 None을 반환합니다.
     """
     if not chunks:
         return None

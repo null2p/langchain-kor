@@ -1,4 +1,4 @@
-"""Base classes for OpenAI embeddings."""
+"""OpenAI 임베딩을 위한 기본 클래스."""
 
 from __future__ import annotations
 
@@ -81,50 +81,50 @@ def _process_batched_chunked_embeddings(
 
 
 class OpenAIEmbeddings(BaseModel, Embeddings):
-    """OpenAI embedding model integration.
+    """OpenAI 임베딩 모델 통합.
 
-    Setup:
-        Install `langchain_openai` and set environment variable `OPENAI_API_KEY`.
+    설정:
+        `langchain_openai`를 설치하고 환경 변수 `OPENAI_API_KEY`를 설정하세요.
 
         ```bash
         pip install -U langchain_openai
         export OPENAI_API_KEY="your-api-key"
         ```
 
-    Key init args — embedding params:
+    주요 초기화 인자 — 임베딩 매개변수:
         model:
-            Name of OpenAI model to use.
+            사용할 OpenAI 모델의 이름.
         dimensions:
-            The number of dimensions the resulting output embeddings should have.
-            Only supported in `'text-embedding-3'` and later models.
+            결과 출력 임베딩이 가져야 하는 차원 수.
+            `'text-embedding-3'` 및 이후 모델에서만 지원됩니다.
 
-    Key init args — client params:
+    주요 초기화 인자 — 클라이언트 매개변수:
         api_key:
-            OpenAI API key.
+            OpenAI API 키.
         organization:
-            OpenAI organization ID. If not passed in will be read
-            from env var `OPENAI_ORG_ID`.
+            OpenAI 조직 ID. 전달되지 않으면 환경 변수
+            `OPENAI_ORG_ID`에서 읽습니다.
         max_retries:
-            Maximum number of retries to make when generating.
+            생성 시 수행할 최대 재시도 횟수.
         request_timeout:
-            Timeout for requests to OpenAI completion API
+            OpenAI completion API 요청에 대한 타임아웃
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 init 인자 및 설명의 전체 목록은 params 섹션을 참조하세요.
 
-    Instantiate:
+    인스턴스화:
         ```python
         from langchain_openai import OpenAIEmbeddings
 
         embed = OpenAIEmbeddings(
             model="text-embedding-3-large"
-            # With the `text-embedding-3` class
-            # of models, you can specify the size
-            # of the embeddings you want returned.
+            # `text-embedding-3` 클래스의
+            # 모델을 사용하면 반환받을
+            # 임베딩의 크기를 지정할 수 있습니다.
             # dimensions=1024
         )
         ```
 
-    Embed single text:
+    단일 텍스트 임베드:
         ```python
         input_text = "The meaning of life is 42"
         vector = embeddings.embed_query("hello")
@@ -134,10 +134,10 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
         [-0.024603435769677162, -0.007543657906353474, 0.0039630369283258915]
         ```
 
-    Embed multiple texts:
+    여러 텍스트 임베드:
         ```python
         vectors = embeddings.embed_documents(["hello", "goodbye"])
-        # Showing only the first 3 coordinates
+        # 처음 3개 좌표만 표시
         print(len(vectors))
         print(vectors[0][:3])
         ```
@@ -146,12 +146,12 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
         [-0.024603435769677162, -0.007543657906353474, 0.0039630369283258915]
         ```
 
-    Async:
+    비동기:
         ```python
         await embed.aembed_query(input_text)
         print(vector[:3])
 
-        # multiple:
+        # 여러 개:
         # await embed.aembed_documents(input_texts)
         ```
         ```python
@@ -163,97 +163,95 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
     async_client: Any = Field(default=None, exclude=True)  #: :meta private:
     model: str = "text-embedding-ada-002"
     dimensions: int | None = None
-    """The number of dimensions the resulting output embeddings should have.
+    """결과 출력 임베딩이 가져야 하는 차원 수.
 
-    Only supported in `text-embedding-3` and later models.
+    `text-embedding-3` 및 이후 모델에서만 지원됩니다.
     """
-    # to support Azure OpenAI Service custom deployment names
+    # Azure OpenAI Service 사용자 정의 배포 이름을 지원하기 위해
     deployment: str | None = model
-    # TODO: Move to AzureOpenAIEmbeddings.
+    # TODO: AzureOpenAIEmbeddings로 이동.
     openai_api_version: str | None = Field(
         default_factory=from_env("OPENAI_API_VERSION", default=None),
         alias="api_version",
     )
-    """Automatically inferred from env var `OPENAI_API_VERSION` if not provided."""
-    # to support Azure OpenAI Service custom endpoints
+    """제공되지 않으면 환경 변수 `OPENAI_API_VERSION`에서 자동으로 추론됩니다."""
+    # Azure OpenAI Service 사용자 정의 엔드포인트를 지원하기 위해
     openai_api_base: str | None = Field(
         alias="base_url", default_factory=from_env("OPENAI_API_BASE", default=None)
     )
-    """Base URL path for API requests, leave blank if not using a proxy or service
-        emulator."""
-    # to support Azure OpenAI Service custom endpoints
+    """API 요청을 위한 기본 URL 경로입니다. 프록시나 서비스 에뮬레이터를 사용하지 않는 경우
+        비워두세요."""
+    # Azure OpenAI Service 사용자 정의 엔드포인트를 지원하기 위해
     openai_api_type: str | None = Field(
         default_factory=from_env("OPENAI_API_TYPE", default=None)
     )
-    # to support explicit proxy for OpenAI
+    # OpenAI를 위한 명시적 프록시를 지원하기 위해
     openai_proxy: str | None = Field(
         default_factory=from_env("OPENAI_PROXY", default=None)
     )
     embedding_ctx_length: int = 8191
-    """The maximum number of tokens to embed at once."""
+    """한 번에 임베드할 최대 토큰 수."""
     openai_api_key: (
         SecretStr | None | Callable[[], str] | Callable[[], Awaitable[str]]
     ) = Field(
         alias="api_key", default_factory=secret_from_env("OPENAI_API_KEY", default=None)
     )
-    """Automatically inferred from env var `OPENAI_API_KEY` if not provided."""
+    """제공되지 않으면 환경 변수 `OPENAI_API_KEY`에서 자동으로 추론됩니다."""
     openai_organization: str | None = Field(
         alias="organization",
         default_factory=from_env(
             ["OPENAI_ORG_ID", "OPENAI_ORGANIZATION"], default=None
         ),
     )
-    """Automatically inferred from env var `OPENAI_ORG_ID` if not provided."""
+    """제공되지 않으면 환경 변수 `OPENAI_ORG_ID`에서 자동으로 추론됩니다."""
     allowed_special: Literal["all"] | set[str] | None = None
     disallowed_special: Literal["all"] | set[str] | Sequence[str] | None = None
     chunk_size: int = 1000
-    """Maximum number of texts to embed in each batch"""
+    """각 배치에서 임베드할 텍스트의 최대 수"""
     max_retries: int = 2
-    """Maximum number of retries to make when generating."""
+    """생성 시 수행할 최대 재시도 횟수."""
     request_timeout: float | tuple[float, float] | Any | None = Field(
         default=None, alias="timeout"
     )
-    """Timeout for requests to OpenAI completion API. Can be float, `httpx.Timeout` or
-    None."""
+    """OpenAI completion API 요청에 대한 타임아웃. float, `httpx.Timeout` 또는
+    None이 될 수 있습니다."""
     headers: Any = None
     tiktoken_enabled: bool = True
-    """Set this to False for non-OpenAI implementations of the embeddings API, e.g.
-    the `--extensions openai` extension for `text-generation-webui`"""
+    """비 OpenAI 구현 임베딩 API의 경우 이를 False로 설정하세요, 예:
+    `text-generation-webui`용 `--extensions openai` 확장"""
     tiktoken_model_name: str | None = None
-    """The model name to pass to tiktoken when using this class.
-    Tiktoken is used to count the number of tokens in documents to constrain
-    them to be under a certain limit. By default, when set to None, this will
-    be the same as the embedding model name. However, there are some cases
-    where you may want to use this Embedding class with a model name not
-    supported by tiktoken. This can include when using Azure embeddings or
-    when using one of the many model providers that expose an OpenAI-like
-    API but with different models. In those cases, in order to avoid erroring
-    when tiktoken is called, you can specify a model name to use here."""
+    """이 클래스를 사용할 때 tiktoken에 전달할 모델 이름.
+    Tiktoken은 문서의 토큰 수를 세어 특정 한도 이하로 제한하는 데 사용됩니다.
+    기본적으로 None으로 설정되면 임베딩 모델 이름과 동일합니다. 그러나
+    tiktoken이 지원하지 않는 모델 이름으로 이 Embedding 클래스를 사용하려는
+    경우가 있을 수 있습니다. 여기에는 Azure 임베딩을 사용하거나 OpenAI와 유사한
+    API를 제공하지만 다른 모델을 사용하는 많은 모델 제공자 중 하나를 사용할 때가
+    포함됩니다. 이러한 경우 tiktoken이 호출될 때 오류가 발생하지 않도록 여기에서
+    사용할 모델 이름을 지정할 수 있습니다."""
     show_progress_bar: bool = False
-    """Whether to show a progress bar when embedding."""
+    """임베딩 시 진행률 표시줄을 표시할지 여부."""
     model_kwargs: dict[str, Any] = Field(default_factory=dict)
-    """Holds any model parameters valid for `create` call not explicitly specified."""
+    """명시적으로 지정되지 않은 `create` 호출에 유효한 모든 모델 매개변수를 보유합니다."""
     skip_empty: bool = False
-    """Whether to skip empty strings when embedding or raise an error."""
+    """임베딩 시 빈 문자열을 건너뛸지 아니면 오류를 발생시킬지 여부."""
     default_headers: Mapping[str, str] | None = None
     default_query: Mapping[str, object] | None = None
-    # Configure a custom httpx client. See the
-    # [httpx documentation](https://www.python-httpx.org/api/#client) for more details.
+    # 사용자 정의 httpx 클라이언트를 구성합니다. 자세한 내용은
+    # [httpx 문서](https://www.python-httpx.org/api/#client)를 참조하세요.
     retry_min_seconds: int = 4
-    """Min number of seconds to wait between retries"""
+    """재시도 간 대기할 최소 초 수"""
     retry_max_seconds: int = 20
-    """Max number of seconds to wait between retries"""
+    """재시도 간 대기할 최대 초 수"""
     http_client: Any | None = None
-    """Optional `httpx.Client`. Only used for sync invocations. Must specify
-        `http_async_client` as well if you'd like a custom client for async
-        invocations.
+    """선택적 `httpx.Client`. 동기 호출에만 사용됩니다. 비동기 호출을 위한
+        사용자 정의 클라이언트를 원하는 경우 `http_async_client`도 지정해야 합니다.
     """
     http_async_client: Any | None = None
-    """Optional `httpx.AsyncClient`. Only used for async invocations. Must specify
-        `http_client` as well if you'd like a custom client for sync invocations."""
+    """선택적 `httpx.AsyncClient`. 비동기 호출에만 사용됩니다. 동기 호출을 위한
+        사용자 정의 클라이언트를 원하는 경우 `http_client`도 지정해야 합니다."""
     check_embedding_ctx_length: bool = True
-    """Whether to check the token length of inputs and automatically split inputs
-        longer than embedding_ctx_length."""
+    """입력의 토큰 길이를 확인하고 embedding_ctx_length보다 긴 입력을 자동으로
+        분할할지 여부."""
 
     model_config = ConfigDict(
         extra="forbid", populate_by_name=True, protected_namespaces=()
@@ -262,7 +260,7 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
     @model_validator(mode="before")
     @classmethod
     def build_extra(cls, values: dict[str, Any]) -> Any:
-        """Build extra kwargs from additional params that were passed in."""
+        """전달된 추가 매개변수에서 추가 kwargs를 빌드합니다."""
         all_required_field_names = get_pydantic_field_names(cls)
         extra = values.get("model_kwargs", {})
         for field_name in list(values):
@@ -290,20 +288,20 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        """Validate that api key and python package exists in environment."""
+        """환경에 api key와 python 패키지가 존재하는지 검증합니다."""
         if self.openai_api_type in ("azure", "azure_ad", "azuread"):
             msg = (
-                "If you are using Azure, please use the `AzureOpenAIEmbeddings` class."
+                "Azure를 사용하는 경우 `AzureOpenAIEmbeddings` 클래스를 사용하세요."
             )
             raise ValueError(msg)
 
-        # Resolve API key from SecretStr or Callable
+        # SecretStr 또는 Callable에서 API 키 해석
         sync_api_key_value: str | Callable[[], str] | None = None
         async_api_key_value: str | Callable[[], Awaitable[str]] | None = None
 
         if self.openai_api_key is not None:
-            # Because OpenAI and AsyncOpenAI clients support either sync or async
-            # callables for the API key, we need to resolve separate values here.
+            # OpenAI 및 AsyncOpenAI 클라이언트가 API 키에 대해 동기 또는 비동기
+            # 호출 가능 객체를 지원하므로 여기에서 별도의 값을 해석해야 합니다.
             sync_api_key_value, async_api_key_value = _resolve_sync_and_async_api_keys(
                 self.openai_api_key
             )
@@ -329,8 +327,8 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
             raise ValueError(msg)
         if not self.client:
             if sync_api_key_value is None:
-                # No valid sync API key, leave client as None and raise informative
-                # error on invocation.
+                # 유효한 동기 API 키가 없으며, 클라이언트를 None으로 두고 호출 시
+                # 정보성 오류를 발생시킵니다.
                 self.client = None
             else:
                 if self.openai_proxy and not self.http_client:
@@ -377,7 +375,7 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
         return params
 
     def _ensure_sync_client_available(self) -> None:
-        """Check that sync client is available, raise error if not."""
+        """동기 클라이언트가 사용 가능한지 확인하고, 그렇지 않으면 오류를 발생시킵니다."""
         if self.client is None:
             msg = (
                 "Sync client is not available. This happens when an async callable "
@@ -389,30 +387,29 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
     def _tokenize(
         self, texts: list[str], chunk_size: int
     ) -> tuple[Iterable[int], list[list[int] | str], list[int]]:
-        """Take the input `texts` and `chunk_size` and return 3 iterables as a tuple.
+        """입력 `texts`와 `chunk_size`를 받아 3개의 iterable을 튜플로 반환합니다.
 
-        We have `batches`, where batches are sets of individual texts
-        we want responses from the openai api. The length of a single batch is
-        `chunk_size` texts.
+        `batches`가 있으며, 여기서 batches는 openai api로부터 응답을 원하는
+        개별 텍스트의 집합입니다. 단일 배치의 길이는 `chunk_size` 텍스트입니다.
 
-        Each individual text is also split into multiple texts based on the
-        `embedding_ctx_length` parameter (based on number of tokens).
+        각 개별 텍스트도 `embedding_ctx_length` 매개변수(토큰 수 기반)를 기반으로
+        여러 텍스트로 분할됩니다.
 
-        This function returns a 3-tuple of the following:
+        이 함수는 다음의 3-튜플을 반환합니다:
 
-        _iter: An iterable of the starting index in `tokens` for each *batch*
-        tokens: A list of tokenized texts, where each text has already been split
-            into sub-texts based on the `embedding_ctx_length` parameter. In the
-            case of tiktoken, this is a list of token arrays. In the case of
-            HuggingFace transformers, this is a list of strings.
-        indices: An iterable of the same length as `tokens` that maps each token-array
-            to the index of the original text in `texts`.
+        _iter: 각 *배치*에 대한 `tokens`의 시작 인덱스의 iterable
+        tokens: 토큰화된 텍스트 목록, 여기서 각 텍스트는 이미 `embedding_ctx_length`
+            매개변수를 기반으로 하위 텍스트로 분할되었습니다. tiktoken의 경우
+            이것은 토큰 배열의 목록입니다. HuggingFace transformers의 경우
+            이것은 문자열 목록입니다.
+        indices: `tokens`와 같은 길이의 iterable로, 각 토큰 배열을 `texts`의
+            원본 텍스트 인덱스에 매핑합니다.
         """
         tokens: list[list[int] | str] = []
         indices: list[int] = []
         model_name = self.tiktoken_model_name or self.model
 
-        # If tiktoken flag set to False
+        # tiktoken 플래그가 False로 설정된 경우
         if not self.tiktoken_enabled:
             try:
                 from transformers import AutoTokenizer
@@ -428,16 +425,16 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
                 pretrained_model_name_or_path=model_name
             )
             for i, text in enumerate(texts):
-                # Tokenize the text using HuggingFace transformers
+                # HuggingFace transformers를 사용하여 텍스트를 토큰화
                 tokenized: list[int] = tokenizer.encode(text, add_special_tokens=False)
 
-                # Split tokens into chunks respecting the embedding_ctx_length
+                # embedding_ctx_length를 존중하여 토큰을 청크로 분할
                 for j in range(0, len(tokenized), self.embedding_ctx_length):
                     token_chunk: list[int] = tokenized[
                         j : j + self.embedding_ctx_length
                     ]
 
-                    # Convert token IDs back to a string
+                    # 토큰 ID를 문자열로 다시 변환
                     chunk_text: str = tokenizer.decode(token_chunk)
                     tokens.append(chunk_text)
                     indices.append(i)
@@ -456,9 +453,9 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
             }
             for i, text in enumerate(texts):
                 if self.model.endswith("001"):
-                    # See: https://github.com/openai/openai-python/
+                    # 참조: https://github.com/openai/openai-python/
                     #      issues/418#issuecomment-1525939500
-                    # replace newlines, which can negatively affect performance.
+                    # 성능에 부정적인 영향을 줄 수 있는 개행 문자를 교체합니다.
                     text = text.replace("\n", " ")
 
                 if encoder_kwargs:
@@ -466,7 +463,7 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
                 else:
                     token = encoding.encode_ordinary(text)
 
-                # Split tokens into chunks respecting the embedding_ctx_length
+                # embedding_ctx_length를 존중하여 토큰을 청크로 분할
                 for j in range(0, len(token), self.embedding_ctx_length):
                     tokens.append(token[j : j + self.embedding_ctx_length])
                     indices.append(i)
@@ -482,7 +479,7 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
             _iter = range(0, len(tokens), chunk_size)
         return _iter, tokens, indices
 
-    # please refer to
+    # 다음을 참조하세요:
     # https://github.com/openai/openai-cookbook/blob/main/examples/Embedding_long_inputs.ipynb
     def _get_len_safe_embeddings(
         self,
@@ -492,19 +489,19 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
         chunk_size: int | None = None,
         **kwargs: Any,
     ) -> list[list[float]]:
-        """Generate length-safe embeddings for a list of texts.
+        """텍스트 목록에 대한 길이 안전 임베딩을 생성합니다.
 
-        This method handles tokenization and embedding generation, respecting the
-        set embedding context length and chunk size. It supports both tiktoken
-        and HuggingFace tokenizer based on the tiktoken_enabled flag.
+        이 메서드는 설정된 임베딩 컨텍스트 길이와 청크 크기를 존중하여
+        토큰화 및 임베딩 생성을 처리합니다. tiktoken_enabled 플래그에 따라
+        tiktoken과 HuggingFace tokenizer를 모두 지원합니다.
 
         Args:
-            texts (List[str]): A list of texts to embed.
-            engine (str): The engine or model to use for embeddings.
-            chunk_size (int | None): The size of chunks for processing embeddings.
+            texts (List[str]): 임베드할 텍스트 목록.
+            engine (str): 임베딩에 사용할 엔진 또는 모델.
+            chunk_size (int | None): 임베딩 처리를 위한 청크 크기.
 
         Returns:
-            List[List[float]]: A list of embeddings for each input text.
+            List[List[float]]: 각 입력 텍스트에 대한 임베딩 목록.
         """
         _chunk_size = chunk_size or self.chunk_size
         client_kwargs = {**self._invocation_params, **kwargs}
@@ -534,7 +531,7 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
 
         return [e if e is not None else empty_embedding() for e in embeddings]
 
-    # please refer to
+    # 다음을 참조하세요:
     # https://github.com/openai/openai-cookbook/blob/main/examples/Embedding_long_inputs.ipynb
     async def _aget_len_safe_embeddings(
         self,
@@ -544,19 +541,19 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
         chunk_size: int | None = None,
         **kwargs: Any,
     ) -> list[list[float]]:
-        """Asynchronously generate length-safe embeddings for a list of texts.
+        """텍스트 목록에 대한 길이 안전 임베딩을 비동기적으로 생성합니다.
 
-        This method handles tokenization and asynchronous embedding generation,
-        respecting the set embedding context length and chunk size. It supports both
-        `tiktoken` and HuggingFace `tokenizer` based on the tiktoken_enabled flag.
+        이 메서드는 설정된 임베딩 컨텍스트 길이와 청크 크기를 존중하여
+        토큰화 및 비동기 임베딩 생성을 처리합니다. tiktoken_enabled 플래그에 따라
+        `tiktoken`과 HuggingFace `tokenizer`를 모두 지원합니다.
 
         Args:
-            texts (List[str]): A list of texts to embed.
-            engine (str): The engine or model to use for embeddings.
-            chunk_size (int | None): The size of chunks for processing embeddings.
+            texts (List[str]): 임베드할 텍스트 목록.
+            engine (str): 임베딩에 사용할 엔진 또는 모델.
+            chunk_size (int | None): 임베딩 처리를 위한 청크 크기.
 
         Returns:
-            List[List[float]]: A list of embeddings for each input text.
+            List[List[float]]: 각 입력 텍스트에 대한 임베딩 목록.
         """
         _chunk_size = chunk_size or self.chunk_size
         client_kwargs = {**self._invocation_params, **kwargs}
@@ -594,16 +591,16 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
     def embed_documents(
         self, texts: list[str], chunk_size: int | None = None, **kwargs: Any
     ) -> list[list[float]]:
-        """Call out to OpenAI's embedding endpoint for embedding search docs.
+        """검색 문서 임베딩을 위해 OpenAI의 embedding 엔드포인트를 호출합니다.
 
         Args:
-            texts: The list of texts to embed.
-            chunk_size: The chunk size of embeddings. If `None`, will use the chunk size
-                specified by the class.
-            kwargs: Additional keyword arguments to pass to the embedding API.
+            texts: 임베드할 텍스트 목록.
+            chunk_size: 임베딩의 청크 크기. `None`이면 클래스에서 지정한
+                청크 크기를 사용합니다.
+            kwargs: embedding API에 전달할 추가 키워드 인자.
 
         Returns:
-            List of embeddings, one for each text.
+            각 텍스트에 대한 임베딩 목록.
         """
         self._ensure_sync_client_available()
         chunk_size_ = chunk_size or self.chunk_size
@@ -619,8 +616,8 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
                 embeddings.extend(r["embedding"] for r in response["data"])
             return embeddings
 
-        # NOTE: to keep things simple, we assume the list may contain texts longer
-        #       than the maximum context and use length-safe embedding function.
+        # 참고: 간단하게 유지하기 위해 목록에 최대 컨텍스트보다 긴 텍스트가
+        #       포함될 수 있다고 가정하고 길이 안전 임베딩 함수를 사용합니다.
         engine = cast(str, self.deployment)
         return self._get_len_safe_embeddings(
             texts, engine=engine, chunk_size=chunk_size, **kwargs
@@ -629,16 +626,16 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
     async def aembed_documents(
         self, texts: list[str], chunk_size: int | None = None, **kwargs: Any
     ) -> list[list[float]]:
-        """Call out to OpenAI's embedding endpoint async for embedding search docs.
+        """검색 문서 임베딩을 위해 OpenAI의 embedding 엔드포인트를 비동기적으로 호출합니다.
 
         Args:
-            texts: The list of texts to embed.
-            chunk_size: The chunk size of embeddings. If `None`, will use the chunk size
-                specified by the class.
-            kwargs: Additional keyword arguments to pass to the embedding API.
+            texts: 임베드할 텍스트 목록.
+            chunk_size: 임베딩의 청크 크기. `None`이면 클래스에서 지정한
+                청크 크기를 사용합니다.
+            kwargs: embedding API에 전달할 추가 키워드 인자.
 
         Returns:
-            List of embeddings, one for each text.
+            각 텍스트에 대한 임베딩 목록.
         """
         chunk_size_ = chunk_size or self.chunk_size
         client_kwargs = {**self._invocation_params, **kwargs}
@@ -653,35 +650,35 @@ class OpenAIEmbeddings(BaseModel, Embeddings):
                 embeddings.extend(r["embedding"] for r in response["data"])
             return embeddings
 
-        # NOTE: to keep things simple, we assume the list may contain texts longer
-        #       than the maximum context and use length-safe embedding function.
+        # 참고: 간단하게 유지하기 위해 목록에 최대 컨텍스트보다 긴 텍스트가
+        #       포함될 수 있다고 가정하고 길이 안전 임베딩 함수를 사용합니다.
         engine = cast(str, self.deployment)
         return await self._aget_len_safe_embeddings(
             texts, engine=engine, chunk_size=chunk_size, **kwargs
         )
 
     def embed_query(self, text: str, **kwargs: Any) -> list[float]:
-        """Call out to OpenAI's embedding endpoint for embedding query text.
+        """쿼리 텍스트 임베딩을 위해 OpenAI의 embedding 엔드포인트를 호출합니다.
 
         Args:
-            text: The text to embed.
-            kwargs: Additional keyword arguments to pass to the embedding API.
+            text: 임베드할 텍스트.
+            kwargs: embedding API에 전달할 추가 키워드 인자.
 
         Returns:
-            Embedding for the text.
+            텍스트에 대한 임베딩.
         """
         self._ensure_sync_client_available()
         return self.embed_documents([text], **kwargs)[0]
 
     async def aembed_query(self, text: str, **kwargs: Any) -> list[float]:
-        """Call out to OpenAI's embedding endpoint async for embedding query text.
+        """쿼리 텍스트 임베딩을 위해 OpenAI의 embedding 엔드포인트를 비동기적으로 호출합니다.
 
         Args:
-            text: The text to embed.
-            kwargs: Additional keyword arguments to pass to the embedding API.
+            text: 임베드할 텍스트.
+            kwargs: embedding API에 전달할 추가 키워드 인자.
 
         Returns:
-            Embedding for the text.
+            텍스트에 대한 임베딩.
         """
         embeddings = await self.aembed_documents([text], **kwargs)
         return embeddings[0]

@@ -5,42 +5,42 @@
 [![PyPI - Downloads](https://img.shields.io/pepy/dt/langchain-tests)](https://pypistats.org/packages/langchain-tests)
 [![Twitter](https://img.shields.io/twitter/url/https/twitter.com/langchainai.svg?style=social&label=Follow%20%40LangChainAI)](https://twitter.com/langchainai)
 
-Looking for the JS/TS version? Check out [LangChain.js](https://github.com/langchain-ai/langchainjs).
+JS/TS 버전을 찾고 계신가요? [LangChain.js](https://github.com/langchain-ai/langchainjs)를 확인해보세요.
 
-## Quick Install
+## 빠른 설치
 
 ```bash
 pip install langchain-tests
 ```
 
-## 🤔 What is this?
+## 🤔 이게 뭔가요?
 
-This is a testing library for LangChain integrations. It contains the base classes for a standard set of tests.
+LangChain 통합을 위한 테스트 라이브러리입니다. 표준 테스트 세트를 위한 기본 클래스를 포함하고 있습니다.
 
-## 📖 Documentation
+## 📖 문서
 
-For full documentation, see the [API reference](https://reference.langchain.com/python/langchain).
+전체 문서는 [API 레퍼런스](https://reference.langchain.com/python/langchain)를 참조하세요.
 
-## 📕 Releases & Versioning
+## 📕 릴리스 및 버전 관리
 
-See our [Releases](https://docs.langchain.com/oss/python/release-policy) and [Versioning](https://docs.langchain.com/oss/python/versioning) policies.
+[릴리스](https://docs.langchain.com/oss/python/release-policy) 및 [버전 관리](https://docs.langchain.com/oss/python/versioning) 정책을 확인하세요.
 
-We encourage pinning your version to a specific version in order to avoid breaking your CI when we publish new tests. We recommend upgrading to the latest version periodically to make sure you have the latest tests.
+새로운 테스트를 배포할 때 CI가 중단되는 것을 방지하기 위해 특정 버전으로 고정하는 것을 권장합니다. 최신 테스트를 사용할 수 있도록 주기적으로 최신 버전으로 업그레이드하는 것을 추천합니다.
 
-Not pinning your version will ensure you always have the latest tests, but it may also break your CI if we introduce tests that your integration doesn't pass.
+버전을 고정하지 않으면 항상 최신 테스트를 사용할 수 있지만, 통합이 통과하지 못하는 테스트를 도입할 경우 CI가 중단될 수 있습니다.
 
-## 💁 Contributing
+## 💁 기여하기
 
-As an open-source project in a rapidly developing field, we are extremely open to contributions, whether it be in the form of a new feature, improved infrastructure, or better documentation.
+빠르게 발전하는 분야의 오픈소스 프로젝트로서, 우리는 새로운 기능, 개선된 인프라, 더 나은 문서 등 어떤 형태로든 기여를 매우 환영합니다.
 
-For detailed information on how to contribute, see the [Contributing Guide](https://docs.langchain.com/oss/python/contributing/overview).
+기여 방법에 대한 자세한 내용은 [기여 가이드](https://docs.langchain.com/oss/python/contributing/overview)를 참조하세요.
 
-## Usage
+## 사용법
 
-To add standard tests to an integration package (e.g., for a chat model), you need to create
+통합 패키지(예: chat model)에 표준 테스트를 추가하려면 다음을 생성해야 합니다:
 
-1. A unit test class that inherits from `ChatModelUnitTests`
-2. An integration test class that inherits from `ChatModelIntegrationTests`
+1. `ChatModelUnitTests`를 상속하는 unit test 클래스
+2. `ChatModelIntegrationTests`를 상속하는 integration test 클래스
 
 `tests/unit_tests/test_standard.py`:
 
@@ -82,12 +82,11 @@ class TestParrotChainStandard(ChatModelIntegrationTests):
         return ChatParrotChain
 ```
 
-## Reference
+## 레퍼런스
 
-The following fixtures are configurable in the test classes. Anything not marked
-as required is optional.
+다음 fixture들은 테스트 클래스에서 설정할 수 있습니다. required로 표시되지 않은 것은 모두 선택사항입니다.
 
-- `chat_model_class` (required): The class of the chat model to be tested
-- `chat_model_params`: The keyword arguments to pass to the chat model constructor
-- `chat_model_has_tool_calling`: Whether the chat model can call tools. By default, this is set to `hasattr(chat_model_class, 'bind_tools)`
-- `chat_model_has_structured_output`: Whether the chat model can structured output. By default, this is set to `hasattr(chat_model_class, 'with_structured_output')`
+- `chat_model_class` (required): 테스트할 chat model의 클래스
+- `chat_model_params`: chat model 생성자에 전달할 키워드 인자
+- `chat_model_has_tool_calling`: chat model이 도구를 호출할 수 있는지 여부. 기본값은 `hasattr(chat_model_class, 'bind_tools)`로 설정됩니다.
+- `chat_model_has_structured_output`: chat model이 구조화된 출력을 할 수 있는지 여부. 기본값은 `hasattr(chat_model_class, 'with_structured_output')`로 설정됩니다.

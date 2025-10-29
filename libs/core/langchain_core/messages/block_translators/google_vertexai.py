@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from Google (VertexAI) content."""
+"""Google (VertexAI) 콘텐츠로부터 표준 콘텐츠 블록 변환."""
 
 from langchain_core.messages.block_translators.google_genai import (
     translate_content,
@@ -7,9 +7,9 @@ from langchain_core.messages.block_translators.google_genai import (
 
 
 def _register_google_vertexai_translator() -> None:
-    """Register the Google (VertexAI) translator with the central registry.
+    """중앙 레지스트리에 Google (VertexAI) 변환기를 등록합니다.
 
-    Run automatically when the module is imported.
+    모듈이 임포트될 때 자동으로 실행됩니다.
     """
     from langchain_core.messages.block_translators import (  # noqa: PLC0415
         register_translator,

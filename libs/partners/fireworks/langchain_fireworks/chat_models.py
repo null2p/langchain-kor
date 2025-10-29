@@ -1,4 +1,4 @@
-"""Fireworks chat wrapper."""
+"""Fireworks 채팅 래퍼."""
 
 from __future__ import annotations
 

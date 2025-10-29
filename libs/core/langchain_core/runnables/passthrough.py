@@ -1,4 +1,4 @@
-"""Implementation of the RunnablePassthrough."""
+"""RunnablePassthrough의 구현입니다."""
 
 from __future__ import annotations
 
@@ -48,39 +48,37 @@ if TYPE_CHECKING:
 
 
 def identity(x: Other) -> Other:
-    """Identity function.
+    """항등 함수입니다.
 
     Args:
-        x: input.
+        x: 입력입니다.
 
     Returns:
-        output.
+        출력입니다.
     """
     return x
 
 
 async def aidentity(x: Other) -> Other:
-    """Async identity function.
+    """비동기 항등 함수입니다.
 
     Args:
-        x: input.
+        x: 입력입니다.
 
     Returns:
-        output.
+        출력입니다.
     """
     return x
 
 
 class RunnablePassthrough(RunnableSerializable[Other, Other]):
-    """Runnable to passthrough inputs unchanged or with additional keys.
+    """입력을 변경하지 않고 또는 추가 키와 함께 통과시키는 Runnable입니다.
 
-    This Runnable behaves almost like the identity function, except that it
-    can be configured to add additional keys to the output, if the input is a
-    dict.
+    이 Runnable은 항등 함수처럼 동작하지만, 입력이 딕셔너리인 경우 출력에
+    추가 키를 추가하도록 구성할 수 있습니다.
 
-    The examples below demonstrate this Runnable works using a few simple
-    chains. The chains rely on simple lambdas to make the examples easy to execute
-    and experiment with.
+    아래 예제는 몇 가지 간단한 체인을 사용하여 이 Runnable이 작동하는 방식을 보여줍니다.
+    체인은 예제를 쉽게 실행하고 실험할 수 있도록 간단한 람다를 사용합니다.
 
     Examples:
         ```python
@@ -109,8 +107,8 @@ class RunnablePassthrough(RunnableSerializable[Other, Other]):
         chain.invoke("hello")  # {'original': 'completion', 'parsed': 'noitelpmoc'}
         ```
 
-    In some cases, it may be useful to pass the input through while adding some
-    keys to the output. In this case, you can use the `assign` method:
+    경우에 따라 출력에 일부 키를 추가하면서 입력을 통과시키는 것이 유용할 수 있습니다.
+    이 경우 `assign` 메서드를 사용할 수 있습니다:
 
         ```python
         from langchain_core.runnables import RunnablePassthrough
@@ -164,12 +162,12 @@ class RunnablePassthrough(RunnableSerializable[Other, Other]):
         input_type: type[Other] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Create e RunnablePassthrough.
+        """RunnablePassthrough를 생성합니다.
 
         Args:
-            func: Function to be called with the input.
-            afunc: Async function to be called with the input.
-            input_type: Type of the input.
+            func: 입력과 함께 호출될 함수입니다.
+            afunc: 입력과 함께 호출될 비동기 함수입니다.
+            input_type: 입력의 타입입니다.
         """
         if inspect.iscoroutinefunction(func):
             afunc = func
@@ -180,12 +178,12 @@ class RunnablePassthrough(RunnableSerializable[Other, Other]):
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능함을 나타내는 True를 반환합니다."""
         return True
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -210,15 +208,13 @@ class RunnablePassthrough(RunnableSerializable[Other, Other]):
         | Callable[[dict[str, Any]], Any]
         | Mapping[str, Runnable[dict[str, Any], Any] | Callable[[dict[str, Any]], Any]],
     ) -> RunnableAssign:
-        """Merge the Dict input with the output produced by the mapping argument.
+        """딕셔너리 입력을 매핑 인수로 생성된 출력과 병합합니다.
 
         Args:
-            **kwargs: Runnable, Callable or a Mapping from keys to Runnables
-                or Callables.
+            **kwargs: Runnable, Callable 또는 키에서 Runnable 또는 Callable로의 매핑입니다.
 
         Returns:
-            A Runnable that merges the Dict input with the output produced by the
-            mapping argument.
+            딕셔너리 입력을 매핑 인수로 생성된 출력과 병합하는 Runnable입니다.
         """
         return RunnableAssign(RunnableParallel[dict[str, Any]](kwargs))
 
@@ -350,12 +346,11 @@ _graph_passthrough: RunnablePassthrough = RunnablePassthrough()
 
 
 class RunnableAssign(RunnableSerializable[dict[str, Any], dict[str, Any]]):
-    """Runnable that assigns key-value pairs to dict[str, Any] inputs.
+    """dict[str, Any] 입력에 키-값 쌍을 할당하는 Runnable입니다.
 
-    The `RunnableAssign` class takes input dictionaries and, through a
-    `RunnableParallel` instance, applies transformations, then combines
-    these with the original data, introducing new key-value pairs based
-    on the mapper's logic.
+    `RunnableAssign` 클래스는 입력 딕셔너리를 받아 `RunnableParallel` 인스턴스를 통해
+    변환을 적용한 다음, 이를 원본 데이터와 결합하여 매퍼의 로직에 따라 새로운 키-값 쌍을
+    도입합니다.
 
     Examples:
         ```python
@@ -392,24 +387,23 @@ class RunnableAssign(RunnableSerializable[dict[str, Any], dict[str, Any]]):
     mapper: RunnableParallel
 
     def __init__(self, mapper: RunnableParallel[dict[str, Any]], **kwargs: Any) -> None:
-        """Create a RunnableAssign.
+        """RunnableAssign을 생성합니다.
 
         Args:
-            mapper: A `RunnableParallel` instance that will be used to transform the
-                input dictionary.
+            mapper: 입력 딕셔너리를 변환하는 데 사용될 `RunnableParallel` 인스턴스입니다.
         """
         super().__init__(mapper=mapper, **kwargs)
 
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능함을 나타내는 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -669,12 +663,11 @@ class RunnableAssign(RunnableSerializable[dict[str, Any], dict[str, Any]]):
 
 
 class RunnablePick(RunnableSerializable[dict[str, Any], dict[str, Any]]):
-    """Runnable that picks keys from dict[str, Any] inputs.
+    """dict[str, Any] 입력에서 키를 선택하는 Runnable입니다.
 
-    RunnablePick class represents a Runnable that selectively picks keys from a
-    dictionary input. It allows you to specify one or more keys to extract
-    from the input dictionary. It returns a new dictionary containing only
-    the selected keys.
+    RunnablePick 클래스는 딕셔너리 입력에서 선택적으로 키를 선택하는 Runnable을
+    나타냅니다. 입력 딕셔너리에서 추출할 하나 이상의 키를 지정할 수 있습니다.
+    선택된 키만 포함하는 새 딕셔너리를 반환합니다.
 
     Example:
         ```python
@@ -698,23 +691,23 @@ class RunnablePick(RunnableSerializable[dict[str, Any], dict[str, Any]]):
     keys: str | list[str]
 
     def __init__(self, keys: str | list[str], **kwargs: Any) -> None:
-        """Create a RunnablePick.
+        """RunnablePick을 생성합니다.
 
         Args:
-            keys: A single key or a list of keys to pick from the input dictionary.
+            keys: 입력 딕셔너리에서 선택할 단일 키 또는 키 목록입니다.
         """
         super().__init__(keys=keys, **kwargs)
 
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능함을 나타내는 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`

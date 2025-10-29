@@ -1,3 +1,5 @@
+"""Qdrant 벡터 스토어 (레거시)."""
+
 from __future__ import annotations
 
 import functools

@@ -1,4 +1,4 @@
-"""Base classes and utilities for LangChain tools."""
+"""LangChain 도구를 위한 기본 클래스 및 유틸리티입니다."""
 
 from __future__ import annotations
 
@@ -82,29 +82,29 @@ TOOL_MESSAGE_BLOCK_TYPES = (
 
 
 class SchemaAnnotationError(TypeError):
-    """Raised when args_schema is missing or has an incorrect type annotation."""
+    """args_schema가 누락되었거나 잘못된 타입 어노테이션을 가진 경우 발생합니다."""
 
 
 def _is_annotated_type(typ: type[Any]) -> bool:
-    """Check if a type is an Annotated type.
+    """타입이 Annotated 타입인지 확인합니다.
 
     Args:
-        typ: The type to check.
+        typ: 확인할 타입
 
     Returns:
-        `True` if the type is an Annotated type, `False` otherwise.
+        타입이 Annotated 타입이면 `True`, 그렇지 않으면 `False`
     """
     return get_origin(typ) is typing.Annotated
 
 
 def _get_annotation_description(arg_type: type) -> str | None:
-    """Extract description from an Annotated type.
+    """Annotated 타입에서 설명을 추출합니다.
 
     Args:
-        arg_type: The type to extract description from.
+        arg_type: 설명을 추출할 타입
 
     Returns:
-        The description string if found, None otherwise.
+        설명 문자열을 찾으면 반환하고, 그렇지 않으면 None
     """
     if _is_annotated_type(arg_type):
         annotated_args = get_args(arg_type)
@@ -121,16 +121,16 @@ def _get_filtered_args(
     filter_args: Sequence[str],
     include_injected: bool = True,
 ) -> dict:
-    """Get filtered arguments from a function's signature.
+    """함수의 시그니처에서 필터링된 인자를 가져옵니다.
 
     Args:
-        inferred_model: The Pydantic model inferred from the function.
-        func: The function to extract arguments from.
-        filter_args: Arguments to exclude from the result.
-        include_injected: Whether to include injected arguments.
+        inferred_model: 함수로부터 추론된 Pydantic 모델
+        func: 인자를 추출할 함수
+        filter_args: 결과에서 제외할 인자
+        include_injected: 주입된 인자를 포함할지 여부
 
     Returns:
-        Dictionary of filtered arguments with their schema definitions.
+        스키마 정의와 함께 필터링된 인자의 딕셔너리
     """
     schema = inferred_model.model_json_schema()["properties"]
     valid_keys = signature(func).parameters
@@ -146,17 +146,17 @@ def _get_filtered_args(
 def _parse_python_function_docstring(
     function: Callable, annotations: dict, *, error_on_invalid_docstring: bool = False
 ) -> tuple[str, dict]:
-    """Parse function and argument descriptions from a docstring.
+    """docstring에서 함수 및 인자 설명을 파싱합니다.
 
-    Assumes the function docstring follows Google Python style guide.
+    함수 docstring이 Google Python 스타일 가이드를 따른다고 가정합니다.
 
     Args:
-        function: The function to parse the docstring from.
-        annotations: Type annotations for the function parameters.
-        error_on_invalid_docstring: Whether to raise an error on invalid docstring.
+        function: docstring을 파싱할 함수
+        annotations: 함수 매개변수의 타입 어노테이션
+        error_on_invalid_docstring: 잘못된 docstring에서 오류를 발생시킬지 여부
 
     Returns:
-        A tuple containing the function description and argument descriptions.
+        함수 설명과 인자 설명을 포함하는 튜플
     """
     docstring = inspect.getdoc(function)
     return _parse_google_docstring(
@@ -169,14 +169,14 @@ def _parse_python_function_docstring(
 def _validate_docstring_args_against_annotations(
     arg_descriptions: dict, annotations: dict
 ) -> None:
-    """Validate that docstring arguments match function annotations.
+    """docstring 인자가 함수 어노테이션과 일치하는지 검증합니다.
 
     Args:
-        arg_descriptions: Arguments described in the docstring.
-        annotations: Type annotations from the function signature.
+        arg_descriptions: docstring에 설명된 인자
+        annotations: 함수 시그니처의 타입 어노테이션
 
     Raises:
-        ValueError: If a docstring argument is not found in function signature.
+        ValueError: docstring 인자가 함수 시그니처에서 찾을 수 없는 경우
     """
     for docstring_arg in arg_descriptions:
         if docstring_arg not in annotations:
@@ -190,15 +190,15 @@ def _infer_arg_descriptions(
     parse_docstring: bool = False,
     error_on_invalid_docstring: bool = False,
 ) -> tuple[str, dict]:
-    """Infer argument descriptions from function docstring and annotations.
+    """함수 docstring과 어노테이션에서 인자 설명을 추론합니다.
 
     Args:
-        fn: The function to infer descriptions from.
-        parse_docstring: Whether to parse the docstring for descriptions.
-        error_on_invalid_docstring: Whether to raise error on invalid docstring.
+        fn: 설명을 추론할 함수
+        parse_docstring: 설명을 위해 docstring을 파싱할지 여부
+        error_on_invalid_docstring: 잘못된 docstring에서 오류를 발생시킬지 여부
 
     Returns:
-        A tuple containing the function description and argument descriptions.
+        함수 설명과 인자 설명을 포함하는 튜플
     """
     annotations = typing.get_type_hints(fn, include_extras=True)
     if parse_docstring:
@@ -219,14 +219,14 @@ def _infer_arg_descriptions(
 
 
 def _is_pydantic_annotation(annotation: Any, pydantic_version: str = "v2") -> bool:
-    """Check if a type annotation is a Pydantic model.
+    """타입 어노테이션이 Pydantic 모델인지 확인합니다.
 
     Args:
-        annotation: The type annotation to check.
-        pydantic_version: The Pydantic version to check against ("v1" or "v2").
+        annotation: 확인할 타입 어노테이션
+        pydantic_version: 확인할 Pydantic 버전 ("v1" 또는 "v2")
 
     Returns:
-        `True` if the annotation is a Pydantic model, `False` otherwise.
+        어노테이션이 Pydantic 모델이면 `True`, 그렇지 않으면 `False`
     """
     base_model_class = BaseModelV1 if pydantic_version == "v1" else BaseModel
     try:
@@ -238,11 +238,11 @@ def _is_pydantic_annotation(annotation: Any, pydantic_version: str = "v2") -> bo
 def _function_annotations_are_pydantic_v1(
     signature: inspect.Signature, func: Callable
 ) -> bool:
-    """Check if all Pydantic annotations in a function are from V1.
+    """함수의 모든 Pydantic 어노테이션이 V1인지 확인합니다.
 
     Args:
-        signature: The function signature to check.
-        func: The function being checked.
+        signature: 확인할 함수 시그니처
+        func: 확인 중인 함수
 
     Returns:
         True if all Pydantic annotations are from V1, `False` otherwise.

@@ -1,3 +1,5 @@
+"""FastEmbed를 사용한 스파스 임베딩."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any

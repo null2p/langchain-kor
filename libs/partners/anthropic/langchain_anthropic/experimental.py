@@ -1,4 +1,4 @@
-"""Experimental tool-calling support for Anthropic chat models."""
+"""Anthropic 채팅 모델을 위한 실험적 도구 호출 지원."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def _get_type(parameter: dict[str, Any]) -> str:
 
 
 def get_system_message(tools: list[dict]) -> str:
-    """Generate a system message that describes the available tools."""
+    """사용 가능한 도구를 설명하는 시스템 메시지를 생성."""
     tools_data: list[dict] = [
         {
             "tool_name": tool["name"],
@@ -134,7 +134,7 @@ def _xml_to_function_call(invoke: Any, tools: list[dict]) -> dict[str, Any]:
 
 
 def _xml_to_tool_calls(elem: Any, tools: list[dict]) -> list[dict[str, Any]]:
-    """Convert an XML element and its children into a dictionary of dictionaries."""
+    """XML 요소와 그 하위 요소를 딕셔너리의 딕셔너리로 변환."""
     invokes = elem.findall("invoke")
 
     return [_xml_to_function_call(invoke, tools) for invoke in invokes]

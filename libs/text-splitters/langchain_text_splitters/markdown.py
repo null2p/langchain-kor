@@ -1,4 +1,4 @@
-"""Markdown text splitters."""
+"""Markdown 텍스트 분할기."""
 
 from __future__ import annotations
 
@@ -12,16 +12,16 @@ from langchain_text_splitters.character import RecursiveCharacterTextSplitter
 
 
 class MarkdownTextSplitter(RecursiveCharacterTextSplitter):
-    """Attempts to split the text along Markdown-formatted headings."""
+    """Markdown 형식의 제목을 따라 텍스트를 분할하려고 시도합니다."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Initialize a MarkdownTextSplitter."""
+        """MarkdownTextSplitter를 초기화합니다."""
         separators = self.get_separators_for_language(Language.MARKDOWN)
         super().__init__(separators=separators, **kwargs)
 
 
 class MarkdownHeaderTextSplitter:
-    """Splitting markdown files based on specified headers."""
+    """지정된 헤더를 기반으로 Markdown 파일을 분할합니다."""
 
     def __init__(
         self,
@@ -30,15 +30,15 @@ class MarkdownHeaderTextSplitter:
         strip_headers: bool = True,  # noqa: FBT001,FBT002
         custom_header_patterns: dict[str, int] | None = None,
     ) -> None:
-        """Create a new MarkdownHeaderTextSplitter.
+        """새로운 MarkdownHeaderTextSplitter를 생성합니다.
 
         Args:
-            headers_to_split_on: Headers we want to track
-            return_each_line: Return each line w/ associated headers
-            strip_headers: Strip split headers from the content of the chunk
-            custom_header_patterns: Optional dict mapping header patterns to their
-                levels. For example: {"**": 1, "***": 2} to treat **Header** as
-                level 1 and ***Header*** as level 2 headers.
+            headers_to_split_on: 추적할 헤더
+            return_each_line: 연관된 헤더와 함께 각 줄 반환
+            strip_headers: 청크 내용에서 분할 헤더 제거
+            custom_header_patterns: 헤더 패턴을 레벨에 매핑하는 선택적 딕셔너리.
+                예: {"**": 1, "***": 2}로 **Header**를 레벨 1,
+                ***Header***를 레벨 2 헤더로 처리합니다.
         """
         # Output line-by-line or aggregated into chunks w/ common headers
         self.return_each_line = return_each_line
@@ -53,14 +53,14 @@ class MarkdownHeaderTextSplitter:
         self.custom_header_patterns = custom_header_patterns or {}
 
     def _is_custom_header(self, line: str, sep: str) -> bool:
-        """Check if line matches a custom header pattern.
+        """줄이 사용자 정의 헤더 패턴과 일치하는지 확인합니다.
 
         Args:
-            line: The line to check
-            sep: The separator pattern to match
+            line: 확인할 줄
+            sep: 일치시킬 구분자 패턴
 
         Returns:
-            True if the line matches the custom pattern format
+            줄이 사용자 정의 패턴 형식과 일치하면 `True`
         """
         if sep not in self.custom_header_patterns:
             return False
@@ -84,10 +84,10 @@ class MarkdownHeaderTextSplitter:
         return False
 
     def aggregate_lines_to_chunks(self, lines: list[LineType]) -> list[Document]:
-        """Combine lines with common metadata into chunks.
+        """공통 메타데이터를 가진 줄을 청크로 결합합니다.
 
         Args:
-            lines: Line of text / associated header metadata
+            lines: 텍스트 줄 / 연관된 헤더 메타데이터
         """
         aggregated_chunks: list[LineType] = []
 
@@ -127,10 +127,10 @@ class MarkdownHeaderTextSplitter:
         ]
 
     def split_text(self, text: str) -> list[Document]:
-        """Split markdown file.
+        """Markdown 파일을 분할합니다.
 
         Args:
-            text: Markdown file
+            text: Markdown 파일
         """
         # Split the input text by newline character ("\n").
         lines = text.split("\n")
@@ -267,14 +267,14 @@ class MarkdownHeaderTextSplitter:
 
 
 class LineType(TypedDict):
-    """Line type as typed dict."""
+    """타입이 지정된 딕셔너리로서의 줄 타입."""
 
     metadata: dict[str, str]
     content: str
 
 
 class HeaderType(TypedDict):
-    """Header type as typed dict."""
+    """타입이 지정된 딕셔너리로서의 헤더 타입."""
 
     level: int
     name: str
@@ -282,21 +282,21 @@ class HeaderType(TypedDict):
 
 
 class ExperimentalMarkdownSyntaxTextSplitter:
-    """An experimental text splitter for handling Markdown syntax.
+    """Markdown 구문을 처리하기 위한 실험적인 텍스트 분할기.
 
-    This splitter aims to retain the exact whitespace of the original text while
-    extracting structured metadata, such as headers. It is a re-implementation of the
-    MarkdownHeaderTextSplitter with notable changes to the approach and
-    additional features.
+    이 분할기는 헤더와 같은 구조화된 메타데이터를 추출하면서
+    원본 텍스트의 정확한 공백을 유지하는 것을 목표로 합니다. 접근 방식과
+    추가 기능에 주목할 만한 변경 사항이 있는
+    MarkdownHeaderTextSplitter의 재구현입니다.
 
-    Key Features:
+    주요 기능:
 
-    * Retains the original whitespace and formatting of the Markdown text.
-    * Extracts headers, code blocks, and horizontal rules as metadata.
-    * Splits out code blocks and includes the language in the "Code" metadata key.
-    * Splits text on horizontal rules (`---`) as well.
-    * Defaults to sensible splitting behavior, which can be overridden using the
-        `headers_to_split_on` parameter.
+    * Markdown 텍스트의 원본 공백 및 형식을 유지합니다.
+    * 헤더, 코드 블록 및 수평선을 메타데이터로 추출합니다.
+    * 코드 블록을 분리하고 "Code" 메타데이터 키에 언어를 포함합니다.
+    * 수평선(`---`)에서도 텍스트를 분할합니다.
+    * `headers_to_split_on` 매개변수를 사용하여 재정의할 수 있는
+        합리적인 분할 동작을 기본값으로 합니다.
 
     Example:
     ```python
@@ -312,8 +312,7 @@ class ExperimentalMarkdownSyntaxTextSplitter:
         print(chunk)
     ```
 
-    This class is currently experimental and subject to change based on feedback and
-    further development.
+    이 클래스는 현재 실험적이며 피드백과 추가 개발에 따라 변경될 수 있습니다.
     """
 
     DEFAULT_HEADER_KEYS = {
@@ -331,20 +330,20 @@ class ExperimentalMarkdownSyntaxTextSplitter:
         return_each_line: bool = False,  # noqa: FBT001,FBT002
         strip_headers: bool = True,  # noqa: FBT001,FBT002
     ) -> None:
-        """Initialize the text splitter with header splitting and formatting options.
+        """헤더 분할 및 형식 옵션으로 텍스트 분할기를 초기화합니다.
 
-        This constructor sets up the required configuration for splitting text into
-        chunks based on specified headers and formatting preferences.
+        이 생성자는 지정된 헤더 및 형식 기본 설정에 따라
+        텍스트를 청크로 분할하는 데 필요한 구성을 설정합니다.
 
         Args:
             headers_to_split_on (Union[list[tuple[str, str]], None]):
-                A list of tuples, where each tuple contains a header tag (e.g., "h1")
-                and its corresponding metadata key. If `None`, default headers are used.
+                각 튜플에 헤더 태그(예: "h1")와
+                해당 메타데이터 키가 포함된 튜플 목록. `None`인 경우 기본 헤더가 사용됩니다.
             return_each_line (bool):
-                Whether to return each line as an individual chunk.
-                Defaults to `False`, which aggregates lines into larger chunks.
+                각 줄을 개별 청크로 반환할지 여부.
+                `False`로 기본 설정되며 줄을 더 큰 청크로 집계합니다.
             strip_headers (bool):
-                Whether to exclude headers from the resulting chunks.
+                결과 청크에서 헤더를 제외할지 여부.
         """
         self.chunks: list[Document] = []
         self.current_chunk = Document(page_content="")
@@ -358,20 +357,19 @@ class ExperimentalMarkdownSyntaxTextSplitter:
         self.return_each_line = return_each_line
 
     def split_text(self, text: str) -> list[Document]:
-        """Split the input text into structured chunks.
+        """입력 텍스트를 구조화된 청크로 분할합니다.
 
-        This method processes the input text line by line, identifying and handling
-        specific patterns such as headers, code blocks, and horizontal rules to
-        split it into structured chunks based on headers, code blocks, and
-        horizontal rules.
+        이 메서드는 입력 텍스트를 줄 단위로 처리하여
+        헤더, 코드 블록 및 수평선을 기준으로
+        구조화된 청크로 분할하기 위해 헤더, 코드 블록, 수평선과 같은
+        특정 패턴을 식별하고 처리합니다.
 
         Args:
-            text: The input text to be split into chunks.
+            text: 청크로 분할할 입력 텍스트.
 
         Returns:
-            A list of `Document` objects representing the structured
-            chunks of the input text. If `return_each_line` is enabled, each line
-            is returned as a separate `Document`.
+            입력 텍스트의 구조화된 청크를 나타내는 `Document` 객체 목록.
+            `return_each_line`이 활성화된 경우 각 줄이 별도의 `Document`로 반환됩니다.
         """
         # Reset the state for each new file processed
         self.chunks.clear()

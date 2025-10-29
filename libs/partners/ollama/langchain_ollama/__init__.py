@@ -1,7 +1,6 @@
-"""This is the langchain_ollama package.
+"""langchain_ollama 패키지입니다.
 
-Provides infrastructure for interacting with the [Ollama](https://ollama.com/)
-service.
+[Ollama](https://ollama.com/) 서비스와 상호작용하기 위한 인프라를 제공합니다.
 
 !!! note
     **Newly added in 0.3.4:** `validate_model_on_init` param on all models.

@@ -1,4 +1,4 @@
-"""Test suite to test vectostores."""
+"""벡터 저장소 테스트 스위트."""
 
 from abc import abstractmethod
 
@@ -19,15 +19,15 @@ def _sort_by_id(documents: list[Document]) -> list[Document]:
 
 
 class VectorStoreIntegrationTests(BaseStandardTests):
-    """Base class for vector store integration tests.
+    """벡터 저장소 통합 테스트의 기본 클래스.
 
-    Implementers should subclass this test suite and provide a fixture
-    that returns an empty vector store for each test.
+    구현자는 이 테스트 스위트를 서브클래싱하고 각 테스트마다 빈 벡터 저장소를
+    반환하는 픽스처를 제공해야 합니다.
 
-    The fixture should use the `get_embeddings` method to get a pre-defined
-    embeddings model that should be used for this test suite.
+    픽스처는 `get_embeddings` 메서드를 사용하여 이 테스트 스위트에 사용할
+    사전 정의된 임베딩 모델을 가져와야 합니다.
 
-    Here is a template:
+    다음은 템플릿입니다:
 
     ```python
     from typing import Generator
@@ -101,49 +101,49 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     @abstractmethod
     @pytest.fixture
     def vectorstore(self) -> VectorStore:
-        """Get the vectorstore class to test.
+        """테스트할 벡터 저장소 클래스를 가져옵니다.
 
-        The returned vectorstore should be empty.
+        반환된 벡터 저장소는 비어 있어야 합니다.
         """
 
     @property
     def has_sync(self) -> bool:
-        """Configurable property to enable or disable sync tests."""
+        """동기 테스트를 활성화하거나 비활성화하는 구성 가능한 속성."""
         return True
 
     @property
     def has_async(self) -> bool:
-        """Configurable property to enable or disable async tests."""
+        """비동기 테스트를 활성화하거나 비활성화하는 구성 가능한 속성."""
         return True
 
     @property
     def has_get_by_ids(self) -> bool:
-        """Whether the vector store supports get_by_ids."""
+        """벡터 저장소가 get_by_ids를 지원하는지 여부."""
         return True
 
     @staticmethod
     def get_embeddings() -> Embeddings:
-        """Get embeddings.
+        """임베딩을 가져옵니다.
 
-        A pre-defined embeddings model that should be used for this test.
+        이 테스트에 사용할 사전 정의된 임베딩 모델입니다.
 
-        This currently uses `DeterministicFakeEmbedding` from `langchain-core`,
-        which uses numpy to generate random numbers based on a hash of the input text.
+        현재 `langchain-core`의 `DeterministicFakeEmbedding`을 사용하며,
+        이는 numpy를 사용하여 입력 텍스트의 해시를 기반으로 난수를 생성합니다.
 
-        The resulting embeddings are not meaningful, but they are deterministic.
+        결과 임베딩은 의미가 없지만 결정적입니다.
         """
         return DeterministicFakeEmbedding(
             size=EMBEDDING_SIZE,
         )
 
     def test_vectorstore_is_empty(self, vectorstore: VectorStore) -> None:
-        """Test that the vectorstore is empty.
+        """벡터 저장소가 비어 있는지 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that the test class (i.e., sub class of
-            `VectorStoreIntegrationTests`) initializes an empty vector store in the
-            `vectorestore` fixture.
+            이 테스트가 실패하면 테스트 클래스(즉, `VectorStoreIntegrationTests`의
+            서브클래스)가 `vectorestore` 픽스처에서 빈 벡터 저장소를 초기화하는지
+            확인하세요.
         """
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
@@ -151,18 +151,17 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert vectorstore.similarity_search("foo", k=1) == []
 
     def test_add_documents(self, vectorstore: VectorStore) -> None:
-        """Test adding documents into the `VectorStore`.
+        """`VectorStore`에 문서를 추가하는 것을 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that:
+            이 테스트가 실패하면 다음을 확인하세요:
 
-            1. We correctly initialize an empty vector store in the `vectorestore`
-                fixture.
-            2. Calling `.similarity_search` for the top `k` similar documents does
-                not threshold by score.
-            3. We do not mutate the original document object when adding it to the
-                vector store (e.g., by adding an ID).
+            1. `vectorestore` 픽스처에서 빈 벡터 저장소를 올바르게 초기화했는지.
+            2. 상위 `k`개의 유사 문서에 대한 `.similarity_search` 호출이
+                점수로 임계값을 설정하지 않는지.
+            3. 벡터 저장소에 추가할 때 원본 문서 객체를 변경하지 않는지
+                (예: ID 추가).
         """
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
@@ -185,18 +184,18 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         ]
 
     def test_vectorstore_still_empty(self, vectorstore: VectorStore) -> None:
-        """Test that the vectorstore is still empty.
+        """벡터 저장소가 여전히 비어 있는지 테스트합니다.
 
-        This test should follow a test that adds documents.
+        이 테스트는 문서를 추가하는 테스트 다음에 실행되어야 합니다.
 
-        This just verifies that the fixture is set up properly to be empty
-        after each test.
+        이는 픽스처가 각 테스트 후에 비어 있도록 올바르게 설정되었는지만
+        확인합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that the test class (i.e., sub class of
-            `VectorStoreIntegrationTests`) correctly clears the vector store in the
-            `finally` block.
+            이 테스트가 실패하면 테스트 클래스(즉, `VectorStoreIntegrationTests`의
+            서브클래스)가 `finally` 블록에서 벡터 저장소를 올바르게 지우는지
+            확인하세요.
         """
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
@@ -204,13 +203,12 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert vectorstore.similarity_search("foo", k=1) == []
 
     def test_deleting_documents(self, vectorstore: VectorStore) -> None:
-        """Test deleting documents from the vectorstore.
+        """벡터 저장소에서 문서를 삭제하는 것을 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that `add_documents` preserves identifiers
-            passed in through `ids`, and that `delete` correctly removes
-            documents.
+            이 테스트가 실패하면 `add_documents`가 `ids`를 통해 전달된 식별자를
+            보존하는지, 그리고 `delete`가 문서를 올바르게 제거하는지 확인하세요.
         """
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
@@ -226,12 +224,12 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert documents == [Document(page_content="bar", metadata={"id": 2}, id="2")]
 
     def test_deleting_bulk_documents(self, vectorstore: VectorStore) -> None:
-        """Test that we can delete several documents at once.
+        """여러 문서를 한 번에 삭제할 수 있는지 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that `delete` correctly removes multiple
-            documents when given a list of IDs.
+            이 테스트가 실패하면 `delete`가 ID 목록이 주어졌을 때 여러 문서를
+            올바르게 제거하는지 확인하세요.
         """
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
@@ -248,12 +246,12 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert documents == [Document(page_content="baz", metadata={"id": 3}, id="3")]
 
     def test_delete_missing_content(self, vectorstore: VectorStore) -> None:
-        """Deleting missing content should not raise an exception.
+        """누락된 콘텐츠를 삭제해도 예외가 발생하지 않아야 합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that `delete` does not raise an exception
-            when deleting IDs that do not exist.
+            이 테스트가 실패하면 `delete`가 존재하지 않는 ID를 삭제할 때
+            예외를 발생시키지 않는지 확인하세요.
         """
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
@@ -264,13 +262,13 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     def test_add_documents_with_ids_is_idempotent(
         self, vectorstore: VectorStore
     ) -> None:
-        """Adding by ID should be idempotent.
+        """ID로 추가하는 것은 멱등성이어야 합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, check that adding the same document twice with the
-            same IDs has the same effect as adding it once (i.e., it does not
-            duplicate the documents).
+            이 테스트가 실패하면 동일한 ID로 동일한 문서를 두 번 추가하는 것이
+            한 번 추가하는 것과 동일한 효과를 갖는지(즉, 문서를 복제하지 않는지)
+            확인하세요.
         """
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
@@ -288,7 +286,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         ]
 
     def test_add_documents_by_id_with_mutation(self, vectorstore: VectorStore) -> None:
-        """Test that we can overwrite by ID using add_documents.
+        """add_documents를 사용하여 ID로 덮어쓸 수 있는지 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -327,7 +325,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         ]
 
     def test_get_by_ids(self, vectorstore: VectorStore) -> None:
-        """Test get by IDs.
+        """ID로 가져오기를 테스트합니다.
 
         This test requires that `get_by_ids` be implemented on the vector store.
 
@@ -368,7 +366,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         )
 
     def test_get_by_ids_missing(self, vectorstore: VectorStore) -> None:
-        """Test get by IDs with missing IDs.
+        """누락된 ID로 ID별 가져오기를 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -398,7 +396,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert documents == []
 
     def test_add_documents_documents(self, vectorstore: VectorStore) -> None:
-        """Run `add_documents` tests.
+        """`add_documents` 테스트를 실행합니다.
 
         ??? note "Troubleshooting"
 
@@ -439,7 +437,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         )
 
     def test_add_documents_with_existing_ids(self, vectorstore: VectorStore) -> None:
-        """Test that `add_documents` with existing IDs is idempotent.
+        """기존 ID로 `add_documents`를 호출하는 것이 멱등성인지 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -485,7 +483,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         )
 
     async def test_vectorstore_is_empty_async(self, vectorstore: VectorStore) -> None:
-        """Test that the vectorstore is empty.
+        """벡터 저장소가 비어 있는지 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -499,7 +497,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert await vectorstore.asimilarity_search("foo", k=1) == []
 
     async def test_add_documents_async(self, vectorstore: VectorStore) -> None:
-        """Test adding documents into the `VectorStore`.
+        """`VectorStore`에 문서를 추가하는 것을 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -536,7 +534,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     async def test_vectorstore_still_empty_async(
         self, vectorstore: VectorStore
     ) -> None:
-        """Test that the vectorstore is still empty.
+        """벡터 저장소가 여전히 비어 있는지 테스트합니다.
 
         This test should follow a test that adds documents.
 
@@ -555,7 +553,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert await vectorstore.asimilarity_search("foo", k=1) == []
 
     async def test_deleting_documents_async(self, vectorstore: VectorStore) -> None:
-        """Test deleting documents from the vectorstore.
+        """벡터 저장소에서 문서를 삭제하는 것을 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -579,7 +577,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     async def test_deleting_bulk_documents_async(
         self, vectorstore: VectorStore
     ) -> None:
-        """Test that we can delete several documents at once.
+        """여러 문서를 한 번에 삭제할 수 있는지 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -601,7 +599,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         assert documents == [Document(page_content="baz", metadata={"id": 3}, id="3")]
 
     async def test_delete_missing_content_async(self, vectorstore: VectorStore) -> None:
-        """Deleting missing content should not raise an exception.
+        """누락된 콘텐츠를 삭제해도 예외가 발생하지 않아야 합니다.
 
         ??? note "Troubleshooting"
 
@@ -617,7 +615,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     async def test_add_documents_with_ids_is_idempotent_async(
         self, vectorstore: VectorStore
     ) -> None:
-        """Adding by ID should be idempotent.
+        """ID로 추가하는 것은 멱등성이어야 합니다.
 
         ??? note "Troubleshooting"
 
@@ -643,7 +641,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     async def test_add_documents_by_id_with_mutation_async(
         self, vectorstore: VectorStore
     ) -> None:
-        """Test that we can overwrite by ID using add_documents.
+        """add_documents를 사용하여 ID로 덮어쓸 수 있는지 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -682,7 +680,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         ]
 
     async def test_get_by_ids_async(self, vectorstore: VectorStore) -> None:
-        """Test get by IDs.
+        """ID로 가져오기를 테스트합니다.
 
         This test requires that `get_by_ids` be implemented on the vector store.
 
@@ -723,7 +721,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
         )
 
     async def test_get_by_ids_missing_async(self, vectorstore: VectorStore) -> None:
-        """Test get by IDs with missing IDs.
+        """누락된 ID로 ID별 가져오기를 테스트합니다.
 
         ??? note "Troubleshooting"
 
@@ -754,7 +752,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     async def test_add_documents_documents_async(
         self, vectorstore: VectorStore
     ) -> None:
-        """Run `add_documents` tests.
+        """`add_documents` 테스트를 실행합니다.
 
         ??? note "Troubleshooting"
 
@@ -797,7 +795,7 @@ class VectorStoreIntegrationTests(BaseStandardTests):
     async def test_add_documents_with_existing_ids_async(
         self, vectorstore: VectorStore
     ) -> None:
-        """Test that `add_documents` with existing IDs is idempotent.
+        """기존 ID로 `add_documents`를 호출하는 것이 멱등성인지 테스트합니다.
 
         ??? note "Troubleshooting"
 

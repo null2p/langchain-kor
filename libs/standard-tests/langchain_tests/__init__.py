@@ -1,5 +1,5 @@
-"""Base test classes for standard testing.
+"""표준 테스트를 위한 기본 테스트 클래스.
 
-To learn how to use these, see the guide on
-[integrating standard tests](https://docs.langchain.com/oss/python/contributing/standard-tests-langchain).
+사용 방법을 배우려면 다음 가이드를 참조하세요:
+[표준 테스트 통합](https://docs.langchain.com/oss/python/contributing/standard-tests-langchain).
 """

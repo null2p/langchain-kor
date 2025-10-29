@@ -1,4 +1,4 @@
-"""**Load** module helps with serialization and deserialization."""
+"""**Load** 모듈은 직렬화 및 역직렬화를 지원합니다."""
 
 from typing import TYPE_CHECKING
 

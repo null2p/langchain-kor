@@ -1,4 +1,4 @@
-"""**Chat message history** stores a history of the message interactions in a chat."""
+"""**채팅 메시지 기록**은 채팅에서의 메시지 상호작용 기록을 저장합니다."""
 
 from __future__ import annotations
 
@@ -20,34 +20,32 @@ if TYPE_CHECKING:
 
 
 class BaseChatMessageHistory(ABC):
-    """Abstract base class for storing chat message history.
+    """채팅 메시지 기록을 저장하기 위한 추상 기본 클래스.
 
-    Implementations guidelines:
+    구현 가이드라인:
 
-    Implementations are expected to over-ride all or some of the following methods:
+    구현체는 다음 메서드의 전부 또는 일부를 재정의해야 합니다:
 
-    * add_messages: sync variant for bulk addition of messages
-    * aadd_messages: async variant for bulk addition of messages
-    * messages: sync variant for getting messages
-    * aget_messages: async variant for getting messages
-    * clear: sync variant for clearing messages
-    * aclear: async variant for clearing messages
+    * add_messages: 메시지 일괄 추가를 위한 동기 변형
+    * aadd_messages: 메시지 일괄 추가를 위한 비동기 변형
+    * messages: 메시지 가져오기를 위한 동기 변형
+    * aget_messages: 메시지 가져오기를 위한 비동기 변형
+    * clear: 메시지 지우기를 위한 동기 변형
+    * aclear: 메시지 지우기를 위한 비동기 변형
 
-    add_messages contains a default implementation that calls add_message
-    for each message in the sequence. This is provided for backwards compatibility
-    with existing implementations which only had add_message.
+    add_messages는 시퀀스의 각 메시지에 대해 add_message를 호출하는 기본 구현을 포함합니다.
+    이는 add_message만 있던 기존 구현과의 하위 호환성을 위해 제공됩니다.
 
-    Async variants all have default implementations that call the sync variants.
-    Implementers can choose to over-ride the async implementations to provide
-    truly async implementations.
+    비동기 변형은 모두 동기 변형을 호출하는 기본 구현을 가지고 있습니다.
+    구현자는 진정한 비동기 구현을 제공하기 위해 비동기 구현을 재정의할 수 있습니다.
 
-    Usage guidelines:
+    사용 가이드라인:
 
-    When used for updating history, users should favor usage of `add_messages`
-    over `add_message` or other variants like `add_user_message` and `add_ai_message`
-    to avoid unnecessary round-trips to the underlying persistence layer.
+    기록을 업데이트할 때 사용자는 기본 영속성 계층에 대한 불필요한 왕복을 피하기 위해
+    `add_message` 또는 `add_user_message` 및 `add_ai_message`와 같은 다른 변형보다
+    `add_messages` 사용을 선호해야 합니다.
 
-    Example: Shows a default implementation.
+    Example: 기본 구현을 보여줍니다.
 
         ```python
         import json
@@ -91,37 +89,35 @@ class BaseChatMessageHistory(ABC):
     """
 
     messages: list[BaseMessage]
-    """A property or attribute that returns a list of messages.
+    """메시지 목록을 반환하는 속성 또는 어트리뷰트.
 
-    In general, getting the messages may involve IO to the underlying
-    persistence layer, so this operation is expected to incur some
-    latency.
+    일반적으로 메시지를 가져오는 것은 기본 영속성 계층에 대한 IO를 포함할 수 있으므로
+    이 작업은 어느 정도의 지연이 발생할 것으로 예상됩니다.
     """
 
     async def aget_messages(self) -> list[BaseMessage]:
-        """Async version of getting messages.
+        """메시지 가져오기의 비동기 버전.
 
-        Can over-ride this method to provide an efficient async implementation.
+        효율적인 비동기 구현을 제공하기 위해 이 메서드를 재정의할 수 있습니다.
 
-        In general, fetching messages may involve IO to the underlying
-        persistence layer.
+        일반적으로 메시지를 가져오는 것은 기본 영속성 계층에 대한 IO를 포함할 수 있습니다.
 
         Returns:
-            The messages.
+            메시지.
         """
         return await run_in_executor(None, lambda: self.messages)
 
     def add_user_message(self, message: HumanMessage | str) -> None:
-        """Convenience method for adding a human message string to the store.
+        """사람 메시지 문자열을 저장소에 추가하는 편의 메서드.
 
         !!! note
-            This is a convenience method. Code should favor the bulk `add_messages`
-            interface instead to save on round-trips to the persistence layer.
+            이것은 편의 메서드입니다. 코드는 영속성 계층에 대한 왕복을 절약하기 위해
+            일괄 `add_messages` 인터페이스를 선호해야 합니다.
 
-        This method may be deprecated in a future release.
+        이 메서드는 향후 릴리스에서 더 이상 사용되지 않을 수 있습니다.
 
         Args:
-            message: The human message to add to the store.
+            message: 저장소에 추가할 사람 메시지.
         """
         if isinstance(message, HumanMessage):
             self.add_message(message)
@@ -129,16 +125,16 @@ class BaseChatMessageHistory(ABC):
             self.add_message(HumanMessage(content=message))
 
     def add_ai_message(self, message: AIMessage | str) -> None:
-        """Convenience method for adding an AI message string to the store.
+        """AI 메시지 문자열을 저장소에 추가하는 편의 메서드.
 
         !!! note
-            This is a convenience method. Code should favor the bulk `add_messages`
-            interface instead to save on round-trips to the persistence layer.
+            이것은 편의 메서드입니다. 코드는 영속성 계층에 대한 왕복을 절약하기 위해
+            일괄 `add_messages` 인터페이스를 선호해야 합니다.
 
-        This method may be deprecated in a future release.
+        이 메서드는 향후 릴리스에서 더 이상 사용되지 않을 수 있습니다.
 
         Args:
-            message: The AI message to add.
+            message: 추가할 AI 메시지.
         """
         if isinstance(message, AIMessage):
             self.add_message(message)
@@ -146,18 +142,17 @@ class BaseChatMessageHistory(ABC):
             self.add_message(AIMessage(content=message))
 
     def add_message(self, message: BaseMessage) -> None:
-        """Add a Message object to the store.
+        """Message 객체를 저장소에 추가합니다.
 
         Args:
-            message: A BaseMessage object to store.
+            message: 저장할 BaseMessage 객체.
 
         Raises:
-            NotImplementedError: If the sub-class has not implemented an efficient
-                `add_messages` method.
+            NotImplementedError: 하위 클래스가 효율적인 `add_messages` 메서드를 구현하지 않은 경우.
         """
         if type(self).add_messages != BaseChatMessageHistory.add_messages:
-            # This means that the sub-class has implemented an efficient add_messages
-            # method, so we should use it.
+            # 이것은 하위 클래스가 효율적인 add_messages
+            # 메서드를 구현했음을 의미하므로, 이를 사용해야 합니다.
             self.add_messages([message])
         else:
             msg = (
@@ -167,79 +162,78 @@ class BaseChatMessageHistory(ABC):
             raise NotImplementedError(msg)
 
     def add_messages(self, messages: Sequence[BaseMessage]) -> None:
-        """Add a list of messages.
+        """메시지 목록을 추가합니다.
 
-        Implementations should over-ride this method to handle bulk addition of messages
-        in an efficient manner to avoid unnecessary round-trips to the underlying store.
+        구현체는 기본 저장소에 대한 불필요한 왕복을 피하기 위해 효율적인 방식으로
+        메시지 일괄 추가를 처리하도록 이 메서드를 재정의해야 합니다.
 
         Args:
-            messages: A sequence of BaseMessage objects to store.
+            messages: 저장할 BaseMessage 객체 시퀀스.
         """
         for message in messages:
             self.add_message(message)
 
     async def aadd_messages(self, messages: Sequence[BaseMessage]) -> None:
-        """Async add a list of messages.
+        """메시지 목록을 비동기로 추가합니다.
 
         Args:
-            messages: A sequence of BaseMessage objects to store.
+            messages: 저장할 BaseMessage 객체 시퀀스.
         """
         await run_in_executor(None, self.add_messages, messages)
 
     @abstractmethod
     def clear(self) -> None:
-        """Remove all messages from the store."""
+        """저장소에서 모든 메시지를 제거합니다."""
 
     async def aclear(self) -> None:
-        """Async remove all messages from the store."""
+        """저장소에서 모든 메시지를 비동기로 제거합니다."""
         await run_in_executor(None, self.clear)
 
     def __str__(self) -> str:
-        """Return a string representation of the chat history."""
+        """채팅 기록의 문자열 표현을 반환합니다."""
         return get_buffer_string(self.messages)
 
 
 class InMemoryChatMessageHistory(BaseChatMessageHistory, BaseModel):
-    """In memory implementation of chat message history.
+    """채팅 메시지 기록의 인메모리 구현.
 
-    Stores messages in a memory list.
+    메시지를 메모리 목록에 저장합니다.
     """
 
     messages: list[BaseMessage] = Field(default_factory=list)
-    """A list of messages stored in memory."""
+    """메모리에 저장된 메시지 목록."""
 
     async def aget_messages(self) -> list[BaseMessage]:
-        """Async version of getting messages.
+        """메시지 가져오기의 비동기 버전.
 
-        Can over-ride this method to provide an efficient async implementation.
-        In general, fetching messages may involve IO to the underlying
-        persistence layer.
+        효율적인 비동기 구현을 제공하기 위해 이 메서드를 재정의할 수 있습니다.
+        일반적으로 메시지를 가져오는 것은 기본 영속성 계층에 대한 IO를 포함할 수 있습니다.
 
         Returns:
-            List of messages.
+            메시지 목록.
         """
         return self.messages
 
     def add_message(self, message: BaseMessage) -> None:
-        """Add a self-created message to the store.
+        """자체 생성된 메시지를 저장소에 추가합니다.
 
         Args:
-            message: The message to add.
+            message: 추가할 메시지.
         """
         self.messages.append(message)
 
     async def aadd_messages(self, messages: Sequence[BaseMessage]) -> None:
-        """Async add messages to the store.
+        """메시지를 저장소에 비동기로 추가합니다.
 
         Args:
-            messages: The messages to add.
+            messages: 추가할 메시지.
         """
         self.add_messages(messages)
 
     def clear(self) -> None:
-        """Clear all messages from the store."""
+        """저장소에서 모든 메시지를 지웁니다."""
         self.messages = []
 
     async def aclear(self) -> None:
-        """Async clear all messages from the store."""
+        """저장소에서 모든 메시지를 비동기로 지웁니다."""
         self.clear()

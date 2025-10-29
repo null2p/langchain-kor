@@ -1,4 +1,4 @@
-"""Utilities for environment variables."""
+"""환경 변수 유틸리티."""
 
 from __future__ import annotations
 
@@ -7,13 +7,13 @@ from typing import Any
 
 
 def env_var_is_set(env_var: str) -> bool:
-    """Check if an environment variable is set.
+    """환경 변수가 설정되어 있는지 확인합니다.
 
     Args:
-        env_var: The name of the environment variable.
+        env_var: 환경 변수의 이름.
 
     Returns:
-        `True` if the environment variable is set, `False` otherwise.
+        환경 변수가 설정되어 있으면 `True`, 그렇지 않으면 `False`.
     """
     return env_var in os.environ and os.environ[env_var] not in {
         "",
@@ -29,19 +29,16 @@ def get_from_dict_or_env(
     env_key: str,
     default: str | None = None,
 ) -> str:
-    """Get a value from a dictionary or an environment variable.
+    """딕셔너리 또는 환경 변수에서 값을 가져옵니다.
 
     Args:
-        data: The dictionary to look up the key in.
-        key: The key to look up in the dictionary. This can be a list of keys to try
-            in order.
-        env_key: The environment variable to look up if the key is not
-            in the dictionary.
-        default: The default value to return if the key is not in the dictionary
-            or the environment.
+        data: 키를 찾을 딕셔너리.
+        key: 딕셔너리에서 찾을 키. 순서대로 시도할 키의 리스트일 수 있습니다.
+        env_key: 키가 딕셔너리에 없을 경우 찾을 환경 변수.
+        default: 키가 딕셔너리나 환경 변수에 없을 경우 반환할 기본값.
 
     Returns:
-        The dict value or the environment variable value.
+        딕셔너리 값 또는 환경 변수 값.
     """
     if isinstance(key, (list, tuple)):
         for k in key:
@@ -57,21 +54,19 @@ def get_from_dict_or_env(
 
 
 def get_from_env(key: str, env_key: str, default: str | None = None) -> str:
-    """Get a value from a dictionary or an environment variable.
+    """딕셔너리 또는 환경 변수에서 값을 가져옵니다.
 
     Args:
-        key: The key to look up in the dictionary.
-        env_key: The environment variable to look up if the key is not
-            in the dictionary.
-        default: The default value to return if the key is not in the dictionary
-            or the environment.
+        key: 딕셔너리에서 찾을 키.
+        env_key: 키가 딕셔너리에 없을 경우 찾을 환경 변수.
+        default: 키가 딕셔너리나 환경 변수에 없을 경우 반환할 기본값.
 
     Returns:
-        The value of the key.
+        키의 값.
 
     Raises:
-        ValueError: If the key is not in the dictionary and no default value is
-            provided or if the environment variable is not set.
+        ValueError: 키가 딕셔너리에 없고 기본값이 제공되지 않았거나
+            환경 변수가 설정되지 않은 경우.
     """
     if env_value := os.getenv(env_key):
         return env_value

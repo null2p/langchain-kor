@@ -1,4 +1,4 @@
-"""**Callback handlers** allow listening to events in LangChain."""
+"""**콜백 핸들러**는 LangChain의 이벤트를 수신할 수 있게 합니다."""
 
 from typing import TYPE_CHECKING
 

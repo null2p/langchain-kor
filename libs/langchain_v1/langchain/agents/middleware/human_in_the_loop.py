@@ -1,4 +1,4 @@
-"""Human in the loop middleware."""
+"""인간 개입 루프 미들웨어."""
 
 from typing import Any, Literal, Protocol
 
@@ -11,130 +11,128 @@ from langchain.agents.middleware.types import AgentMiddleware, AgentState
 
 
 class Action(TypedDict):
-    """Represents an action with a name and args."""
+    """이름과 인자를 가진 액션을 나타냅니다."""
 
     name: str
-    """The type or name of action being requested (e.g., "add_numbers")."""
+    """요청되는 액션의 유형 또는 이름 (예: "add_numbers")."""
 
     args: dict[str, Any]
-    """Key-value pairs of args needed for the action (e.g., {"a": 1, "b": 2})."""
+    """액션에 필요한 인자의 키-값 쌍 (예: {"a": 1, "b": 2})."""
 
 
 class ActionRequest(TypedDict):
-    """Represents an action request with a name, args, and description."""
+    """이름, 인자 및 설명을 가진 액션 요청을 나타냅니다."""
 
     name: str
-    """The name of the action being requested."""
+    """요청되는 액션의 이름."""
 
     args: dict[str, Any]
-    """Key-value pairs of args needed for the action (e.g., {"a": 1, "b": 2})."""
+    """액션에 필요한 인자의 키-값 쌍 (예: {"a": 1, "b": 2})."""
 
     description: NotRequired[str]
-    """The description of the action to be reviewed."""
+    """검토할 액션의 설명."""
 
 
 DecisionType = Literal["approve", "edit", "reject"]
 
 
 class ReviewConfig(TypedDict):
-    """Policy for reviewing a HITL request."""
+    """HITL 요청을 검토하기 위한 정책."""
 
     action_name: str
-    """Name of the action associated with this review configuration."""
+    """이 검토 구성과 연관된 액션의 이름."""
 
     allowed_decisions: list[DecisionType]
-    """The decisions that are allowed for this request."""
+    """이 요청에 허용되는 결정들."""
 
     args_schema: NotRequired[dict[str, Any]]
-    """JSON schema for the args associated with the action, if edits are allowed."""
+    """편집이 허용되는 경우 액션과 연관된 인자에 대한 JSON 스키마."""
 
 
 class HITLRequest(TypedDict):
-    """Request for human feedback on a sequence of actions requested by a model."""
+    """모델이 요청한 일련의 액션에 대한 인간 피드백 요청."""
 
     action_requests: list[ActionRequest]
-    """A list of agent actions for human review."""
+    """인간 검토를 위한 에이전트 액션 목록."""
 
     review_configs: list[ReviewConfig]
-    """Review configuration for all possible actions."""
+    """가능한 모든 액션에 대한 검토 구성."""
 
 
 class ApproveDecision(TypedDict):
-    """Response when a human approves the action."""
+    """인간이 액션을 승인할 때의 응답."""
 
     type: Literal["approve"]
-    """The type of response when a human approves the action."""
+    """인간이 액션을 승인할 때의 응답 유형."""
 
 
 class EditDecision(TypedDict):
-    """Response when a human edits the action."""
+    """인간이 액션을 편집할 때의 응답."""
 
     type: Literal["edit"]
-    """The type of response when a human edits the action."""
+    """인간이 액션을 편집할 때의 응답 유형."""
 
     edited_action: Action
-    """Edited action for the agent to perform.
+    """에이전트가 수행할 편집된 액션.
 
-    Ex: for a tool call, a human reviewer can edit the tool name and args.
+    예: 도구 호출의 경우, 인간 검토자가 도구 이름과 인자를 편집할 수 있습니다.
     """
 
 
 class RejectDecision(TypedDict):
-    """Response when a human rejects the action."""
+    """인간이 액션을 거부할 때의 응답."""
 
     type: Literal["reject"]
-    """The type of response when a human rejects the action."""
+    """인간이 액션을 거부할 때의 응답 유형."""
 
     message: NotRequired[str]
-    """The message sent to the model explaining why the action was rejected."""
+    """액션이 거부된 이유를 설명하는 모델에 전송되는 메시지."""
 
 
 Decision = ApproveDecision | EditDecision | RejectDecision
 
 
 class HITLResponse(TypedDict):
-    """Response payload for a HITLRequest."""
+    """HITLRequest에 대한 응답 페이로드."""
 
     decisions: list[Decision]
-    """The decisions made by the human."""
+    """인간이 내린 결정들."""
 
 
 class _DescriptionFactory(Protocol):
-    """Callable that generates a description for a tool call."""
+    """도구 호출에 대한 설명을 생성하는 호출 가능 객체."""
 
     def __call__(self, tool_call: ToolCall, state: AgentState, runtime: Runtime) -> str:
-        """Generate a description for a tool call."""
+        """도구 호출에 대한 설명을 생성합니다."""
         ...
 
 
 class InterruptOnConfig(TypedDict):
-    """Configuration for an action requiring human in the loop.
+    """인간 개입 루프가 필요한 액션에 대한 구성.
 
-    This is the configuration format used in the `HumanInTheLoopMiddleware.__init__`
-    method.
+    `HumanInTheLoopMiddleware.__init__` 메서드에서 사용되는 구성 형식입니다.
     """
 
     allowed_decisions: list[DecisionType]
-    """The decisions that are allowed for this action."""
+    """이 액션에 허용되는 결정들."""
 
     description: NotRequired[str | _DescriptionFactory]
-    """The description attached to the request for human input.
+    """인간 입력 요청에 첨부되는 설명.
 
-    Can be either:
+    다음 중 하나일 수 있습니다:
 
-    - A static string describing the approval request
-    - A callable that dynamically generates the description based on agent state,
-        runtime, and tool call information
+    - 승인 요청을 설명하는 정적 문자열
+    - 에이전트 상태, 런타임 및 도구 호출 정보를 기반으로 설명을 동적으로 생성하는 호출 가능 객체
 
-    Example:
+    예시:
         ```python
-        # Static string description
+        # 정적 문자열 설명
         config = ToolConfig(
             allowed_decisions=["approve", "reject"],
-            description="Please review this tool execution"
+            description="이 도구 실행을 검토해주세요"
         )
 
-        # Dynamic callable description
+        # 동적 호출 가능 설명
         def format_tool_description(
             tool_call: ToolCall,
             state: AgentState,
@@ -142,8 +140,8 @@ class InterruptOnConfig(TypedDict):
         ) -> str:
             import json
             return (
-                f"Tool: {tool_call['name']}\\n"
-                f"Arguments:\\n{json.dumps(tool_call['args'], indent=2)}"
+                f"도구: {tool_call['name']}\\n"
+                f"인자:\\n{json.dumps(tool_call['args'], indent=2)}"
             )
 
         config = InterruptOnConfig(
@@ -153,11 +151,11 @@ class InterruptOnConfig(TypedDict):
         ```
     """
     args_schema: NotRequired[dict[str, Any]]
-    """JSON schema for the args associated with the action, if edits are allowed."""
+    """편집이 허용되는 경우 액션과 연관된 인자에 대한 JSON 스키마."""
 
 
 class HumanInTheLoopMiddleware(AgentMiddleware):
-    """Human in the loop middleware."""
+    """인간 개입 루프 미들웨어."""
 
     def __init__(
         self,
@@ -165,22 +163,21 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
         *,
         description_prefix: str = "Tool execution requires approval",
     ) -> None:
-        """Initialize the human in the loop middleware.
+        """인간 개입 루프 미들웨어를 초기화합니다.
 
         Args:
-            interrupt_on: Mapping of tool name to allowed actions.
-                If a tool doesn't have an entry, it's auto-approved by default.
+            interrupt_on: 도구 이름과 허용된 액션의 매핑.
+                도구에 항목이 없으면 기본적으로 자동 승인됩니다.
 
-                * `True` indicates all decisions are allowed: approve, edit, and reject.
-                * `False` indicates that the tool is auto-approved.
-                * `InterruptOnConfig` indicates the specific decisions allowed for this
-                    tool.
-                    The InterruptOnConfig can include a `description` field (`str` or
-                    `Callable`) for custom formatting of the interrupt description.
-            description_prefix: The prefix to use when constructing action requests.
-                This is used to provide context about the tool call and the action being
-                requested. Not used if a tool has a `description` in its
-                `InterruptOnConfig`.
+                * `True`는 모든 결정이 허용됨을 나타냅니다: 승인, 편집, 거부.
+                * `False`는 도구가 자동 승인됨을 나타냅니다.
+                * `InterruptOnConfig`는 이 도구에 허용되는 특정 결정을 나타냅니다.
+                    InterruptOnConfig는 중단 설명의 사용자 지정 형식을 위해
+                    `description` 필드 (`str` 또는 `Callable`)를 포함할 수 있습니다.
+            description_prefix: 액션 요청을 구성할 때 사용할 접두사.
+                이는 도구 호출 및 요청되는 액션에 대한 컨텍스트를 제공하는 데
+                사용됩니다. 도구가 `InterruptOnConfig`에 `description`을 가지고 있으면
+                사용되지 않습니다.
         """
         super().__init__()
         resolved_configs: dict[str, InterruptOnConfig] = {}
@@ -202,28 +199,28 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
         state: AgentState,
         runtime: Runtime,
     ) -> tuple[ActionRequest, ReviewConfig]:
-        """Create an ActionRequest and ReviewConfig for a tool call."""
+        """도구 호출에 대한 ActionRequest와 ReviewConfig를 생성합니다."""
         tool_name = tool_call["name"]
         tool_args = tool_call["args"]
 
-        # Generate description using the description field (str or callable)
+        # description 필드(str 또는 callable)를 사용하여 설명 생성
         description_value = config.get("description")
         if callable(description_value):
             description = description_value(tool_call, state, runtime)
         elif description_value is not None:
             description = description_value
         else:
-            description = f"{self.description_prefix}\n\nTool: {tool_name}\nArgs: {tool_args}"
+            description = f"{self.description_prefix}\n\n도구: {tool_name}\n인자: {tool_args}"
 
-        # Create ActionRequest with description
+        # 설명과 함께 ActionRequest 생성
         action_request = ActionRequest(
             name=tool_name,
             args=tool_args,
             description=description,
         )
 
-        # Create ReviewConfig
-        # eventually can get tool information and populate args_schema from there
+        # ReviewConfig 생성
+        # 최종적으로 도구 정보를 가져와서 args_schema를 채울 수 있음
         review_config = ReviewConfig(
             action_name=tool_name,
             allowed_decisions=config["allowed_decisions"],
@@ -237,7 +234,7 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
         tool_call: ToolCall,
         config: InterruptOnConfig,
     ) -> tuple[ToolCall | None, ToolMessage | None]:
-        """Process a single decision and return the revised tool call and optional tool message."""
+        """단일 결정을 처리하고 수정된 도구 호출과 선택적 도구 메시지를 반환합니다."""
         allowed_decisions = config["allowed_decisions"]
 
         if decision["type"] == "approve" and "approve" in allowed_decisions:
@@ -254,9 +251,9 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
                 None,
             )
         if decision["type"] == "reject" and "reject" in allowed_decisions:
-            # Create a tool message with the human's text response
+            # 인간의 텍스트 응답으로 도구 메시지 생성
             content = decision.get("message") or (
-                f"User rejected the tool call for `{tool_call['name']}` with id {tool_call['id']}"
+                f"사용자가 `{tool_call['name']}` 도구 호출을 거부했습니다 (id: {tool_call['id']})"
             )
             tool_message = ToolMessage(
                 content=content,
@@ -266,15 +263,15 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
             )
             return tool_call, tool_message
         msg = (
-            f"Unexpected human decision: {decision}. "
-            f"Decision type '{decision.get('type')}' "
-            f"is not allowed for tool '{tool_call['name']}'. "
-            f"Expected one of {allowed_decisions} based on the tool's configuration."
+            f"예상치 못한 인간 결정: {decision}. "
+            f"결정 유형 '{decision.get('type')}'은(는) "
+            f"도구 '{tool_call['name']}'에 허용되지 않습니다. "
+            f"도구의 구성에 따라 {allowed_decisions} 중 하나가 예상됩니다."
         )
         raise ValueError(msg)
 
     def after_model(self, state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
-        """Trigger interrupt flows for relevant tool calls after an `AIMessage`."""
+        """`AIMessage` 이후 관련 도구 호출에 대한 중단 플로우를 트리거합니다."""
         messages = state["messages"]
         if not messages:
             return None
@@ -283,7 +280,7 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
         if not last_ai_msg or not last_ai_msg.tool_calls:
             return None
 
-        # Separate tool calls that need interrupts from those that don't
+        # 중단이 필요한 도구 호출과 그렇지 않은 도구 호출 분리
         interrupt_tool_calls: list[ToolCall] = []
         auto_approved_tool_calls = []
 
@@ -292,49 +289,49 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
                 "name"
             ] in self.interrupt_on else auto_approved_tool_calls.append(tool_call)
 
-        # If no interrupts needed, return early
+        # 중단이 필요하지 않으면 조기 반환
         if not interrupt_tool_calls:
             return None
 
-        # Process all tool calls that require interrupts
+        # 중단이 필요한 모든 도구 호출 처리
         revised_tool_calls: list[ToolCall] = auto_approved_tool_calls.copy()
         artificial_tool_messages: list[ToolMessage] = []
 
-        # Create action requests and review configs for all tools that need approval
+        # 승인이 필요한 모든 도구에 대한 액션 요청 및 검토 구성 생성
         action_requests: list[ActionRequest] = []
         review_configs: list[ReviewConfig] = []
 
         for tool_call in interrupt_tool_calls:
             config = self.interrupt_on[tool_call["name"]]
 
-            # Create ActionRequest and ReviewConfig using helper method
+            # 헬퍼 메서드를 사용하여 ActionRequest와 ReviewConfig 생성
             action_request, review_config = self._create_action_and_config(
                 tool_call, config, state, runtime
             )
             action_requests.append(action_request)
             review_configs.append(review_config)
 
-        # Create single HITLRequest with all actions and configs
+        # 모든 액션과 구성이 포함된 단일 HITLRequest 생성
         hitl_request = HITLRequest(
             action_requests=action_requests,
             review_configs=review_configs,
         )
 
-        # Send interrupt and get response
+        # 중단 전송 및 응답 가져오기
         hitl_response: HITLResponse = interrupt(hitl_request)
         decisions = hitl_response["decisions"]
 
-        # Validate that the number of decisions matches the number of interrupt tool calls
+        # 결정 수가 중단 도구 호출 수와 일치하는지 검증
         if (decisions_len := len(decisions)) != (
             interrupt_tool_calls_len := len(interrupt_tool_calls)
         ):
             msg = (
-                f"Number of human decisions ({decisions_len}) does not match "
-                f"number of hanging tool calls ({interrupt_tool_calls_len})."
+                f"인간 결정의 수({decisions_len})가 "
+                f"대기 중인 도구 호출의 수({interrupt_tool_calls_len})와 일치하지 않습니다."
             )
             raise ValueError(msg)
 
-        # Process each decision using helper method
+        # 헬퍼 메서드를 사용하여 각 결정 처리
         for i, decision in enumerate(decisions):
             tool_call = interrupt_tool_calls[i]
             config = self.interrupt_on[tool_call["name"]]
@@ -345,7 +342,7 @@ class HumanInTheLoopMiddleware(AgentMiddleware):
             if tool_message:
                 artificial_tool_messages.append(tool_message)
 
-        # Update the AI message to only include approved tool calls
+        # AI 메시지를 승인된 도구 호출만 포함하도록 업데이트
         last_ai_msg.tool_calls = revised_tool_calls
 
         return {"messages": [last_ai_msg, *artificial_tool_messages]}

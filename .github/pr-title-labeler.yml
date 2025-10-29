@@ -1,8 +1,8 @@
-# PR title labeler config
+# PR 제목 라벨러 설정
 #
-# Labels PRs based on conventional commit patterns in titles
+# 제목의 conventional commit 패턴을 기반으로 PR에 라벨을 지정합니다
 #
-# Format: type(scope): description or type!: description (breaking)
+# 형식: type(scope): description 또는 type!: description (breaking)
 
 add-missing-labels: true
 clear-prexisting: false

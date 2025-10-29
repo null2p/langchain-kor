@@ -1,13 +1,13 @@
-# Label PRs based on their titles.
+# PR 제목을 기반으로 PR에 라벨을 지정합니다.
 #
-# Uses conventional commit types from PR titles to apply labels.
-# Note: Scope-based labeling (e.g., integration labels) is handled by pr_labeler_file.yml
+# PR 제목의 conventional commit 타입을 사용하여 라벨을 적용합니다.
+# 참고: 스코프 기반 라벨링(예: 통합 라벨)은 pr_labeler_file.yml에서 처리합니다.
 
-name: "🏷️ PR Title Labeler"
+name: "🏷️ PR 제목 라벨러"
 
 on:
-  # Safe since we're not checking out or running the PR's code
-  # Never check out the PR's head in a pull_request_target job
+  # PR의 코드를 체크아웃하거나 실행하지 않으므로 안전합니다
+  # pull_request_target 작업에서 PR의 head를 절대 체크아웃하지 마세요
   pull_request_target:
     types: [opened, edited]
 
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Label PR based on title
+      - name: 제목을 기반으로 PR 라벨 지정
         uses: bcoe/conventional-release-labels@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,4 +1,4 @@
-"""Events utilities."""
+"""이벤트 유틸리티."""
 
 from __future__ import annotations
 
@@ -12,11 +12,11 @@ WRITE_KEY = "310apTK0HUFl4AOv"
 
 
 class EventDict(TypedDict):
-    """Event data structure for analytics tracking.
+    """분석 추적을 위한 이벤트 데이터 구조.
 
     Attributes:
-        event: The name of the event.
-        properties: Optional dictionary of event properties.
+        event: 이벤트의 이름.
+        properties: 이벤트 속성의 선택적 딕셔너리.
     """
 
     event: str
@@ -24,13 +24,13 @@ class EventDict(TypedDict):
 
 
 def create_events(events: list[EventDict]) -> dict[str, Any] | None:
-    """Create events.
+    """이벤트를 생성합니다.
 
     Args:
-        events: A list of event dictionaries.
+        events: 이벤트 딕셔너리의 리스트.
 
     Returns:
-        The response from the event tracking service, or None if there was an error.
+        이벤트 추적 서비스의 응답, 또는 에러가 있는 경우 None.
     """
     try:
         data = {

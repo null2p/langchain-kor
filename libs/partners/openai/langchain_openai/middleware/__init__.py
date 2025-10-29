@@ -1,4 +1,4 @@
-"""Middleware implementations for OpenAI-backed agents."""
+"""OpenAI 기반 에이전트를 위한 미들웨어 구현."""
 
 from .openai_moderation import OpenAIModerationError, OpenAIModerationMiddleware
 

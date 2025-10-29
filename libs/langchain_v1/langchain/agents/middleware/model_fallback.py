@@ -1,4 +1,4 @@
-"""Model fallback middleware for agents."""
+"""에이전트를 위한 모델 대체 미들웨어."""
 
 from __future__ import annotations
 
@@ -19,10 +19,10 @@ if TYPE_CHECKING:
 
 
 class ModelFallbackMiddleware(AgentMiddleware):
-    """Automatic fallback to alternative models on errors.
+    """오류 발생 시 대체 모델로 자동 대체합니다.
 
-    Retries failed model calls with alternative models in sequence until
-    success or all models exhausted. Primary model specified in create_agent().
+    성공하거나 모든 모델이 소진될 때까지 대체 모델로 실패한 모델 호출을
+    순서대로 재시도합니다. 기본 모델은 create_agent()에서 지정됩니다.
 
     Example:
         ```python
@@ -30,16 +30,16 @@ class ModelFallbackMiddleware(AgentMiddleware):
         from langchain.agents import create_agent
 
         fallback = ModelFallbackMiddleware(
-            "openai:gpt-4o-mini",  # Try first on error
-            "anthropic:claude-3-5-sonnet-20241022",  # Then this
+            "openai:gpt-4o-mini",  # 오류 시 먼저 시도
+            "anthropic:claude-3-5-sonnet-20241022",  # 그 다음 이것
         )
 
         agent = create_agent(
-            model="openai:gpt-4o",  # Primary model
+            model="openai:gpt-4o",  # 기본 모델
             middleware=[fallback],
         )
 
-        # If primary fails: tries gpt-4o-mini, then claude-3-5-sonnet
+        # 기본 실패 시: gpt-4o-mini 시도, 그 다음 claude-3-5-sonnet
         result = await agent.invoke({"messages": [HumanMessage("Hello")]})
         ```
     """
@@ -49,15 +49,15 @@ class ModelFallbackMiddleware(AgentMiddleware):
         first_model: str | BaseChatModel,
         *additional_models: str | BaseChatModel,
     ) -> None:
-        """Initialize model fallback middleware.
+        """모델 대체 미들웨어를 초기화합니다.
 
         Args:
-            first_model: First fallback model (string name or instance).
-            *additional_models: Additional fallbacks in order.
+            first_model: 첫 번째 대체 모델 (문자열 이름 또는 인스턴스).
+            *additional_models: 순서대로 추가 대체 모델.
         """
         super().__init__()
 
-        # Initialize all fallback models
+        # 모든 대체 모델을 초기화합니다
         all_models = (first_model, *additional_models)
         self.models: list[BaseChatModel] = []
         for model in all_models:
@@ -71,26 +71,26 @@ class ModelFallbackMiddleware(AgentMiddleware):
         request: ModelRequest,
         handler: Callable[[ModelRequest], ModelResponse],
     ) -> ModelCallResult:
-        """Try fallback models in sequence on errors.
+        """오류 발생 시 대체 모델을 순서대로 시도합니다.
 
         Args:
-            request: Initial model request.
-            handler: Callback to execute the model.
+            request: 초기 모델 요청.
+            handler: 모델을 실행하는 콜백.
 
         Returns:
-            AIMessage from successful model call.
+            성공한 모델 호출의 AIMessage.
 
         Raises:
-            Exception: If all models fail, re-raises last exception.
+            Exception: 모든 모델이 실패하면 마지막 예외를 다시 발생시킵니다.
         """
-        # Try primary model first
+        # 먼저 기본 모델을 시도합니다
         last_exception: Exception
         try:
             return handler(request)
         except Exception as e:  # noqa: BLE001
             last_exception = e
 
-        # Try fallback models
+        # 대체 모델들을 시도합니다
         for fallback_model in self.models:
             request.model = fallback_model
             try:
@@ -106,26 +106,26 @@ class ModelFallbackMiddleware(AgentMiddleware):
         request: ModelRequest,
         handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
     ) -> ModelCallResult:
-        """Try fallback models in sequence on errors (async version).
+        """오류 발생 시 대체 모델을 순서대로 시도합니다 (비동기 버전).
 
         Args:
-            request: Initial model request.
-            handler: Async callback to execute the model.
+            request: 초기 모델 요청.
+            handler: 모델을 실행하는 비동기 콜백.
 
         Returns:
-            AIMessage from successful model call.
+            성공한 모델 호출의 AIMessage.
 
         Raises:
-            Exception: If all models fail, re-raises last exception.
+            Exception: 모든 모델이 실패하면 마지막 예외를 다시 발생시킵니다.
         """
-        # Try primary model first
+        # 먼저 기본 모델을 시도합니다
         last_exception: Exception
         try:
             return await handler(request)
         except Exception as e:  # noqa: BLE001
             last_exception = e
 
-        # Try fallback models
+        # 대체 모델들을 시도합니다
         for fallback_model in self.models:
             request.model = fallback_model
             try:

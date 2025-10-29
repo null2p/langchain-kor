@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from Anthropic content."""
+"""Anthropic 콘텐츠로부터 표준 콘텐츠 블록 변환."""
 
 import json
 from collections.abc import Iterable
@@ -11,7 +11,7 @@ from langchain_core.messages import content as types
 def _populate_extras(
     standard_block: types.ContentBlock, block: dict[str, Any], known_fields: set[str]
 ) -> types.ContentBlock:
-    """Mutate a block, populating extras."""
+    """블록을 변경하여 extras를 채웁니다."""
     if standard_block.get("type") == "non_standard":
         return standard_block
 
@@ -29,20 +29,20 @@ def _populate_extras(
 def _convert_to_v1_from_anthropic_input(
     content: list[types.ContentBlock],
 ) -> list[types.ContentBlock]:
-    """Convert Anthropic format blocks to v1 format.
+    """Anthropic 형식 블록을 v1 형식으로 변환합니다.
 
-    During the `content_blocks` parsing process, we wrap blocks not recognized as a v1
-    block as a `'non_standard'` block with the original block stored in the `value`
-    field. This function attempts to unpack those blocks and convert any blocks that
-    might be Anthropic format to v1 ContentBlocks.
+    `content_blocks` 파싱 과정에서 v1 블록으로 인식되지 않는 블록을
+    `'non_standard'` 블록으로 감싸며, 원본 블록은 `value` 필드에 저장됩니다.
+    이 함수는 해당 블록들을 풀어내고 Anthropic 형식일 수 있는 블록을
+    v1 ContentBlock으로 변환합니다.
 
-    If conversion fails, the block is left as a `'non_standard'` block.
+    변환에 실패하면 블록은 `'non_standard'` 블록으로 남습니다.
 
     Args:
-        content: List of content blocks to process.
+        content: 처리할 콘텐츠 블록 리스트.
 
     Returns:
-        Updated list with Anthropic blocks converted to v1 format.
+        Anthropic 블록이 v1 형식으로 변환된 업데이트된 리스트.
     """
 
     def _iter_blocks() -> Iterable[types.ContentBlock]:
@@ -198,7 +198,7 @@ def _convert_citation_to_v1(citation: dict[str, Any]) -> types.Annotation:
 
 
 def _convert_to_v1_from_anthropic(message: AIMessage) -> list[types.ContentBlock]:
-    """Convert Anthropic message content to v1 format."""
+    """Anthropic 메시지 콘텐츠를 v1 형식으로 변환합니다."""
     if isinstance(message.content, str):
         content: list[str | dict] = [{"type": "text", "text": message.content}]
     else:
@@ -446,19 +446,19 @@ def _convert_to_v1_from_anthropic(message: AIMessage) -> list[types.ContentBlock
 
 
 def translate_content(message: AIMessage) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message with Anthropic content."""
+    """Anthropic 콘텐츠가 포함된 메시지로부터 표준 콘텐츠 블록을 추출합니다."""
     return _convert_to_v1_from_anthropic(message)
 
 
 def translate_content_chunk(message: AIMessageChunk) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message chunk with Anthropic content."""
+    """Anthropic 콘텐츠가 포함된 메시지 청크로부터 표준 콘텐츠 블록을 추출합니다."""
     return _convert_to_v1_from_anthropic(message)
 
 
 def _register_anthropic_translator() -> None:
-    """Register the Anthropic translator with the central registry.
+    """중앙 레지스트리에 Anthropic 변환기를 등록합니다.
 
-    Run automatically when the module is imported.
+    모듈이 임포트될 때 자동으로 실행됩니다.
     """
     from langchain_core.messages.block_translators import (  # noqa: PLC0415
         register_translator,

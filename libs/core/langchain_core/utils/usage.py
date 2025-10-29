@@ -1,4 +1,4 @@
-"""Usage utilities."""
+"""사용량 유틸리티."""
 
 from collections.abc import Callable
 

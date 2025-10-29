@@ -1,4 +1,4 @@
-"""Utilities for JSON."""
+"""JSON 유틸리티."""
 
 from __future__ import annotations
 
@@ -21,15 +21,15 @@ def _replace_new_line(match: re.Match[str]) -> str:
 
 
 def _custom_parser(multiline_string: str | bytes | bytearray) -> str:
-    r"""Custom parser for multiline strings.
+    r"""다중 라인 문자열을 위한 커스텀 파서.
 
-    The LLM response for `action_input` may be a multiline
-    string containing unescaped newlines, tabs or quotes. This function
-    replaces those characters with their escaped counterparts.
-    (newlines in JSON must be double-escaped: `\\n`).
+    `action_input`에 대한 LLM 응답은 이스케이프되지 않은 개행, 탭 또는
+    따옴표를 포함하는 다중 라인 문자열일 수 있습니다. 이 함수는
+    이러한 문자를 이스케이프된 형태로 대체합니다.
+    (JSON의 개행은 이중 이스케이프되어야 함: `\\n`).
 
     Returns:
-        The modified string with escaped newlines, tabs and quotes.
+        이스케이프된 개행, 탭 및 따옴표가 포함된 수정된 문자열.
     """
     if isinstance(multiline_string, (bytes, bytearray)):
         multiline_string = multiline_string.decode()
@@ -47,14 +47,14 @@ def _custom_parser(multiline_string: str | bytes | bytearray) -> str:
 
 
 def parse_partial_json(s: str, *, strict: bool = False) -> Any:
-    """Parse a JSON string that may be missing closing braces.
+    """닫는 중괄호가 누락되었을 수 있는 JSON 문자열을 파싱합니다.
 
     Args:
-        s: The JSON string to parse.
-        strict: Whether to use strict parsing.
+        s: 파싱할 JSON 문자열.
+        strict: 엄격한 파싱을 사용할지 여부.
 
     Returns:
-        The parsed JSON object as a Python dictionary.
+        Python 딕셔너리로 파싱된 JSON 객체.
     """
     # Attempt to parse the string as-is.
     try:
@@ -133,14 +133,14 @@ _json_markdown_re = re.compile(r"```(json)?(.*)", re.DOTALL)
 def parse_json_markdown(
     json_string: str, *, parser: Callable[[str], Any] = parse_partial_json
 ) -> dict:
-    """Parse a JSON string from a Markdown string.
+    """Markdown 문자열에서 JSON 문자열을 파싱합니다.
 
     Args:
-        json_string: The Markdown string.
-        parser: The parser to use. Defaults to `parse_partial_json`.
+        json_string: Markdown 문자열.
+        parser: 사용할 파서. 기본값은 `parse_partial_json`.
 
     Returns:
-        The parsed JSON object as a Python dictionary.
+        Python 딕셔너리로 파싱된 JSON 객체.
     """
     try:
         return _parse_json(json_string, parser=parser)
@@ -171,20 +171,20 @@ def _parse_json(
 
 
 def parse_and_check_json_markdown(text: str, expected_keys: list[str]) -> dict:
-    """Parse and check a JSON string from a Markdown string.
+    """Markdown 문자열에서 JSON 문자열을 파싱하고 확인합니다.
 
-    Checks that it contains the expected keys.
+    예상 키를 포함하는지 확인합니다.
 
     Args:
-        text: The Markdown string.
-        expected_keys: The expected keys in the JSON string.
+        text: Markdown 문자열.
+        expected_keys: JSON 문자열에 예상되는 키.
 
     Returns:
-        The parsed JSON object as a Python dictionary.
+        Python 딕셔너리로 파싱된 JSON 객체.
 
     Raises:
-        OutputParserException: If the JSON string is invalid or does not contain
-            the expected keys.
+        OutputParserException: JSON 문자열이 유효하지 않거나
+            예상 키를 포함하지 않는 경우.
     """
     try:
         json_obj = parse_json_markdown(text)

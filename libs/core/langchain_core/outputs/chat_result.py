@@ -1,4 +1,4 @@
-"""Chat result schema."""
+"""채팅 결과 스키마입니다."""
 
 from pydantic import BaseModel
 
@@ -6,31 +6,28 @@ from langchain_core.outputs.chat_generation import ChatGeneration
 
 
 class ChatResult(BaseModel):
-    """Use to represent the result of a chat model call with a single prompt.
+    """단일 프롬프트를 사용한 채팅 모델 호출의 결과를 나타냅니다.
 
-    This container is used internally by some implementations of chat model,
-    it will eventually be mapped to a more general `LLMResult` object, and
-    then projected into an `AIMessage` object.
+    이 컨테이너는 일부 채팅 모델 구현에서 내부적으로 사용되며,
+    최종적으로 보다 일반적인 `LLMResult` 객체로 매핑된 다음
+    `AIMessage` 객체로 투영됩니다.
 
-    LangChain users working with chat models will usually access information via
-    `AIMessage` (returned from runnable interfaces) or `LLMResult` (available
-    via callbacks). Please refer the `AIMessage` and `LLMResult` schema documentation
-    for more information.
+    채팅 모델을 사용하는 LangChain 사용자는 일반적으로 `AIMessage`(실행 가능한 인터페이스에서
+    반환됨) 또는 `LLMResult`(콜백을 통해 사용 가능)를 통해 정보에 접근합니다. 자세한 내용은
+    `AIMessage`와 `LLMResult` 스키마 문서를 참조하세요.
     """
 
     generations: list[ChatGeneration]
-    """List of the chat generations.
+    """채팅 생성의 리스트입니다.
 
-    Generations is a list to allow for multiple candidate generations for a single
-    input prompt.
+    Generations는 단일 입력 프롬프트에 대한 여러 후보 생성을 허용하기 위한 리스트입니다.
     """
     llm_output: dict | None = None
-    """For arbitrary LLM provider specific output.
+    """임의의 LLM 제공자별 출력입니다.
 
-    This dictionary is a free-form dictionary that can contain any information that the
-    provider wants to return. It is not standardized and is provider-specific.
+    이 딕셔너리는 제공자가 반환하려는 모든 정보를 포함할 수 있는 자유 형식 딕셔너리입니다.
+    표준화되어 있지 않으며 제공자별로 다릅니다.
 
-    Users should generally avoid relying on this field and instead rely on
-    accessing relevant information from standardized fields present in
-    AIMessage.
+    사용자는 일반적으로 이 필드에 의존하지 말고 AIMessage에 있는 표준화된 필드에서
+    관련 정보에 접근해야 합니다.
     """

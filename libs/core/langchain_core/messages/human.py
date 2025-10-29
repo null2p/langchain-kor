@@ -1,4 +1,4 @@
-"""Human message."""
+"""사용자 메시지."""
 
 from typing import Any, Literal, cast, overload
 
@@ -7,9 +7,9 @@ from langchain_core.messages.base import BaseMessage, BaseMessageChunk
 
 
 class HumanMessage(BaseMessage):
-    """Message from the user.
+    """사용자로부터의 메시지입니다.
 
-    A `HumanMessage` is a message that is passed in from a user to the model.
+    `HumanMessage`는 사용자로부터 모델에 전달되는 메시지입니다.
 
     Example:
         ```python
@@ -27,7 +27,7 @@ class HumanMessage(BaseMessage):
     """
 
     type: Literal["human"] = "human"
-    """The type of the message (used for serialization)."""
+    """메시지의 타입입니다 (직렬화에 사용됨)."""
 
     @overload
     def __init__(
@@ -50,7 +50,7 @@ class HumanMessage(BaseMessage):
         content_blocks: list[types.ContentBlock] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Specify `content` as positional arg or `content_blocks` for typing."""
+        """타이핑을 위해 `content`를 위치 인자로 지정하거나 `content_blocks`를 지정합니다."""
         if content_blocks is not None:
             super().__init__(
                 content=cast("str | list[str | dict]", content_blocks),
@@ -61,10 +61,10 @@ class HumanMessage(BaseMessage):
 
 
 class HumanMessageChunk(HumanMessage, BaseMessageChunk):
-    """Human Message chunk."""
+    """사용자 메시지 청크입니다."""
 
     # Ignoring mypy re-assignment here since we're overriding the value
     # to make sure that the chunk variant can be discriminated from the
     # non-chunk variant.
     type: Literal["HumanMessageChunk"] = "HumanMessageChunk"  # type: ignore[assignment]
-    """The type of the message (used for serialization)."""
+    """메시지의 타입입니다 (직렬화에 사용됨)."""

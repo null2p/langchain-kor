@@ -1,7 +1,7 @@
-"""**Tools** are classes that an Agent uses to interact with the world.
+"""**도구**는 에이전트가 세계와 상호작용하기 위해 사용하는 클래스입니다.
 
-Each tool has a **description**. Agent uses the description to choose the right
-tool for the job.
+각 도구는 **설명**을 가지고 있습니다. 에이전트는 이 설명을 사용하여 작업에 적합한
+도구를 선택합니다.
 """
 
 from __future__ import annotations

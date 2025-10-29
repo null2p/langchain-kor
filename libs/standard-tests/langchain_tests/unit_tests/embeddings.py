@@ -1,4 +1,4 @@
-"""Embeddings unit tests."""
+"""임베딩 유닛 테스트."""
 
 import os
 from abc import abstractmethod
@@ -12,30 +12,30 @@ from langchain_tests.base import BaseStandardTests
 
 
 class EmbeddingsTests(BaseStandardTests):
-    """Embeddings tests base class."""
+    """임베딩 테스트 기본 클래스."""
 
     @property
     @abstractmethod
     def embeddings_class(self) -> type[Embeddings]:
-        """Embeddings class."""
+        """임베딩 클래스."""
 
     @property
     def embedding_model_params(self) -> dict:
-        """Embeddings model parameters."""
+        """임베딩 모델 매개변수."""
         return {}
 
     @pytest.fixture
     def model(self) -> Embeddings:
-        """Embeddings model fixture."""
+        """임베딩 모델 픽스처."""
         return self.embeddings_class(**self.embedding_model_params)
 
 
 class EmbeddingsUnitTests(EmbeddingsTests):
-    """Base class for embeddings unit tests.
+    """임베딩 유닛 테스트를 위한 기본 클래스.
 
-    Test subclasses must implement the `embeddings_class` property to specify the
-    embeddings model to be tested. You can also override the
-    `embedding_model_params` property to specify initialization parameters.
+    테스트 서브클래스는 테스트할 임베딩 모델을 지정하기 위해 `embeddings_class` 속성을
+    구현해야 합니다. 초기화 매개변수를 지정하기 위해 `embedding_model_params` 속성을
+    오버라이드할 수도 있습니다.
 
     ```python
     from typing import Type
@@ -47,29 +47,28 @@ class EmbeddingsUnitTests(EmbeddingsTests):
     class TestMyEmbeddingsModelUnit(EmbeddingsUnitTests):
         @property
         def embeddings_class(self) -> Type[MyEmbeddingsModel]:
-            # Return the embeddings model class to test here
+            # 여기에서 테스트할 임베딩 모델 클래스를 반환합니다
             return MyEmbeddingsModel
 
         @property
         def embedding_model_params(self) -> dict:
-            # Return initialization parameters for the model.
+            # 모델에 대한 초기화 매개변수를 반환합니다.
             return {"model": "model-001"}
     ```
     !!! note
-        API references for individual test methods include troubleshooting tips.
+        개별 테스트 메서드에 대한 API 참조에는 문제 해결 팁이 포함되어 있습니다.
 
-    Testing initialization from environment variables
-        Overriding the `init_from_env_params` property will enable additional tests
-        for initialization from environment variables. See below for details.
+    환경 변수로부터의 초기화 테스트
+        `init_from_env_params` 속성을 오버라이드하면 환경 변수로부터의 초기화에 대한
+        추가 테스트가 활성화됩니다. 자세한 내용은 아래를 참조하세요.
 
         ??? note "`init_from_env_params`"
 
-            This property is used in unit tests to test initialization from
-            environment variables. It should return a tuple of three dictionaries
-            that specify the environment variables, additional initialization args,
-            and expected instance attributes to check.
+            이 속성은 유닛 테스트에서 환경 변수로부터의 초기화를 테스트하는 데 사용됩니다.
+            환경 변수, 추가 초기화 인수, 확인할 예상 인스턴스 속성을 지정하는 세 개의
+            딕셔너리 튜플을 반환해야 합니다.
 
-            Defaults to empty dicts. If not overridden, the test is skipped.
+            기본값은 빈 딕셔너리입니다. 오버라이드되지 않으면 테스트가 건너뜁니다.
 
             ```python
             @property
@@ -89,38 +88,36 @@ class EmbeddingsUnitTests(EmbeddingsTests):
     """
 
     def test_init(self) -> None:
-        """Test model initialization.
+        """모델 초기화를 테스트합니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, ensure that `embedding_model_params` is specified
-            and the model can be initialized from those params.
+            이 테스트가 실패하면 `embedding_model_params`가 지정되었는지 그리고
+            해당 매개변수로 모델을 초기화할 수 있는지 확인하세요.
         """
         model = self.embeddings_class(**self.embedding_model_params)
         assert model is not None
 
     @property
     def init_from_env_params(self) -> tuple[dict, dict, dict]:
-        """Init from env params.
+        """환경 변수로부터의 초기화 매개변수.
 
-        This property is used in unit tests to test initialization from environment
-        variables. It should return a tuple of three dictionaries that specify the
-        environment variables, additional initialization args, and expected instance
-        attributes to check.
+        이 속성은 유닛 테스트에서 환경 변수로부터의 초기화를 테스트하는 데 사용됩니다.
+        환경 변수, 추가 초기화 인수, 확인할 예상 인스턴스 속성을 지정하는 세 개의
+        딕셔너리 튜플을 반환해야 합니다.
         """
         return {}, {}, {}
 
     def test_init_from_env(self) -> None:
-        """Test initialization from environment variables.
+        """환경 변수로부터의 초기화를 테스트합니다.
 
-        Relies on the `init_from_env_params` property.
-        Test is skipped if that property is not set.
+        `init_from_env_params` 속성에 의존합니다.
+        해당 속성이 설정되지 않으면 테스트가 건너뜁니다.
 
-        ??? note "Troubleshooting"
+        ??? note "문제 해결"
 
-            If this test fails, ensure that `init_from_env_params` is specified
-            correctly and that model parameters are properly set from environment
-            variables during initialization.
+            이 테스트가 실패하면 `init_from_env_params`가 올바르게 지정되었는지 그리고
+            초기화 중에 환경 변수로부터 모델 매개변수가 올바르게 설정되는지 확인하세요.
         """
         env_params, embeddings_params, expected_attrs = self.init_from_env_params
         if env_params:

@@ -1,11 +1,11 @@
-"""Converts between AIMessage output formats, governed by `output_version`.
+"""`output_version`에 의해 관리되는 AIMessage 출력 형식 간 변환.
 
-`output_version` is an attribute on ChatOpenAI.
+`output_version`은 ChatOpenAI의 속성입니다.
 
-Supported values are `None`, `'v0'`, and `'responses/v1'`.
+지원되는 값은 `None`, `'v0'`, `'responses/v1'`입니다.
 
-`'v0'` corresponds to the format as of `ChatOpenAI` v0.3. For the Responses API, it
-stores reasoning and tool outputs in `AIMessage.additional_kwargs`:
+`'v0'`는 `ChatOpenAI` v0.3 기준의 형식에 해당합니다. Responses API의 경우,
+추론 및 도구 출력을 `AIMessage.additional_kwargs`에 저장합니다:
 
 ```python
 AIMessage(
@@ -32,9 +32,8 @@ AIMessage(
 )
 ```
 
-`'responses/v1'` is only applicable to the Responses API. It retains information
-about response item sequencing and accommodates multiple reasoning items by
-representing these items in the content sequence:
+`'responses/v1'`은 Responses API에만 적용됩니다. 응답 항목 순서에 대한 정보를 유지하고
+여러 추론 항목을 수용하기 위해 이러한 항목을 콘텐츠 시퀀스에 표현합니다:
 
 ```python
 AIMessage(
@@ -58,11 +57,11 @@ AIMessage(
 )
 ```
 
-There are other, small improvements as well-- e.g., we store message IDs on text
-content blocks, rather than on the AIMessage.id, which now stores the response ID.
+다른 작은 개선 사항도 있습니다. 예를 들어, 이제 응답 ID를 저장하는 AIMessage.id가 아닌
+텍스트 콘텐츠 블록에 메시지 ID를 저장합니다.
 
-For backwards compatibility, this module provides functions to convert between the
-formats. The functions are used internally by ChatOpenAI.
+하위 호환성을 위해 이 모듈은 형식 간 변환을 위한 함수를 제공합니다.
+이 함수들은 ChatOpenAI에서 내부적으로 사용됩니다.
 """
 
 from __future__ import annotations

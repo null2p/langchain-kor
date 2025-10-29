@@ -1,4 +1,4 @@
-"""Anthropic chat models."""
+"""Anthropic 채팅 모델."""
 
 from __future__ import annotations
 
@@ -72,9 +72,9 @@ _FALLBACK_MAX_OUTPUT_TOKENS: Final[int] = 4096
 
 
 def _default_max_tokens_for(model: str | None) -> int:
-    """Return the default max output tokens for an Anthropic model (with fallback).
+    """Anthropic 모델의 기본 최대 출력 토큰을 반환 (폴백 포함).
 
-    See the Claude docs for [Max Tokens limits](https://docs.claude.com/en/docs/about-claude/models/overview#model-comparison-table).
+    [최대 토큰 제한](https://docs.claude.com/en/docs/about-claude/models/overview#model-comparison-table)에 대한 Claude 문서를 참조하세요.
     """
     if not model:
         return _FALLBACK_MAX_OUTPUT_TOKENS
@@ -86,7 +86,7 @@ def _default_max_tokens_for(model: str | None) -> int:
 
 
 class AnthropicTool(TypedDict):
-    """Anthropic tool definition."""
+    """Anthropic 도구 정의."""
 
     name: str
     input_schema: dict[str, Any]
@@ -95,9 +95,9 @@ class AnthropicTool(TypedDict):
 
 
 def _is_builtin_tool(tool: Any) -> bool:
-    """Check if a tool is a built-in Anthropic tool.
+    """도구가 내장 Anthropic 도구인지 확인.
 
-    [Claude docs for built-in tools](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview)
+    [내장 도구에 대한 Claude 문서](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview)
     """
     if not isinstance(tool, dict):
         return False
@@ -119,7 +119,7 @@ def _is_builtin_tool(tool: Any) -> bool:
 
 
 def _format_image(url: str) -> dict:
-    """Convert part["image_url"]["url"] strings (OpenAI format) to Anthropic format.
+    """part["image_url"]["url"] 문자열(OpenAI 형식)을 Anthropic 형식으로 변환합니다.
 
     {
         "type": "base64",
@@ -127,14 +127,14 @@ def _format_image(url: str) -> dict:
         "data": "/9j/4AAQSkZJRg...",
     }
 
-    Or
+    또는
 
     {
         "type": "url",
         "url": "https://example.com/image.jpg",
     }
     """
-    # Base64 encoded image
+    # Base64 인코딩된 이미지
     base64_regex = r"^data:(?P<media_type>image/.+);base64,(?P<data>.+)$"
     base64_match = re.match(base64_regex, url)
 
@@ -145,7 +145,7 @@ def _format_image(url: str) -> dict:
             "data": base64_match.group("data"),
         }
 
-    # Url
+    # URL
     url_regex = r"^https?://.*$"
     url_match = re.match(url_regex, url)
 
@@ -168,7 +168,7 @@ def _format_image(url: str) -> dict:
 def _merge_messages(
     messages: Sequence[BaseMessage],
 ) -> list[SystemMessage | AIMessage | HumanMessage]:
-    """Merge runs of human/tool messages into single human messages with content blocks."""  # noqa: E501
+    """연속된 human/tool 메시지를 콘텐츠 블록이 있는 단일 human 메시지로 병합합니다."""  # noqa: E501
     merged: list = []
     for curr in messages:
         if isinstance(curr, ToolMessage):
@@ -214,11 +214,11 @@ def _merge_messages(
 
 
 def _format_data_content_block(block: dict) -> dict:
-    """Format standard data content block to format expected by Anthropic."""
+    """표준 데이터 콘텐츠 블록을 Anthropic이 기대하는 형식으로 포맷합니다."""
     if block["type"] == "image":
         if "url" in block:
             if block["url"].startswith("data:"):
-                # Data URI
+                # 데이터 URI
                 formatted_block = {
                     "type": "image",
                     "source": _format_image(block["url"]),
@@ -333,7 +333,7 @@ def _format_data_content_block(block: dict) -> dict:
             elif (metadata := block.get("extras")) and key in metadata:
                 formatted_block[key] = metadata[key]
             elif (metadata := block.get("metadata")) and key in metadata:
-                # Backward compat
+                # 하위 호환성
                 formatted_block[key] = metadata[key]
 
     return formatted_block
@@ -342,7 +342,7 @@ def _format_data_content_block(block: dict) -> dict:
 def _format_messages(
     messages: Sequence[BaseMessage],
 ) -> tuple[str | list[dict] | None, list[dict]]:
-    """Format messages for Anthropic's API."""
+    """Anthropic API용 메시지를 포맷합니다."""
     system: str | list[dict] | None = None
     formatted_messages: list[dict] = []
     merged_messages = _merge_messages(messages)
@@ -368,14 +368,14 @@ def _format_messages(
         content: str | list
 
         if not isinstance(message.content, str):
-            # parse as dict
+            # dict로 파싱
             if not isinstance(message.content, list):
                 msg = "Anthropic message content must be str or list of dicts"
                 raise ValueError(
                     msg,
                 )
 
-            # populate content
+            # 콘텐츠 채우기
             content = []
             for block in message.content:
                 if isinstance(block, str):
@@ -385,14 +385,14 @@ def _format_messages(
                         msg = "Dict content block must have a type key"
                         raise ValueError(msg)
                     if block["type"] == "image_url":
-                        # convert format
+                        # 형식 변환
                         source = _format_image(block["image_url"]["url"])
                         content.append({"type": "image", "source": source})
                     elif is_data_content_block(block):
                         content.append(_format_data_content_block(block))
                     elif block["type"] == "tool_use":
-                        # If a tool_call with the same id as a tool_use content block
-                        # exists, the tool_call is preferred.
+                        # tool_use 콘텐츠 블록과 동일한 id를 가진 tool_call이
+                        # 존재하는 경우, tool_call이 우선됩니다.
                         if isinstance(message, AIMessage) and block["id"] in [
                             tc["id"] for tc in message.tool_calls
                         ]:
@@ -438,7 +438,7 @@ def _format_messages(
                                 "cache_control",
                             )
                         }
-                        # Attempt to parse streamed output
+                        # 스트리밍 출력 파싱 시도
                         if block.get("input") == {} and "partial_json" in block:
                             try:
                                 input_ = json.loads(block["partial_json"])
@@ -449,8 +449,8 @@ def _format_messages(
                         content.append(formatted_block)
                     elif block["type"] == "text":
                         text = block.get("text", "")
-                        # Only add non-empty strings for now as empty ones are not
-                        # accepted.
+                        # 현재로서는 비어있지 않은 문자열만 추가합니다. 빈 문자열은
+                        # 허용되지 않습니다.
                         # https://github.com/anthropics/anthropic-sdk-python/issues/461
                         if text.strip():
                             formatted_block = {
@@ -458,7 +458,7 @@ def _format_messages(
                                 for k, v in block.items()
                                 if k in ("type", "text", "cache_control", "citations")
                             }
-                            # Clean up citations to remove null file_id fields
+                            # null file_id 필드를 제거하도록 citations 정리
                             if formatted_block.get("citations"):
                                 cleaned_citations = []
                                 for citation in formatted_block["citations"]:
@@ -526,7 +526,7 @@ def _format_messages(
         else:
             content = message.content
 
-        # Ensure all tool_calls have a tool_use content block
+        # 모든 tool_calls에 tool_use 콘텐츠 블록이 있는지 확인
         if isinstance(message, AIMessage) and message.tool_calls:
             content = content or []
             content = (
@@ -547,15 +547,15 @@ def _format_messages(
             )
 
         if not content and role == "assistant" and _i < len(merged_messages) - 1:
-            # anthropic.BadRequestError: Error code: 400: all messages must have
-            # non-empty content except for the optional final assistant message
+            # anthropic.BadRequestError: Error code: 400: 선택적인 마지막 assistant 메시지를
+            # 제외한 모든 메시지는 비어있지 않은 콘텐츠를 가져야 합니다
             continue
         formatted_messages.append({"role": role, "content": content})
     return system, formatted_messages
 
 
 def _handle_anthropic_bad_request(e: anthropic.BadRequestError) -> None:
-    """Handle Anthropic BadRequestError."""
+    """Anthropic BadRequestError를 처리합니다."""
     if ("messages: at least one message is required") in e.message:
         message = "Received only system message(s). "
         warnings.warn(message, stacklevel=2)
@@ -564,45 +564,44 @@ def _handle_anthropic_bad_request(e: anthropic.BadRequestError) -> None:
 
 
 class ChatAnthropic(BaseChatModel):
-    """Anthropic chat models.
+    """Anthropic 채팅 모델.
 
-    See [Anthropic's docs](https://docs.claude.com/en/docs/about-claude/models/overview)
-    for a list of the latest models.
+    최신 모델 목록은 [Anthropic의 문서](https://docs.claude.com/en/docs/about-claude/models/overview)를 참조하세요.
 
-    Setup:
-        Install `langchain-anthropic` and set environment variable `ANTHROPIC_API_KEY`.
+    설정:
+        `langchain-anthropic`을 설치하고 환경 변수 `ANTHROPIC_API_KEY`를 설정하세요.
 
         ```bash
         pip install -U langchain-anthropic
         export ANTHROPIC_API_KEY="your-api-key"
         ```
 
-    Key init args — completion params:
+    주요 초기화 인자 — 완성 매개변수:
         model:
-            Name of Anthropic model to use. e.g. `'claude-3-7-sonnet-20250219'`.
+            사용할 Anthropic 모델 이름. 예: `'claude-3-7-sonnet-20250219'`.
         temperature:
-            Sampling temperature. Ranges from `0.0` to `1.0`.
+            샘플링 온도. `0.0`에서 `1.0` 범위.
         max_tokens:
-            Max number of tokens to generate.
+            생성할 최대 토큰 수.
 
-    Key init args — client params:
+    주요 초기화 인자 — 클라이언트 매개변수:
         timeout:
-            Timeout for requests.
+            요청 타임아웃.
         anthropic_proxy:
-            Proxy to use for the Anthropic clients, will be used for every API call.
-            If not passed in will be read from env var `ANTHROPIC_PROXY`.
+            Anthropic 클라이언트에 사용할 프록시, 모든 API 호출에 사용됩니다.
+            전달되지 않으면 환경 변수 `ANTHROPIC_PROXY`에서 읽습니다.
         max_retries:
-            Max number of retries if a request fails.
+            요청 실패 시 최대 재시도 횟수.
         api_key:
-            Anthropic API key. If not passed in will be read from env var
-            `ANTHROPIC_API_KEY`.
+            Anthropic API 키. 전달되지 않으면 환경 변수
+            `ANTHROPIC_API_KEY`에서 읽습니다.
         base_url:
-            Base URL for API requests. Only specify if using a proxy or service
-            emulator.
+            API 요청의 기본 URL. 프록시 또는 서비스
+            에뮬레이터를 사용하는 경우에만 지정하세요.
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 모든 초기화 인자 및 설명은 params 섹션을 참조하세요.
 
-    Instantiate:
+    인스턴스화:
         ```python
         from langchain_anthropic import ChatAnthropic
 
@@ -619,9 +618,8 @@ class ChatAnthropic(BaseChatModel):
         ```
 
     !!! note
-        Any param which is not explicitly supported will be passed directly to the
-        `anthropic.Anthropic.messages.create(...)` API every time to the model is
-        invoked. For example:
+        명시적으로 지원되지 않는 모든 매개변수는 모델이 호출될 때마다
+        `anthropic.Anthropic.messages.create(...)` API에 직접 전달됩니다. 예:
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -629,16 +627,16 @@ class ChatAnthropic(BaseChatModel):
 
         ChatAnthropic(..., extra_headers={}).invoke(...)
 
-        # results in underlying API call of:
+        # 다음의 기본 API 호출을 결과로 생성:
 
         anthropic.Anthropic(..).messages.create(..., extra_headers={})
 
-        # which is also equivalent to:
+        # 이것은 다음과도 동등:
 
         ChatAnthropic(...).invoke(..., extra_headers={})
         ```
 
-    Invoke:
+    호출:
         ```python
         messages = [
             (
@@ -669,7 +667,7 @@ class ChatAnthropic(BaseChatModel):
         )
         ```
 
-    Stream:
+    스트림:
         ```python
         for chunk in model.stream(messages):
             print(chunk.text, end="")
@@ -698,14 +696,14 @@ class ChatAnthropic(BaseChatModel):
         AIMessageChunk(content="J'aime la programmation.", id="run-b34faef0-882f-4869-a19c-ed2b856e6361")
         ```
 
-    Async:
+    비동기:
         ```python
         await model.ainvoke(messages)
 
-        # stream:
+        # 스트림:
         # async for chunk in (await model.astream(messages))
 
-        # batch:
+        # 배치:
         # await model.abatch([messages])
         ```
 
@@ -728,7 +726,7 @@ class ChatAnthropic(BaseChatModel):
         )
         ```
 
-    Tool calling:
+    도구 호출:
         ```python
         from pydantic import BaseModel, Field
 
@@ -775,9 +773,9 @@ class ChatAnthropic(BaseChatModel):
         ]
         ```
 
-        See `ChatAnthropic.bind_tools()` method for more.
+        자세한 내용은 `ChatAnthropic.bind_tools()` 메서드를 참조하세요.
 
-    Structured output:
+    구조화된 출력:
         ```python
         from typing import Optional
 
@@ -804,11 +802,11 @@ class ChatAnthropic(BaseChatModel):
         )
         ```
 
-        See `ChatAnthropic.with_structured_output()` for more.
+        자세한 내용은 `ChatAnthropic.with_structured_output()`을 참조하세요.
 
-    Image input:
-        See [multimodal guides](https://python.langchain.com/docs/how_to/multimodal_inputs/)
-        for more detail.
+    이미지 입력:
+        자세한 내용은 [멀티모달 가이드](https://python.langchain.com/docs/how_to/multimodal_inputs/)를
+        참조하세요.
 
         ```python
         import base64
@@ -848,8 +846,8 @@ class ChatAnthropic(BaseChatModel):
 
         ??? note "Files API"
 
-            You can also pass in files that are managed through Anthropic's
-            [Files API](https://docs.claude.com/en/docs/build-with-claude/files):
+            Anthropic의 [Files API](https://docs.claude.com/en/docs/build-with-claude/files)를
+            통해 관리되는 파일도 전달할 수 있습니다:
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -874,9 +872,9 @@ class ChatAnthropic(BaseChatModel):
             model.invoke([input_message])
             ```
 
-    PDF input:
-        See [multimodal guides](https://python.langchain.com/docs/how_to/multimodal_inputs/)
-        for more detail.
+    PDF 입력:
+        자세한 내용은 [멀티모달 가이드](https://python.langchain.com/docs/how_to/multimodal_inputs/)를
+        참조하세요.
 
         ```python
         from base64 import b64encode
@@ -911,8 +909,8 @@ class ChatAnthropic(BaseChatModel):
 
         ??? note "Files API"
 
-            You can also pass in files that are managed through Anthropic's
-            [Files API](https://docs.claude.com/en/docs/build-with-claude/files):
+            Anthropic의 [Files API](https://docs.claude.com/en/docs/build-with-claude/files)를
+            통해 관리되는 파일도 전달할 수 있습니다:
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -937,17 +935,17 @@ class ChatAnthropic(BaseChatModel):
             model.invoke([input_message])
             ```
 
-    Extended thinking:
-        Certain [Claude models](https://docs.claude.com/en/docs/build-with-claude/extended-thinking#supported-models)
-        support an [extended thinking](https://docs.claude.com/en/docs/build-with-claude/extended-thinking)
-        feature, which will output the step-by-step reasoning process that led to its
-        final answer.
+    확장 추론:
+        특정 [Claude 모델](https://docs.claude.com/en/docs/build-with-claude/extended-thinking#supported-models)은
+        최종 답변에 이르기까지의 단계별 추론 과정을 출력하는
+        [확장 추론](https://docs.claude.com/en/docs/build-with-claude/extended-thinking)
+        기능을 지원합니다.
 
-        To use it, specify the `thinking` parameter when initializing `ChatAnthropic`.
+        이를 사용하려면 `ChatAnthropic`을 초기화할 때 `thinking` 매개변수를 지정하세요.
 
-        It can also be passed in as a kwarg during invocation.
+        호출 시 kwarg로 전달할 수도 있습니다.
 
-        You will need to specify a token budget to use this feature. See usage example:
+        이 기능을 사용하려면 토큰 예산을 지정해야 합니다. 사용 예제를 참조하세요:
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -973,17 +971,17 @@ class ChatAnthropic(BaseChatModel):
         ]
         ```
 
-        !!! warning "Differences in thinking across model versions"
-            The Claude Messages API handles thinking differently across Claude Sonnet
-            3.7 and Claude 4 models. Refer to [their docs](https://docs.claude.com/en/docs/build-with-claude/extended-thinking#differences-in-thinking-across-model-versions)
-            for more info.
+        !!! warning "모델 버전 간 추론 차이"
+            Claude Messages API는 Claude Sonnet 3.7과 Claude 4 모델에서
+            추론을 다르게 처리합니다. 자세한 내용은 [문서](https://docs.claude.com/en/docs/build-with-claude/extended-thinking#differences-in-thinking-across-model-versions)를
+            참조하세요.
 
-    Citations:
-        Anthropic supports a [citations](https://docs.claude.com/en/docs/build-with-claude/citations)
-        feature that lets Claude attach context to its answers based on source
-        documents supplied by the user. When [document content blocks](https://docs.claude.com/en/docs/build-with-claude/citations#document-types)
-        with `"citations": {"enabled": True}` are included in a query, Claude may
-        generate citations in its response.
+    인용:
+        Anthropic은 사용자가 제공한 소스 문서를 기반으로 Claude가 답변에 컨텍스트를
+        첨부할 수 있는 [인용](https://docs.claude.com/en/docs/build-with-claude/citations)
+        기능을 지원합니다. `"citations": {"enabled": True}`가 포함된
+        [문서 콘텐츠 블록](https://docs.claude.com/en/docs/build-with-claude/citations#document-types)이
+        쿼리에 포함되면, Claude는 응답에 인용을 생성할 수 있습니다.
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -1049,7 +1047,7 @@ class ChatAnthropic(BaseChatModel):
         ]
         ```
 
-    Token usage:
+    토큰 사용량:
         ```python
         ai_msg = model.invoke(messages)
         ai_msg.usage_metadata
@@ -1059,8 +1057,8 @@ class ChatAnthropic(BaseChatModel):
         {"input_tokens": 25, "output_tokens": 11, "total_tokens": 36}
         ```
 
-        Message chunks containing token usage will be included during streaming by
-        default:
+        토큰 사용량을 포함하는 메시지 청크는 기본적으로 스트리밍 중에
+        포함됩니다:
 
         ```python
         stream = model.stream(messages)
@@ -1074,17 +1072,17 @@ class ChatAnthropic(BaseChatModel):
         {"input_tokens": 25, "output_tokens": 11, "total_tokens": 36}
         ```
 
-        These can be disabled by setting `stream_usage=False` in the stream method,
-        or by setting `stream_usage=False` when initializing ChatAnthropic.
+        stream 메서드에서 `stream_usage=False`를 설정하거나,
+        ChatAnthropic을 초기화할 때 `stream_usage=False`를 설정하여 비활성화할 수 있습니다.
 
-    Prompt caching:
-        Prompt caching reduces processing time and costs for repetitive tasks or prompts
-        with consistent elements
+    프롬프트 캐싱:
+        프롬프트 캐싱은 반복적인 작업이나 일관된 요소가 있는 프롬프트의
+        처리 시간과 비용을 줄여줍니다
 
         !!! note
-            Only certain models support prompt caching.
-            See the [Claude documentation](https://docs.claude.com/en/docs/build-with-claude/prompt-caching#supported-models)
-            for a full list.
+            특정 모델만 프롬프트 캐싱을 지원합니다.
+            전체 목록은 [Claude 문서](https://docs.claude.com/en/docs/build-with-claude/prompt-caching#supported-models)를
+            참조하세요.
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -1120,10 +1118,9 @@ class ChatAnthropic(BaseChatModel):
         {"cache_read": 0, "cache_creation": 1458}
         ```
 
-        Alternatively, you may enable prompt caching at invocation time. You may want to
-        conditionally cache based on runtime conditions, such as the length of the
-        context. Alternatively, this is useful for app-level decisions about what to
-        cache.
+        또는 호출 시점에 프롬프트 캐싱을 활성화할 수 있습니다. 컨텍스트의 길이와 같은
+        런타임 조건에 따라 조건부로 캐시하고 싶을 수 있습니다. 또한 이것은 무엇을
+        캐시할지에 대한 앱 수준 결정에 유용합니다.
 
         ```python
         response = model.invoke(
@@ -1132,10 +1129,10 @@ class ChatAnthropic(BaseChatModel):
         )
         ```
 
-        ??? note "Extended caching"
+        ??? note "확장 캐싱"
 
-            The cache lifetime is 5 minutes by default. If this is too short, you can
-            apply one hour caching by setting `ttl` to `'1h'`.
+            캐시 수명은 기본적으로 5분입니다. 이것이 너무 짧다면, `ttl`을 `'1h'`로
+            설정하여 1시간 캐싱을 적용할 수 있습니다.
 
             ```python
             model = ChatAnthropic(
@@ -1158,8 +1155,8 @@ class ChatAnthropic(BaseChatModel):
             response = model.invoke(messages)
             ```
 
-            Details of cached token counts will be included on the `InputTokenDetails`
-            of response's `usage_metadata`:
+            캐시된 토큰 수의 세부 정보는 응답의 `usage_metadata`의
+            `InputTokenDetails`에 포함됩니다:
 
             ```python
             response = model.invoke(messages)
@@ -1180,13 +1177,13 @@ class ChatAnthropic(BaseChatModel):
             }
             ```
 
-            See [Claude documentation](https://docs.claude.com/en/docs/build-with-claude/prompt-caching#1-hour-cache-duration-beta)
-            for detail.
+            자세한 내용은 [Claude 문서](https://docs.claude.com/en/docs/build-with-claude/prompt-caching#1-hour-cache-duration-beta)를
+            참조하세요.
 
-    !!! note title="Extended context windows (beta)"
+    !!! note title="확장 컨텍스트 윈도우 (베타)"
 
-        Claude Sonnet 4 supports a 1-million token context window, available in beta for
-        organizations in usage tier 4 and organizations with custom rate limits.
+        Claude Sonnet 4는 100만 토큰 컨텍스트 윈도우를 지원하며, 사용량 등급 4의
+        조직 및 사용자 정의 속도 제한이 있는 조직에 베타로 제공됩니다.
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -1215,14 +1212,14 @@ class ChatAnthropic(BaseChatModel):
         response = model.invoke(messages)
         ```
 
-        See [Claude documentation](https://docs.claude.com/en/docs/build-with-claude/context-windows#1m-token-context-window)
-        for detail.
+        자세한 내용은 [Claude 문서](https://docs.claude.com/en/docs/build-with-claude/context-windows#1m-token-context-window)를
+        참조하세요.
 
 
-    !!! note title="Token-efficient tool use (beta)"
+    !!! note title="토큰 효율적인 도구 사용 (베타)"
 
-        See LangChain [docs](https://python.langchain.com/docs/integrations/chat/anthropic/)
-        for more detail.
+        자세한 내용은 LangChain [문서](https://python.langchain.com/docs/integrations/chat/anthropic/)를
+        참조하세요.
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -1256,13 +1253,13 @@ class ChatAnthropic(BaseChatModel):
         Total tokens: 408
         ```
 
-    !!! note title="Context management"
+    !!! note title="컨텍스트 관리"
 
-        Anthropic supports a context editing feature that will automatically manage the
-        model's context window (e.g., by clearing tool results).
+        Anthropic은 모델의 컨텍스트 윈도우를 자동으로 관리하는
+        (예: 도구 결과 지우기) 컨텍스트 편집 기능을 지원합니다.
 
-        See [Anthropic documentation](https://docs.claude.com/en/docs/build-with-claude/context-editing)
-        for details and configuration options.
+        세부 정보 및 구성 옵션은 [Anthropic 문서](https://docs.claude.com/en/docs/build-with-claude/context-editing)를
+        참조하세요.
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -1276,12 +1273,12 @@ class ChatAnthropic(BaseChatModel):
         response = model_with_tools.invoke("Search for recent developments in AI")
         ```
 
-    !!! note title="Built-in tools"
+    !!! note title="내장 도구"
 
-        See LangChain [docs](https://python.langchain.com/docs/integrations/chat/anthropic/#built-in-tools)
-        for more detail.
+        자세한 내용은 LangChain [문서](https://python.langchain.com/docs/integrations/chat/anthropic/#built-in-tools)를
+        참조하세요.
 
-        ??? note "Web search"
+        ??? note "웹 검색"
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -1298,7 +1295,7 @@ class ChatAnthropic(BaseChatModel):
             response = model_with_tools.invoke("How do I update a web app to TypeScript 5.5?")
             ```
 
-        ??? note "Web fetch (beta)"
+        ??? note "웹 가져오기 (베타)"
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -1318,7 +1315,7 @@ class ChatAnthropic(BaseChatModel):
             response = model_with_tools.invoke("Please analyze the content at https://example.com/article")
             ```
 
-        ??? note "Code execution"
+        ??? note "코드 실행"
 
             ```python
             model = ChatAnthropic(
@@ -1334,7 +1331,7 @@ class ChatAnthropic(BaseChatModel):
             )
             ```
 
-        ??? note "Remote MCP"
+        ??? note "원격 MCP"
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -1364,7 +1361,7 @@ class ChatAnthropic(BaseChatModel):
             )
             ```
 
-        ??? note "Text editor"
+        ??? note "텍스트 편집기"
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -1390,7 +1387,7 @@ class ChatAnthropic(BaseChatModel):
             'type': 'tool_call'}]
             ```
 
-        ??? note "Memory tool"
+        ??? note "메모리 도구"
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -1403,7 +1400,7 @@ class ChatAnthropic(BaseChatModel):
             response = model_with_tools.invoke("What are my interests?")
             ```
 
-    !!! note title="Response metadata"
+    !!! note title="응답 메타데이터"
 
         ```python
         ai_msg = model.invoke(messages)
@@ -1426,29 +1423,29 @@ class ChatAnthropic(BaseChatModel):
     )
 
     model: str = Field(alias="model_name")
-    """Model name to use."""
+    """사용할 모델 이름."""
 
     max_tokens: int | None = Field(default=None, alias="max_tokens_to_sample")
-    """Denotes the number of tokens to predict per generation."""
+    """생성당 예측할 토큰 수를 나타냅니다."""
 
     temperature: float | None = None
-    """A non-negative float that tunes the degree of randomness in generation."""
+    """생성의 무작위성 정도를 조정하는 음수가 아닌 부동 소수점."""
 
     top_k: int | None = None
-    """Number of most likely tokens to consider at each step."""
+    """각 단계에서 고려할 가장 가능성 높은 토큰의 수."""
 
     top_p: float | None = None
-    """Total probability mass of tokens to consider at each step."""
+    """각 단계에서 고려할 토큰의 총 확률 질량."""
 
     default_request_timeout: float | None = Field(None, alias="timeout")
-    """Timeout for requests to Anthropic Completion API."""
+    """Anthropic Completion API 요청에 대한 타임아웃."""
 
-    # sdk default = 2: https://github.com/anthropics/anthropic-sdk-python?tab=readme-ov-file#retries
+    # SDK 기본값 = 2: https://github.com/anthropics/anthropic-sdk-python?tab=readme-ov-file#retries
     max_retries: int = 2
-    """Number of retries allowed for requests sent to the Anthropic Completion API."""
+    """Anthropic Completion API로 전송된 요청에 허용되는 재시도 횟수."""
 
     stop_sequences: list[str] | None = Field(None, alias="stop")
-    """Default stop sequences."""
+    """기본 중지 시퀀스."""
 
     anthropic_api_url: str | None = Field(
         alias="base_url",
@@ -1457,72 +1454,72 @@ class ChatAnthropic(BaseChatModel):
             default="https://api.anthropic.com",
         ),
     )
-    """Base URL for API requests. Only specify if using a proxy or service emulator.
+    """API 요청의 기본 URL. 프록시 또는 서비스 에뮬레이터를 사용하는 경우에만 지정하세요.
 
-    If a value isn't passed in, will attempt to read the value first from
-    `ANTHROPIC_API_URL` and if that is not set, `ANTHROPIC_BASE_URL`.
-    If neither are set, the default value of `https://api.anthropic.com` will
-    be used.
+    값이 전달되지 않으면 먼저 `ANTHROPIC_API_URL`에서 값을 읽으려고 시도하고,
+    설정되지 않은 경우 `ANTHROPIC_BASE_URL`에서 읽습니다.
+    둘 다 설정되지 않은 경우 기본값 `https://api.anthropic.com`이
+    사용됩니다.
     """
 
     anthropic_api_key: SecretStr = Field(
         alias="api_key",
         default_factory=secret_from_env("ANTHROPIC_API_KEY", default=""),
     )
-    """Automatically read from env var `ANTHROPIC_API_KEY` if not provided."""
+    """제공되지 않으면 환경 변수 `ANTHROPIC_API_KEY`에서 자동으로 읽습니다."""
 
     anthropic_proxy: str | None = Field(
         default_factory=from_env("ANTHROPIC_PROXY", default=None)
     )
-    """Proxy to use for the Anthropic clients, will be used for every API call.
+    """Anthropic 클라이언트에 사용할 프록시, 모든 API 호출에 사용됩니다.
 
-    If not provided, will attempt to read from the `ANTHROPIC_PROXY` environment
-    variable."""
+    제공되지 않으면 `ANTHROPIC_PROXY` 환경 변수에서
+    읽으려고 시도합니다."""
 
     default_headers: Mapping[str, str] | None = None
-    """Headers to pass to the Anthropic clients, will be used for every API call."""
+    """Anthropic 클라이언트에 전달할 헤더, 모든 API 호출에 사용됩니다."""
 
     betas: list[str] | None = None
-    """List of beta features to enable. If specified, invocations will be routed
-    through client.beta.messages.create.
+    """활성화할 베타 기능 목록. 지정된 경우 호출이
+    client.beta.messages.create를 통해 라우팅됩니다.
 
-    Example: `betas=["mcp-client-2025-04-04"]`
+    예: `betas=["mcp-client-2025-04-04"]`
     """
 
     model_kwargs: dict[str, Any] = Field(default_factory=dict)
 
     streaming: bool = False
-    """Whether to use streaming or not."""
+    """스트리밍 사용 여부."""
 
     stream_usage: bool = True
-    """Whether to include usage metadata in streaming output. If `True`, additional
-    message chunks will be generated during the stream including usage metadata.
+    """스트리밍 출력에 사용량 메타데이터를 포함할지 여부. `True`인 경우 추가
+    메시지 청크가 사용량 메타데이터를 포함하여 스트림 중에 생성됩니다.
     """
 
     thinking: dict[str, Any] | None = Field(default=None)
-    """Parameters for Claude reasoning,
-    e.g., `{"type": "enabled", "budget_tokens": 10_000}`"""
+    """Claude 추론을 위한 매개변수,
+    예: `{"type": "enabled", "budget_tokens": 10_000}`"""
 
     mcp_servers: list[dict[str, Any]] | None = None
-    """List of MCP servers to use for the request.
+    """요청에 사용할 MCP 서버 목록.
 
-    Example: `mcp_servers=[{"type": "url", "url": "https://mcp.example.com/mcp",
+    예: `mcp_servers=[{"type": "url", "url": "https://mcp.example.com/mcp",
     "name": "example-mcp"}]`
     """
 
     context_management: dict[str, Any] | None = None
-    """Configuration for
-    [context management](https://docs.claude.com/en/docs/build-with-claude/context-editing).
+    """[컨텍스트 관리](https://docs.claude.com/en/docs/build-with-claude/context-editing)를
+    위한 구성.
     """
 
     @property
     def _llm_type(self) -> str:
-        """Return type of chat model."""
+        """채팅 모델의 타입을 반환합니다."""
         return "anthropic-chat"
 
     @property
     def lc_secrets(self) -> dict[str, str]:
-        """Return a mapping of secret keys to environment variables."""
+        """환경 변수에 대한 비밀 키 매핑을 반환합니다."""
         return {
             "anthropic_api_key": "ANTHROPIC_API_KEY",
             "mcp_servers": "ANTHROPIC_MCP_SERVERS",
@@ -1530,17 +1527,17 @@ class ChatAnthropic(BaseChatModel):
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Whether the class is serializable in langchain."""
+        """클래스가 langchain에서 직렬화 가능한지 여부."""
         return True
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object."""
+        """LangChain 객체의 네임스페이스를 가져옵니다."""
         return ["langchain", "chat_models", "anthropic"]
 
     @property
     def _identifying_params(self) -> dict[str, Any]:
-        """Get the identifying parameters."""
+        """식별 매개변수를 가져옵니다."""
         return {
             "model": self.model,
             "max_tokens": self.max_tokens,
@@ -1559,7 +1556,7 @@ class ChatAnthropic(BaseChatModel):
         stop: list[str] | None = None,
         **kwargs: Any,
     ) -> LangSmithParams:
-        """Get standard params for tracing."""
+        """추적을 위한 표준 매개변수를 가져옵니다."""
         params = self._get_invocation_params(stop=stop, **kwargs)
         ls_params = LangSmithParams(
             ls_provider="anthropic",
@@ -1576,7 +1573,7 @@ class ChatAnthropic(BaseChatModel):
     @model_validator(mode="before")
     @classmethod
     def set_default_max_tokens(cls, values: dict[str, Any]) -> Any:
-        """Set default max_tokens."""
+        """기본 max_tokens을 설정합니다."""
         if values.get("max_tokens") is None:
             model = values.get("model") or values.get("model_name")
             values["max_tokens"] = _default_max_tokens_for(model)
@@ -1585,7 +1582,7 @@ class ChatAnthropic(BaseChatModel):
     @model_validator(mode="before")
     @classmethod
     def build_extra(cls, values: dict) -> Any:
-        """Build model kwargs."""
+        """모델 kwargs를 빌드합니다."""
         all_required_field_names = get_pydantic_field_names(cls)
         return _build_model_kwargs(values, all_required_field_names)
 
@@ -1597,9 +1594,9 @@ class ChatAnthropic(BaseChatModel):
             "max_retries": self.max_retries,
             "default_headers": (self.default_headers or None),
         }
-        # value <= 0 indicates the param should be ignored. None is a meaningful value
-        # for Anthropic client and treated differently than not specifying the param at
-        # all.
+        # value <= 0은 매개변수를 무시해야 함을 나타냅니다. None은 Anthropic 클라이언트에
+        # 의미 있는 값이며 매개변수를 전혀 지정하지 않는 것과 다르게
+        # 처리됩니다.
         if self.default_request_timeout is None or self.default_request_timeout > 0:
             client_params["timeout"] = self.default_request_timeout
 
@@ -1642,11 +1639,11 @@ class ChatAnthropic(BaseChatModel):
         stop: list[str] | None = None,
         **kwargs: dict,
     ) -> dict:
-        """Get the request payload for the Anthropic API."""
+        """Anthropic API에 대한 요청 페이로드를 가져옵니다."""
         messages = self._convert_input(input_).to_messages()
 
         for idx, message in enumerate(messages):
-            # Translate v1 content
+            # v1 콘텐츠 번역
             if (
                 isinstance(message, AIMessage)
                 and message.response_metadata.get("output_version") == "v1"
@@ -1672,8 +1669,8 @@ class ChatAnthropic(BaseChatModel):
 
         system, formatted_messages = _format_messages(messages)
 
-        # If cache_control is provided in kwargs, add it to last message
-        # and content block.
+        # kwargs에 cache_control이 제공된 경우 마지막 메시지와
+        # 콘텐츠 블록에 추가합니다.
         if "cache_control" in kwargs and formatted_messages:
             if isinstance(formatted_messages[-1]["content"], list):
                 formatted_messages[-1]["content"][-1]["cache_control"] = kwargs.pop(
@@ -1690,8 +1687,8 @@ class ChatAnthropic(BaseChatModel):
             else:
                 pass
 
-        # If cache_control remains in kwargs, it would be passed as a top-level param
-        # to the API, but Anthropic expects it nested within a message
+        # kwargs에 cache_control이 남아있으면 최상위 매개변수로
+        # API에 전달되지만, Anthropic은 메시지 내에 중첩되기를 기대합니다
         _ = kwargs.pop("cache_control", None)
 
         payload = {
@@ -1796,11 +1793,11 @@ class ChatAnthropic(BaseChatModel):
             _handle_anthropic_bad_request(e)
 
     def _format_output(self, data: Any, **kwargs: Any) -> ChatResult:
-        """Format the output from the Anthropic API to LC."""
+        """Anthropic API의 출력을 LC로 포맷합니다."""
         data_dict = data.model_dump()
         content = data_dict["content"]
 
-        # Remove citations if they are None - introduced in anthropic sdk 0.45
+        # citations가 None인 경우 제거 - anthropic sdk 0.45에서 도입됨
         for block in content:
             if (
                 isinstance(block, dict)
@@ -1879,11 +1876,11 @@ class ChatAnthropic(BaseChatModel):
         formatted_tool: AnthropicTool,
     ) -> Runnable[LanguageModelInput, BaseMessage]:
         thinking_admonition = (
-            "Anthropic structured output relies on forced tool calling, "
-            "which is not supported when `thinking` is enabled. This method will raise "
-            "langchain_core.exceptions.OutputParserException if tool calls are not "
-            "generated. Consider disabling `thinking` or adjust your prompt to ensure "
-            "the tool is called."
+            "Anthropic 구조화된 출력은 강제 도구 호출에 의존하는데, "
+            "`thinking`이 활성화된 경우 지원되지 않습니다. 도구 호출이 "
+            "생성되지 않으면 이 메서드는 langchain_core.exceptions.OutputParserException을 "
+            "발생시킵니다. `thinking`을 비활성화하거나 도구가 호출되도록 "
+            "프롬프트를 조정하세요."
         )
         warnings.warn(thinking_admonition, stacklevel=2)
         llm = self.bind_tools(
@@ -1909,22 +1906,23 @@ class ChatAnthropic(BaseChatModel):
         parallel_tool_calls: bool | None = None,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, AIMessage]:
-        r"""Bind tool-like objects to this chat model.
+        r"""이 채팅 모델에 도구와 유사한 객체를 바인딩합니다.
 
         Args:
-            tools: A list of tool definitions to bind to this chat model.
-                Supports Anthropic format tool schemas and any tool definition handled
-                by `langchain_core.utils.function_calling.convert_to_openai_tool`.
-            tool_choice: Which tool to require the model to call. Options are:
+            tools: 이 채팅 모델에 바인딩할 도구 정의 목록.
+                Anthropic 형식 도구 스키마와
+                `langchain_core.utils.function_calling.convert_to_openai_tool`에서 처리하는
+                모든 도구 정의를 지원합니다.
+            tool_choice: 모델이 호출해야 하는 도구. 옵션:
 
-                - name of the tool as a string or as dict `{"type": "tool", "name": "<<tool_name>>"}`: calls corresponding tool;
-                - `'auto'`, `{"type: "auto"}`, or `None`: automatically selects a tool (including no tool);
-                - `'any'` or `{"type: "any"}`: force at least one tool to be called;
-            parallel_tool_calls: Set to `False` to disable parallel tool use.
-                Defaults to `None` (no specification, which allows parallel tool use).
+                - 문자열 또는 dict `{"type": "tool", "name": "<<tool_name>>"}`로 도구 이름: 해당 도구 호출;
+                - `'auto'`, `{"type: "auto"}`, 또는 `None`: 자동으로 도구 선택 (도구 없음 포함);
+                - `'any'` 또는 `{"type: "any"}`: 최소 하나의 도구 호출 강제;
+            parallel_tool_calls: 병렬 도구 사용을 비활성화하려면 `False`로 설정합니다.
+                기본값은 `None` (지정 없음, 병렬 도구 사용 허용).
 
-                !!! version-added "Added in version 0.3.2"
-            kwargs: Any additional parameters are passed directly to `bind`.
+                !!! version-added "버전 0.3.2에서 추가됨"
+            kwargs: 추가 매개변수는 `bind`에 직접 전달됩니다.
 
         Example:
             ```python
@@ -1959,7 +1957,7 @@ class ChatAnthropic(BaseChatModel):
             # )
             ```
 
-        Example — force tool call with tool_choice `'any'`:
+        예제 — tool_choice `'any'`로 도구 호출 강제:
 
             ```python
             from langchain_anthropic import ChatAnthropic
@@ -1985,7 +1983,7 @@ class ChatAnthropic(BaseChatModel):
             )
             ```
 
-        Example — force specific tool call with `tool_choice` `'<name_of_tool>'`:
+        예제 — `tool_choice` `'<name_of_tool>'`로 특정 도구 호출 강제:
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -2009,7 +2007,7 @@ class ChatAnthropic(BaseChatModel):
         model_with_tools.invoke("What is the weather like in San Francisco")
         ```
 
-        Example — cache specific tools:
+        예제 — 특정 도구 캐시:
 
         ```python
         from langchain_anthropic import ChatAnthropic, convert_to_anthropic_tool
@@ -2028,16 +2026,15 @@ class ChatAnthropic(BaseChatModel):
             product: str = Field(..., description="The product to look up.")
 
 
-        # We'll convert our pydantic class to the anthropic tool format
-        # before passing to bind_tools so that we can set the 'cache_control'
-        # field on our tool.
+        # bind_tools에 전달하기 전에 pydantic 클래스를 anthropic 도구 형식으로 변환하여
+        # 도구에 'cache_control' 필드를 설정할 수 있습니다.
         cached_price_tool = convert_to_anthropic_tool(GetPrice)
-        # Currently the only supported "cache_control" value is
-        # {"type": "ephemeral"}.
+        # 현재 지원되는 유일한 "cache_control" 값은
+        # {"type": "ephemeral"}입니다.
         cached_price_tool["cache_control"] = {"type": "ephemeral"}
 
-        # We need to pass in extra headers to enable use of the beta cache
-        # control API.
+        # 베타 캐시 제어 API 사용을 활성화하려면
+        # 추가 헤더를 전달해야 합니다.
         model = ChatAnthropic(
             model="claude-3-5-sonnet-latest",
             temperature=0,
@@ -2046,7 +2043,7 @@ class ChatAnthropic(BaseChatModel):
         model_with_tools.invoke("What is the weather like in San Francisco")
         ```
 
-        This outputs:
+        출력:
 
         ```python
         AIMessage(
@@ -2091,7 +2088,7 @@ class ChatAnthropic(BaseChatModel):
         )
         ```
 
-        If we invoke the tool again, we can see that the "usage" information in the AIMessage.response_metadata shows that we had a cache hit:
+        도구를 다시 호출하면 AIMessage.response_metadata의 "usage" 정보에서 캐시 히트가 발생했음을 확인할 수 있습니다:
 
         ```python
         AIMessage(
@@ -2178,51 +2175,50 @@ class ChatAnthropic(BaseChatModel):
         include_raw: bool = False,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, dict | BaseModel]:
-        """Model wrapper that returns outputs formatted to match the given schema.
+        """주어진 스키마에 맞게 포맷된 출력을 반환하는 모델 래퍼.
 
         Args:
-            schema: The output schema. Can be passed in as:
+            schema: 출력 스키마. 다음 형식으로 전달할 수 있습니다:
 
-                - an Anthropic tool schema,
-                - an OpenAI function/tool schema,
-                - a JSON Schema,
-                - a `TypedDict` class,
-                - or a Pydantic class.
+                - Anthropic 도구 스키마,
+                - OpenAI 함수/도구 스키마,
+                - JSON 스키마,
+                - `TypedDict` 클래스,
+                - 또는 Pydantic 클래스.
 
-                If `schema` is a Pydantic class then the model output will be a
-                Pydantic instance of that class, and the model-generated fields will be
-                validated by the Pydantic class. Otherwise the model output will be a
-                dict and will not be validated.
+                `schema`가 Pydantic 클래스인 경우 모델 출력은 해당 클래스의
+                Pydantic 인스턴스가 되며, 모델이 생성한 필드는
+                Pydantic 클래스에 의해 검증됩니다. 그렇지 않으면 모델 출력은
+                dict가 되며 검증되지 않습니다.
 
-                See `langchain_core.utils.function_calling.convert_to_openai_tool` for
-                more on how to properly specify types and descriptions of schema fields
-                when specifying a Pydantic or `TypedDict` class.
+                Pydantic 또는 `TypedDict` 클래스를 지정할 때 스키마 필드의
+                타입과 설명을 올바르게 지정하는 방법에 대한 자세한 내용은
+                `langchain_core.utils.function_calling.convert_to_openai_tool`을 참조하세요.
             include_raw:
-                If `False` then only the parsed structured output is returned. If
-                an error occurs during model output parsing it will be raised. If `True`
-                then both the raw model response (a `BaseMessage`) and the parsed model
-                response will be returned. If an error occurs during output parsing it
-                will be caught and returned as well.
+                `False`인 경우 파싱된 구조화된 출력만 반환됩니다.
+                모델 출력 파싱 중 오류가 발생하면 예외가 발생합니다. `True`인 경우
+                원시 모델 응답(`BaseMessage`)과 파싱된 모델
+                응답이 모두 반환됩니다. 출력 파싱 중 오류가 발생하면
+                예외가 포착되어 함께 반환됩니다.
 
-                The final output is always a `dict` with keys `'raw'`, `'parsed'`, and
-                `'parsing_error'`.
-            kwargs: Additional keyword arguments are ignored.
+                최종 출력은 항상 `'raw'`, `'parsed'`,
+                `'parsing_error'` 키를 가진 `dict`입니다.
+            kwargs: 추가 키워드 인자는 무시됩니다.
 
         Returns:
-            A `Runnable` that takes same inputs as a
-                `langchain_core.language_models.chat.BaseChatModel`. If `include_raw` is
-                `False` and `schema` is a Pydantic class, `Runnable` outputs an instance
-                of `schema` (i.e., a Pydantic object). Otherwise, if `include_raw` is
-                `False` then `Runnable` outputs a `dict`.
+            `langchain_core.language_models.chat.BaseChatModel`과 동일한 입력을 받는
+                `Runnable`. `include_raw`가 `False`이고 `schema`가 Pydantic 클래스인 경우,
+                `Runnable`은 `schema`의 인스턴스(즉, Pydantic 객체)를 출력합니다.
+                그렇지 않고 `include_raw`가 `False`이면 `Runnable`은 `dict`를 출력합니다.
 
-                If `include_raw` is `True`, then `Runnable` outputs a `dict` with keys:
+                `include_raw`가 `True`인 경우, `Runnable`은 다음 키를 가진 `dict`를 출력합니다:
 
                 - `'raw'`: `BaseMessage`
-                - `'parsed'`: `None` if there was a parsing error, otherwise the type
-                    depends on the `schema` as described above.
+                - `'parsed'`: 파싱 오류가 있는 경우 `None`, 그렇지 않으면 타입은
+                    위에서 설명한 대로 `schema`에 따라 달라집니다.
                 - `'parsing_error'`: `BaseException | None`
 
-        Example: Pydantic schema (`include_raw=False`):
+        예제: Pydantic 스키마 (`include_raw=False`):
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -2247,7 +2243,7 @@ class ChatAnthropic(BaseChatModel):
         # )
         ```
 
-        Example: Pydantic schema (`include_raw=True`):
+        예제: Pydantic 스키마 (`include_raw=True`):
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -2272,7 +2268,7 @@ class ChatAnthropic(BaseChatModel):
         # }
         ```
 
-        Example: `dict` schema (`include_raw=False`):
+        예제: `dict` 스키마 (`include_raw=False`):
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -2346,16 +2342,16 @@ class ChatAnthropic(BaseChatModel):
         tools: Sequence[dict[str, Any] | type | Callable | BaseTool] | None = None,
         **kwargs: Any,
     ) -> int:
-        """Count tokens in a sequence of input messages.
+        """입력 메시지 시퀀스의 토큰을 계산합니다.
 
         Args:
-            messages: The message inputs to tokenize.
-            tools: If provided, sequence of `dict`, `BaseModel`, function, or `BaseTool`
-                objects to be converted to tool schemas.
-            kwargs: Additional keyword arguments are passed to the Anthropic
-                `messages.count_tokens` method.
+            messages: 토큰화할 메시지 입력.
+            tools: 제공된 경우, 도구 스키마로 변환할 `dict`, `BaseModel`, 함수 또는 `BaseTool`
+                객체의 시퀀스.
+            kwargs: 추가 키워드 인자는 Anthropic
+                `messages.count_tokens` 메서드로 전달됩니다.
 
-        Basic usage:
+        기본 사용법:
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -2374,7 +2370,7 @@ class ChatAnthropic(BaseChatModel):
         14
         ```
 
-        Pass tool schemas:
+        도구 스키마 전달:
 
         ```python
         from langchain_anthropic import ChatAnthropic
@@ -2402,8 +2398,8 @@ class ChatAnthropic(BaseChatModel):
         403
         ```
 
-        !!! warning "Behavior changed in 0.3.0"
-            Uses Anthropic's [token counting API](https://docs.claude.com/en/docs/build-with-claude/token-counting) to count tokens in messages.
+        !!! warning "0.3.0에서 동작이 변경되었습니다"
+            메시지의 토큰을 계산하기 위해 Anthropic의 [토큰 카운팅 API](https://docs.claude.com/en/docs/build-with-claude/token-counting)를 사용합니다.
 
         """  # noqa: D214,E501
         formatted_system, formatted_messages = _format_messages(messages)
@@ -2433,8 +2429,8 @@ class ChatAnthropic(BaseChatModel):
 def convert_to_anthropic_tool(
     tool: dict[str, Any] | type | Callable | BaseTool,
 ) -> AnthropicTool:
-    """Convert a tool-like object to an Anthropic tool definition."""
-    # already in Anthropic tool format
+    """도구와 유사한 객체를 Anthropic 도구 정의로 변환합니다."""
+    # 이미 Anthropic 도구 형식인 경우
     if isinstance(tool, dict) and all(
         k in tool for k in ("name", "description", "input_schema")
     ):
@@ -2503,37 +2499,37 @@ def _make_message_chunk_from_anthropic_event(
     coerce_content_to_string: bool,
     block_start_event: anthropic.types.RawMessageStreamEvent | None = None,
 ) -> tuple[AIMessageChunk | None, anthropic.types.RawMessageStreamEvent | None]:
-    """Convert Anthropic streaming event to `AIMessageChunk`.
+    """Anthropic 스트리밍 이벤트를 `AIMessageChunk`로 변환합니다.
 
     Args:
-        event: Raw streaming event from Anthropic SDK
-        stream_usage: Whether to include usage metadata in the output chunks.
-        coerce_content_to_string: Whether to convert structured content to plain
-            text strings. When True, only text content is preserved; when False,
-            structured content like tool calls and citations are maintained.
-        block_start_event: Previous content block start event, used for tracking
-            tool use blocks and maintaining context across related events.
+        event: Anthropic SDK의 원시 스트리밍 이벤트
+        stream_usage: 출력 청크에 사용량 메타데이터를 포함할지 여부.
+        coerce_content_to_string: 구조화된 콘텐츠를 일반
+            텍스트 문자열로 변환할지 여부. True인 경우 텍스트 콘텐츠만 보존되고, False인 경우
+            도구 호출 및 인용과 같은 구조화된 콘텐츠가 유지됩니다.
+        block_start_event: 이전 콘텐츠 블록 시작 이벤트, 도구 사용 블록을 추적하고
+            관련 이벤트 간의 컨텍스트를 유지하는 데 사용됩니다.
 
     Returns:
-        Tuple containing:
-        - AIMessageChunk: Converted message chunk with appropriate content and
-          metadata, or None if the event doesn't produce a chunk
-        - RawMessageStreamEvent: Updated `block_start_event` for tracking content
-          blocks across sequential events, or None if not applicable
+        다음을 포함하는 튜플:
+        - AIMessageChunk: 적절한 콘텐츠 및
+          메타데이터가 포함된 변환된 메시지 청크, 또는 이벤트가 청크를 생성하지 않으면 None
+        - RawMessageStreamEvent: 순차적 이벤트 간에 콘텐츠
+          블록을 추적하기 위한 업데이트된 `block_start_event`, 또는 해당하지 않으면 None
 
     Note:
-        Not all Anthropic events result in message chunks. Events like internal
-        state changes return None for the message chunk while potentially
-        updating the `block_start_event` for context tracking.
+        모든 Anthropic 이벤트가 메시지 청크를 생성하는 것은 아닙니다. 내부
+        상태 변경과 같은 이벤트는 메시지 청크에 대해 None을 반환하지만
+        컨텍스트 추적을 위해 `block_start_event`를 업데이트할 수 있습니다.
 
     """
     message_chunk: AIMessageChunk | None = None
-    # Reference: Anthropic SDK streaming implementation
+    # 참조: Anthropic SDK 스트리밍 구현
     # https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/lib/streaming/_messages.py  # noqa: E501
 
     if event.type == "message_start" and stream_usage:
-        # Capture model name, but don't include usage_metadata yet
-        # as it will be properly reported in message_delta with complete info
+        # 모델 이름을 캡처하지만 usage_metadata는 아직 포함하지 않음
+        # 완전한 정보와 함께 message_delta에서 제대로 보고될 것이기 때문
         if hasattr(event.message, "model"):
             response_metadata: dict[str, Any] = {"model_name": event.message.model}
         else:
@@ -2549,19 +2545,19 @@ def _make_message_chunk_from_anthropic_event(
         and event.content_block is not None
         and event.content_block.type
         in (
-            "tool_use",  # Standard tool usage
-            "code_execution_tool_result",  # Built-in code execution results
+            "tool_use",  # 표준 도구 사용
+            "code_execution_tool_result",  # 내장 코드 실행 결과
             "document",
             "redacted_thinking",
             "mcp_tool_use",
             "mcp_tool_result",
-            "server_tool_use",  # Server-side tool usage
-            "web_search_tool_result",  # Built-in web search results
-            "web_fetch_tool_result",  # Built-in web fetch results,
+            "server_tool_use",  # 서버 측 도구 사용
+            "web_search_tool_result",  # 내장 웹 검색 결과
+            "web_fetch_tool_result",  # 내장 웹 가져오기 결과,
         )
     ):
         if coerce_content_to_string:
-            warnings.warn("Received unexpected tool content block.", stacklevel=2)
+            warnings.warn("예상치 못한 도구 콘텐츠 블록을 수신했습니다.", stacklevel=2)
 
         content_block = event.content_block.model_dump()
         content_block["index"] = event.index
@@ -2581,9 +2577,9 @@ def _make_message_chunk_from_anthropic_event(
         )
         block_start_event = event
 
-    # Process incremental content updates
+    # 점진적 콘텐츠 업데이트 처리
     elif event.type == "content_block_delta":
-        # Text and citation deltas (incremental text content)
+        # 텍스트 및 인용 델타 (점진적 텍스트 콘텐츠)
         if event.delta.type in ("text_delta", "citations_delta"):
             if coerce_content_to_string and hasattr(event.delta, "text"):
                 text = getattr(event.delta, "text", "")
@@ -2592,21 +2588,21 @@ def _make_message_chunk_from_anthropic_event(
                 content_block = event.delta.model_dump()
                 content_block["index"] = event.index
 
-                # All citation deltas are part of a text block
+                # 모든 인용 델타는 텍스트 블록의 일부
                 content_block["type"] = "text"
                 if "citation" in content_block:
-                    # Assign citations to a list if present
+                    # 존재하는 경우 인용을 리스트에 할당
                     content_block["citations"] = [content_block.pop("citation")]
                 message_chunk = AIMessageChunk(content=[content_block])
 
-        # Reasoning
+        # 추론
         elif event.delta.type in {"thinking_delta", "signature_delta"}:
             content_block = event.delta.model_dump()
             content_block["index"] = event.index
             content_block["type"] = "thinking"
             message_chunk = AIMessageChunk(content=[content_block])
 
-        # Tool input JSON (streaming tool arguments)
+        # 도구 입력 JSON (스트리밍 도구 인자)
         elif event.delta.type == "input_json_delta":
             content_block = event.delta.model_dump()
             content_block["index"] = event.index
@@ -2633,7 +2629,7 @@ def _make_message_chunk_from_anthropic_event(
                 tool_call_chunks=tool_call_chunks,
             )
 
-    # Process final usage metadata and completion info
+    # 최종 사용량 메타데이터 및 완료 정보 처리
     elif event.type == "message_delta" and stream_usage:
         usage_metadata = _create_usage_metadata(event.usage)
         response_metadata = {
@@ -2648,9 +2644,9 @@ def _make_message_chunk_from_anthropic_event(
             response_metadata=response_metadata,
         )
         if message_chunk.response_metadata.get("stop_reason"):
-            # Mark final Anthropic stream chunk
+            # 최종 Anthropic 스트림 청크 표시
             message_chunk.chunk_position = "last"
-    # Unhandled event types (e.g., `content_block_stop`, `ping` events)
+    # 처리되지 않는 이벤트 타입 (예: `content_block_stop`, `ping` 이벤트)
     # https://docs.claude.com/en/docs/build-with-claude/streaming#other-events
     else:
         pass
@@ -2661,10 +2657,10 @@ def _make_message_chunk_from_anthropic_event(
 
 
 def _create_usage_metadata(anthropic_usage: BaseModel) -> UsageMetadata:
-    """Create LangChain `UsageMetadata` from Anthropic `Usage` data.
+    """Anthropic `Usage` 데이터로부터 LangChain `UsageMetadata`를 생성합니다.
 
-    Note: Anthropic's `input_tokens` excludes cached tokens, so we manually add
-    `cache_read` and `cache_creation` tokens to get the true total.
+    Note: Anthropic의 `input_tokens`는 캐시된 토큰을 제외하므로, 수동으로
+    `cache_read` 및 `cache_creation` 토큰을 추가하여 실제 총합을 얻습니다.
 
     """
     input_token_details: dict = {
@@ -2672,11 +2668,11 @@ def _create_usage_metadata(anthropic_usage: BaseModel) -> UsageMetadata:
         "cache_creation": getattr(anthropic_usage, "cache_creation_input_tokens", None),
     }
 
-    # Add cache TTL information if provided (5-minute and 1-hour ephemeral cache)
+    # 제공된 경우 캐시 TTL 정보 추가 (5분 및 1시간 임시 캐시)
     cache_creation = getattr(anthropic_usage, "cache_creation", None)
 
-    # Currently just copying over the 5m and 1h keys, but if more are added in the
-    # future we'll need to expand this tuple
+    # 현재는 5m 및 1h 키만 복사하지만, 향후 더 많은 키가 추가되면
+    # 이 튜플을 확장해야 합니다
     cache_creation_keys = ("ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens")
     if cache_creation:
         if isinstance(cache_creation, BaseModel):
@@ -2684,12 +2680,12 @@ def _create_usage_metadata(anthropic_usage: BaseModel) -> UsageMetadata:
         for k in cache_creation_keys:
             input_token_details[k] = cache_creation.get(k)
 
-    # Calculate total input tokens: Anthropic's `input_tokens` excludes cached tokens,
-    # so we need to add them back to get the true total input token count
+    # 전체 입력 토큰 계산: Anthropic의 `input_tokens`는 캐시된 토큰을 제외하므로,
+    # 실제 총 입력 토큰 수를 얻기 위해 다시 추가해야 합니다
     input_tokens = (
-        (getattr(anthropic_usage, "input_tokens", 0) or 0)  # Base input tokens
-        + (input_token_details["cache_read"] or 0)  # Tokens read from cache
-        + (input_token_details["cache_creation"] or 0)  # Tokens used to create cache
+        (getattr(anthropic_usage, "input_tokens", 0) or 0)  # 기본 입력 토큰
+        + (input_token_details["cache_read"] or 0)  # 캐시에서 읽은 토큰
+        + (input_token_details["cache_creation"] or 0)  # 캐시 생성에 사용된 토큰
     )
     output_tokens = getattr(anthropic_usage, "output_tokens", 0) or 0
 

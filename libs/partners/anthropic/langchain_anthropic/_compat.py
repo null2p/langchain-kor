@@ -7,13 +7,13 @@ from langchain_core.messages import content as types
 
 
 def _convert_annotation_from_v1(annotation: types.Annotation) -> dict[str, Any]:
-    """Convert LangChain annotation format to Anthropic's native citation format."""
+    """LangChain 주석 형식을 Anthropic의 네이티브 인용 형식으로 변환합니다."""
     if annotation["type"] == "non_standard_annotation":
         return annotation["value"]
 
     if annotation["type"] == "citation":
         if "url" in annotation:
-            # web_search_result_location
+            # 웹 검색 결과 위치
             out: dict[str, Any] = {}
             if cited_text := annotation.get("cited_text"):
                 out["cited_text"] = cited_text
@@ -32,7 +32,7 @@ def _convert_annotation_from_v1(annotation: types.Annotation) -> dict[str, Any]:
             return out
 
         if "start_char_index" in annotation.get("extras", {}):
-            # char_location
+            # 문자 위치
             out = {"type": "char_location"}
             for field in ["cited_text"]:
                 if value := annotation.get(field):
@@ -47,7 +47,7 @@ def _convert_annotation_from_v1(annotation: types.Annotation) -> dict[str, Any]:
             return out
 
         if "search_result_index" in annotation.get("extras", {}):
-            # search_result_location
+            # 검색 결과 위치
             out = {"type": "search_result_location"}
             for field in ["cited_text", "title"]:
                 if value := annotation.get(field):
@@ -59,7 +59,7 @@ def _convert_annotation_from_v1(annotation: types.Annotation) -> dict[str, Any]:
             return out
 
         if "start_block_index" in annotation.get("extras", {}):
-            # content_block_location
+            # 콘텐츠 블록 위치
             out = {}
             if cited_text := annotation.get("cited_text"):
                 out["cited_text"] = cited_text
@@ -76,7 +76,7 @@ def _convert_annotation_from_v1(annotation: types.Annotation) -> dict[str, Any]:
             return out
 
         if "start_page_number" in annotation.get("extras", {}):
-            # page_location
+            # 페이지 위치
             out = {"type": "page_location"}
             for field in ["cited_text"]:
                 if value := annotation.get(field):

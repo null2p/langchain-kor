@@ -1,4 +1,4 @@
-"""Base classes for OpenAI large language models. Chat models are in `chat_models/`."""
+"""OpenAI 대규모 언어 모델을 위한 기본 클래스. 채팅 모델은 `chat_models/`에 있습니다."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 def _update_token_usage(
     keys: set[str], response: dict[str, Any], token_usage: dict[str, Any]
 ) -> None:
-    """Update token usage."""
+    """토큰 사용량을 업데이트합니다."""
     _keys_to_use = keys.intersection(response["usage"])
     for _key in _keys_to_use:
         if _key not in token_usage:
@@ -38,7 +38,7 @@ def _update_token_usage(
 def _stream_response_to_generation_chunk(
     stream_response: dict[str, Any],
 ) -> GenerationChunk:
-    """Convert a stream response to a generation chunk."""
+    """스트림 응답을 생성 청크로 변환합니다."""
     if not stream_response["choices"]:
         return GenerationChunk(text="")
     return GenerationChunk(
@@ -51,62 +51,59 @@ def _stream_response_to_generation_chunk(
 
 
 class BaseOpenAI(BaseLLM):
-    """Base OpenAI large language model class.
+    """OpenAI 대규모 언어 모델 기본 클래스.
 
-    Setup:
-        Install `langchain-openai` and set environment variable `OPENAI_API_KEY`.
+    설정:
+        `langchain-openai`를 설치하고 환경 변수 `OPENAI_API_KEY`를 설정하세요.
 
         ```bash
         pip install -U langchain-openai
         export OPENAI_API_KEY="your-api-key"
         ```
 
-    Key init args — completion params:
+    주요 초기화 인자 — completion 매개변수:
         model_name:
-            Name of OpenAI model to use.
+            사용할 OpenAI 모델의 이름.
         temperature:
-            Sampling temperature.
+            샘플링 온도.
         max_tokens:
-            Max number of tokens to generate.
+            생성할 최대 토큰 수.
         top_p:
-            Total probability mass of tokens to consider at each step.
+            각 단계에서 고려할 토큰의 총 확률 질량.
         frequency_penalty:
-            Penalizes repeated tokens according to frequency.
+            빈도에 따라 반복되는 토큰에 페널티를 부여합니다.
         presence_penalty:
-            Penalizes repeated tokens.
+            반복되는 토큰에 페널티를 부여합니다.
         n:
-            How many completions to generate for each prompt.
+            각 프롬프트에 대해 생성할 completion의 수.
         best_of:
-            Generates best_of completions server-side and returns the "best".
+            서버 측에서 best_of개의 completion을 생성하고 "최상의" 것을 반환합니다.
         logit_bias:
-            Adjust the probability of specific tokens being generated.
+            특정 토큰이 생성될 확률을 조정합니다.
         seed:
-            Seed for generation.
+            생성을 위한 시드.
         logprobs:
-            Include the log probabilities on the logprobs most likely output tokens.
+            가장 가능성이 높은 출력 토큰에 대한 로그 확률을 포함합니다.
         streaming:
-            Whether to stream the results or not.
+            결과를 스트리밍할지 여부.
 
-    Key init args — client params:
+    주요 초기화 인자 — 클라이언트 매개변수:
         openai_api_key:
-            OpenAI API key. If not passed in will be read from env var
-            `OPENAI_API_KEY`.
+            OpenAI API 키. 전달되지 않으면 환경 변수 `OPENAI_API_KEY`에서 읽습니다.
         openai_api_base:
-            Base URL path for API requests, leave blank if not using a proxy or
-            service emulator.
+            API 요청을 위한 기본 URL 경로. 프록시나 서비스 에뮬레이터를 사용하지 않는 경우 비워둡니다.
         openai_organization:
-            OpenAI organization ID. If not passed in will be read from env
-            var `OPENAI_ORG_ID`.
+            OpenAI 조직 ID. 전달되지 않으면 환경 변수 `OPENAI_ORG_ID`에서 읽습니다.
         request_timeout:
-            Timeout for requests to OpenAI completion API.
+            OpenAI completion API 요청에 대한 타임아웃.
         max_retries:
-            Maximum number of retries to make when generating.
+            생성 시 수행할 최대 재시도 횟수.
         batch_size:
-            Batch size to use when passing multiple documents to generate.
+            생성에 여러 문서를 전달할 때 사용할 배치 크기.
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 init 인자 및 설명의 전체 목록은 params 섹션을 참조하세요.
 
-    Instantiate:
+    인스턴스화:
         ```python
         from langchain_openai.llms.base import BaseOpenAI
 
@@ -124,7 +121,7 @@ class BaseOpenAI(BaseLLM):
         )
         ```
 
-    Invoke:
+    호출:
         ```python
         input_text = "The meaning of life is "
         response = model.invoke(input_text)
@@ -136,7 +133,7 @@ class BaseOpenAI(BaseLLM):
         scholars for centuries."
         ```
 
-    Stream:
+    스트림:
         ```python
         for chunk in model.stream(input_text):
             print(chunk, end="")
@@ -146,7 +143,7 @@ class BaseOpenAI(BaseLLM):
         scholars for centuries.
         ```
 
-    Async:
+    비동기:
         ```python
         response = await model.ainvoke(input_text)
 
@@ -167,105 +164,97 @@ class BaseOpenAI(BaseLLM):
     client: Any = Field(default=None, exclude=True)  #: :meta private:
     async_client: Any = Field(default=None, exclude=True)  #: :meta private:
     model_name: str = Field(default="gpt-3.5-turbo-instruct", alias="model")
-    """Model name to use."""
+    """사용할 모델 이름."""
     temperature: float = 0.7
-    """What sampling temperature to use."""
+    """사용할 샘플링 온도."""
     max_tokens: int = 256
-    """The maximum number of tokens to generate in the completion.
-    -1 returns as many tokens as possible given the prompt and
-    the models maximal context size."""
+    """completion에서 생성할 최대 토큰 수.
+    -1은 프롬프트와 모델의 최대 컨텍스트 크기를 고려하여 가능한 한 많은 토큰을 반환합니다."""
     top_p: float = 1
-    """Total probability mass of tokens to consider at each step."""
+    """각 단계에서 고려할 토큰의 총 확률 질량."""
     frequency_penalty: float = 0
-    """Penalizes repeated tokens according to frequency."""
+    """빈도에 따라 반복되는 토큰에 페널티를 부여합니다."""
     presence_penalty: float = 0
-    """Penalizes repeated tokens."""
+    """반복되는 토큰에 페널티를 부여합니다."""
     n: int = 1
-    """How many completions to generate for each prompt."""
+    """각 프롬프트에 대해 생성할 completion의 수."""
     best_of: int = 1
-    """Generates best_of completions server-side and returns the "best"."""
+    """서버 측에서 best_of개의 completion을 생성하고 "최상의" 것을 반환합니다."""
     model_kwargs: dict[str, Any] = Field(default_factory=dict)
-    """Holds any model parameters valid for `create` call not explicitly specified."""
+    """명시적으로 지정되지 않은 `create` 호출에 유효한 모든 모델 매개변수를 보유합니다."""
     openai_api_key: SecretStr | None | Callable[[], str] = Field(
         alias="api_key", default_factory=secret_from_env("OPENAI_API_KEY", default=None)
     )
-    """Automatically inferred from env var `OPENAI_API_KEY` if not provided."""
+    """제공되지 않으면 환경 변수 `OPENAI_API_KEY`에서 자동으로 추론됩니다."""
     openai_api_base: str | None = Field(
         alias="base_url", default_factory=from_env("OPENAI_API_BASE", default=None)
     )
-    """Base URL path for API requests, leave blank if not using a proxy or service
-        emulator."""
+    """API 요청을 위한 기본 URL 경로. 프록시나 서비스 에뮬레이터를 사용하지 않는 경우 비워둡니다."""
     openai_organization: str | None = Field(
         alias="organization",
         default_factory=from_env(
             ["OPENAI_ORG_ID", "OPENAI_ORGANIZATION"], default=None
         ),
     )
-    """Automatically inferred from env var `OPENAI_ORG_ID` if not provided."""
-    # to support explicit proxy for OpenAI
+    """제공되지 않으면 환경 변수 `OPENAI_ORG_ID`에서 자동으로 추론됩니다."""
+    # OpenAI에 대한 명시적 프록시를 지원하기 위해
     openai_proxy: str | None = Field(
         default_factory=from_env("OPENAI_PROXY", default=None)
     )
     batch_size: int = 20
-    """Batch size to use when passing multiple documents to generate."""
+    """생성에 여러 문서를 전달할 때 사용할 배치 크기."""
     request_timeout: float | tuple[float, float] | Any | None = Field(
         default=None, alias="timeout"
     )
-    """Timeout for requests to OpenAI completion API. Can be float, `httpx.Timeout` or
-    None."""
+    """OpenAI completion API 요청에 대한 타임아웃. float, `httpx.Timeout` 또는 None일 수 있습니다."""
     logit_bias: dict[str, float] | None = None
-    """Adjust the probability of specific tokens being generated."""
+    """특정 토큰이 생성될 확률을 조정합니다."""
     max_retries: int = 2
-    """Maximum number of retries to make when generating."""
+    """생성 시 수행할 최대 재시도 횟수."""
     seed: int | None = None
-    """Seed for generation"""
+    """생성을 위한 시드"""
     logprobs: int | None = None
-    """Include the log probabilities on the logprobs most likely output tokens,
-    as well the chosen tokens."""
+    """선택된 토큰뿐만 아니라 가장 가능성이 높은 출력 토큰에 대한 로그 확률을 포함합니다."""
     streaming: bool = False
-    """Whether to stream the results or not."""
+    """결과를 스트리밍할지 여부."""
     allowed_special: Literal["all"] | set[str] = set()
-    """Set of special tokens that are allowed。"""
+    """허용되는 특수 토큰의 집합."""
     disallowed_special: Literal["all"] | Collection[str] = "all"
-    """Set of special tokens that are not allowed。"""
+    """허용되지 않는 특수 토큰의 집합."""
     tiktoken_model_name: str | None = None
-    """The model name to pass to tiktoken when using this class.
-    Tiktoken is used to count the number of tokens in documents to constrain
-    them to be under a certain limit. By default, when set to None, this will
-    be the same as the embedding model name. However, there are some cases
-    where you may want to use this Embedding class with a model name not
-    supported by tiktoken. This can include when using Azure embeddings or
-    when using one of the many model providers that expose an OpenAI-like
-    API but with different models. In those cases, in order to avoid erroring
-    when tiktoken is called, you can specify a model name to use here."""
+    """이 클래스를 사용할 때 tiktoken에 전달할 모델 이름.
+    Tiktoken은 문서의 토큰 수를 계산하여 특정 제한 이하로 제한하는 데 사용됩니다.
+    기본적으로 None으로 설정되면 임베딩 모델 이름과 동일합니다.
+    그러나 tiktoken에서 지원하지 않는 모델 이름으로 이 Embedding 클래스를 사용하려는 경우가 있습니다.
+    여기에는 Azure 임베딩을 사용하거나 OpenAI와 유사한 API를 제공하지만 다른 모델을 사용하는
+    많은 모델 제공업체 중 하나를 사용하는 경우가 포함될 수 있습니다.
+    이러한 경우 tiktoken이 호출될 때 오류가 발생하지 않도록 여기에서 사용할 모델 이름을 지정할 수 있습니다."""
     default_headers: Mapping[str, str] | None = None
     default_query: Mapping[str, object] | None = None
-    # Configure a custom httpx client. See the
-    # [httpx documentation](https://www.python-httpx.org/api/#client) for more details.
+    # 사용자 정의 httpx 클라이언트를 구성합니다. 자세한 내용은
+    # [httpx 문서](https://www.python-httpx.org/api/#client)를 참조하세요.
     http_client: Any | None = None
-    """Optional `httpx.Client`. Only used for sync invocations. Must specify
-        `http_async_client` as well if you'd like a custom client for async
-        invocations.
+    """선택적 `httpx.Client`. 동기 호출에만 사용됩니다. 비동기 호출을 위한 사용자 정의 클라이언트를
+        원하는 경우 `http_async_client`도 지정해야 합니다.
     """
     http_async_client: Any | None = None
-    """Optional `httpx.AsyncClient`. Only used for async invocations. Must specify
-        `http_client` as well if you'd like a custom client for sync invocations."""
+    """선택적 `httpx.AsyncClient`. 비동기 호출에만 사용됩니다. 동기 호출을 위한 사용자 정의 클라이언트를 원하는 경우
+        `http_client`도 지정해야 합니다."""
     extra_body: Mapping[str, Any] | None = None
-    """Optional additional JSON properties to include in the request parameters when
-    making requests to OpenAI compatible APIs, such as vLLM."""
+    """vLLM과 같은 OpenAI 호환 API에 요청할 때 요청 매개변수에 포함할 선택적 추가 JSON 속성."""
 
     model_config = ConfigDict(populate_by_name=True)
 
     @model_validator(mode="before")
     @classmethod
     def build_extra(cls, values: dict[str, Any]) -> Any:
-        """Build extra kwargs from additional params that were passed in."""
+        """전달된 추가 매개변수에서 추가 kwargs를 빌드합니다."""
         all_required_field_names = get_pydantic_field_names(cls)
         return _build_model_kwargs(values, all_required_field_names)
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        """Validate that api key and python package exists in environment."""
+        """환경에 api key와 python 패키지가 존재하는지 검증합니다."""
         if self.n < 1:
             msg = "n must be at least 1."
             raise ValueError(msg)
@@ -276,7 +265,7 @@ class BaseOpenAI(BaseLLM):
             msg = "Cannot stream results when best_of > 1."
             raise ValueError(msg)
 
-        # Resolve API key from SecretStr or Callable
+        # SecretStr 또는 Callable에서 API 키를 해결합니다
         api_key_value: str | Callable[[], str] | None = None
         if self.openai_api_key is not None:
             if isinstance(self.openai_api_key, SecretStr):
@@ -307,7 +296,7 @@ class BaseOpenAI(BaseLLM):
 
     @property
     def _default_params(self) -> dict[str, Any]:
-        """Get the default parameters for calling OpenAI API."""
+        """OpenAI API 호출을 위한 기본 매개변수를 가져옵니다."""
         normal_params: dict[str, Any] = {
             "temperature": self.temperature,
             "top_p": self.top_p,
@@ -327,8 +316,8 @@ class BaseOpenAI(BaseLLM):
         if self.extra_body is not None:
             normal_params["extra_body"] = self.extra_body
 
-        # Azure gpt-35-turbo doesn't support best_of
-        # don't specify best_of if it is 1
+        # Azure gpt-35-turbo는 best_of를 지원하지 않습니다
+        # best_of가 1인 경우 지정하지 않습니다
         if self.best_of > 1:
             normal_params["best_of"] = self.best_of
 
@@ -397,15 +386,15 @@ class BaseOpenAI(BaseLLM):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> LLMResult:
-        """Call out to OpenAI's endpoint with k unique prompts.
+        """k개의 고유한 프롬프트로 OpenAI의 엔드포인트를 호출합니다.
 
         Args:
-            prompts: The prompts to pass into the model.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager to use for the call.
+            prompts: 모델에 전달할 프롬프트.
+            stop: 생성 시 사용할 선택적 중지 단어 목록.
+            run_manager: 호출에 사용할 선택적 콜백 매니저.
 
         Returns:
-            The full LLM output.
+            전체 LLM 출력.
 
         Example:
             ```python
@@ -418,8 +407,8 @@ class BaseOpenAI(BaseLLM):
         sub_prompts = self.get_sub_prompts(params, prompts, stop)
         choices = []
         token_usage: dict[str, int] = {}
-        # Get the token usage from the response.
-        # Includes prompt, completion, and total tokens used.
+        # 응답에서 토큰 사용량을 가져옵니다.
+        # 프롬프트, completion 및 사용된 총 토큰을 포함합니다.
         _keys = {"completion_tokens", "prompt_tokens", "total_tokens"}
         system_fingerprint: str | None = None
         for _prompts in sub_prompts:
@@ -455,14 +444,14 @@ class BaseOpenAI(BaseLLM):
             else:
                 response = self.client.create(prompt=_prompts, **params)
                 if not isinstance(response, dict):
-                    # V1 client returns the response in an PyDantic object instead of
-                    # dict. For the transition period, we deep convert it to dict.
+                    # V1 클라이언트는 dict 대신 PyDantic 객체로 응답을 반환합니다.
+                    # 전환 기간 동안 깊은 변환을 통해 dict로 변환합니다.
                     response = response.model_dump()
 
-                # Sometimes the AI Model calling will get error, we should raise it.
-                # Otherwise, the next code 'choices.extend(response["choices"])'
-                # will throw a "TypeError: 'NoneType' object is not iterable" error
-                # to mask the true error. Because 'response["choices"]' is None.
+                # 때때로 AI 모델 호출이 오류를 발생시키므로 이를 발생시켜야 합니다.
+                # 그렇지 않으면 다음 코드 'choices.extend(response["choices"])'가
+                # "TypeError: 'NoneType' object is not iterable" 오류를 발생시켜
+                # 실제 오류를 가리게 됩니다. 'response["choices"]'가 None이기 때문입니다.
                 if response.get("error"):
                     raise ValueError(response.get("error"))
 
@@ -481,14 +470,14 @@ class BaseOpenAI(BaseLLM):
         run_manager: AsyncCallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> LLMResult:
-        """Call out to OpenAI's endpoint async with k unique prompts."""
+        """k개의 고유한 프롬프트로 OpenAI의 엔드포인트를 비동기적으로 호출합니다."""
         params = self._invocation_params
         params = {**params, **kwargs}
         sub_prompts = self.get_sub_prompts(params, prompts, stop)
         choices = []
         token_usage: dict[str, int] = {}
-        # Get the token usage from the response.
-        # Includes prompt, completion, and total tokens used.
+        # 응답에서 토큰 사용량을 가져옵니다.
+        # 프롬프트, completion 및 사용된 총 토큰을 포함합니다.
         _keys = {"completion_tokens", "prompt_tokens", "total_tokens"}
         system_fingerprint: str | None = None
         for _prompts in sub_prompts:
@@ -539,7 +528,7 @@ class BaseOpenAI(BaseLLM):
         prompts: list[str],
         stop: list[str] | None = None,
     ) -> list[list[str]]:
-        """Get the sub prompts for llm call."""
+        """llm 호출을 위한 하위 프롬프트를 가져옵니다."""
         if stop is not None:
             params["stop"] = stop
         if params["max_tokens"] == -1:
@@ -561,7 +550,7 @@ class BaseOpenAI(BaseLLM):
         *,
         system_fingerprint: str | None = None,
     ) -> LLMResult:
-        """Create the LLMResult from the choices and prompts."""
+        """선택지와 프롬프트에서 LLMResult를 생성합니다."""
         generations = []
         n = params.get("n", self.n)
         for i, _ in enumerate(prompts):
@@ -585,24 +574,24 @@ class BaseOpenAI(BaseLLM):
 
     @property
     def _invocation_params(self) -> dict[str, Any]:
-        """Get the parameters used to invoke the model."""
+        """모델을 호출하는 데 사용되는 매개변수를 가져옵니다."""
         return self._default_params
 
     @property
     def _identifying_params(self) -> Mapping[str, Any]:
-        """Get the identifying parameters."""
+        """식별 매개변수를 가져옵니다."""
         return {"model_name": self.model_name, **self._default_params}
 
     @property
     def _llm_type(self) -> str:
-        """Return type of llm."""
+        """llm의 타입을 반환합니다."""
         return "openai"
 
     def get_token_ids(self, text: str) -> list[int]:
-        """Get the token IDs using the tiktoken package."""
+        """tiktoken 패키지를 사용하여 토큰 ID를 가져옵니다."""
         if self.custom_get_token_ids is not None:
             return self.custom_get_token_ids(text)
-        # tiktoken NOT supported for Python < 3.8
+        # tiktoken은 Python < 3.8에서 지원되지 않습니다
         if sys.version_info[1] < 8:
             return super().get_num_tokens(text)
 
@@ -620,13 +609,13 @@ class BaseOpenAI(BaseLLM):
 
     @staticmethod
     def modelname_to_contextsize(modelname: str) -> int:
-        """Calculate the maximum number of tokens possible to generate for a model.
+        """모델에 대해 생성 가능한 최대 토큰 수를 계산합니다.
 
         Args:
-            modelname: The modelname we want to know the context size for.
+            modelname: 컨텍스트 크기를 알고 싶은 모델 이름.
 
         Returns:
-            The maximum context size
+            최대 컨텍스트 크기
 
         Example:
             ```python
@@ -664,7 +653,7 @@ class BaseOpenAI(BaseLLM):
             "code-cushman-001": 2048,
         }
 
-        # handling finetuned models
+        # 파인튜닝된 모델 처리
         if "ft-" in modelname:
             modelname = modelname.split(":")[0]
 
@@ -680,17 +669,17 @@ class BaseOpenAI(BaseLLM):
 
     @property
     def max_context_size(self) -> int:
-        """Get max context size for this model."""
+        """이 모델의 최대 컨텍스트 크기를 가져옵니다."""
         return self.modelname_to_contextsize(self.model_name)
 
     def max_tokens_for_prompt(self, prompt: str) -> int:
-        """Calculate the maximum number of tokens possible to generate for a prompt.
+        """프롬프트에 대해 생성 가능한 최대 토큰 수를 계산합니다.
 
         Args:
-            prompt: The prompt to pass into the model.
+            prompt: 모델에 전달할 프롬프트.
 
         Returns:
-            The maximum number of tokens to generate for a prompt.
+            프롬프트에 대해 생성할 최대 토큰 수.
 
         Example:
             ```python
@@ -702,46 +691,43 @@ class BaseOpenAI(BaseLLM):
 
 
 class OpenAI(BaseOpenAI):
-    """OpenAI completion model integration.
+    """OpenAI completion 모델 통합.
 
-    Setup:
-        Install `langchain-openai` and set environment variable `OPENAI_API_KEY`.
+    설정:
+        `langchain-openai`를 설치하고 환경 변수 `OPENAI_API_KEY`를 설정하세요.
 
         ```bash
         pip install -U langchain-openai
         export OPENAI_API_KEY="your-api-key"
         ```
 
-    Key init args — completion params:
+    주요 초기화 인자 — completion 매개변수:
         model:
-            Name of OpenAI model to use.
+            사용할 OpenAI 모델의 이름.
         temperature:
-            Sampling temperature.
+            샘플링 온도.
         max_tokens:
-            Max number of tokens to generate.
+            생성할 최대 토큰 수.
         logprobs:
-            Whether to return logprobs.
+            logprobs를 반환할지 여부.
         stream_options:
-            Configure streaming outputs, like whether to return token usage when
-            streaming (`{"include_usage": True}`).
+            스트리밍 시 토큰 사용량 반환 여부 등 스트리밍 출력을 구성합니다 (`{"include_usage": True}`).
 
-    Key init args — client params:
+    주요 초기화 인자 — 클라이언트 매개변수:
         timeout:
-            Timeout for requests.
+            요청에 대한 타임아웃.
         max_retries:
-            Max number of retries.
+            최대 재시도 횟수.
         api_key:
-            OpenAI API key. If not passed in will be read from env var `OPENAI_API_KEY`.
+            OpenAI API 키. 전달되지 않으면 환경 변수 `OPENAI_API_KEY`에서 읽습니다.
         base_url:
-            Base URL for API requests. Only specify if using a proxy or service
-            emulator.
+            API 요청을 위한 기본 URL. 프록시나 서비스 에뮬레이터를 사용하는 경우에만 지정합니다.
         organization:
-            OpenAI organization ID. If not passed in will be read from env
-            var `OPENAI_ORG_ID`.
+            OpenAI 조직 ID. 전달되지 않으면 환경 변수 `OPENAI_ORG_ID`에서 읽습니다.
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 init 인자 및 설명의 전체 목록은 params 섹션을 참조하세요.
 
-    Instantiate:
+    인스턴스화:
         ```python
         from langchain_openai import OpenAI
 
@@ -756,7 +742,7 @@ class OpenAI(BaseOpenAI):
         )
         ```
 
-    Invoke:
+    호출:
         ```python
         input_text = "The meaning of life is "
         model.invoke(input_text)
@@ -765,7 +751,7 @@ class OpenAI(BaseOpenAI):
         "a philosophical question that has been debated by thinkers and scholars for centuries."
         ```
 
-    Stream:
+    스트림:
         ```python
         for chunk in model.stream(input_text):
             print(chunk, end="|")
@@ -781,7 +767,7 @@ class OpenAI(BaseOpenAI):
         "a philosophical question that has been debated by thinkers and scholars for centuries."
         ```
 
-    Async:
+    비동기:
         ```python
         await model.ainvoke(input_text)
 
@@ -799,12 +785,12 @@ class OpenAI(BaseOpenAI):
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object."""
+        """LangChain 객체의 네임스페이스를 가져옵니다."""
         return ["langchain", "llms", "openai"]
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return whether this model can be serialized by LangChain."""
+        """이 모델을 LangChain에서 직렬화할 수 있는지 반환합니다."""
         return True
 
     @property
@@ -813,12 +799,12 @@ class OpenAI(BaseOpenAI):
 
     @property
     def lc_secrets(self) -> dict[str, str]:
-        """Mapping of secret keys to environment variables."""
+        """비밀 키의 환경 변수 매핑."""
         return {"openai_api_key": "OPENAI_API_KEY"}
 
     @property
     def lc_attributes(self) -> dict[str, Any]:
-        """LangChain attributes for this class."""
+        """이 클래스에 대한 LangChain 속성."""
         attributes: dict[str, Any] = {}
         if self.openai_api_base:
             attributes["openai_api_base"] = self.openai_api_base

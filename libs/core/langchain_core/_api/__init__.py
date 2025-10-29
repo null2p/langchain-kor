@@ -1,11 +1,11 @@
-"""Helper functions for managing the LangChain API.
+"""LangChain API를 관리하기 위한 헬퍼 함수입니다.
 
-This module is only relevant for LangChain developers, not for users.
+이 모듈은 사용자가 아닌 LangChain 개발자만 관련이 있습니다.
 
 !!! warning
 
-    This module and its submodules are for internal use only. Do not use them in your
-    own code.  We may change the API at any time with no warning.
+    이 모듈과 하위 모듈은 내부 용도로만 사용됩니다. 자신의 코드에서 사용하지 마세요.
+    사전 경고 없이 언제든지 API를 변경할 수 있습니다.
 """
 
 from typing import TYPE_CHECKING

@@ -1,4 +1,4 @@
-"""Main entrypoint into package."""
+"""패키지 메인 진입점."""
 
 from importlib import metadata
 

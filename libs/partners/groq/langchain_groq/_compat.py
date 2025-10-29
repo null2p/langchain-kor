@@ -1,3 +1,5 @@
+"""Groq 호환성 유틸리티."""
+
 from __future__ import annotations
 
 import json

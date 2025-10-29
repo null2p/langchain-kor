@@ -1,13 +1,12 @@
-"""Derivations of standard content blocks from provider content.
+"""제공자 콘텐츠로부터 표준 콘텐츠 블록 파생.
 
-`AIMessage` will first attempt to use a provider-specific translator if
-`model_provider` is set in `response_metadata` on the message. Consequently, each
-provider translator must handle all possible content response types from the provider,
-including text.
+`AIMessage`는 메시지의 `response_metadata`에 `model_provider`가 설정된 경우
+먼저 제공자별 변환기 사용을 시도합니다. 따라서 각 제공자 변환기는
+텍스트를 포함한 해당 제공자의 모든 가능한 콘텐츠 응답 유형을 처리해야 합니다.
 
-If no provider is set, or if the provider does not have a registered translator,
-`AIMessage` will fall back to best-effort parsing of the content into blocks using
-the implementation in `BaseMessage`.
+제공자가 설정되지 않았거나 제공자에 등록된 변환기가 없는 경우,
+`AIMessage`는 `BaseMessage`의 구현을 사용하여 콘텐츠를 블록으로
+최선의 노력으로 파싱합니다.
 """
 
 from __future__ import annotations
@@ -21,17 +20,17 @@ if TYPE_CHECKING:
 
 # Provider to translator mapping
 PROVIDER_TRANSLATORS: dict[str, dict[str, Callable[..., list[types.ContentBlock]]]] = {}
-"""Map model provider names to translator functions.
+"""모델 제공자 이름을 변환기 함수에 매핑.
 
-The dictionary maps provider names (e.g. `'openai'`, `'anthropic'`) to another
-dictionary with two keys:
-- `'translate_content'`: Function to translate `AIMessage` content.
-- `'translate_content_chunk'`: Function to translate `AIMessageChunk` content.
+이 딕셔너리는 제공자 이름(예: `'openai'`, `'anthropic'`)을 두 개의 키가 있는
+다른 딕셔너리에 매핑합니다:
+- `'translate_content'`: `AIMessage` 콘텐츠를 변환하는 함수.
+- `'translate_content_chunk'`: `AIMessageChunk` 콘텐츠를 변환하는 함수.
 
-When calling `content_blocks` on an `AIMessage` or `AIMessageChunk`, if
-`model_provider` is set in `response_metadata`, the corresponding translator
-functions will be used to parse the content into blocks. Otherwise, best-effort parsing
-in `BaseMessage` will be used.
+`AIMessage` 또는 `AIMessageChunk`에서 `content_blocks`를 호출할 때,
+`response_metadata`에 `model_provider`가 설정되어 있으면 해당 변환기 함수가
+콘텐츠를 블록으로 파싱하는 데 사용됩니다. 그렇지 않으면 `BaseMessage`의
+최선의 노력 파싱이 사용됩니다.
 """
 
 
@@ -40,12 +39,12 @@ def register_translator(
     translate_content: Callable[[AIMessage], list[types.ContentBlock]],
     translate_content_chunk: Callable[[AIMessageChunk], list[types.ContentBlock]],
 ) -> None:
-    """Register content translators for a provider in `PROVIDER_TRANSLATORS`.
+    """제공자의 콘텐츠 변환기를 `PROVIDER_TRANSLATORS`에 등록.
 
     Args:
-        provider: The model provider name (e.g. `'openai'`, `'anthropic'`).
-        translate_content: Function to translate `AIMessage` content.
-        translate_content_chunk: Function to translate `AIMessageChunk` content.
+        provider: 모델 제공자 이름 (예: `'openai'`, `'anthropic'`).
+        translate_content: `AIMessage` 콘텐츠를 변환하는 함수.
+        translate_content_chunk: `AIMessageChunk` 콘텐츠를 변환하는 함수.
     """
     PROVIDER_TRANSLATORS[provider] = {
         "translate_content": translate_content,
@@ -56,26 +55,26 @@ def register_translator(
 def get_translator(
     provider: str,
 ) -> dict[str, Callable[..., list[types.ContentBlock]]] | None:
-    """Get the translator functions for a provider.
+    """제공자의 변환기 함수를 가져옴.
 
     Args:
-        provider: The model provider name.
+        provider: 모델 제공자 이름.
 
     Returns:
-        Dictionary with `'translate_content'` and `'translate_content_chunk'`
-        functions, or None if no translator is registered for the provider. In such
-        case, best-effort parsing in `BaseMessage` will be used.
+        `'translate_content'` 및 `'translate_content_chunk'` 함수가 있는 딕셔너리.
+        제공자에 등록된 변환기가 없는 경우 None. 이 경우 `BaseMessage`의
+        최선의 노력 파싱이 사용됩니다.
     """
     return PROVIDER_TRANSLATORS.get(provider)
 
 
 def _register_translators() -> None:
-    """Register all translators in langchain-core.
+    """langchain-core의 모든 변환기를 등록.
 
-    A unit test ensures all modules in `block_translators` are represented here.
+    단위 테스트는 `block_translators`의 모든 모듈이 여기에 표현되도록 보장합니다.
 
-    For translators implemented outside langchain-core, they can be registered by
-    calling `register_translator` from within the integration package.
+    langchain-core 외부에 구현된 변환기의 경우, 통합 패키지 내에서
+    `register_translator`를 호출하여 등록할 수 있습니다.
     """
     from langchain_core.messages.block_translators.anthropic import (  # noqa: PLC0415
         _register_anthropic_translator,

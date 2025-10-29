@@ -1,3 +1,5 @@
+"""Mistral AI 채팅 모델."""
+
 from __future__ import annotations
 
 import hashlib
@@ -446,7 +448,7 @@ def _convert_message_to_mistral_chat_message(
 
 
 class ChatMistralAI(BaseChatModel):
-    """A chat model that uses the Mistral AI API."""
+    """Mistral AI API를 사용하는 채팅 모델."""
 
     # The type for client and async_client is ignored because the type is not
     # an Optional after the model is initialized and the model_validator

@@ -1,4 +1,4 @@
-"""Utilities for pydantic."""
+"""Pydantic을 위한 유틸리티."""
 
 from __future__ import annotations
 
@@ -52,12 +52,12 @@ PYDANTIC_VERSION = version.parse(pydantic.__version__)
 
 @deprecated("Use PYDANTIC_VERSION.major instead.")
 def get_pydantic_major_version() -> int:
-    """DEPRECATED - Get the major version of Pydantic.
+    """DEPRECATED - Pydantic의 주 버전을 가져옵니다.
 
-    Use PYDANTIC_VERSION.major instead.
+    대신 PYDANTIC_VERSION.major를 사용하십시오.
 
     Returns:
-        The major version of Pydantic.
+        Pydantic의 주 버전.
     """
     return PYDANTIC_VERSION.major
 
@@ -75,33 +75,33 @@ TBaseModel = TypeVar("TBaseModel", bound=PydanticBaseModel)
 
 
 def is_pydantic_v1_subclass(cls: type) -> bool:
-    """Check if the given class is Pydantic v1-like.
+    """주어진 클래스가 Pydantic v1과 유사한지 확인합니다.
 
     Returns:
-        `True` if the given class is a subclass of Pydantic `BaseModel` 1.x.
+        주어진 클래스가 Pydantic `BaseModel` 1.x의 하위 클래스인 경우 `True`.
     """
     return issubclass(cls, BaseModelV1)
 
 
 def is_pydantic_v2_subclass(cls: type) -> bool:
-    """Check if the given class is Pydantic v2-like.
+    """주어진 클래스가 Pydantic v2와 유사한지 확인합니다.
 
     Returns:
-        `True` if the given class is a subclass of Pydantic BaseModel 2.x.
+        주어진 클래스가 Pydantic BaseModel 2.x의 하위 클래스인 경우 `True`.
     """
     return issubclass(cls, BaseModel)
 
 
 def is_basemodel_subclass(cls: type) -> bool:
-    """Check if the given class is a subclass of Pydantic BaseModel.
+    """주어진 클래스가 Pydantic BaseModel의 하위 클래스인지 확인합니다.
 
-    Check if the given class is a subclass of any of the following:
+    주어진 클래스가 다음 중 하나의 하위 클래스인지 확인합니다:
 
-    * pydantic.BaseModel in Pydantic 2.x
-    * pydantic.v1.BaseModel in Pydantic 2.x
+    * Pydantic 2.x의 pydantic.BaseModel
+    * Pydantic 2.x의 pydantic.v1.BaseModel
 
     Returns:
-        `True` if the given class is a subclass of Pydantic `BaseModel`.
+        주어진 클래스가 Pydantic `BaseModel`의 하위 클래스인 경우 `True`.
     """
     # Before we can use issubclass on the cls we need to check if it is a class
     if not inspect.isclass(cls) or isinstance(cls, GenericAlias):
@@ -111,28 +111,28 @@ def is_basemodel_subclass(cls: type) -> bool:
 
 
 def is_basemodel_instance(obj: Any) -> bool:
-    """Check if the given class is an instance of Pydantic BaseModel.
+    """주어진 클래스가 Pydantic BaseModel의 인스턴스인지 확인합니다.
 
-    Check if the given class is an instance of any of the following:
+    주어진 클래스가 다음 중 하나의 인스턴스인지 확인합니다:
 
-    * pydantic.BaseModel in Pydantic 2.x
-    * pydantic.v1.BaseModel in Pydantic 2.x
+    * Pydantic 2.x의 pydantic.BaseModel
+    * Pydantic 2.x의 pydantic.v1.BaseModel
 
     Returns:
-        `True` if the given class is an instance of Pydantic `BaseModel`.
+        주어진 클래스가 Pydantic `BaseModel`의 인스턴스인 경우 `True`.
     """
     return isinstance(obj, (BaseModel, BaseModelV1))
 
 
 # How to type hint this?
 def pre_init(func: Callable) -> Any:
-    """Decorator to run a function before model initialization.
+    """모델 초기화 전에 함수를 실행하는 데코레이터입니다.
 
     Args:
-        func: The function to run before model initialization.
+        func: 모델 초기화 전에 실행할 함수.
 
     Returns:
-        The decorated function.
+        데코레이트된 함수.
     """
     with warnings.catch_warnings():
         warnings.filterwarnings(action="ignore", category=PydanticDeprecationWarning)
@@ -143,14 +143,14 @@ def pre_init(func: Callable) -> Any:
         @root_validator(pre=True)  # type: ignore[deprecated]
         @wraps(func)
         def wrapper(cls: type[BaseModel], values: dict[str, Any]) -> dict[str, Any]:
-            """Decorator to run a function before model initialization.
+            """모델 초기화 전에 함수를 실행하는 데코레이터입니다.
 
             Args:
-                cls: The model class.
-                values: The values to initialize the model with.
+                cls: 모델 클래스.
+                values: 모델을 초기화할 값들.
 
             Returns:
-                The values to initialize the model with.
+                모델을 초기화할 값들.
             """
             # Insert default values
             fields = cls.model_fields
@@ -186,7 +186,7 @@ def pre_init(func: Callable) -> Any:
 
 
 class _IgnoreUnserializable(GenerateJsonSchema):
-    """A JSON schema generator that ignores unknown types.
+    """알 수 없는 타입을 무시하는 JSON 스키마 생성기입니다.
 
     https://docs.pydantic.dev/latest/concepts/json_schema/#customizing-the-json-schema-generation-process
     """
@@ -206,7 +206,7 @@ def _create_subset_model_v1(
     descriptions: dict | None = None,
     fn_description: str | None = None,
 ) -> type[BaseModel]:
-    """Create a Pydantic model with only a subset of model's fields."""
+    """모델의 필드 중 일부만 가진 Pydantic 모델을 생성합니다."""
     fields = {}
 
     for field_name in field_names:
@@ -235,7 +235,7 @@ def _create_subset_model_v2(
     descriptions: dict | None = None,
     fn_description: str | None = None,
 ) -> type[BaseModel]:
-    """Create a Pydantic model with a subset of the model fields."""
+    """모델 필드의 부분 집합을 가진 Pydantic 모델을 생성합니다."""
     descriptions_ = descriptions or {}
     fields = {}
     for field_name in field_names:
@@ -277,10 +277,10 @@ def _create_subset_model(
     descriptions: dict | None = None,
     fn_description: str | None = None,
 ) -> type[BaseModel]:
-    """Create subset model using the same pydantic version as the input model.
+    """입력 모델과 동일한 Pydantic 버전을 사용하여 부분 집합 모델을 생성합니다.
 
     Returns:
-        The created subset model.
+        생성된 부분 집합 모델.
     """
     if issubclass(model, BaseModelV1):
         return _create_subset_model_v1(
@@ -318,13 +318,13 @@ def get_fields(model: BaseModelV1) -> dict[str, ModelField]: ...
 def get_fields(
     model: type[BaseModel | BaseModelV1] | BaseModel | BaseModelV1,
 ) -> dict[str, FieldInfoV2] | dict[str, ModelField]:
-    """Return the field names of a Pydantic model.
+    """Pydantic 모델의 필드 이름을 반환합니다.
 
     Args:
-        model: The Pydantic model or instance.
+        model: Pydantic 모델 또는 인스턴스.
 
     Raises:
-        TypeError: If the model is not a Pydantic model.
+        TypeError: 모델이 Pydantic 모델이 아닌 경우.
     """
     if not isinstance(model, type):
         model = type(model)
@@ -349,7 +349,7 @@ def _create_root_model(
     module_name: str | None = None,
     default_: object = NO_DEFAULT,
 ) -> type[BaseModel]:
-    """Create a base class."""
+    """기본 클래스를 생성합니다."""
 
     def schema(
         cls: type[BaseModel],
@@ -438,18 +438,18 @@ def create_model(
     /,
     **field_definitions: Any,
 ) -> type[BaseModel]:
-    """Create a Pydantic model with the given field definitions.
+    """주어진 필드 정의로 Pydantic 모델을 생성합니다.
 
-    Please use `create_model_v2` instead of this function.
+    이 함수 대신 `create_model_v2`를 사용하십시오.
 
     Args:
-        model_name: The name of the model.
-        module_name: The name of the module where the model is defined.
-            This is used by Pydantic to resolve any forward references.
-        **field_definitions: The field definitions for the model.
+        model_name: 모델의 이름.
+        module_name: 모델이 정의된 모듈의 이름.
+            이것은 Pydantic이 전방 참조를 해결하는 데 사용됩니다.
+        **field_definitions: 모델의 필드 정의.
 
     Returns:
-        The created model.
+        생성된 모델.
     """
     kwargs = {}
     if "__root__" in field_definitions:
@@ -477,7 +477,7 @@ _RESERVED_NAMES = {key for key in dir(BaseModel) if not key.startswith("_")}
 
 
 def _remap_field_definitions(field_definitions: dict[str, Any]) -> dict[str, Any]:
-    """This remaps fields to avoid colliding with internal pydantic fields."""
+    """내부 Pydantic 필드와의 충돌을 피하기 위해 필드를 재매핑합니다."""
     remapped = {}
     for key, value in field_definitions.items():
         if key.startswith("_") or key in _RESERVED_NAMES:
@@ -511,21 +511,21 @@ def create_model_v2(
     field_definitions: dict[str, Any] | None = None,
     root: Any | None = None,
 ) -> type[BaseModel]:
-    """Create a Pydantic model with the given field definitions.
+    """주어진 필드 정의로 Pydantic 모델을 생성합니다.
 
     Attention:
-        Please do not use outside of langchain packages. This API
-        is subject to change at any time.
+        langchain 패키지 외부에서 사용하지 마십시오. 이 API는
+        언제든지 변경될 수 있습니다.
 
     Args:
-        model_name: The name of the model.
-        module_name: The name of the module where the model is defined.
-            This is used by Pydantic to resolve any forward references.
-        field_definitions: The field definitions for the model.
-        root: Type for a root model (`RootModel`)
+        model_name: 모델의 이름.
+        module_name: 모델이 정의된 모듈의 이름.
+            이것은 Pydantic이 전방 참조를 해결하는 데 사용됩니다.
+        field_definitions: 모델의 필드 정의.
+        root: 루트 모델(`RootModel`)의 타입
 
     Returns:
-        The created model.
+        생성된 모델.
     """
     field_definitions = field_definitions or {}
 

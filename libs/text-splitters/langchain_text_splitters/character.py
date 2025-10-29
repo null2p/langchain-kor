@@ -1,4 +1,4 @@
-"""Character text splitters."""
+"""문자 텍스트 분할기."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from langchain_text_splitters.base import Language, TextSplitter
 
 
 class CharacterTextSplitter(TextSplitter):
-    """Splitting text that looks at characters."""
+    """문자를 기준으로 텍스트를 분할합니다."""
 
     def __init__(
         self,
@@ -17,47 +17,47 @@ class CharacterTextSplitter(TextSplitter):
         is_separator_regex: bool = False,  # noqa: FBT001,FBT002
         **kwargs: Any,
     ) -> None:
-        """Create a new TextSplitter."""
+        """새로운 TextSplitter를 생성합니다."""
         super().__init__(**kwargs)
         self._separator = separator
         self._is_separator_regex = is_separator_regex
 
     def split_text(self, text: str) -> list[str]:
-        """Split into chunks without re-inserting lookaround separators."""
-        # 1. Determine split pattern: raw regex or escaped literal
+        """룩어라운드 구분자를 다시 삽입하지 않고 청크로 분할합니다."""
+        # 1. 분할 패턴을 결정합니다: 원시 정규식 또는 이스케이프된 리터럴
         sep_pattern = (
             self._separator if self._is_separator_regex else re.escape(self._separator)
         )
 
-        # 2. Initial split (keep separator if requested)
+        # 2. 초기 분할 (요청된 경우 구분자를 유지)
         splits = _split_text_with_regex(
             text, sep_pattern, keep_separator=self._keep_separator
         )
 
-        # 3. Detect zero-width lookaround so we never re-insert it
+        # 3. 너비가 0인 전후방탐색을 감지하여 다시 삽입하지 않도록 합니다
         lookaround_prefixes = ("(?=", "(?<!", "(?<=", "(?!")
         is_lookaround = self._is_separator_regex and any(
             self._separator.startswith(p) for p in lookaround_prefixes
         )
 
-        # 4. Decide merge separator:
-        #    - if keep_separator or lookaround -> don't re-insert
-        #    - else -> re-insert literal separator
+        # 4. 병합 구분자를 결정합니다:
+        #    - keep_separator 또는 lookaround인 경우 -> 다시 삽입하지 않음
+        #    - 그렇지 않은 경우 -> 리터럴 구분자를 다시 삽입
         merge_sep = ""
         if not (self._keep_separator or is_lookaround):
             merge_sep = self._separator
 
-        # 5. Merge adjacent splits and return
+        # 5. 인접한 분할을 병합하고 반환합니다
         return self._merge_splits(splits, merge_sep)
 
 
 def _split_text_with_regex(
     text: str, separator: str, *, keep_separator: bool | Literal["start", "end"]
 ) -> list[str]:
-    # Now that we have the separator, split the text
+    # 구분자가 있으면 텍스트를 분할합니다
     if separator:
         if keep_separator:
-            # The parentheses in the pattern keep the delimiters in the result.
+            # 패턴의 괄호는 구분자를 결과에 유지합니다.
             splits_ = re.split(f"({separator})", text)
             splits = (
                 ([splits_[i] + splits_[i + 1] for i in range(0, len(splits_) - 1, 2)])
@@ -79,10 +79,9 @@ def _split_text_with_regex(
 
 
 class RecursiveCharacterTextSplitter(TextSplitter):
-    """Splitting text by recursively look at characters.
+    """재귀적으로 문자를 검사하여 텍스트를 분할합니다.
 
-    Recursively tries to split by different characters to find one
-    that works.
+    작동하는 구분자를 찾기 위해 재귀적으로 다양한 문자로 분할을 시도합니다.
     """
 
     def __init__(
@@ -92,15 +91,15 @@ class RecursiveCharacterTextSplitter(TextSplitter):
         is_separator_regex: bool = False,  # noqa: FBT001,FBT002
         **kwargs: Any,
     ) -> None:
-        """Create a new TextSplitter."""
+        """새로운 TextSplitter를 생성합니다."""
         super().__init__(keep_separator=keep_separator, **kwargs)
         self._separators = separators or ["\n\n", "\n", " ", ""]
         self._is_separator_regex = is_separator_regex
 
     def _split_text(self, text: str, separators: list[str]) -> list[str]:
-        """Split incoming text and return chunks."""
+        """입력 텍스트를 분할하고 청크를 반환합니다."""
         final_chunks = []
-        # Get appropriate separator to use
+        # 사용할 적절한 구분자를 가져옵니다
         separator = separators[-1]
         new_separators = []
         for i, _s in enumerate(separators):
@@ -118,7 +117,7 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             text, separator_, keep_separator=self._keep_separator
         )
 
-        # Now go merging things, recursively splitting longer texts.
+        # 이제 병합을 진행하고, 더 긴 텍스트는 재귀적으로 분할합니다.
         good_splits = []
         separator_ = "" if self._keep_separator else separator
         for s in splits:
@@ -140,13 +139,13 @@ class RecursiveCharacterTextSplitter(TextSplitter):
         return final_chunks
 
     def split_text(self, text: str) -> list[str]:
-        """Split the input text into smaller chunks based on predefined separators.
+        """미리 정의된 구분자를 기반으로 입력 텍스트를 더 작은 청크로 분할합니다.
 
         Args:
-            text: The input text to be split.
+            text: 분할할 입력 텍스트.
 
         Returns:
-            A list of text chunks obtained after splitting.
+            분할 후 얻은 텍스트 청크 목록.
         """
         return self._split_text(text, self._separators)
 
@@ -154,46 +153,46 @@ class RecursiveCharacterTextSplitter(TextSplitter):
     def from_language(
         cls, language: Language, **kwargs: Any
     ) -> RecursiveCharacterTextSplitter:
-        """Return an instance of this class based on a specific language.
+        """특정 언어를 기반으로 이 클래스의 인스턴스를 반환합니다.
 
-        This method initializes the text splitter with language-specific separators.
+        이 메서드는 언어별 구분자로 텍스트 분할기를 초기화합니다.
 
         Args:
-            language: The language to configure the text splitter for.
-            **kwargs: Additional keyword arguments to customize the splitter.
+            language: 텍스트 분할기를 구성할 언어.
+            **kwargs: 분할기를 사용자 정의하기 위한 추가 키워드 인수.
 
         Returns:
-            An instance of the text splitter configured for the specified language.
+            지정된 언어에 대해 구성된 텍스트 분할기 인스턴스.
         """
         separators = cls.get_separators_for_language(language)
         return cls(separators=separators, is_separator_regex=True, **kwargs)
 
     @staticmethod
     def get_separators_for_language(language: Language) -> list[str]:
-        """Retrieve a list of separators specific to the given language.
+        """주어진 언어에 특정한 구분자 목록을 검색합니다.
 
         Args:
-            language: The language for which to get the separators.
+            language: 구분자를 가져올 언어.
 
         Returns:
-            A list of separators appropriate for the specified language.
+            지정된 언어에 적합한 구분자 목록.
         """
         if language in {Language.C, Language.CPP}:
             return [
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nvoid ",
                 "\nint ",
                 "\nfloat ",
                 "\ndouble ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\nswitch ",
                 "\ncase ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -201,17 +200,17 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.GO:
             return [
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfunc ",
                 "\nvar ",
                 "\nconst ",
                 "\ntype ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nswitch ",
                 "\ncase ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -219,20 +218,20 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.JAVA:
             return [
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
-                # Split along method definitions
+                # 메서드 정의를 따라 분할
                 "\npublic ",
                 "\nprotected ",
                 "\nprivate ",
                 "\nstatic ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\nswitch ",
                 "\ncase ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -240,9 +239,9 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.KOTLIN:
             return [
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
-                # Split along method definitions
+                # 메서드 정의를 따라 분할
                 "\npublic ",
                 "\nprotected ",
                 "\nprivate ",
@@ -251,14 +250,14 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\nfun ",
                 "\nval ",
                 "\nvar ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\nwhen ",
                 "\ncase ",
                 "\nelse ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -266,20 +265,20 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.JS:
             return [
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfunction ",
                 "\nconst ",
                 "\nlet ",
                 "\nvar ",
                 "\nclass ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\nswitch ",
                 "\ncase ",
                 "\ndefault ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -291,21 +290,21 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\ninterface ",
                 "\nnamespace ",
                 "\ntype ",
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfunction ",
                 "\nconst ",
                 "\nlet ",
                 "\nvar ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\nswitch ",
                 "\ncase ",
                 "\ndefault ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -313,18 +312,18 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.PHP:
             return [
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfunction ",
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nforeach ",
                 "\nwhile ",
                 "\ndo ",
                 "\nswitch ",
                 "\ncase ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -332,19 +331,19 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.PROTO:
             return [
-                # Split along message definitions
+                # 메시지 정의를 따라 분할
                 "\nmessage ",
-                # Split along service definitions
+                # 서비스 정의를 따라 분할
                 "\nservice ",
-                # Split along enum definitions
+                # enum 정의를 따라 분할
                 "\nenum ",
-                # Split along option definitions
+                # option 정의를 따라 분할
                 "\noption ",
-                # Split along import statements
+                # import 문을 따라 분할
                 "\nimport ",
-                # Split along syntax declarations
+                # syntax 선언을 따라 분할
                 "\nsyntax ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -352,11 +351,11 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.PYTHON:
             return [
-                # First, try to split along class definitions
+                # 먼저 클래스 정의를 따라 분할을 시도합니다
                 "\nclass ",
                 "\ndef ",
                 "\n\tdef ",
-                # Now split by the normal type of lines
+                # 이제 일반적인 줄 유형으로 분할합니다
                 "\n\n",
                 "\n",
                 " ",
@@ -364,13 +363,13 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.RST:
             return [
-                # Split along section titles
+                # 섹션 제목을 따라 분할
                 "\n=+\n",
                 "\n-+\n",
                 "\n\\*+\n",
-                # Split along directive markers
+                # 지시어 마커를 따라 분할
                 "\n\n.. *\n\n",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -378,10 +377,10 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.RUBY:
             return [
-                # Split along method definitions
+                # 메서드 정의를 따라 분할
                 "\ndef ",
                 "\nclass ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nunless ",
                 "\nwhile ",
@@ -389,7 +388,7 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\ndo ",
                 "\nbegin ",
                 "\nrescue ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -397,14 +396,14 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.ELIXIR:
             return [
-                # Split along method function and module definition
+                # 메서드 함수 및 모듈 정의를 따라 분할
                 "\ndef ",
                 "\ndefp ",
                 "\ndefmodule ",
                 "\ndefprotocol ",
                 "\ndefmacro ",
                 "\ndefmacrop ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nunless ",
                 "\nwhile ",
@@ -413,7 +412,7 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\nwith ",
                 "\nfor ",
                 "\ndo ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -421,18 +420,18 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.RUST:
             return [
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfn ",
                 "\nconst ",
                 "\nlet ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nwhile ",
                 "\nfor ",
                 "\nloop ",
                 "\nmatch ",
                 "\nconst ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -440,20 +439,20 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.SCALA:
             return [
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
                 "\nobject ",
-                # Split along method definitions
+                # 메서드 정의를 따라 분할
                 "\ndef ",
                 "\nval ",
                 "\nvar ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\nmatch ",
                 "\ncase ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -461,20 +460,20 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.SWIFT:
             return [
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfunc ",
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
                 "\nstruct ",
                 "\nenum ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\ndo ",
                 "\nswitch ",
                 "\ncase ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -482,19 +481,19 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.MARKDOWN:
             return [
-                # First, try to split along Markdown headings (starting with level 2)
+                # 먼저 Markdown 제목을 따라 분할을 시도합니다 (레벨 2부터 시작)
                 "\n#{1,6} ",
-                # Note the alternative syntax for headings (below) is not handled here
-                # Heading level 2
+                # 제목에 대한 대체 구문(아래)은 여기서 처리되지 않습니다
+                # 제목 레벨 2
                 # ---------------
-                # End of code block
+                # 코드 블록 끝
                 "```\n",
-                # Horizontal lines
+                # 수평선
                 "\n\\*\\*\\*+\n",
                 "\n---+\n",
                 "\n___+\n",
-                # Note that this splitter doesn't handle horizontal lines defined
-                # by *three or more* of ***, ---, or ___, but this is not handled
+                # 이 분할기는 ***, ---, 또는 ___의 *3개 이상*으로 정의된
+                # 수평선을 처리하지 않습니다
                 "\n\n",
                 "\n",
                 " ",
@@ -502,12 +501,12 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.LATEX:
             return [
-                # First, try to split along Latex sections
+                # 먼저 Latex 섹션을 따라 분할을 시도합니다
                 "\n\\\\chapter{",
                 "\n\\\\section{",
                 "\n\\\\subsection{",
                 "\n\\\\subsubsection{",
-                # Now split by environments
+                # 이제 환경별로 분할합니다
                 "\n\\\\begin{enumerate}",
                 "\n\\\\begin{itemize}",
                 "\n\\\\begin{description}",
@@ -516,17 +515,17 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\n\\\\begin{quotation}",
                 "\n\\\\begin{verse}",
                 "\n\\\\begin{verbatim}",
-                # Now split by math environments
+                # 이제 수식 환경별로 분할합니다
                 "\n\\\\begin{align}",
                 "$$",
                 "$",
-                # Now split by the normal type of lines
+                # 이제 일반적인 줄 유형으로 분할합니다
                 " ",
                 "",
             ]
         if language == Language.HTML:
             return [
-                # First, try to split along HTML tags
+                # 먼저 HTML 태그를 따라 분할을 시도합니다
                 "<body",
                 "<div",
                 "<p",
@@ -563,16 +562,16 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\nimplements ",
                 "\ndelegate ",
                 "\nevent ",
-                # Split along class definitions
+                # 클래스 정의를 따라 분할
                 "\nclass ",
                 "\nabstract ",
-                # Split along method definitions
+                # 메서드 정의를 따라 분할
                 "\npublic ",
                 "\nprotected ",
                 "\nprivate ",
                 "\nstatic ",
                 "\nreturn ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\ncontinue ",
                 "\nfor ",
@@ -582,12 +581,12 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\nbreak ",
                 "\ncase ",
                 "\nelse ",
-                # Split by exceptions
+                # 예외별로 분할
                 "\ntry ",
                 "\nthrow ",
                 "\nfinally ",
                 "\ncatch ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -595,14 +594,14 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.SOL:
             return [
-                # Split along compiler information definitions
+                # 컴파일러 정보 정의를 따라 분할
                 "\npragma ",
                 "\nusing ",
-                # Split along contract definitions
+                # 컨트랙트 정의를 따라 분할
                 "\ncontract ",
                 "\ninterface ",
                 "\nlibrary ",
-                # Split along method definitions
+                # 메서드 정의를 따라 분할
                 "\nconstructor ",
                 "\ntype ",
                 "\nfunction ",
@@ -611,13 +610,13 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\nerror ",
                 "\nstruct ",
                 "\nenum ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\ndo while ",
                 "\nassembly ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -625,18 +624,18 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.COBOL:
             return [
-                # Split along divisions
+                # DIVISION을 따라 분할
                 "\nIDENTIFICATION DIVISION.",
                 "\nENVIRONMENT DIVISION.",
                 "\nDATA DIVISION.",
                 "\nPROCEDURE DIVISION.",
-                # Split along sections within DATA DIVISION
+                # DATA DIVISION 내의 섹션을 따라 분할
                 "\nWORKING-STORAGE SECTION.",
                 "\nLINKAGE SECTION.",
                 "\nFILE SECTION.",
-                # Split along sections within PROCEDURE DIVISION
+                # PROCEDURE DIVISION 내의 섹션을 따라 분할
                 "\nINPUT-OUTPUT SECTION.",
-                # Split along paragraphs and common statements
+                # 단락 및 일반적인 문을 따라 분할
                 "\nOPEN ",
                 "\nCLOSE ",
                 "\nREAD ",
@@ -650,23 +649,23 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\nACCEPT ",
                 "\nDISPLAY ",
                 "\nSTOP RUN.",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n",
                 " ",
                 "",
             ]
         if language == Language.LUA:
             return [
-                # Split along variable and table definitions
+                # 변수 및 테이블 정의를 따라 분할
                 "\nlocal ",
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfunction ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nfor ",
                 "\nwhile ",
                 "\nrepeat ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -674,7 +673,7 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.HASKELL:
             return [
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nmain :: ",
                 "\nmain = ",
                 "\nlet ",
@@ -683,29 +682,29 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 "\nwhere ",
                 "\n:: ",
                 "\n= ",
-                # Split along type declarations
+                # 타입 선언을 따라 분할
                 "\ndata ",
                 "\nnewtype ",
                 "\ntype ",
                 "\n:: ",
-                # Split along module declarations
+                # 모듈 선언을 따라 분할
                 "\nmodule ",
-                # Split along import statements
+                # import 문을 따라 분할
                 "\nimport ",
                 "\nqualified ",
                 "\nimport qualified ",
-                # Split along typeclass declarations
+                # 타입클래스 선언을 따라 분할
                 "\nclass ",
                 "\ninstance ",
-                # Split along case expressions
+                # case 표현식을 따라 분할
                 "\ncase ",
-                # Split along guards in function definitions
+                # 함수 정의의 가드를 따라 분할
                 "\n| ",
-                # Split along record field declarations
+                # 레코드 필드 선언을 따라 분할
                 "\ndata ",
                 "\n= {",
                 "\n, ",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -713,23 +712,23 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
         if language == Language.POWERSHELL:
             return [
-                # Split along function definitions
+                # 함수 정의를 따라 분할
                 "\nfunction ",
-                # Split along parameter declarations (escape parentheses)
+                # 매개변수 선언을 따라 분할 (괄호 이스케이프)
                 "\nparam ",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 "\nif ",
                 "\nforeach ",
                 "\nfor ",
                 "\nwhile ",
                 "\nswitch ",
-                # Split along class definitions (for PowerShell 5.0 and above)
+                # 클래스 정의를 따라 분할 (PowerShell 5.0 이상)
                 "\nclass ",
-                # Split along try-catch-finally blocks
+                # try-catch-finally 블록을 따라 분할
                 "\ntry ",
                 "\ncatch ",
                 "\nfinally ",
-                # Split by normal lines and empty spaces
+                # 일반 줄 및 빈 공백으로 분할
                 "\n\n",
                 "\n",
                 " ",
@@ -738,13 +737,13 @@ class RecursiveCharacterTextSplitter(TextSplitter):
         if language == Language.VISUALBASIC6:
             vis = r"(?:Public|Private|Friend|Global|Static)\s+"
             return [
-                # Split along definitions
+                # 정의를 따라 분할
                 rf"\n(?!End\s){vis}?Sub\s+",
                 rf"\n(?!End\s){vis}?Function\s+",
                 rf"\n(?!End\s){vis}?Property\s+(?:Get|Let|Set)\s+",
                 rf"\n(?!End\s){vis}?Type\s+",
                 rf"\n(?!End\s){vis}?Enum\s+",
-                # Split along control flow statements
+                # 제어 흐름 문을 따라 분할
                 r"\n(?!End\s)If\s+",
                 r"\nElseIf\s+",
                 r"\nElse\s+",
@@ -754,7 +753,7 @@ class RecursiveCharacterTextSplitter(TextSplitter):
                 r"\nDo\s+",
                 r"\nWhile\s+",
                 r"\nWith\s+",
-                # Split by the normal type of lines
+                # 일반적인 줄 유형으로 분할
                 r"\n\n",
                 r"\n",
                 " ",
@@ -762,9 +761,9 @@ class RecursiveCharacterTextSplitter(TextSplitter):
             ]
 
         if language in Language._value2member_map_:
-            msg = f"Language {language} is not implemented yet!"
+            msg = f"언어 {language}는 아직 구현되지 않았습니다!"
             raise ValueError(msg)
         msg = (
-            f"Language {language} is not supported! Please choose from {list(Language)}"
+            f"언어 {language}는 지원되지 않습니다! {list(Language)} 중에서 선택하세요"
         )
         raise ValueError(msg)

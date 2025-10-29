@@ -1,4 +1,4 @@
-"""GitHub utilities."""
+"""GitHub 유틸리티."""
 
 from __future__ import annotations
 
@@ -7,13 +7,13 @@ import json
 
 
 def list_packages(*, contains: str | None = None) -> list[str]:
-    """List all packages in the langchain repository templates directory.
+    """langchain 저장소 templates 디렉토리의 모든 패키지를 나열합니다.
 
     Args:
-        contains: Optional substring that the package name must contain.
+        contains: 패키지 이름에 포함되어야 하는 선택적 부분 문자열.
 
     Returns:
-        A list of package names.
+        패키지 이름의 리스트.
     """
     conn = http.client.HTTPSConnection("api.github.com")
     try:

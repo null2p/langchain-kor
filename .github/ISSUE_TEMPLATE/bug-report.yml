@@ -1,65 +1,64 @@
-name: "\U0001F41B Bug Report"
-description: Report a bug in LangChain. To report a security issue, please instead use the security option below. For questions, please use the LangChain forum.
+name: "🐛 버그 리포트"
+description: LangChain의 버그를 보고합니다. 보안 이슈를 보고하려면 대신 아래의 보안 옵션을 사용하세요. 질문은 LangChain 포럼을 사용해 주세요.
 labels: ["bug"]
 type: bug
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to file a bug report.
+        버그 리포트를 작성하는 시간을 내주셔서 감사합니다.
 
-        Use this to report BUGS in LangChain. For usage questions, feature requests and general design questions, please use the [LangChain Forum](https://forum.langchain.com/).
+        LangChain의 버그를 보고하려면 이 템플릿을 사용하세요. 사용 질문, 기능 요청 및 일반적인 설계 질문은 [LangChain 포럼](https://forum.langchain.com/)을 사용해 주세요.
 
-        Relevant links to check before filing a bug report to see if your issue has already been reported, fixed or
-        if there's another way to solve your problem:
+        버그 리포트를 제출하기 전에 이슈가 이미 보고되었는지, 수정되었는지 또는 문제를 해결할 다른 방법이 있는지 확인할 수 있는 관련 링크:
 
-        * [LangChain Forum](https://forum.langchain.com/),
-        * [LangChain documentation with the integrated search](https://docs.langchain.com/oss/python/langchain/overview),
-        * [API Reference](https://reference.langchain.com/python/),
+        * [LangChain 포럼](https://forum.langchain.com/),
+        * [통합 검색이 있는 LangChain 문서](https://docs.langchain.com/oss/python/langchain/overview),
+        * [API 참조](https://reference.langchain.com/python/),
         * [LangChain ChatBot](https://chat.langchain.com/)
-        * [GitHub search](https://github.com/langchain-ai/langchain),
+        * [GitHub 검색](https://github.com/langchain-ai/langchain),
   - type: checkboxes
     id: checks
     attributes:
-      label: Checked other resources
-      description: Please confirm and check all the following options.
+      label: 다른 리소스 확인함
+      description: 다음 모든 옵션을 확인하고 체크해 주세요.
       options:
-        - label: This is a bug, not a usage question.
+        - label: 이것은 사용 질문이 아닌 버그입니다.
           required: true
-        - label: I added a clear and descriptive title that summarizes this issue.
+        - label: 이 이슈를 요약하는 명확하고 설명적인 제목을 추가했습니다.
           required: true
-        - label: I used the GitHub search to find a similar question and didn't find it.
+        - label: GitHub 검색을 사용하여 유사한 질문을 찾았지만 찾지 못했습니다.
           required: true
-        - label: I am sure that this is a bug in LangChain rather than my code.
+        - label: 이것이 내 코드가 아닌 LangChain의 버그임을 확신합니다.
           required: true
-        - label: The bug is not resolved by updating to the latest stable version of LangChain (or the specific integration package).
+        - label: 이 버그는 LangChain(또는 특정 통합 패키지)의 최신 안정 버전으로 업데이트해도 해결되지 않습니다.
           required: true
-        - label: This is not related to the langchain-community package.
+        - label: 이것은 langchain-community 패키지와 관련이 없습니다.
           required: true
-        - label: I read what a minimal reproducible example is (https://stackoverflow.com/help/minimal-reproducible-example).
+        - label: 최소 재현 예제가 무엇인지 읽었습니다 (https://stackoverflow.com/help/minimal-reproducible-example).
           required: true
-        - label: I posted a self-contained, minimal, reproducible example. A maintainer can copy it and run it AS IS.
+        - label: 자체 포함된 최소한의 재현 가능한 예제를 게시했습니다. 유지 관리자가 이것을 복사하여 그대로 실행할 수 있습니다.
           required: true
   - type: textarea
     id: reproduction
     validations:
       required: true
     attributes:
-      label: Example Code
+      label: 예제 코드
       description: |
-        Please add a self-contained, [minimal, reproducible, example](https://stackoverflow.com/help/minimal-reproducible-example) with your use case.
+        사용 사례와 함께 자체 포함된 [최소한의 재현 가능한 예제](https://stackoverflow.com/help/minimal-reproducible-example)를 추가해 주세요.
 
-        If a maintainer can copy it, run it, and see it right away, there's a much higher chance that you'll be able to get help.
+        유지 관리자가 이를 복사하여 실행하고 바로 확인할 수 있다면, 도움을 받을 가능성이 훨씬 높아집니다.
 
-        **Important!**
+        **중요!**
 
-        * Avoid screenshots when possible, as they are hard to read and (more importantly) don't allow others to copy-and-paste your code.
-        * Reduce your code to the minimum required to reproduce the issue if possible. This makes it much easier for others to help you.
-        * Use code tags (e.g., ```python ... ```) to correctly [format your code](https://help.github.com/en/github/writing-on-github/creating-and-highlighting-code-blocks#syntax-highlighting).
-        * INCLUDE the language label (e.g. `python`) after the first three backticks to enable syntax highlighting. (e.g., ```python rather than ```).
+        * 가능하면 스크린샷을 피하세요. 읽기 어렵고 (더 중요하게는) 다른 사람들이 코드를 복사하여 붙여넣을 수 없습니다.
+        * 가능하면 문제를 재현하는 데 필요한 최소한의 코드로 줄이세요. 이렇게 하면 다른 사람들이 훨씬 더 쉽게 도울 수 있습니다.
+        * 코드 태그(예: ```python ... ```)를 사용하여 [코드를 올바르게 포맷](https://help.github.com/en/github/writing-on-github/creating-and-highlighting-code-blocks#syntax-highlighting)하세요.
+        * 구문 강조를 활성화하려면 첫 번째 세 개의 백틱 뒤에 언어 레이블(예: `python`)을 포함하세요. (예: ``` 대신 ```python).
 
       placeholder: |
-        The following code:
+        다음 코드:
 
         ```python
         from langchain_core.runnables import RunnableLambda
@@ -75,46 +74,44 @@ body:
     validations:
       required: false
     attributes:
-      label: Error Message and Stack Trace (if applicable)
+      label: 에러 메시지 및 스택 트레이스 (해당하는 경우)
       description: |
-        If you are reporting an error, please include the full error message and stack trace.
+        에러를 보고하는 경우 전체 에러 메시지와 스택 트레이스를 포함해 주세요.
       placeholder: |
-        Exception + full stack trace
+        Exception + 전체 스택 트레이스
   - type: textarea
     id: description
     attributes:
-      label: Description
+      label: 설명
       description: |
-        What is the problem, question, or error?
+        문제, 질문 또는 에러가 무엇입니까?
 
-        Write a short description telling what you are doing, what you expect to happen, and what is currently happening.
+        무엇을 하고 있는지, 무엇이 일어나기를 기대하는지, 현재 무엇이 일어나고 있는지를 설명하는 짧은 설명을 작성하세요.
       placeholder: |
-        * I'm trying to use the `langchain` library to do X.
-        * I expect to see Y.
-        * Instead, it does Z.
+        * 저는 `langchain` 라이브러리를 사용하여 X를 하려고 합니다.
+        * Y가 보이기를 기대합니다.
+        * 대신 Z를 합니다.
     validations:
       required: true
   - type: textarea
     id: system-info
     attributes:
-      label: System Info
+      label: 시스템 정보
       description: |
-        Please share your system info with us. Do NOT skip this step and please don't trim
-        the output. Most users don't include enough information here and it makes it harder
-        for us to help you.
+        시스템 정보를 공유해 주세요. 이 단계를 건너뛰지 말고 출력을 줄이지 마세요. 대부분의 사용자는 여기에 충분한 정보를 포함하지 않아 도움을 드리기 어렵습니다.
 
-        Run the following command in your terminal and paste the output here:
+        터미널에서 다음 명령을 실행하고 출력을 여기에 붙여넣으세요:
 
         `python -m langchain_core.sys_info`
 
-        or if you have an existing python interpreter running:
+        또는 이미 실행 중인 python 인터프리터가 있는 경우:
 
         ```python
         from langchain_core import sys_info
         sys_info.print_sys_info()
         ```
 
-        alternatively, put the entire output of `pip freeze` here.
+        또는 `pip freeze`의 전체 출력을 여기에 넣으세요.
       placeholder: |
         python -m langchain_core.sys_info
     validations:

@@ -1,4 +1,4 @@
-"""Utilities for image processing."""
+"""이미지 처리를 위한 유틸리티."""
 
 from typing import Any
 

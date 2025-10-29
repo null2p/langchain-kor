@@ -1,4 +1,4 @@
-"""__ModuleName__ chat models."""
+"""__ModuleName__ 채팅 모델."""
 
 from typing import Any, Dict, Iterator, List
 
@@ -19,15 +19,14 @@ from pydantic import Field
 class Chat__ModuleName__(BaseChatModel):
     # TODO: Replace all TODOs in docstring. See example docstring:
     # https://github.com/langchain-ai/langchain/blob/7ff05357bac6eaedf5058a2af88f23a1817d40fe/libs/partners/openai/langchain_openai/chat_models/base.py#L1120
-    """__ModuleName__ chat model integration.
+    """__ModuleName__ 채팅 모델 통합.
 
-    The default implementation echoes the first `parrot_buffer_length` characters of
-    the input.
+    기본 구현은 입력의 첫 `parrot_buffer_length` 문자를 반환합니다.
 
     # TODO: Replace with relevant packages, env vars.
-    Setup:
-        Install `__package_name__` and set environment variable
-        `__MODULE_NAME___API_KEY`.
+    설정:
+        `__package_name__`을 설치하고 환경 변수
+        `__MODULE_NAME___API_KEY`를 설정하세요.
 
         ```bash
         pip install -U __package_name__
@@ -35,28 +34,28 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Populate with relevant params.
-    Key init args — completion params:
+    주요 초기화 인자 — 완성 매개변수:
         model:
-            Name of __ModuleName__ model to use.
+            사용할 __ModuleName__ 모델 이름.
         temperature:
-            Sampling temperature.
+            샘플링 온도.
         max_tokens:
-            Max number of tokens to generate.
+            생성할 최대 토큰 수.
 
     # TODO: Populate with relevant params.
-    Key init args — client params:
+    주요 초기화 인자 — 클라이언트 매개변수:
         timeout:
-            Timeout for requests.
+            요청 타임아웃.
         max_retries:
-            Max number of retries.
+            최대 재시도 횟수.
         api_key:
-            __ModuleName__ API key. If not passed in will be read from env var
-            __MODULE_NAME___API_KEY.
+            __ModuleName__ API 키. 전달되지 않으면 환경 변수
+            __MODULE_NAME___API_KEY에서 읽습니다.
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 초기화 인자의 전체 목록과 설명은 params 섹션을 참조하세요.
 
     # TODO: Replace with relevant init params.
-    Instantiate:
+    인스턴스화:
         ```python
         from __module_name__ import Chat__ModuleName__
 
@@ -71,7 +70,7 @@ class Chat__ModuleName__(BaseChatModel):
         )
         ```
 
-    Invoke:
+    호출:
         ```python
         messages = [
             ("system", "You are a helpful translator. Translate the user sentence to French."),
@@ -85,7 +84,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Delete if token-level streaming isn't supported.
-    Stream:
+    스트리밍:
         ```python
         for chunk in model.stream(messages):
             print(chunk.text, end="")
@@ -108,7 +107,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Delete if native async isn't supported.
-    Async:
+    비동기:
         ```python
         await model.ainvoke(messages)
 
@@ -123,7 +122,7 @@ class Chat__ModuleName__(BaseChatModel):
         # TODO: Example output.
         ```
     # TODO: Delete if .bind_tools() isn't supported.
-    Tool calling:
+    도구 호출:
         ```python
         from pydantic import BaseModel, Field
 
@@ -146,10 +145,10 @@ class Chat__ModuleName__(BaseChatModel):
         # TODO: Example output.
         ```
 
-        See `Chat__ModuleName__.bind_tools()` method for more.
+        자세한 내용은 `Chat__ModuleName__.bind_tools()` 메서드를 참조하세요.
 
     # TODO: Delete if .with_structured_output() isn't supported.
-    Structured output:
+    구조화된 출력:
         ```python
         from typing import Optional
 
@@ -170,10 +169,10 @@ class Chat__ModuleName__(BaseChatModel):
         # TODO: Example output.
         ```
 
-        See `Chat__ModuleName__.with_structured_output()` for more.
+        자세한 내용은 `Chat__ModuleName__.with_structured_output()`을 참조하세요.
 
     # TODO: Delete if JSON mode response format isn't supported.
-    JSON mode:
+    JSON 모드:
         ```python
         # TODO: Replace with appropriate bind arg.
         json_model = model.bind(response_format={"type": "json_object"})
@@ -186,7 +185,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Delete if image inputs aren't supported.
-    Image input:
+    이미지 입력:
         ```python
         import base64
         import httpx
@@ -213,7 +212,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Delete if audio inputs aren't supported.
-    Audio input:
+    오디오 입력:
         ```python
         # TODO: Example input
         ```
@@ -223,7 +222,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Delete if video inputs aren't supported.
-    Video input:
+    비디오 입력:
         ```python
         # TODO: Example input
         ```
@@ -233,7 +232,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Delete if token usage metadata isn't supported.
-    Token usage:
+    토큰 사용량:
         ```python
         ai_msg = model.invoke(messages)
         ai_msg.usage_metadata
@@ -244,7 +243,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```
 
     # TODO: Delete if logprobs aren't supported.
-    Logprobs:
+    로그 확률:
         ```python
         # TODO: Replace with appropriate bind arg.
         logprobs_model = model.bind(logprobs=True)
@@ -255,7 +254,7 @@ class Chat__ModuleName__(BaseChatModel):
         ```python
         # TODO: Example output.
         ```
-    Response metadata
+    응답 메타데이터
         ```python
         ai_msg = model.invoke(messages)
         ai_msg.response_metadata
@@ -268,9 +267,9 @@ class Chat__ModuleName__(BaseChatModel):
     """  # noqa: E501
 
     model_name: str = Field(alias="model")
-    """The name of the model"""
+    """모델 이름"""
     parrot_buffer_length: int
-    """The number of characters from the last message of the prompt to be echoed."""
+    """프롬프트의 마지막 메시지에서 반환할 문자 수."""
     temperature: float | None = None
     max_tokens: int | None = None
     timeout: int | None = None
@@ -279,15 +278,15 @@ class Chat__ModuleName__(BaseChatModel):
 
     @property
     def _llm_type(self) -> str:
-        """Return type of chat model."""
+        """채팅 모델 타입 반환."""
         return "chat-__package_name_short__"
 
     @property
     def _identifying_params(self) -> Dict[str, Any]:
-        """Return a dictionary of identifying parameters.
+        """식별 매개변수 딕셔너리 반환.
 
-        This information is used by the LangChain callback system, which
-        is used for tracing purposes make it possible to monitor LLMs.
+        이 정보는 LLM을 모니터링할 수 있도록 추적 목적으로 사용되는
+        LangChain 콜백 시스템에서 사용됩니다.
         """
         return {
             # The model name allows users to specify custom token counting
@@ -304,20 +303,20 @@ class Chat__ModuleName__(BaseChatModel):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> ChatResult:
-        """Override the _generate method to implement the chat model logic.
+        """채팅 모델 로직을 구현하기 위해 _generate 메서드를 재정의.
 
-        This can be a call to an API, a call to a local model, or any other
-        implementation that generates a response to the input prompt.
+        API 호출, 로컬 모델 호출 또는 입력 프롬프트에 대한 응답을 생성하는
+        기타 구현일 수 있습니다.
 
         Args:
-            messages: the prompt composed of a list of messages.
-            stop: a list of strings on which the model should stop generating.
-                If generation stops due to a stop token, the stop token itself
-                SHOULD BE INCLUDED as part of the output. This is not enforced
-                across models right now, but it's a good practice to follow since
-                it makes it much easier to parse the output of the model
-                downstream and understand why generation stopped.
-            run_manager: A run manager with callbacks for the LLM.
+            messages: 메시지 목록으로 구성된 프롬프트.
+            stop: 모델이 생성을 중지해야 하는 문자열 목록.
+                중지 토큰으로 인해 생성이 중지되면 중지 토큰 자체가
+                출력의 일부로 포함되어야 합니다. 현재 모든 모델에서
+                강제되지는 않지만, 모델의 출력을 하위에서 파싱하고
+                생성이 왜 중지되었는지 이해하기 훨씬 쉬워지므로
+                따르는 것이 좋은 관행입니다.
+            run_manager: LLM용 콜백이 있는 실행 관리자.
         """
         # Replace this with actual logic to generate a response from a list
         # of messages.
@@ -350,22 +349,21 @@ class Chat__ModuleName__(BaseChatModel):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> Iterator[ChatGenerationChunk]:
-        """Stream the output of the model.
+        """모델의 출력을 스트리밍.
 
-        This method should be implemented if the model can generate output
-        in a streaming fashion. If the model does not support streaming,
-        do not implement it. In that case streaming requests will be automatically
-        handled by the _generate method.
+        모델이 스트리밍 방식으로 출력을 생성할 수 있는 경우 이 메서드를 구현해야 합니다.
+        모델이 스트리밍을 지원하지 않으면 구현하지 마세요. 그 경우 스트리밍 요청은
+        _generate 메서드에서 자동으로 처리됩니다.
 
         Args:
-            messages: the prompt composed of a list of messages.
-            stop: a list of strings on which the model should stop generating.
-                If generation stops due to a stop token, the stop token itself
-                SHOULD BE INCLUDED as part of the output. This is not enforced
-                across models right now, but it's a good practice to follow since
-                it makes it much easier to parse the output of the model
-                downstream and understand why generation stopped.
-            run_manager: A run manager with callbacks for the LLM.
+            messages: 메시지 목록으로 구성된 프롬프트.
+            stop: 모델이 생성을 중지해야 하는 문자열 목록.
+                중지 토큰으로 인해 생성이 중지되면 중지 토큰 자체가
+                출력의 일부로 포함되어야 합니다. 현재 모든 모델에서
+                강제되지는 않지만, 모델의 출력을 하위에서 파싱하고
+                생성이 왜 중지되었는지 이해하기 훨씬 쉬워지므로
+                따르는 것이 좋은 관행입니다.
+            run_manager: LLM용 콜백이 있는 실행 관리자.
         """
         last_message = messages[-1]
         tokens = str(last_message.content[: self.parrot_buffer_length])

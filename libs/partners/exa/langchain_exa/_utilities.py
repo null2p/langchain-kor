@@ -1,3 +1,5 @@
+"""Exa 유틸리티."""
+
 import os  # type: ignore[import-not-found]
 
 from exa_py import Exa

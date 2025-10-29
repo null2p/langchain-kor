@@ -1,4 +1,4 @@
-"""Generate migrations for partner packages."""
+"""파트너 패키지를 위한 마이그레이션을 생성합니다."""
 
 import importlib
 
@@ -19,15 +19,15 @@ from langchain_cli.namespaces.migrate.generate.utils import (
 
 
 def get_migrations_for_partner_package(pkg_name: str) -> list[tuple[str, str]]:
-    """Generate migrations from community package to partner package.
+    """커뮤니티 패키지에서 파트너 패키지로의 마이그레이션을 생성합니다.
 
-    This code works
+    이 코드는 작동합니다
 
     Args:
-        pkg_name: The name of the partner package.
+        pkg_name: 파트너 패키지의 이름.
 
     Returns:
-        List of 2-tuples containing old and new import paths.
+        이전 및 새로운 import 경로를 포함하는 2-튜플의 리스트.
     """
     package = importlib.import_module(pkg_name)
     classes_ = find_subclasses_in_module(

@@ -1,4 +1,4 @@
-"""Module for OpenAI integrations."""
+"""OpenAI 통합을 위한 모듈."""
 
 from langchain_openai.chat_models import AzureChatOpenAI, ChatOpenAI
 from langchain_openai.embeddings import AzureOpenAIEmbeddings, OpenAIEmbeddings

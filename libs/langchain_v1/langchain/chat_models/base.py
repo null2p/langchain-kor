@@ -1,4 +1,4 @@
-"""Factory functions for chat models."""
+"""채팅 모델을 위한 팩토리 함수입니다."""
 
 from __future__ import annotations
 
@@ -53,9 +53,8 @@ def init_chat_model(
 ) -> _ConfigurableModel: ...
 
 
-# FOR CONTRIBUTORS: If adding support for a new provider, please append the provider
-# name to the supported list in the docstring below. Do *not* change the order of the
-# existing providers.
+# 기여자를 위한 안내: 새로운 프로바이더에 대한 지원을 추가하는 경우, 아래 docstring의
+# 지원 목록에 프로바이더 이름을 추가하세요. 기존 프로바이더의 순서는 변경하지 *마세요*.
 def init_chat_model(
     model: str | None = None,
     *,
@@ -64,26 +63,25 @@ def init_chat_model(
     config_prefix: str | None = None,
     **kwargs: Any,
 ) -> BaseChatModel | _ConfigurableModel:
-    """Initialize a chat model in a single line using the model's name and provider.
+    """모델의 이름과 프로바이더를 사용하여 한 줄로 채팅 모델을 초기화합니다.
 
     !!! note
-        Requires the integration package for your model provider to be installed.
+        모델 프로바이더에 대한 통합 패키지가 설치되어 있어야 합니다.
 
-        See the `model_provider` parameter below for specific package names
-        (e.g., `pip install langchain-openai`).
+        특정 패키지 이름은 아래 `model_provider` 매개변수를 참조하세요
+        (예: `pip install langchain-openai`).
 
-        Refer to the [provider integration's API reference](https://docs.langchain.com/oss/python/integrations/providers)
-        for supported model parameters.
+        지원되는 모델 매개변수에 대해서는 [프로바이더 통합의 API 레퍼런스](https://docs.langchain.com/oss/python/integrations/providers)를
+        참조하세요.
 
     Args:
-        model: The name of the model, e.g. `'o3-mini'`, `'claude-sonnet-4-5'`.
+        model: 모델의 이름입니다. 예: `'o3-mini'`, `'claude-sonnet-4-5'`.
 
-            You can also specify model and model provider in a single argument using:
+            다음 형식을 사용하여 단일 인자에 모델과 모델 프로바이더를 지정할 수도 있습니다:
 
-            `'{model_provider}:{model}'` format, e.g. `'openai:o1'`.
-        model_provider: The model provider if not specified as part of the model arg
-            (see above). Supported `model_provider` values and the corresponding
-            integration package are:
+            `'{model_provider}:{model}'` 형식, 예: `'openai:o1'`.
+        model_provider: 모델 인자의 일부로 지정되지 않은 경우의 모델 프로바이더입니다
+            (위 참조). 지원되는 `model_provider` 값과 해당 통합 패키지는 다음과 같습니다:
 
             - `openai`                  -> [`langchain-openai`](https://docs.langchain.com/oss/python/integrations/providers/openai)
             - `anthropic`               -> [`langchain-anthropic`](https://docs.langchain.com/oss/python/integrations/providers/anthropic)
@@ -107,8 +105,8 @@ def init_chat_model(
             - `xai`                     -> [`langchain-xai`](https://docs.langchain.com/oss/python/integrations/providers/xai)
             - `perplexity`              -> [`langchain-perplexity`](https://docs.langchain.com/oss/python/integrations/providers/perplexity)
 
-            Will attempt to infer `model_provider` from model if not specified. The
-            following providers will be inferred based on these model prefixes:
+            지정되지 않은 경우 모델에서 `model_provider`를 추론하려고 시도합니다.
+            다음 모델 접두사를 기반으로 다음 프로바이더가 추론됩니다:
 
             - `gpt-...` | `o1...` | `o3...`       -> `openai`
             - `claude...`                         -> `anthropic`
@@ -120,52 +118,48 @@ def init_chat_model(
             - `deepseek...`                       -> `deepseek`
             - `grok...`                           -> `xai`
             - `sonar...`                          -> `perplexity`
-        configurable_fields: Which model parameters are configurable:
+        configurable_fields: 구성 가능한 모델 매개변수입니다:
 
-            - `None`: No configurable fields.
-            - `'any'`: All fields are configurable. **See security note below.**
-            - `list[str] | Tuple[str, ...]`: Specified fields are configurable.
+            - `None`: 구성 가능한 필드가 없습니다.
+            - `'any'`: 모든 필드가 구성 가능합니다. **아래 보안 참고 사항을 확인하세요.**
+            - `list[str] | Tuple[str, ...]`: 지정된 필드가 구성 가능합니다.
 
-            Fields are assumed to have `config_prefix` stripped if there is a
-            `config_prefix`. If model is specified, then defaults to `None`. If model is
-            not specified, then defaults to `("model", "model_provider")`.
+            `config_prefix`가 있는 경우 필드에서 `config_prefix`가 제거된 것으로 가정합니다.
+            모델이 지정된 경우 기본값은 `None`입니다. 모델이 지정되지 않은 경우
+            기본값은 `("model", "model_provider")`입니다.
 
-            !!! warning "Security note"
-                Setting `configurable_fields="any"` means fields like `api_key`,
-                `base_url`, etc. can be altered at runtime, potentially redirecting
-                model requests to a different service/user. Make sure that if you're
-                accepting untrusted configurations that you enumerate the
-                `configurable_fields=(...)` explicitly.
+            !!! warning "보안 참고 사항"
+                `configurable_fields="any"`로 설정하면 `api_key`,
+                `base_url` 등의 필드를 런타임에 변경할 수 있으며, 이는 모델 요청을
+                다른 서비스/사용자로 리디렉션할 수 있습니다. 신뢰할 수 없는 구성을
+                수락하는 경우 `configurable_fields=(...)`를 명시적으로 열거해야 합니다.
 
-        config_prefix: If `'config_prefix'` is a non-empty string then model will be
-            configurable at runtime via the
-            `config["configurable"]["{config_prefix}_{param}"]` keys. If
-            `'config_prefix'` is an empty string then model will be configurable via
-            `config["configurable"]["{param}"]`.
-        **kwargs: Additional model-specific keyword args to pass to the underlying
-            chat model's `__init__` method. Common parameters include:
+        config_prefix: `'config_prefix'`가 비어 있지 않은 문자열인 경우 모델은
+            `config["configurable"]["{config_prefix}_{param}"]` 키를 통해
+            런타임에 구성 가능합니다. `'config_prefix'`가 빈 문자열인 경우
+            모델은 `config["configurable"]["{param}"]`를 통해 구성 가능합니다.
+        **kwargs: 기본 채팅 모델의 `__init__` 메서드에 전달할 추가 모델별 키워드
+            인자입니다. 일반적인 매개변수는 다음과 같습니다:
 
-            - `temperature`: Model temperature for controlling randomness.
-            - `max_tokens`: Maximum number of output tokens.
-            - `timeout`: Maximum time (in seconds) to wait for a response.
-            - `max_retries`: Maximum number of retry attempts for failed requests.
-            - `base_url`: Custom API endpoint URL.
-            - `rate_limiter`: A `BaseRateLimiter` instance to control request rate.
+            - `temperature`: 무작위성을 제어하는 모델 온도입니다.
+            - `max_tokens`: 최대 출력 토큰 수입니다.
+            - `timeout`: 응답을 기다리는 최대 시간(초)입니다.
+            - `max_retries`: 실패한 요청에 대한 최대 재시도 횟수입니다.
+            - `base_url`: 사용자 정의 API 엔드포인트 URL입니다.
+            - `rate_limiter`: 요청 속도를 제어하는 `BaseRateLimiter` 인스턴스입니다.
 
-            Refer to the specific model provider's documentation for all available
-            parameters.
+            사용 가능한 모든 매개변수는 특정 모델 프로바이더의 문서를 참조하세요.
 
     Returns:
-        A `BaseChatModel` corresponding to the `model_name` and `model_provider`
-            specified if configurability is inferred to be `False`. If configurable, a
-            chat model emulator that initializes the underlying model at runtime once a
-            config is passed in.
+        구성 가능성이 `False`로 추론되는 경우 지정된 `model_name` 및
+            `model_provider`에 해당하는 `BaseChatModel`입니다. 구성 가능한 경우,
+            구성이 전달되면 런타임에 기본 모델을 초기화하는 채팅 모델 에뮬레이터입니다.
 
     Raises:
-        ValueError: If `model_provider` cannot be inferred or isn't supported.
-        ImportError: If the model provider integration package is not installed.
+        ValueError: `model_provider`를 추론할 수 없거나 지원되지 않는 경우입니다.
+        ImportError: 모델 프로바이더 통합 패키지가 설치되지 않은 경우입니다.
 
-    ???+ note "Initialize a non-configurable model"
+    ???+ note "구성 불가능한 모델 초기화"
 
         ```python
         # pip install langchain langchain-openai langchain-anthropic langchain-google-vertexai
@@ -180,17 +174,17 @@ def init_chat_model(
         gemini_2_flash.invoke("what's your name")
         ```
 
-    ??? note "Partially configurable model with no default"
+    ??? note "기본값이 없는 부분적으로 구성 가능한 모델"
 
         ```python
         # pip install langchain langchain-openai langchain-anthropic
         from langchain.chat_models import init_chat_model
 
-        # We don't need to specify configurable=True if a model isn't specified.
+        # 모델이 지정되지 않은 경우 configurable=True를 지정할 필요가 없습니다.
         configurable_model = init_chat_model(temperature=0)
 
         configurable_model.invoke("what's your name", config={"configurable": {"model": "gpt-4o"}})
-        # GPT-4o response
+        # GPT-4o 응답
 
         configurable_model.invoke(
             "what's your name",
@@ -198,7 +192,7 @@ def init_chat_model(
         )
         ```
 
-    ??? note "Fully configurable model with a default"
+    ??? note "기본값이 있는 완전히 구성 가능한 모델"
 
         ```python
         # pip install langchain langchain-openai langchain-anthropic
@@ -206,13 +200,13 @@ def init_chat_model(
 
         configurable_model_with_default = init_chat_model(
             "openai:gpt-4o",
-            configurable_fields="any",  # This allows us to configure other params like temperature, max_tokens, etc at runtime.
+            configurable_fields="any",  # 이렇게 하면 런타임에 temperature, max_tokens 등과 같은 다른 매개변수를 구성할 수 있습니다.
             config_prefix="foo",
             temperature=0,
         )
 
         configurable_model_with_default.invoke("what's your name")
-        # GPT-4o response with temperature 0
+        # temperature 0인 GPT-4o 응답
 
         configurable_model_with_default.invoke(
             "what's your name",
@@ -225,10 +219,10 @@ def init_chat_model(
         )
         ```
 
-    ??? note "Bind tools to a configurable model"
+    ??? note "구성 가능한 모델에 도구 바인딩"
 
-        You can call any chat model declarative methods on a configurable model in the
-        same way that you would with a normal model:
+        일반 모델과 동일한 방식으로 구성 가능한 모델에서 모든 채팅 모델 선언적 메서드를
+        호출할 수 있습니다:
 
         ```python
         # pip install langchain langchain-openai langchain-anthropic
@@ -237,15 +231,15 @@ def init_chat_model(
 
 
         class GetWeather(BaseModel):
-            '''Get the current weather in a given location'''
+            '''주어진 위치의 현재 날씨를 가져옵니다'''
 
-            location: str = Field(..., description="The city and state, e.g. San Francisco, CA")
+            location: str = Field(..., description="도시 및 주, 예: San Francisco, CA")
 
 
         class GetPopulation(BaseModel):
-            '''Get the current population in a given location'''
+            '''주어진 위치의 현재 인구를 가져옵니다'''
 
-            location: str = Field(..., description="The city and state, e.g. San Francisco, CA")
+            location: str = Field(..., description="도시 및 주, 예: San Francisco, CA")
 
 
         configurable_model = init_chat_model(
@@ -274,9 +268,9 @@ def init_chat_model(
     config_prefix = config_prefix or ""
     if config_prefix and not configurable_fields:
         warnings.warn(
-            f"{config_prefix=} has been set but no fields are configurable. Set "
-            f"`configurable_fields=(...)` to specify the model params that are "
-            f"configurable.",
+            f"{config_prefix=}가 설정되었지만 구성 가능한 필드가 없습니다. "
+            f"구성 가능한 모델 매개변수를 지정하려면 `configurable_fields=(...)`를 "
+            f"설정하세요.",
             stacklevel=2,
         )
 
@@ -349,13 +343,13 @@ def _init_chat_model_helper(
             _check_pkg("langchain_ollama")
             from langchain_ollama import ChatOllama
         except ImportError:
-            # For backwards compatibility
+            # 하위 호환성을 위해
             try:
                 _check_pkg("langchain_community")
                 from langchain_community.chat_models import ChatOllama
             except ImportError:
-                # If both langchain-ollama and langchain-community aren't available,
-                # raise an error related to langchain-ollama
+                # langchain-ollama와 langchain-community가 모두 사용할 수 없는 경우,
+                # langchain-ollama와 관련된 오류를 발생시킵니다
                 _check_pkg("langchain_ollama")
 
         return ChatOllama(model=model, **kwargs)
@@ -420,7 +414,7 @@ def _init_chat_model_helper(
 
         return ChatPerplexity(model=model, **kwargs)
     supported = ", ".join(_SUPPORTED_PROVIDERS)
-    msg = f"Unsupported {model_provider=}.\n\nSupported model providers are: {supported}"
+    msg = f"지원되지 않는 {model_provider=}입니다.\n\n지원되는 모델 프로바이더: {supported}"
     raise ValueError(msg)
 
 
@@ -479,7 +473,7 @@ def _parse_model(model: str, model_provider: str | None) -> tuple[str, str]:
     model_provider = model_provider or _attempt_infer_model_provider(model)
     if not model_provider:
         msg = (
-            f"Unable to infer model provider for {model=}, please specify model_provider directly."
+            f"{model=}에 대한 모델 프로바이더를 추론할 수 없습니다. model_provider를 직접 지정하세요."
         )
         raise ValueError(msg)
     model_provider = model_provider.replace("-", "_").lower()
@@ -489,7 +483,7 @@ def _parse_model(model: str, model_provider: str | None) -> tuple[str, str]:
 def _check_pkg(pkg: str, *, pkg_kebab: str | None = None) -> None:
     if not util.find_spec(pkg):
         pkg_kebab = pkg_kebab if pkg_kebab is not None else pkg.replace("_", "-")
-        msg = f"Unable to import {pkg}. Please install with `pip install -U {pkg_kebab}`"
+        msg = f"{pkg}를 가져올 수 없습니다. `pip install -U {pkg_kebab}`로 설치하세요"
         raise ImportError(msg)
 
 
@@ -524,11 +518,10 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
 
     def __getattr__(self, name: str) -> Any:
         if name in _DECLARATIVE_METHODS:
-            # Declarative operations that cannot be applied until after an actual model
-            # object is instantiated. So instead of returning the actual operation,
-            # we record the operation and its arguments in a queue. This queue is
-            # then applied in order whenever we actually instantiate the model (in
-            # self._model()).
+            # 실제 모델 객체가 인스턴스화된 후에만 적용할 수 있는 선언적 작업입니다.
+            # 따라서 실제 작업을 반환하는 대신, 작업과 그 인자를 큐에 기록합니다.
+            # 이 큐는 실제로 모델을 인스턴스화할 때(self._model()에서) 순서대로
+            # 적용됩니다.
             def queue(*args: Any, **kwargs: Any) -> _ConfigurableModel:
                 queued_declarative_operations = list(
                     self._queued_declarative_operations,
@@ -546,9 +539,9 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
             return queue
         if self._default_config and (model := self._model()) and hasattr(model, name):
             return getattr(model, name)
-        msg = f"{name} is not a BaseChatModel attribute"
+        msg = f"{name}은(는) BaseChatModel 속성이 아닙니다"
         if self._default_config:
-            msg += " and is not implemented on the default model"
+            msg += " 그리고 기본 모델에 구현되어 있지 않습니다"
         msg += "."
         raise AttributeError(msg)
 
@@ -575,7 +568,7 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
         config: RunnableConfig | None = None,
         **kwargs: Any,
     ) -> _ConfigurableModel:
-        """Bind config to a Runnable, returning a new Runnable."""
+        """Runnable에 구성을 바인딩하여 새 Runnable을 반환합니다."""
         config = RunnableConfig(**(config or {}), **cast("RunnableConfig", kwargs))
         model_params = self._model_params(config)
         remaining_config = {k: v for k, v in config.items() if k != "configurable"}
@@ -604,12 +597,11 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
 
     @property
     def InputType(self) -> TypeAlias:
-        """Get the input type for this `Runnable`."""
+        """이 `Runnable`의 입력 타입을 가져옵니다."""
         from langchain_core.prompt_values import ChatPromptValueConcrete, StringPromptValue
 
-        # This is a version of LanguageModelInput which replaces the abstract
-        # base class BaseMessage with a union of its subclasses, which makes
-        # for a much better schema.
+        # 이것은 추상 기본 클래스 BaseMessage를 그 하위 클래스의 유니온으로
+        # 대체한 LanguageModelInput의 버전으로, 훨씬 더 나은 스키마를 만듭니다.
         return str | StringPromptValue | ChatPromptValueConcrete | list[AnyMessage]
 
     @override
@@ -658,7 +650,7 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
         **kwargs: Any | None,
     ) -> list[Any]:
         config = config or None
-        # If <= 1 config use the underlying models batch implementation.
+        # 구성이 1개 이하인 경우 기본 모델의 배치 구현을 사용합니다.
         if config is None or isinstance(config, dict) or len(config) <= 1:
             if isinstance(config, list):
                 config = config[0]
@@ -668,8 +660,8 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
                 return_exceptions=return_exceptions,
                 **kwargs,
             )
-        # If multiple configs default to Runnable.batch which uses executor to invoke
-        # in parallel.
+        # 여러 구성이 있는 경우 executor를 사용하여 병렬로 호출하는
+        # Runnable.batch를 기본값으로 사용합니다.
         return super().batch(
             inputs,
             config=config,
@@ -686,7 +678,7 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
         **kwargs: Any | None,
     ) -> list[Any]:
         config = config or None
-        # If <= 1 config use the underlying models batch implementation.
+        # 구성이 1개 이하인 경우 기본 모델의 배치 구현을 사용합니다.
         if config is None or isinstance(config, dict) or len(config) <= 1:
             if isinstance(config, list):
                 config = config[0]
@@ -696,8 +688,8 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
                 return_exceptions=return_exceptions,
                 **kwargs,
             )
-        # If multiple configs default to Runnable.batch which uses executor to invoke
-        # in parallel.
+        # 여러 구성이 있는 경우 executor를 사용하여 병렬로 호출하는
+        # Runnable.batch를 기본값으로 사용합니다.
         return await super().abatch(
             inputs,
             config=config,
@@ -714,7 +706,7 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
         **kwargs: Any,
     ) -> Iterator[tuple[int, Any | Exception]]:
         config = config or None
-        # If <= 1 config use the underlying models batch implementation.
+        # 구성이 1개 이하인 경우 기본 모델의 배치 구현을 사용합니다.
         if config is None or isinstance(config, dict) or len(config) <= 1:
             if isinstance(config, list):
                 config = config[0]
@@ -724,8 +716,8 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
                 return_exceptions=return_exceptions,
                 **kwargs,
             )
-        # If multiple configs default to Runnable.batch which uses executor to invoke
-        # in parallel.
+        # 여러 구성이 있는 경우 executor를 사용하여 병렬로 호출하는
+        # Runnable.batch를 기본값으로 사용합니다.
         else:
             yield from super().batch_as_completed(  # type: ignore[call-overload]
                 inputs,
@@ -743,7 +735,7 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
         **kwargs: Any,
     ) -> AsyncIterator[tuple[int, Any]]:
         config = config or None
-        # If <= 1 config use the underlying models batch implementation.
+        # 구성이 1개 이하인 경우 기본 모델의 배치 구현을 사용합니다.
         if config is None or isinstance(config, dict) or len(config) <= 1:
             if isinstance(config, list):
                 config = config[0]
@@ -756,8 +748,8 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
                 **kwargs,
             ):
                 yield x
-        # If multiple configs default to Runnable.batch which uses executor to invoke
-        # in parallel.
+        # 여러 구성이 있는 경우 executor를 사용하여 병렬로 호출하는
+        # Runnable.batch를 기본값으로 사용합니다.
         else:
             async for x in super().abatch_as_completed(  # type: ignore[call-overload]
                 inputs,
@@ -880,7 +872,7 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
         ):
             yield x
 
-    # Explicitly added to satisfy downstream linters.
+    # 다운스트림 린터를 만족시키기 위해 명시적으로 추가되었습니다.
     def bind_tools(
         self,
         tools: Sequence[dict[str, Any] | type[BaseModel] | Callable | BaseTool],
@@ -888,7 +880,7 @@ class _ConfigurableModel(Runnable[LanguageModelInput, Any]):
     ) -> Runnable[LanguageModelInput, AIMessage]:
         return self.__getattr__("bind_tools")(tools, **kwargs)
 
-    # Explicitly added to satisfy downstream linters.
+    # 다운스트림 린터를 만족시키기 위해 명시적으로 추가되었습니다.
     def with_structured_output(
         self,
         schema: dict | type[BaseModel],

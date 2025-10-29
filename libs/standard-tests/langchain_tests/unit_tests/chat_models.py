@@ -25,13 +25,13 @@ from langchain_tests.utils.pydantic import PYDANTIC_MAJOR_VERSION
 
 
 def generate_schema_pydantic_v1_from_2() -> Any:
-    """Use to generate a schema from v1 namespace in pydantic 2."""
+    """pydantic 2의 v1 네임스페이스에서 스키마를 생성하는 데 사용합니다."""
     if PYDANTIC_MAJOR_VERSION != 2:
         msg = "This function is only compatible with Pydantic v2."
         raise AssertionError(msg)
 
     class PersonB(BaseModelV1):
-        """Record attributes of a person."""
+        """사람의 속성을 기록합니다."""
 
         name: str = FieldV1(..., description="The name of the person.")
         age: int = FieldV1(..., description="The age of the person.")
@@ -40,10 +40,10 @@ def generate_schema_pydantic_v1_from_2() -> Any:
 
 
 def generate_schema_pydantic() -> Any:
-    """Works with either pydantic 1 or 2."""
+    """pydantic 1 또는 2 모두에서 작동합니다."""
 
     class PersonA(BaseModel):
-        """Record attributes of a person."""
+        """사람의 속성을 기록합니다."""
 
         name: str = Field(..., description="The name of the person.")
         age: int = Field(..., description="The age of the person.")
@@ -58,22 +58,22 @@ if PYDANTIC_MAJOR_VERSION == 2:
 
 
 class ChatModelTests(BaseStandardTests):
-    """Base class for chat model tests."""
+    """채팅 모델 테스트의 기본 클래스."""
 
     @property
     @abstractmethod
     def chat_model_class(self) -> type[BaseChatModel]:
-        """The chat model class to test, e.g., `ChatParrotLink`."""
+        """테스트할 채팅 모델 클래스 (예: `ChatParrotLink`)."""
         ...
 
     @property
     def chat_model_params(self) -> dict:
-        """Initialization parameters for the chat model."""
+        """채팅 모델의 초기화 매개변수."""
         return {}
 
     @property
     def standard_chat_model_params(self) -> dict:
-        """Standard chat model parameters."""
+        """표준 채팅 모델 매개변수."""
         return {
             "temperature": 0,
             "max_tokens": 100,
@@ -84,7 +84,7 @@ class ChatModelTests(BaseStandardTests):
 
     @pytest.fixture
     def model(self, request: Any) -> BaseChatModel:
-        """Model fixture."""
+        """모델 픽스처."""
         extra_init_params = getattr(request, "param", None) or {}
         return self.chat_model_class(
             **{
@@ -96,13 +96,13 @@ class ChatModelTests(BaseStandardTests):
 
     @pytest.fixture
     def my_adder_tool(self) -> BaseTool:
-        """Adder tool fixture."""
+        """덧셈 도구 픽스처."""
 
         @tool
         def my_adder_tool(a: int, b: int) -> int:
-            """Tool that adds two integers.
+            """두 정수를 더하는 도구.
 
-            Takes two integers, a and b, and returns their sum.
+            두 정수 a와 b를 받아서 그 합을 반환합니다.
             """
             return a + b
 
@@ -110,17 +110,17 @@ class ChatModelTests(BaseStandardTests):
 
     @property
     def has_tool_calling(self) -> bool:
-        """Whether the model supports tool calling."""
+        """모델이 도구 호출을 지원하는지 여부."""
         return self.chat_model_class.bind_tools is not BaseChatModel.bind_tools
 
     @property
     def tool_choice_value(self) -> str | None:
-        """(None or str) to use for tool choice when used in tests."""
+        """테스트에서 사용할 도구 선택 값 (None 또는 str)."""
         return None
 
     @property
     def has_tool_choice(self) -> bool:
-        """Whether the model supports tool calling."""
+        """모델이 도구 호출을 지원하는지 여부."""
         bind_tools_params = inspect.signature(
             self.chat_model_class.bind_tools
         ).parameters
@@ -128,7 +128,7 @@ class ChatModelTests(BaseStandardTests):
 
     @property
     def has_structured_output(self) -> bool:
-        """Whether the chat model supports structured output."""
+        """채팅 모델이 구조화된 출력을 지원하는지 여부."""
         return (
             self.chat_model_class.with_structured_output
             is not BaseChatModel.with_structured_output
@@ -136,101 +136,101 @@ class ChatModelTests(BaseStandardTests):
 
     @property
     def structured_output_kwargs(self) -> dict:
-        """If specified, additional kwargs for `with_structured_output`."""
+        """지정된 경우 `with_structured_output`에 대한 추가 kwargs."""
         return {}
 
     @property
     def supports_json_mode(self) -> bool:
-        """Whether the chat model supports JSON mode."""
+        """채팅 모델이 JSON 모드를 지원하는지 여부."""
         return False
 
     @property
     def supports_image_inputs(self) -> bool:
-        """Supports image inputs.
+        """이미지 입력 지원.
 
-        Whether the chat model supports image inputs, defaults to
-        `False`.
+        채팅 모델이 이미지 입력을 지원하는지 여부, 기본값은
+        `False`입니다.
 
         """
         return False
 
     @property
     def supports_image_urls(self) -> bool:
-        """Supports image inputs from URLs.
+        """URL에서 이미지 입력 지원.
 
-        Whether the chat model supports image inputs from URLs, defaults to
-        `False`.
+        채팅 모델이 URL에서 이미지 입력을 지원하는지 여부, 기본값은
+        `False`입니다.
 
         """
         return False
 
     @property
     def supports_pdf_inputs(self) -> bool:
-        """Whether the chat model supports PDF inputs, defaults to `False`."""
+        """채팅 모델이 PDF 입력을 지원하는지 여부, 기본값은 `False`."""
         return False
 
     @property
     def supports_audio_inputs(self) -> bool:
-        """Supports audio inputs.
+        """오디오 입력 지원.
 
-        Whether the chat model supports audio inputs, defaults to `False`.
+        채팅 모델이 오디오 입력을 지원하는지 여부, 기본값은 `False`입니다.
 
         """
         return False
 
     @property
     def supports_video_inputs(self) -> bool:
-        """Supports video inputs.
+        """비디오 입력 지원.
 
-        Whether the chat model supports video inputs, defaults to `False`.
+        채팅 모델이 비디오 입력을 지원하는지 여부, 기본값은 `False`입니다.
 
-        No current tests are written for this feature.
+        이 기능에 대한 테스트는 현재 작성되지 않았습니다.
 
         """
         return False
 
     @property
     def returns_usage_metadata(self) -> bool:
-        """Returns usage metadata.
+        """사용량 메타데이터 반환.
 
-        Whether the chat model returns usage metadata on invoke and streaming
-        responses.
+        채팅 모델이 invoke 및 스트리밍 응답에서 사용량 메타데이터를
+        반환하는지 여부.
 
         """
         return True
 
     @property
     def supports_anthropic_inputs(self) -> bool:
-        """Whether the chat model supports Anthropic-style inputs."""
+        """채팅 모델이 Anthropic 스타일 입력을 지원하는지 여부."""
         return False
 
     @property
     def supports_image_tool_message(self) -> bool:
-        """Supports image `ToolMessage` objects.
+        """이미지 `ToolMessage` 객체 지원.
 
-        Whether the chat model supports `ToolMessage` objects that include image
-        content.
+        채팅 모델이 이미지 콘텐츠를 포함하는 `ToolMessage` 객체를
+        지원하는지 여부.
 
         """
         return False
 
     @property
     def supports_pdf_tool_message(self) -> bool:
-        """Supports PDF `ToolMessage` objects.
+        """PDF `ToolMessage` 객체 지원.
 
-        Whether the chat model supports `ToolMessage` objects that include PDF
-        content.
+        채팅 모델이 PDF 콘텐츠를 포함하는 `ToolMessage` 객체를
+        지원하는지 여부.
 
         """
         return False
 
     @property
     def enable_vcr_tests(self) -> bool:
-        """Whether to enable VCR tests for the chat model.
+        """채팅 모델에 대해 VCR 테스트를 활성화할지 여부.
 
         !!! warning
-            See `enable_vcr_tests` dropdown `above <ChatModelTests>` for more
-            information.
+            자세한 내용은 위의 `enable_vcr_tests` 드롭다운 `<ChatModelTests>`를
+            참조하세요.
 
         """
         return False
@@ -250,10 +250,10 @@ class ChatModelTests(BaseStandardTests):
             ]
         ],
     ]:
-        """Supported usage metadata details.
+        """지원되는 사용량 메타데이터 세부 정보.
 
-        What usage metadata details are emitted in invoke and stream. Only needs to be
-        overridden if these details are returned by the model.
+        invoke 및 stream에서 어떤 사용량 메타데이터 세부 정보가 방출되는지.
+        모델에서 이러한 세부 정보를 반환하는 경우에만 재정의하면 됩니다.
         """
         return {"invoke": [], "stream": []}
 
@@ -845,22 +845,22 @@ class ChatModelUnitTests(ChatModelTests):
 
     @property
     def standard_chat_model_params(self) -> dict:
-        """Standard chat model parameters."""
+        """표준 채팅 모델 매개변수."""
         params = super().standard_chat_model_params
         params["api_key"] = "test"
         return params
 
     @property
     def init_from_env_params(self) -> tuple[dict, dict, dict]:
-        """Init from env params.
+        """환경 변수에서 초기화 매개변수.
 
-        Environment variables, additional initialization args, and expected instance
-        attributes for testing initialization from environment variables.
+        환경 변수에서 초기화를 테스트하기 위한 환경 변수, 추가 초기화 인수 및
+        예상 인스턴스 속성.
         """
         return {}, {}, {}
 
     def test_init(self) -> None:
-        """Test model initialization. This should pass for all integrations.
+        """모델 초기화를 테스트합니다. 모든 통합에서 통과해야 합니다.
 
         ??? note "Troubleshooting"
 
@@ -881,10 +881,10 @@ class ChatModelUnitTests(ChatModelTests):
         assert model is not None
 
     def test_init_from_env(self) -> None:
-        """Test initialization from environment variables.
+        """환경 변수에서 초기화를 테스트합니다.
 
-        Relies on the `init_from_env_params` property. Test is skipped if that
-        property is not set.
+        `init_from_env_params` 속성에 의존합니다. 해당 속성이 설정되지 않은 경우
+        테스트를 건너뜁니다.
 
         ??? note "Troubleshooting"
 
@@ -909,9 +909,9 @@ class ChatModelUnitTests(ChatModelTests):
     def test_init_streaming(
         self,
     ) -> None:
-        """Test that model can be initialized with `streaming=True`.
+        """모델을 `streaming=True`로 초기화할 수 있는지 테스트합니다.
 
-        This is for backward-compatibility purposes.
+        이것은 하위 호환성 목적입니다.
 
         ??? note "Troubleshooting"
 
@@ -933,11 +933,11 @@ class ChatModelUnitTests(ChatModelTests):
         model: BaseChatModel,
         my_adder_tool: BaseTool,
     ) -> None:
-        """Test bind tools with Pydantic models.
+        """Pydantic 모델로 도구 바인딩을 테스트합니다.
 
-        Test that chat model correctly handles Pydantic models that are passed
-        into `bind_tools`. Test is skipped if the `has_tool_calling` property
-        on the test class is False.
+        채팅 모델이 `bind_tools`에 전달된 Pydantic 모델을 올바르게 처리하는지
+        테스트합니다. 테스트 클래스의 `has_tool_calling` 속성이 False인 경우
+        테스트를 건너뜁니다.
 
         ??? note "Troubleshooting"
 
@@ -976,10 +976,10 @@ class ChatModelUnitTests(ChatModelTests):
         model: BaseChatModel,
         schema: Any,
     ) -> None:
-        """Test `with_structured_output` method.
+        """`with_structured_output` 메서드를 테스트합니다.
 
-        Test is skipped if the `has_structured_output` property on the test class is
-        False.
+        테스트 클래스의 `has_structured_output` 속성이 False인 경우 테스트를
+        건너뜁니다.
 
         ??? note "Troubleshooting"
 
@@ -1002,9 +1002,9 @@ class ChatModelUnitTests(ChatModelTests):
                 )
 
     def test_standard_params(self, model: BaseChatModel) -> None:
-        """Test that model properly generates standard parameters.
+        """모델이 표준 매개변수를 올바르게 생성하는지 테스트합니다.
 
-        These are used for tracing purposes.
+        이는 추적 목적으로 사용됩니다.
 
         ??? note "Troubleshooting"
 
@@ -1041,10 +1041,10 @@ class ChatModelUnitTests(ChatModelTests):
             pytest.fail(f"Validation error: {e}")
 
     def test_serdes(self, model: BaseChatModel, snapshot: SnapshotAssertion) -> None:
-        """Test serialization and deserialization of the model.
+        """모델의 직렬화 및 역직렬화를 테스트합니다.
 
-        Test is skipped if the `is_lc_serializable` property on the chat model class
-        is not overwritten to return `True`.
+        채팅 모델 클래스의 `is_lc_serializable` 속성이 `True`를 반환하도록
+        재정의되지 않은 경우 테스트를 건너뜁니다.
 
         ??? note "Troubleshooting"
 
@@ -1067,10 +1067,10 @@ class ChatModelUnitTests(ChatModelTests):
 
     @pytest.mark.benchmark
     def test_init_time(self, benchmark: BenchmarkFixture) -> None:
-        """Test initialization time of the chat model.
+        """채팅 모델의 초기화 시간을 테스트합니다.
 
-        If this test fails, check that
-        we are not introducing undue overhead in the model's initialization.
+        이 테스트가 실패하면 모델 초기화에 과도한 오버헤드를 도입하지
+        않았는지 확인하세요.
         """
 
         def _init_in_loop() -> None:

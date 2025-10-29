@@ -5,25 +5,25 @@
 [![PyPI - Downloads](https://img.shields.io/pepy/dt/langchain-prompty)](https://pypistats.org/packages/langchain-prompty)
 [![Twitter](https://img.shields.io/twitter/url/https/twitter.com/langchainai.svg?style=social&label=Follow%20%40LangChainAI)](https://twitter.com/langchainai)
 
-Looking for the JS/TS version? Check out [LangChain.js](https://github.com/langchain-ai/langchainjs).
+JS/TS 버전을 찾고 계신가요? [LangChain.js](https://github.com/langchain-ai/langchainjs)를 확인해보세요.
 
-## Quick Install
+## 빠른 설치
 
 ```bash
 pip install langchain-prompty
 ```
 
-## 🤔 What is this?
+## 🤔 이게 뭔가요?
 
-This package contains the LangChain integration with Microsoft Prompty.
+이 패키지는 Microsoft Prompty와의 LangChain 통합을 포함하고 있습니다.
 
-## 📖 Documentation
+## 📖 문서
 
-View the [documentation](https://docs.langchain.com/oss/python/integrations/providers/microsoft) for more details.
+자세한 내용은 [문서](https://docs.langchain.com/oss/python/integrations/providers/microsoft)를 참조하세요.
 
-## Usage
+## 사용법
 
-Use the `create_chat_prompt` function to load `prompty` file as prompt.
+`create_chat_prompt` 함수를 사용하여 `prompty` 파일을 프롬프트로 로드합니다.
 
 ```python
 from langchain_prompty import create_chat_prompt
@@ -31,9 +31,9 @@ from langchain_prompty import create_chat_prompt
 prompt = create_chat_prompt('<your .prompty file path>')
 ```
 
-Then you can use the prompt for next steps.
+그런 다음 다음 단계에 프롬프트를 사용할 수 있습니다.
 
-Here is an example .prompty file:
+다음은 .prompty 파일 예시입니다:
 
 ```prompty
 ---

@@ -1,4 +1,4 @@
-"""Vector stores."""
+"""벡터 저장소."""
 
 from typing import TYPE_CHECKING
 

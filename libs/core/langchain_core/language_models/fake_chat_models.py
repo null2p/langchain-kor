@@ -1,4 +1,4 @@
-"""Fake chat model for testing purposes."""
+"""테스트 목적의 가짜 채팅 모델."""
 
 import asyncio
 import re
@@ -19,14 +19,14 @@ from langchain_core.runnables import RunnableConfig
 
 
 class FakeMessagesListChatModel(BaseChatModel):
-    """Fake chat model for testing purposes."""
+    """테스트 목적의 가짜 채팅 모델."""
 
     responses: list[BaseMessage]
-    """List of responses to **cycle** through in order."""
+    """순서대로 **순환**할 응답 목록입니다."""
     sleep: float | None = None
-    """Sleep time in seconds between responses."""
+    """응답 간 대기 시간(초)입니다."""
     i: int = 0
-    """Internally incremented after every model invocation."""
+    """모든 모델 호출 후 내부적으로 증가합니다."""
 
     @override
     def _generate(
@@ -53,19 +53,19 @@ class FakeMessagesListChatModel(BaseChatModel):
 
 
 class FakeListChatModelError(Exception):
-    """Fake error for testing purposes."""
+    """테스트 목적의 가짜 오류."""
 
 
 class FakeListChatModel(SimpleChatModel):
-    """Fake chat model for testing purposes."""
+    """테스트 목적의 가짜 채팅 모델."""
 
     responses: list[str]
-    """List of responses to **cycle** through in order."""
+    """순서대로 **순환**할 응답 목록입니다."""
     sleep: float | None = None
     i: int = 0
-    """Internally incremented after every model invocation."""
+    """모든 모델 호출 후 내부적으로 증가합니다."""
     error_on_chunk_number: int | None = None
-    """If set, raise an error on the specified chunk number during streaming."""
+    """설정된 경우, 스트리밍 중 지정된 청크 번호에서 오류를 발생시킵니다."""
 
     @property
     @override
@@ -78,9 +78,9 @@ class FakeListChatModel(SimpleChatModel):
         *args: Any,
         **kwargs: Any,
     ) -> str:
-        """Return the next response in the list.
+        """목록의 다음 응답을 반환합니다.
 
-        Cycle back to the start if at the end.
+        끝에 도달하면 처음으로 돌아갑니다.
         """
         if self.sleep is not None:
             time.sleep(self.sleep)
@@ -190,7 +190,7 @@ class FakeListChatModel(SimpleChatModel):
 
 
 class FakeChatModel(SimpleChatModel):
-    """Fake Chat Model wrapper for testing purposes."""
+    """테스트 목적의 가짜 채팅 모델 래퍼."""
 
     @override
     def _call(
@@ -225,28 +225,26 @@ class FakeChatModel(SimpleChatModel):
 
 
 class GenericFakeChatModel(BaseChatModel):
-    """Generic fake chat model that can be used to test the chat model interface.
+    """채팅 모델 인터페이스를 테스트하는 데 사용할 수 있는 범용 가짜 채팅 모델.
 
-    * Chat model should be usable in both sync and async tests
-    * Invokes `on_llm_new_token` to allow for testing of callback related code for new
-        tokens.
-    * Includes logic to break messages into message chunk to facilitate testing of
-        streaming.
+    * 채팅 모델은 동기 및 비동기 테스트 모두에서 사용 가능해야 합니다
+    * 새 토큰에 대한 콜백 관련 코드 테스트를 허용하기 위해 `on_llm_new_token`을 호출합니다.
+    * 스트리밍 테스트를 용이하게 하기 위해 메시지를 메시지 청크로 나누는 로직을 포함합니다.
 
     """
 
     messages: Iterator[AIMessage | str]
-    """Get an iterator over messages.
+    """메시지에 대한 반복자를 가져옵니다.
 
-    This can be expanded to accept other types like Callables / dicts / strings
-    to make the interface more generic if needed.
+    필요한 경우 인터페이스를 더 범용적으로 만들기 위해 Callable / dict / 문자열과 같은
+    다른 타입을 수락하도록 확장할 수 있습니다.
 
     !!! note
-        if you want to pass a list, you can use `iter` to convert it to an iterator.
+        리스트를 전달하려면 `iter`를 사용하여 반복자로 변환할 수 있습니다.
 
     !!! warning
-        Streaming is not implemented yet. We should try to implement it in the future by
-        delegating to invoke and then breaking the resulting output into message chunks.
+        스트리밍은 아직 구현되지 않았습니다. 향후 invoke에 위임한 다음 결과 출력을
+        메시지 청크로 나누어 구현을 시도해야 합니다.
 
     """
 
@@ -372,9 +370,9 @@ class GenericFakeChatModel(BaseChatModel):
 
 
 class ParrotFakeChatModel(BaseChatModel):
-    """Generic fake chat model that can be used to test the chat model interface.
+    """채팅 모델 인터페이스를 테스트하는 데 사용할 수 있는 범용 가짜 채팅 모델.
 
-    * Chat model should be usable in both sync and async tests
+    * 채팅 모델은 동기 및 비동기 테스트 모두에서 사용 가능해야 합니다
 
     """
 

@@ -17,26 +17,25 @@ from langchain_core.messages.content import (
 def is_openai_data_block(
     block: dict, filter_: Literal["image", "audio", "file"] | None = None
 ) -> bool:
-    """Check whether a block contains multimodal data in OpenAI Chat Completions format.
+    """블록이 OpenAI Chat Completions 형식의 멀티모달 데이터를 포함하는지 확인합니다.
 
-    Supports both data and ID-style blocks (e.g. `'file_data'` and `'file_id'`)
+    데이터 및 ID 스타일 블록을 모두 지원합니다 (예: `'file_data'` 및 `'file_id'`)
 
-    If additional keys are present, they are ignored / will not affect outcome as long
-    as the required keys are present and valid.
+    추가 키가 있는 경우, 필수 키가 있고 유효한 한 무시되며 결과에 영향을 주지 않습니다.
 
     Args:
-        block: The content block to check.
-        filter_: If provided, only return True for blocks matching this specific type.
-            - "image": Only match image_url blocks
-            - "audio": Only match input_audio blocks
-            - "file": Only match file blocks
-            If `None`, match any valid OpenAI data block type. Note that this means that
-            if the block has a valid OpenAI data type but the filter_ is set to a
-            different type, this function will return False.
+        block: 확인할 콘텐츠 블록입니다.
+        filter_: 제공된 경우, 이 특정 타입과 일치하는 블록에 대해서만 `True`를 반환합니다.
+            - "image": image_url 블록만 일치
+            - "audio": input_audio 블록만 일치
+            - "file": 파일 블록만 일치
+            `None`인 경우, 모든 유효한 OpenAI 데이터 블록 타입과 일치합니다. 즉, 블록에
+            유효한 OpenAI 데이터 타입이 있지만 filter_가 다른 타입으로 설정된 경우 이
+            함수는 `False`를 반환합니다.
 
     Returns:
-        `True` if the block is a valid OpenAI data block and matches the filter_
-        (if provided).
+        블록이 유효한 OpenAI 데이터 블록이고 filter_와 일치하면 (제공된 경우)
+        `True`를 반환합니다.
 
     """
     if block.get("type") == "image_url":
@@ -87,10 +86,10 @@ class ParsedDataUri(TypedDict):
 
 
 def _parse_data_uri(uri: str) -> ParsedDataUri | None:
-    """Parse a data URI into its components.
+    """데이터 URI를 구성 요소로 파싱합니다.
 
-    If parsing fails, return `None`. If either MIME type or data is missing, return
-    `None`.
+    파싱에 실패하면 `None`을 반환합니다. MIME 타입이나 데이터가 없으면 `None`을
+    반환합니다.
 
     Example:
         ```python
@@ -124,28 +123,27 @@ def _parse_data_uri(uri: str) -> ParsedDataUri | None:
 def _normalize_messages(
     messages: Sequence["BaseMessage"],
 ) -> list["BaseMessage"]:
-    """Normalize message formats to LangChain v1 standard content blocks.
+    """메시지 형식을 LangChain v1 표준 콘텐츠 블록으로 정규화합니다.
 
-    Chat models already implement support for:
-    - Images in OpenAI Chat Completions format
-        These will be passed through unchanged
-    - LangChain v1 standard content blocks
+    채팅 모델은 이미 다음을 지원합니다:
+    - OpenAI Chat Completions 형식의 이미지
+        이들은 변경되지 않고 그대로 전달됩니다
+    - LangChain v1 표준 콘텐츠 블록
 
-    This function extends support to:
-    - `[Audio](https://platform.openai.com/docs/api-reference/chat/create) and
-        `[file](https://platform.openai.com/docs/api-reference/files) data in OpenAI
-        Chat Completions format
-        - Images are technically supported but we expect chat models to handle them
-            directly; this may change in the future
-    - LangChain v0 standard content blocks for backward compatibility
+    이 함수는 다음에 대한 지원을 확장합니다:
+    - OpenAI Chat Completions 형식의 `[Audio](https://platform.openai.com/docs/api-reference/chat/create)` 및
+        `[file](https://platform.openai.com/docs/api-reference/files)` 데이터
+        - 이미지는 기술적으로 지원되지만 채팅 모델이 직접 처리할 것으로 예상합니다;
+            이는 향후 변경될 수 있습니다
+    - 하위 호환성을 위한 LangChain v0 표준 콘텐츠 블록
 
-    !!! warning "Behavior changed in 1.0.0"
-        In previous versions, this function returned messages in LangChain v0 format.
-        Now, it returns messages in LangChain v1 format, which upgraded chat models now
-        expect to receive when passing back in message history. For backward
-        compatibility, this function will convert v0 message content to v1 format.
+    !!! warning "1.0.0에서 동작이 변경되었습니다"
+        이전 버전에서는 이 함수가 LangChain v0 형식의 메시지를 반환했습니다.
+        이제는 LangChain v1 형식의 메시지를 반환하며, 업그레이드된 채팅 모델은
+        메시지 히스토리를 다시 전달할 때 이를 받기를 기대합니다. 하위 호환성을 위해
+        이 함수는 v0 메시지 콘텐츠를 v1 형식으로 변환합니다.
 
-    ??? note "v0 Content Block Schemas"
+    ??? note "v0 콘텐츠 블록 스키마"
 
         `URLContentBlock`:
 
@@ -171,7 +169,7 @@ def _normalize_messages(
 
         `IDContentBlock`:
 
-        (In practice, this was never used)
+        (실제로는 사용되지 않았습니다)
 
         ```python
         {
@@ -192,22 +190,22 @@ def _normalize_messages(
         }
         ```
 
-    If a v1 message is passed in, it will be returned as-is, meaning it is safe to
-    always pass in v1 messages to this function for assurance.
+    v1 메시지가 전달되면 그대로 반환되므로, 안전을 위해 항상 v1 메시지를 이 함수에
+    전달할 수 있습니다.
 
-    For posterity, here are the OpenAI Chat Completions schemas we expect:
+    참고로, 다음은 우리가 기대하는 OpenAI Chat Completions 스키마입니다:
 
-    Chat Completions image. Can be URL-based or base64-encoded. Supports MIME types
-    png, jpeg/jpg, webp, static gif:
+    Chat Completions 이미지. URL 기반 또는 base64 인코딩 가능. MIME 타입 png,
+    jpeg/jpg, webp, static gif를 지원합니다:
     {
         "type": Literal['image_url'],
         "image_url": {
             "url": Union["data:$MIME_TYPE;base64,$BASE64_ENCODED_IMAGE", "$IMAGE_URL"],
-            "detail": Literal['low', 'high', 'auto'] = 'auto',  # Supported by OpenAI
+            "detail": Literal['low', 'high', 'auto'] = 'auto',  # OpenAI에서 지원
         }
     }
 
-    Chat Completions audio:
+    Chat Completions 오디오:
     {
         "type": Literal['input_audio'],
         "input_audio": {
@@ -216,7 +214,7 @@ def _normalize_messages(
         },
     }
 
-    Chat Completions files: either base64 or pre-uploaded file ID
+    Chat Completions 파일: base64 또는 사전 업로드된 파일 ID
     {
         "type": Literal['file'],
         "file": Union[
@@ -225,7 +223,7 @@ def _normalize_messages(
                 "file_data": str = "$BASE64_ENCODED_FILE",
             },
             {
-                "file_id": str = "$FILE_ID",  # For pre-uploaded files to OpenAI
+                "file_id": str = "$FILE_ID",  # OpenAI에 사전 업로드된 파일용
             },
         ],
     }
@@ -292,7 +290,7 @@ T = TypeVar("T", bound="BaseMessage")
 
 
 def _ensure_message_copy(message: T, formatted_message: T) -> T:
-    """Create a copy of the message if it hasn't been copied yet."""
+    """아직 복사되지 않은 경우 메시지의 복사본을 생성합니다."""
     if formatted_message is message:
         formatted_message = message.model_copy()
         # Shallow-copy content list to allow modifications
@@ -303,7 +301,7 @@ def _ensure_message_copy(message: T, formatted_message: T) -> T:
 def _update_content_block(
     formatted_message: "BaseMessage", idx: int, new_block: ContentBlock | dict
 ) -> None:
-    """Update a content block at the given index, handling type issues."""
+    """주어진 인덱스의 콘텐츠 블록을 업데이트하며 타입 문제를 처리합니다."""
     # Type ignore needed because:
     # - `BaseMessage.content` is typed as `Union[str, list[Union[str, dict]]]`
     # - When content is str, indexing fails (index error)

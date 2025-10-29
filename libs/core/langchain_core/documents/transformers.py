@@ -1,4 +1,4 @@
-"""Document transformers."""
+"""문서 변환기."""
 
 from __future__ import annotations
 
@@ -14,10 +14,9 @@ if TYPE_CHECKING:
 
 
 class BaseDocumentTransformer(ABC):
-    """Abstract base class for document transformation.
+    """문서 변환을 위한 추상 기본 클래스입니다.
 
-    A document transformation takes a sequence of Documents and returns a
-    sequence of transformed Documents.
+    문서 변환은 Document 시퀀스를 받아 변환된 Document 시퀀스를 반환합니다.
 
     Example:
         ```python
@@ -54,25 +53,25 @@ class BaseDocumentTransformer(ABC):
     def transform_documents(
         self, documents: Sequence[Document], **kwargs: Any
     ) -> Sequence[Document]:
-        """Transform a list of documents.
+        """문서 목록을 변환합니다.
 
         Args:
-            documents: A sequence of `Document` objects to be transformed.
+            documents: 변환할 `Document` 객체 시퀀스.
 
         Returns:
-            A sequence of transformed `Document` objects.
+            변환된 `Document` 객체 시퀀스.
         """
 
     async def atransform_documents(
         self, documents: Sequence[Document], **kwargs: Any
     ) -> Sequence[Document]:
-        """Asynchronously transform a list of documents.
+        """문서 목록을 비동기적으로 변환합니다.
 
         Args:
-            documents: A sequence of `Document` objects to be transformed.
+            documents: 변환할 `Document` 객체 시퀀스.
 
         Returns:
-            A sequence of transformed `Document` objects.
+            변환된 `Document` 객체 시퀀스.
         """
         return await run_in_executor(
             None, self.transform_documents, documents, **kwargs

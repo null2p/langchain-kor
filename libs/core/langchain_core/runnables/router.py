@@ -1,4 +1,4 @@
-"""Runnable that routes to a set of Runnables."""
+"""Runnable 집합으로 라우팅하는 Runnable입니다."""
 
 from __future__ import annotations
 
@@ -35,18 +35,18 @@ if TYPE_CHECKING:
 
 
 class RouterInput(TypedDict):
-    """Router input."""
+    """라우터 입력입니다."""
 
     key: str
-    """The key to route on."""
+    """라우팅할 키입니다."""
     input: Any
-    """The input to pass to the selected Runnable."""
+    """선택된 Runnable에 전달할 입력입니다."""
 
 
 class RouterRunnable(RunnableSerializable[RouterInput, Output]):
-    """Runnable that routes to a set of Runnables based on Input['key'].
+    """Input['key']를 기반으로 Runnable 집합으로 라우팅하는 Runnable입니다.
 
-    Returns the output of the selected Runnable.
+    선택된 Runnable의 출력을 반환합니다.
 
     Example:
         ```python
@@ -74,10 +74,10 @@ class RouterRunnable(RunnableSerializable[RouterInput, Output]):
         self,
         runnables: Mapping[str, Runnable[Any, Output] | Callable[[Any], Output]],
     ) -> None:
-        """Create a RouterRunnable.
+        """RouterRunnable을 생성합니다.
 
         Args:
-            runnables: A mapping of keys to Runnables.
+            runnables: 키와 Runnable의 매핑입니다.
         """
         super().__init__(
             runnables={key: coerce_to_runnable(r) for key, r in runnables.items()}
@@ -90,13 +90,13 @@ class RouterRunnable(RunnableSerializable[RouterInput, Output]):
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`

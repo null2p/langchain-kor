@@ -1,7 +1,7 @@
-"""**Prompt values** for language model prompts.
+"""언어 모델 프롬프트를 위한 **프롬프트 값**.
 
-Prompt values are used to represent different pieces of prompts.
-They can be used to represent text, images, or chat message pieces.
+프롬프트 값은 프롬프트의 다양한 부분을 나타내는 데 사용됩니다.
+텍스트, 이미지 또는 채팅 메시지 부분을 나타내는 데 사용할 수 있습니다.
 """
 
 from __future__ import annotations
@@ -22,22 +22,21 @@ from langchain_core.messages import (
 
 
 class PromptValue(Serializable, ABC):
-    """Base abstract class for inputs to any language model.
+    """모든 언어 모델 입력을 위한 기본 추상 클래스.
 
-    `PromptValues` can be converted to both LLM (pure text-generation) inputs and
-    chat model inputs.
+    `PromptValues`는 LLM(순수 텍스트 생성) 입력과 채팅 모델 입력 모두로 변환될 수 있습니다.
     """
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
-        This is used to determine the namespace of the object when serializing.
+        직렬화할 때 객체의 네임스페이스를 결정하는 데 사용됩니다.
 
         Returns:
             `["langchain", "schema", "prompt"]`
@@ -46,25 +45,25 @@ class PromptValue(Serializable, ABC):
 
     @abstractmethod
     def to_string(self) -> str:
-        """Return prompt value as string."""
+        """프롬프트 값을 문자열로 반환합니다."""
 
     @abstractmethod
     def to_messages(self) -> list[BaseMessage]:
-        """Return prompt as a list of Messages."""
+        """프롬프트를 메시지 목록으로 반환합니다."""
 
 
 class StringPromptValue(PromptValue):
-    """String prompt value."""
+    """문자열 프롬프트 값."""
 
     text: str
-    """Prompt text."""
+    """프롬프트 텍스트."""
     type: Literal["StringPromptValue"] = "StringPromptValue"
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
-        This is used to determine the namespace of the object when serializing.
+        직렬화할 때 객체의 네임스페이스를 결정하는 데 사용됩니다.
 
         Returns:
             `["langchain", "prompts", "base"]`
@@ -72,36 +71,36 @@ class StringPromptValue(PromptValue):
         return ["langchain", "prompts", "base"]
 
     def to_string(self) -> str:
-        """Return prompt as string."""
+        """프롬프트를 문자열로 반환합니다."""
         return self.text
 
     def to_messages(self) -> list[BaseMessage]:
-        """Return prompt as messages."""
+        """프롬프트를 메시지로 반환합니다."""
         return [HumanMessage(content=self.text)]
 
 
 class ChatPromptValue(PromptValue):
-    """Chat prompt value.
+    """채팅 프롬프트 값.
 
-    A type of a prompt value that is built from messages.
+    메시지로 구성된 프롬프트 값의 유형입니다.
     """
 
     messages: Sequence[BaseMessage]
-    """List of messages."""
+    """메시지 목록."""
 
     def to_string(self) -> str:
-        """Return prompt as string."""
+        """프롬프트를 문자열로 반환합니다."""
         return get_buffer_string(self.messages)
 
     def to_messages(self) -> list[BaseMessage]:
-        """Return prompt as a list of messages."""
+        """프롬프트를 메시지 목록으로 반환합니다."""
         return list(self.messages)
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
-        This is used to determine the namespace of the object when serializing.
+        직렬화할 때 객체의 네임스페이스를 결정하는 데 사용됩니다.
 
         Returns:
             `["langchain", "prompts", "chat"]`
@@ -110,43 +109,43 @@ class ChatPromptValue(PromptValue):
 
 
 class ImageURL(TypedDict, total=False):
-    """Image URL."""
+    """이미지 URL."""
 
     detail: Literal["auto", "low", "high"]
-    """Specifies the detail level of the image.
+    """이미지의 세부 수준을 지정합니다.
 
-    Can be `'auto'`, `'low'`, or `'high'`.
+    `'auto'`, `'low'` 또는 `'high'`일 수 있습니다.
 
-    This follows OpenAI's Chat Completion API's image URL format.
+    이는 OpenAI의 Chat Completion API 이미지 URL 형식을 따릅니다.
     """
 
     url: str
-    """Either a URL of the image or the base64 encoded image data."""
+    """이미지의 URL 또는 base64로 인코딩된 이미지 데이터."""
 
 
 class ImagePromptValue(PromptValue):
-    """Image prompt value."""
+    """이미지 프롬프트 값."""
 
     image_url: ImageURL
-    """Image URL."""
+    """이미지 URL."""
     type: Literal["ImagePromptValue"] = "ImagePromptValue"
 
     def to_string(self) -> str:
-        """Return prompt (image URL) as string."""
+        """프롬프트(이미지 URL)를 문자열로 반환합니다."""
         return self.image_url.get("url", "")
 
     def to_messages(self) -> list[BaseMessage]:
-        """Return prompt (image URL) as messages."""
+        """프롬프트(이미지 URL)를 메시지로 반환합니다."""
         return [HumanMessage(content=[cast("dict", self.image_url)])]
 
 
 class ChatPromptValueConcrete(ChatPromptValue):
-    """Chat prompt value which explicitly lists out the message types it accepts.
+    """허용하는 메시지 유형을 명시적으로 나열하는 채팅 프롬프트 값.
 
-    For use in external schemas.
+    외부 스키마에서 사용하기 위한 것입니다.
     """
 
     messages: Sequence[AnyMessage]
-    """Sequence of messages."""
+    """메시지 시퀀스."""
 
     type: Literal["ChatPromptValueConcrete"] = "ChatPromptValueConcrete"

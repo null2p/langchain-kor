@@ -1,42 +1,42 @@
-"""Standard, multimodal content blocks for Large Language Model I/O.
+"""대형 언어 모델 입출력을 위한 표준 멀티모달 콘텐츠 블록.
 
 !!! warning
-    This module is under active development. The API is unstable and subject to
-    change in future releases.
+    이 모듈은 활발히 개발 중입니다. API가 불안정하며 향후 릴리스에서
+    변경될 수 있습니다.
 
-This module provides standardized data structures for representing inputs to and
-outputs from LLMs. The core abstraction is the **Content Block**, a `TypedDict`.
+이 모듈은 LLM에 대한 입력 및 출력을 나타내기 위한 표준화된 데이터 구조를
+제공합니다. 핵심 추상화는 `TypedDict`인 **Content Block**입니다.
 
-**Rationale**
+**근거**
 
-Different LLM providers use distinct and incompatible API schemas. This module
-provides a unified, provider-agnostic format to facilitate these interactions. A
-message to or from a model is simply a list of content blocks, allowing for the natural
-interleaving of text, images, and other content in a single ordered sequence.
+서로 다른 LLM 제공자는 별개의 호환되지 않는 API 스키마를 사용합니다.
+이 모듈은 이러한 상호 작용을 용이하게 하기 위해 통합된 제공자 중립적 형식을
+제공합니다. 모델로 또는 모델로부터의 메시지는 단순히 콘텐츠 블록의 리스트이며,
+단일 순서 시퀀스에서 텍스트, 이미지 및 기타 콘텐츠를 자연스럽게 인터리브할 수
+있습니다.
 
-An adapter for a specific provider is responsible for translating this standard list of
-blocks into the format required by its API.
+특정 제공자를 위한 어댑터는 이 표준 블록 리스트를 해당 API에서 요구하는 형식으로
+변환하는 역할을 담당합니다.
 
-**Extensibility**
+**확장성**
 
-Data **not yet mapped** to a standard block may be represented using the
-`NonStandardContentBlock`, which allows for provider-specific data to be included
-without losing the benefits of type checking and validation.
+표준 블록에 **아직 매핑되지 않은** 데이터는 `NonStandardContentBlock`을 사용하여
+나타낼 수 있으며, 이를 통해 타입 검사 및 검증의 이점을 잃지 않고 제공자별 데이터를
+포함할 수 있습니다.
 
-Furthermore, provider-specific fields **within** a standard block are fully supported
-by default in the `extras` field of each block. This allows for additional metadata
-to be included without breaking the standard structure.
+또한 표준 블록 **내의** 제공자별 필드는 기본적으로 각 블록의 `extras` 필드에서
+완전히 지원됩니다. 이를 통해 표준 구조를 깨지 않고 추가 메타데이터를 포함할 수
+있습니다.
 
 !!! warning
-    Do not heavily rely on the `extras` field for provider-specific data! This field
-    is subject to deprecation in future releases as we move towards PEP 728.
+    제공자별 데이터에 `extras` 필드를 과도하게 의존하지 마세요! 이 필드는
+    PEP 728로 이동함에 따라 향후 릴리스에서 사용 중단될 예정입니다.
 
 !!! note
-    Following widespread adoption of [PEP 728](https://peps.python.org/pep-0728/), we
-    will add `extra_items=Any` as a param to Content Blocks. This will signify to type
-    checkers that additional provider-specific fields are allowed outside of the
-    `extras` field, and that will become the new standard approach to adding
-    provider-specific metadata.
+    [PEP 728](https://peps.python.org/pep-0728/)이 널리 채택되면
+    Content Block에 매개변수로 `extra_items=Any`를 추가할 것입니다. 이는 타입
+    검사기에 `extras` 필드 외부에서 제공자별 추가 필드가 허용됨을 나타내며,
+    이것이 제공자별 메타데이터를 추가하는 새로운 표준 접근 방식이 될 것입니다.
 
     ??? note
 
@@ -72,30 +72,29 @@ to be included without breaking the standard structure.
         openai_data = my_block["openai_metadata"]  # Type: Any
         ```
 
-        PEP 728 is enabled with `# type: ignore[call-arg]` comments to suppress
-        warnings from type checkers that don't yet support it. The functionality works
-        correctly in Python 3.13+ and will be fully supported as the ecosystem catches
-        up.
+        PEP 728은 아직 이를 지원하지 않는 타입 체커의 경고를 억제하기 위해
+        `# type: ignore[call-arg]` 주석으로 활성화됩니다. 이 기능은 Python 3.13+
+        에서 올바르게 작동하며 에코시스템이 따라잡으면 완전히 지원될 것입니다.
 
-**Key Block Types**
+**주요 블록 타입**
 
-The module defines several types of content blocks, including:
+이 모듈은 다음을 포함한 여러 유형의 콘텐츠 블록을 정의합니다:
 
-- `TextContentBlock`: Standard text output.
-- `Citation`: For annotations that link text output to a source document.
-- `ToolCall`: For function calling.
-- `ReasoningContentBlock`: To capture a model's thought process.
-- Multimodal data:
+- `TextContentBlock`: 표준 텍스트 출력입니다.
+- `Citation`: 텍스트 출력을 소스 문서에 연결하는 주석입니다.
+- `ToolCall`: 함수 호출을 위한 블록입니다.
+- `ReasoningContentBlock`: 모델의 사고 과정을 캡처합니다.
+- 멀티모달 데이터:
     - `ImageContentBlock`
     - `AudioContentBlock`
     - `VideoContentBlock`
-    - `PlainTextContentBlock` (e.g. .txt or .md files)
-    - `FileContentBlock` (e.g. PDFs, etc.)
+    - `PlainTextContentBlock` (예: .txt 또는 .md 파일)
+    - `FileContentBlock` (예: PDF 등)
 
-**Example Usage**
+**사용 예제**
 
 ```python
-# Direct construction:
+# 직접 생성:
 from langchain_core.messages.content import TextContentBlock, ImageContentBlock
 
 multimodal_message: AIMessage(
@@ -109,7 +108,7 @@ multimodal_message: AIMessage(
     ]
 )
 
-# Using factories:
+# 팩토리 함수 사용:
 from langchain_core.messages.content import create_text_block, create_image_block
 
 multimodal_message: AIMessage(
@@ -123,9 +122,9 @@ multimodal_message: AIMessage(
 )
 ```
 
-Factory functions offer benefits such as:
-- Automatic ID generation (when not provided)
-- No need to manually specify the `type` field
+팩토리 함수는 다음과 같은 이점을 제공합니다:
+- 자동 ID 생성 (제공되지 않은 경우)
+- `type` 필드를 수동으로 지정할 필요 없음
 """
 
 from typing import Any, Literal, get_args, get_type_hints
@@ -136,179 +135,177 @@ from langchain_core.utils.utils import ensure_id
 
 
 class Citation(TypedDict):
-    """Annotation for citing data from a document.
+    """문서의 데이터를 인용하기 위한 주석입니다.
 
     !!! note
-        `start`/`end` indices refer to the **response text**,
-        not the source text. This means that the indices are relative to the model's
-        response, not the original document (as specified in the `url`).
+        `start`/`end` 인덱스는 소스 텍스트가 아니라 **응답 텍스트**를 참조합니다.
+        즉, 인덱스는 원본 문서(`url`에 지정된)가 아니라 모델의 응답에 상대적입니다.
 
-    !!! note "Factory function"
-        `create_citation` may also be used as a factory to create a `Citation`.
-        Benefits include:
+    !!! note "팩토리 함수"
+        `create_citation`은 `Citation`을 생성하는 팩토리로도 사용할 수 있습니다.
+        이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["citation"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     url: NotRequired[str]
-    """URL of the document source."""
+    """문서 소스의 URL입니다."""
 
     title: NotRequired[str]
-    """Source document title.
+    """소스 문서 제목입니다.
 
-    For example, the page title for a web page or the title of a paper.
+    예를 들어, 웹 페이지의 페이지 제목 또는 논문의 제목입니다.
     """
 
     start_index: NotRequired[int]
-    """Start index of the **response text** (`TextContentBlock.text`)."""
+    """**응답 텍스트**(`TextContentBlock.text`)의 시작 인덱스입니다."""
 
     end_index: NotRequired[int]
-    """End index of the **response text** (`TextContentBlock.text`)"""
+    """**응답 텍스트**(`TextContentBlock.text`)의 종료 인덱스입니다."""
 
     cited_text: NotRequired[str]
-    """Excerpt of source text being cited."""
+    """인용되는 소스 텍스트의 발췌입니다."""
 
-    # NOTE: not including spans for the raw document text (such as `text_start_index`
-    # and `text_end_index`) as this is not currently supported by any provider. The
-    # thinking is that the `cited_text` should be sufficient for most use cases, and it
-    # is difficult to reliably extract spans from the raw document text across file
-    # formats or encoding schemes.
+    # NOTE: `text_start_index` 및 `text_end_index`와 같은 원시 문서 텍스트에 대한
+    # 범위는 현재 어떤 제공자도 지원하지 않으므로 포함하지 않습니다.
+    # `cited_text`가 대부분의 사용 사례에 충분해야 한다고 생각되며, 파일 형식이나
+    # 인코딩 방식에 관계없이 원시 문서 텍스트에서 범위를 안정적으로 추출하기 어렵습니다.
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class NonStandardAnnotation(TypedDict):
-    """Provider-specific annotation format."""
+    """제공자별 주석 형식입니다."""
 
     type: Literal["non_standard_annotation"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     value: dict[str, Any]
-    """Provider-specific annotation data."""
+    """제공자별 주석 데이터입니다."""
 
 
 Annotation = Citation | NonStandardAnnotation
-"""A union of all defined `Annotation` types."""
+"""정의된 모든 `Annotation` 타입의 합집합입니다."""
 
 
 class TextContentBlock(TypedDict):
-    """Text output from a LLM.
+    """LLM의 텍스트 출력입니다.
 
-    This typically represents the main text content of a message, such as the response
-    from a language model or the text of a user message.
+    일반적으로 언어 모델의 응답이나 사용자 메시지의 텍스트와 같은 메시지의 주요
+    텍스트 콘텐츠를 나타냅니다.
 
-    !!! note "Factory function"
-        `create_text_block` may also be used as a factory to create a
-        `TextContentBlock`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_text_block`은 `TextContentBlock`을 생성하는 팩토리로도 사용할 수
+        있습니다. 이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["text"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     text: str
-    """Block text."""
+    """블록 텍스트입니다."""
 
     annotations: NotRequired[list[Annotation]]
-    """`Citation`s and other annotations."""
+    """`Citation` 및 기타 주석입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class ToolCall(TypedDict):
-    """Represents an AI's request to call a tool.
+    """AI의 도구 호출 요청을 나타냅니다.
 
     Example:
         ```python
         {"name": "foo", "args": {"a": 1}, "id": "123"}
         ```
 
-        This represents a request to call the tool named "foo" with arguments {"a": 1}
-        and an identifier of "123".
+        이것은 인자 {"a": 1}과 식별자 "123"으로 "foo"라는 이름의 도구를 호출하는
+        요청을 나타냅니다.
 
-    !!! note "Factory function"
-        `create_tool_call` may also be used as a factory to create a
-        `ToolCall`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_tool_call`은 `ToolCall`을 생성하는 팩토리로도 사용할 수 있습니다.
+        이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["tool_call"]
-    """Used for discrimination."""
+    """구분에 사용됩니다."""
 
     id: str | None
-    """An identifier associated with the tool call.
+    """도구 호출과 연관된 식별자입니다.
 
-    An identifier is needed to associate a tool call request with a tool
-    call result in events when multiple concurrent tool calls are made.
+    여러 동시 도구 호출이 이루어질 때 이벤트에서 도구 호출 요청을 도구 호출
+    결과와 연결하는 데 식별자가 필요합니다.
 
     """
     # TODO: Consider making this NotRequired[str] in the future.
 
     name: str
-    """The name of the tool to be called."""
+    """호출할 도구의 이름입니다."""
 
     args: dict[str, Any]
-    """The arguments to the tool call."""
+    """도구 호출에 대한 인자입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class ToolCallChunk(TypedDict):
-    """A chunk of a tool call (yielded when streaming).
+    """도구 호출의 청크입니다 (스트리밍 중에 생성됨).
 
-    When merging `ToolCallChunks` (e.g., via `AIMessageChunk.__add__`),
-    all string attributes are concatenated. Chunks are only merged if their
-    values of `index` are equal and not `None`.
+    `ToolCallChunks`를 병합할 때 (예: `AIMessageChunk.__add__`를 통해),
+    모든 문자열 속성이 연결됩니다. 청크는 `index` 값이 같고 `None`이 아닌 경우에만
+    병합됩니다.
 
     Example:
     ```python
@@ -325,440 +322,440 @@ class ToolCallChunk(TypedDict):
     # TODO: Consider making fields NotRequired[str] in the future.
 
     type: Literal["tool_call_chunk"]
-    """Used for serialization."""
+    """직렬화에 사용됩니다."""
 
     id: str | None
-    """An identifier associated with the tool call.
+    """도구 호출과 연관된 식별자입니다.
 
-    An identifier is needed to associate a tool call request with a tool
-    call result in events when multiple concurrent tool calls are made.
+    여러 동시 도구 호출이 이루어질 때 이벤트에서 도구 호출 요청을 도구 호출
+    결과와 연결하는 데 식별자가 필요합니다.
 
     """
 
     name: str | None
-    """The name of the tool to be called."""
+    """호출할 도구의 이름입니다."""
 
     args: str | None
-    """The arguments to the tool call."""
+    """도구 호출에 대한 인자입니다."""
 
     index: NotRequired[int | str]
-    """The index of the tool call in a sequence."""
+    """시퀀스에서 도구 호출의 인덱스입니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class InvalidToolCall(TypedDict):
-    """Allowance for errors made by LLM.
+    """LLM이 만든 오류를 허용합니다.
 
-    Here we add an `error` key to surface errors made during generation
-    (e.g., invalid JSON arguments.)
+    여기서 생성 중에 발생한 오류를 표시하기 위해 `error` 키를 추가합니다
+    (예: 잘못된 JSON 인자).
 
     """
 
     # TODO: Consider making fields NotRequired[str] in the future.
 
     type: Literal["invalid_tool_call"]
-    """Used for discrimination."""
+    """구분에 사용됩니다."""
 
     id: str | None
-    """An identifier associated with the tool call.
+    """도구 호출과 연관된 식별자입니다.
 
-    An identifier is needed to associate a tool call request with a tool
-    call result in events when multiple concurrent tool calls are made.
+    여러 동시 도구 호출이 이루어질 때 이벤트에서 도구 호출 요청을 도구 호출
+    결과와 연결하는 데 식별자가 필요합니다.
 
     """
 
     name: str | None
-    """The name of the tool to be called."""
+    """호출할 도구의 이름입니다."""
 
     args: str | None
-    """The arguments to the tool call."""
+    """도구 호출에 대한 인자입니다."""
 
     error: str | None
-    """An error message associated with the tool call."""
+    """도구 호출과 관련된 에러 메시지입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class ServerToolCall(TypedDict):
-    """Tool call that is executed server-side.
+    """서버 측에서 실행되는 도구 호출입니다.
 
-    For example: code execution, web search, etc.
+    예: 코드 실행, 웹 검색 등.
     """
 
     type: Literal["server_tool_call"]
-    """Used for discrimination."""
+    """구분에 사용됩니다."""
 
     id: str
-    """An identifier associated with the tool call."""
+    """도구 호출과 연관된 식별자입니다."""
 
     name: str
-    """The name of the tool to be called."""
+    """호출할 도구의 이름입니다."""
 
     args: dict[str, Any]
-    """The arguments to the tool call."""
+    """도구 호출에 대한 인자입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class ServerToolCallChunk(TypedDict):
-    """A chunk of a server-side tool call (yielded when streaming)."""
+    """서버 측 도구 호출의 청크입니다 (스트리밍 중에 생성됨)."""
 
     type: Literal["server_tool_call_chunk"]
-    """Used for discrimination."""
+    """구분에 사용됩니다."""
 
     name: NotRequired[str]
-    """The name of the tool to be called."""
+    """호출할 도구의 이름입니다."""
 
     args: NotRequired[str]
-    """JSON substring of the arguments to the tool call."""
+    """도구 호출 인자의 JSON 부분 문자열입니다."""
 
     id: NotRequired[str]
-    """An identifier associated with the tool call."""
+    """도구 호출과 연관된 식별자입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class ServerToolResult(TypedDict):
-    """Result of a server-side tool call."""
+    """서버 측 도구 호출의 결과입니다."""
 
     type: Literal["server_tool_result"]
-    """Used for discrimination."""
+    """구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """An identifier associated with the server tool result."""
+    """서버 도구 결과와 연관된 식별자입니다."""
 
     tool_call_id: str
-    """ID of the corresponding server tool call."""
+    """대응하는 서버 도구 호출의 ID입니다."""
 
     status: Literal["success", "error"]
-    """Execution status of the server-side tool."""
+    """서버 측 도구의 실행 상태입니다."""
 
     output: NotRequired[Any]
-    """Output of the executed tool."""
+    """실행된 도구의 출력입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 class ReasoningContentBlock(TypedDict):
-    """Reasoning output from a LLM.
+    """LLM의 추론 출력입니다.
 
-    !!! note "Factory function"
-        `create_reasoning_block` may also be used as a factory to create a
-        `ReasoningContentBlock`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_reasoning_block`은 `ReasoningContentBlock`을 생성하는 팩토리로도
+        사용할 수 있습니다. 이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["reasoning"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     reasoning: NotRequired[str]
-    """Reasoning text.
+    """추론 텍스트입니다.
 
-    Either the thought summary or the raw reasoning text itself. This is often parsed
-    from `<think>` tags in the model's response.
+    사고 요약 또는 원시 추론 텍스트 자체입니다. 이는 종종 모델의 응답에서
+    `<think>` 태그로부터 파싱됩니다.
 
     """
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata."""
+    """제공자별 메타데이터입니다."""
 
 
 # Note: `title` and `context` are fields that could be used to provide additional
 # information about the file, such as a description or summary of its content.
 # E.g. with Claude, you can provide a context for a file which is passed to the model.
 class ImageContentBlock(TypedDict):
-    """Image data.
+    """이미지 데이터입니다.
 
-    !!! note "Factory function"
-        `create_image_block` may also be used as a factory to create a
-        `ImageContentBlock`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_image_block`은 `ImageContentBlock`을 생성하는 팩토리로도 사용할 수
+        있습니다. 이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["image"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     file_id: NotRequired[str]
-    """ID of the image file, e.g., from a file storage system."""
+    """이미지 파일의 ID입니다. 예: 파일 저장 시스템에서 제공됨."""
 
     mime_type: NotRequired[str]
-    """MIME type of the image. Required for base64.
+    """이미지의 MIME 타입입니다. base64에 필수입니다.
 
-    [Examples from IANA](https://www.iana.org/assignments/media-types/media-types.xhtml#image)
+    [IANA의 예제](https://www.iana.org/assignments/media-types/media-types.xhtml#image)
 
     """
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     url: NotRequired[str]
-    """URL of the image."""
+    """이미지의 URL입니다."""
 
     base64: NotRequired[str]
-    """Data as a base64 string."""
+    """base64 문자열로 된 데이터입니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata. This shouldn't be used for the image data itself."""
+    """제공자별 메타데이터입니다. 이미지 데이터 자체에는 사용하지 않아야 합니다."""
 
 
 class VideoContentBlock(TypedDict):
-    """Video data.
+    """비디오 데이터입니다.
 
-    !!! note "Factory function"
-        `create_video_block` may also be used as a factory to create a
-        `VideoContentBlock`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_video_block`은 `VideoContentBlock`을 생성하는 팩토리로도 사용할 수
+        있습니다. 이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["video"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     file_id: NotRequired[str]
-    """ID of the video file, e.g., from a file storage system."""
+    """비디오 파일의 ID입니다. 예: 파일 저장 시스템에서 제공됨."""
 
     mime_type: NotRequired[str]
-    """MIME type of the video. Required for base64.
+    """비디오의 MIME 타입입니다. base64에 필수입니다.
 
-    [Examples from IANA](https://www.iana.org/assignments/media-types/media-types.xhtml#video)
+    [IANA의 예제](https://www.iana.org/assignments/media-types/media-types.xhtml#video)
 
     """
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     url: NotRequired[str]
-    """URL of the video."""
+    """비디오의 URL입니다."""
 
     base64: NotRequired[str]
-    """Data as a base64 string."""
+    """base64 문자열로 된 데이터입니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata. This shouldn't be used for the video data itself."""
+    """제공자별 메타데이터입니다. 비디오 데이터 자체에는 사용하지 않아야 합니다."""
 
 
 class AudioContentBlock(TypedDict):
-    """Audio data.
+    """오디오 데이터입니다.
 
-    !!! note "Factory function"
-        `create_audio_block` may also be used as a factory to create an
-        `AudioContentBlock`. Benefits include:
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+    !!! note "팩토리 함수"
+        `create_audio_block`은 `AudioContentBlock`을 생성하는 팩토리로도 사용할 수
+        있습니다. 이점은 다음과 같습니다:
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["audio"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     file_id: NotRequired[str]
-    """ID of the audio file, e.g., from a file storage system."""
+    """오디오 파일의 ID입니다. 예: 파일 저장 시스템에서 제공됨."""
 
     mime_type: NotRequired[str]
-    """MIME type of the audio. Required for base64.
+    """오디오의 MIME 타입입니다. base64에 필수입니다.
 
-    [Examples from IANA](https://www.iana.org/assignments/media-types/media-types.xhtml#audio)
+    [IANA의 예제](https://www.iana.org/assignments/media-types/media-types.xhtml#audio)
 
     """
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     url: NotRequired[str]
-    """URL of the audio."""
+    """오디오의 URL입니다."""
 
     base64: NotRequired[str]
-    """Data as a base64 string."""
+    """base64 문자열로 된 데이터입니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata. This shouldn't be used for the audio data itself."""
+    """제공자별 메타데이터입니다. 오디오 데이터 자체에는 사용하지 않아야 합니다."""
 
 
 class PlainTextContentBlock(TypedDict):
-    """Plaintext data (e.g., from a document).
+    """평문 데이터입니다 (예: 문서에서 추출됨).
 
     !!! note
-        A `PlainTextContentBlock` existed in `langchain-core<1.0.0`. Although the
-        name has carried over, the structure has changed significantly. The only shared
-        keys between the old and new versions are `type` and `text`, though the
-        `type` value has changed from `'text'` to `'text-plain'`.
+        `PlainTextContentBlock`은 `langchain-core<1.0.0`에 존재했습니다. 이름은
+        유지되었지만 구조는 크게 변경되었습니다. 구버전과 신버전 간에 공유되는
+        키는 `type`과 `text`뿐이며, `type` 값은 `'text'`에서 `'text-plain'`으로
+        변경되었습니다.
 
     !!! note
-        Title and context are optional fields that may be passed to the model. See
-        Anthropic [example](https://docs.claude.com/en/docs/build-with-claude/citations#citable-vs-non-citable-content).
+        제목과 컨텍스트는 모델에 전달될 수 있는 선택적 필드입니다. Anthropic
+        [예제](https://docs.claude.com/en/docs/build-with-claude/citations#citable-vs-non-citable-content)를
+        참조하세요.
 
-    !!! note "Factory function"
-        `create_plaintext_block` may also be used as a factory to create a
-        `PlainTextContentBlock`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_plaintext_block`은 `PlainTextContentBlock`을 생성하는 팩토리로도
+        사용할 수 있습니다. 이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["text-plain"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     file_id: NotRequired[str]
-    """ID of the plaintext file, e.g., from a file storage system."""
+    """평문 파일의 ID입니다. 예: 파일 저장 시스템에서 제공됨."""
 
     mime_type: Literal["text/plain"]
-    """MIME type of the file. Required for base64."""
+    """파일의 MIME 타입입니다. base64에 필수입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     url: NotRequired[str]
-    """URL of the plaintext."""
+    """평문의 URL입니다."""
 
     base64: NotRequired[str]
-    """Data as a base64 string."""
+    """base64 문자열로 된 데이터입니다."""
 
     text: NotRequired[str]
-    """Plaintext content. This is optional if the data is provided as base64."""
+    """평문 콘텐츠입니다. 데이터가 base64로 제공되는 경우 선택 사항입니다."""
 
     title: NotRequired[str]
-    """Title of the text data, e.g., the title of a document."""
+    """텍스트 데이터의 제목입니다. 예: 문서의 제목."""
 
     context: NotRequired[str]
-    """Context for the text, e.g., a description or summary of the text's content."""
+    """텍스트의 컨텍스트입니다. 예: 텍스트 콘텐츠의 설명 또는 요약."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata. This shouldn't be used for the data itself."""
+    """제공자별 메타데이터입니다. 데이터 자체에는 사용하지 않아야 합니다."""
 
 
 class FileContentBlock(TypedDict):
-    """File data that doesn't fit into other multimodal block types.
+    """다른 멀티모달 블록 타입에 맞지 않는 파일 데이터입니다.
 
-    This block is intended for files that are not images, audio, or plaintext. For
-    example, it can be used for PDFs, Word documents, etc.
+    이 블록은 이미지, 오디오 또는 평문이 아닌 파일을 위한 것입니다. 예를 들어
+    PDF, Word 문서 등에 사용할 수 있습니다.
 
-    If the file is an image, audio, or plaintext, you should use the corresponding
-    content block type (e.g., `ImageContentBlock`, `AudioContentBlock`,
-    `PlainTextContentBlock`).
+    파일이 이미지, 오디오 또는 평문인 경우, 해당하는 콘텐츠 블록 타입을 사용해야
+    합니다 (예: `ImageContentBlock`, `AudioContentBlock`, `PlainTextContentBlock`).
 
-    !!! note "Factory function"
-        `create_file_block` may also be used as a factory to create a
-        `FileContentBlock`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_file_block`은 `FileContentBlock`을 생성하는 팩토리로도 사용할 수
+        있습니다. 이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["file"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     file_id: NotRequired[str]
-    """ID of the file, e.g., from a file storage system."""
+    """파일의 ID입니다. 예: 파일 저장 시스템에서 제공됨."""
 
     mime_type: NotRequired[str]
-    """MIME type of the file. Required for base64.
+    """파일의 MIME 타입입니다. base64에 필수입니다.
 
-    [Examples from IANA](https://www.iana.org/assignments/media-types/media-types.xhtml)
+    [IANA의 예제](https://www.iana.org/assignments/media-types/media-types.xhtml)
 
     """
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
     url: NotRequired[str]
-    """URL of the file."""
+    """파일의 URL입니다."""
 
     base64: NotRequired[str]
-    """Data as a base64 string."""
+    """base64 문자열로 된 데이터입니다."""
 
     extras: NotRequired[dict[str, Any]]
-    """Provider-specific metadata. This shouldn't be used for the file data itself."""
+    """제공자별 메타데이터입니다. 파일 데이터 자체에는 사용하지 않아야 합니다."""
 
 
 # Future modalities to consider:
@@ -767,45 +764,44 @@ class FileContentBlock(TypedDict):
 
 
 class NonStandardContentBlock(TypedDict):
-    """Provider-specific data.
+    """제공자별 데이터입니다.
 
-    This block contains data for which there is not yet a standard type.
+    이 블록은 아직 표준 타입이 없는 데이터를 포함합니다.
 
-    The purpose of this block should be to simply hold a provider-specific payload.
-    If a provider's non-standard output includes reasoning and tool calls, it should be
-    the adapter's job to parse that payload and emit the corresponding standard
-    `ReasoningContentBlock` and `ToolCalls`.
+    이 블록의 목적은 단순히 제공자별 페이로드를 보관하는 것이어야 합니다.
+    제공자의 비표준 출력에 추론 및 도구 호출이 포함되어 있다면, 해당 페이로드를
+    파싱하고 대응하는 표준 `ReasoningContentBlock` 및 `ToolCalls`를 생성하는 것은
+    어댑터의 역할이어야 합니다.
 
-    Has no `extras` field, as provider-specific data should be included in the
-    `value` field.
+    제공자별 데이터는 `value` 필드에 포함되어야 하므로 `extras` 필드가 없습니다.
 
-    !!! note "Factory function"
-        `create_non_standard_block` may also be used as a factory to create a
-        `NonStandardContentBlock`. Benefits include:
+    !!! note "팩토리 함수"
+        `create_non_standard_block`은 `NonStandardContentBlock`을 생성하는
+        팩토리로도 사용할 수 있습니다. 이점은 다음과 같습니다:
 
-        * Automatic ID generation (when not provided)
-        * Required arguments strictly validated at creation time
+        * 자동 ID 생성 (제공되지 않은 경우)
+        * 생성 시 필수 인자가 엄격하게 검증됨
 
     """
 
     type: Literal["non_standard"]
-    """Type of the content block. Used for discrimination."""
+    """콘텐츠 블록의 타입입니다. 구분에 사용됩니다."""
 
     id: NotRequired[str]
-    """Content block identifier.
+    """콘텐츠 블록 식별자입니다.
 
-    Either:
+    다음 중 하나입니다:
 
-    - Generated by the provider (e.g., OpenAI's file ID)
-    - Generated by LangChain upon creation (`UUID4` prefixed with `'lc_'`))
+    - 제공자에 의해 생성됨 (예: OpenAI의 파일 ID)
+    - 생성 시 LangChain에 의해 생성됨 (`'lc_'` 접두사가 붙은 `UUID4`)
 
     """
 
     value: dict[str, Any]
-    """Provider-specific data."""
+    """제공자별 데이터입니다."""
 
     index: NotRequired[int | str]
-    """Index of block in aggregate response. Used during streaming."""
+    """집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다."""
 
 
 # --- Aliases ---
@@ -816,7 +812,7 @@ DataContentBlock = (
     | PlainTextContentBlock
     | FileContentBlock
 )
-"""A union of all defined multimodal data `ContentBlock` types."""
+"""정의된 모든 멀티모달 데이터 `ContentBlock` 타입의 합집합입니다."""
 
 ToolContentBlock = (
     ToolCall | ToolCallChunk | ServerToolCall | ServerToolCallChunk | ServerToolResult
@@ -830,7 +826,7 @@ ContentBlock = (
     | DataContentBlock
     | ToolContentBlock
 )
-"""A union of all defined `ContentBlock` types and aliases."""
+"""정의된 모든 `ContentBlock` 타입 및 별칭의 합집합입니다."""
 
 
 KNOWN_BLOCK_TYPES = {
@@ -855,21 +851,22 @@ KNOWN_BLOCK_TYPES = {
     "non_standard",
     # citation and non_standard_annotation intentionally omitted
 }
-"""These are block types known to `langchain-core>=1.0.0`.
+"""이것들은 `langchain-core>=1.0.0`에 알려진 블록 타입입니다.
 
-If a block has a type not in this set, it is considered to be provider-specific.
+블록의 타입이 이 집합에 없으면 제공자별로 간주됩니다.
 """
 
 
 def _get_data_content_block_types() -> tuple[str, ...]:
-    """Get type literals from DataContentBlock union members dynamically.
+    """DataContentBlock 합집합 멤버에서 타입 리터럴을 동적으로 가져옵니다.
 
-    Example: ("image", "video", "audio", "text-plain", "file")
+    예제: ("image", "video", "audio", "text-plain", "file")
 
-    Note that old style multimodal blocks type literals with new style blocks.
-    Speficially, "image", "audio", and "file".
+    구형 멀티모달 블록의 타입 리터럴은 신형 블록과 함께 사용됩니다.
+    구체적으로 "image", "audio", "file"입니다.
 
-    See the docstring of `_normalize_messages` in `language_models._utils` for details.
+    자세한 내용은 `language_models._utils`의 `_normalize_messages` docstring을
+    참조하세요.
     """
     data_block_types = []
 
@@ -886,15 +883,15 @@ def _get_data_content_block_types() -> tuple[str, ...]:
 
 
 def is_data_content_block(block: dict) -> bool:
-    """Check if the provided content block is a data content block.
+    """제공된 콘텐츠 블록이 데이터 콘텐츠 블록인지 확인합니다.
 
-    Returns True for both v0 (old-style) and v1 (new-style) multimodal data blocks.
+    v0(구형) 및 v1(신형) 멀티모달 데이터 블록 모두에 대해 True를 반환합니다.
 
     Args:
-        block: The content block to check.
+        block: 확인할 콘텐츠 블록입니다.
 
     Returns:
-        `True` if the content block is a data content block, `False` otherwise.
+        콘텐츠 블록이 데이터 콘텐츠 블록이면 `True`, 그렇지 않으면 `False`입니다.
 
     """
     if block.get("type") not in _get_data_content_block_types():
@@ -936,20 +933,20 @@ def create_text_block(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> TextContentBlock:
-    """Create a `TextContentBlock`.
+    """`TextContentBlock`을 생성합니다.
 
     Args:
-        text: The text content of the block.
-        id: Content block identifier. Generated automatically if not provided.
-        annotations: `Citation`s and other annotations for the text.
-        index: Index of block in aggregate response. Used during streaming.
+        text: 블록의 텍스트 콘텐츠입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        annotations: 텍스트에 대한 `Citation` 및 기타 주석입니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `TextContentBlock`.
+        올바르게 포맷된 `TextContentBlock`입니다.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     block = TextContentBlock(
@@ -979,26 +976,26 @@ def create_image_block(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> ImageContentBlock:
-    """Create an `ImageContentBlock`.
+    """`ImageContentBlock`을 생성합니다.
 
     Args:
-        url: URL of the image.
-        base64: Base64-encoded image data.
-        file_id: ID of the image file from a file storage system.
-        mime_type: MIME type of the image. Required for base64 data.
-        id: Content block identifier. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        url: 이미지의 URL입니다.
+        base64: Base64로 인코딩된 이미지 데이터입니다.
+        file_id: 파일 저장 시스템의 이미지 파일 ID입니다.
+        mime_type: 이미지의 MIME 타입입니다. base64 데이터에 필수입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `ImageContentBlock`.
+        올바르게 포맷된 `ImageContentBlock`입니다.
 
     Raises:
-        ValueError: If no image source is provided or if `base64` is used without
-            `mime_type`.
+        ValueError: 이미지 소스가 제공되지 않았거나 `base64`가 `mime_type` 없이
+            사용된 경우.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     if not any([url, base64, file_id]):
@@ -1035,26 +1032,26 @@ def create_video_block(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> VideoContentBlock:
-    """Create a `VideoContentBlock`.
+    """`VideoContentBlock`을 생성합니다.
 
     Args:
-        url: URL of the video.
-        base64: Base64-encoded video data.
-        file_id: ID of the video file from a file storage system.
-        mime_type: MIME type of the video. Required for base64 data.
-        id: Content block identifier. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        url: 비디오의 URL입니다.
+        base64: Base64로 인코딩된 비디오 데이터입니다.
+        file_id: 파일 저장 시스템의 비디오 파일 ID입니다.
+        mime_type: 비디오의 MIME 타입입니다. base64 데이터에 필수입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `VideoContentBlock`.
+        올바르게 포맷된 `VideoContentBlock`입니다.
 
     Raises:
-        ValueError: If no video source is provided or if `base64` is used without
-            `mime_type`.
+        ValueError: 비디오 소스가 제공되지 않았거나 `base64`가 `mime_type` 없이
+            사용된 경우.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     if not any([url, base64, file_id]):
@@ -1095,26 +1092,26 @@ def create_audio_block(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> AudioContentBlock:
-    """Create an `AudioContentBlock`.
+    """`AudioContentBlock`을 생성합니다.
 
     Args:
-        url: URL of the audio.
-        base64: Base64-encoded audio data.
-        file_id: ID of the audio file from a file storage system.
-        mime_type: MIME type of the audio. Required for base64 data.
-        id: Content block identifier. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        url: 오디오의 URL입니다.
+        base64: Base64로 인코딩된 오디오 데이터입니다.
+        file_id: 파일 저장 시스템의 오디오 파일 ID입니다.
+        mime_type: 오디오의 MIME 타입입니다. base64 데이터에 필수입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `AudioContentBlock`.
+        올바르게 포맷된 `AudioContentBlock`입니다.
 
     Raises:
-        ValueError: If no audio source is provided or if `base64` is used without
-            `mime_type`.
+        ValueError: 오디오 소스가 제공되지 않았거나 `base64`가 `mime_type` 없이
+            사용된 경우.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     if not any([url, base64, file_id]):
@@ -1155,26 +1152,26 @@ def create_file_block(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> FileContentBlock:
-    """Create a `FileContentBlock`.
+    """`FileContentBlock`을 생성합니다.
 
     Args:
-        url: URL of the file.
-        base64: Base64-encoded file data.
-        file_id: ID of the file from a file storage system.
-        mime_type: MIME type of the file. Required for base64 data.
-        id: Content block identifier. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        url: 파일의 URL입니다.
+        base64: Base64로 인코딩된 파일 데이터입니다.
+        file_id: 파일 저장 시스템의 파일 ID입니다.
+        mime_type: 파일의 MIME 타입입니다. base64 데이터에 필수입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `FileContentBlock`.
+        올바르게 포맷된 `FileContentBlock`입니다.
 
     Raises:
-        ValueError: If no file source is provided or if `base64` is used without
-            `mime_type`.
+        ValueError: 파일 소스가 제공되지 않았거나 `base64`가 `mime_type` 없이
+            사용된 경우.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     if not any([url, base64, file_id]):
@@ -1216,24 +1213,24 @@ def create_plaintext_block(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> PlainTextContentBlock:
-    """Create a `PlainTextContentBlock`.
+    """`PlainTextContentBlock`을 생성합니다.
 
     Args:
-        text: The plaintext content.
-        url: URL of the plaintext file.
-        base64: Base64-encoded plaintext data.
-        file_id: ID of the plaintext file from a file storage system.
-        title: Title of the text data.
-        context: Context or description of the text content.
-        id: Content block identifier. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        text: 평문 콘텐츠입니다.
+        url: 평문 파일의 URL입니다.
+        base64: Base64로 인코딩된 평문 데이터입니다.
+        file_id: 파일 저장 시스템의 평문 파일 ID입니다.
+        title: 텍스트 데이터의 제목입니다.
+        context: 텍스트 콘텐츠의 컨텍스트 또는 설명입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `PlainTextContentBlock`.
+        올바르게 포맷된 `PlainTextContentBlock`입니다.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     block = PlainTextContentBlock(
@@ -1272,20 +1269,20 @@ def create_tool_call(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> ToolCall:
-    """Create a `ToolCall`.
+    """`ToolCall`을 생성합니다.
 
     Args:
-        name: The name of the tool to be called.
-        args: The arguments to the tool call.
-        id: An identifier for the tool call. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        name: 호출할 도구의 이름입니다.
+        args: 도구 호출에 대한 인자입니다.
+        id: 도구 호출의 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `ToolCall`.
+        올바르게 포맷된 `ToolCall`입니다.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     block = ToolCall(
@@ -1311,19 +1308,19 @@ def create_reasoning_block(
     index: int | str | None = None,
     **kwargs: Any,
 ) -> ReasoningContentBlock:
-    """Create a `ReasoningContentBlock`.
+    """`ReasoningContentBlock`을 생성합니다.
 
     Args:
-        reasoning: The reasoning text or thought summary.
-        id: Content block identifier. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        reasoning: 추론 텍스트 또는 사고 요약입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `ReasoningContentBlock`.
+        올바르게 포맷된 `ReasoningContentBlock`입니다.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     block = ReasoningContentBlock(
@@ -1352,22 +1349,22 @@ def create_citation(
     id: str | None = None,
     **kwargs: Any,
 ) -> Citation:
-    """Create a `Citation`.
+    """`Citation`을 생성합니다.
 
     Args:
-        url: URL of the document source.
-        title: Source document title.
-        start_index: Start index in the response text where citation applies.
-        end_index: End index in the response text where citation applies.
-        cited_text: Excerpt of source text being cited.
-        id: Content block identifier. Generated automatically if not provided.
+        url: 문서 소스의 URL입니다.
+        title: 소스 문서 제목입니다.
+        start_index: 인용이 적용되는 응답 텍스트의 시작 인덱스입니다.
+        end_index: 인용이 적용되는 응답 텍스트의 종료 인덱스입니다.
+        cited_text: 인용되는 소스 텍스트의 발췌입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
 
     Returns:
-        A properly formatted `Citation`.
+        올바르게 포맷된 `Citation`입니다.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     block = Citation(type="citation", id=ensure_id(id))
@@ -1396,19 +1393,19 @@ def create_non_standard_block(
     id: str | None = None,
     index: int | str | None = None,
 ) -> NonStandardContentBlock:
-    """Create a `NonStandardContentBlock`.
+    """`NonStandardContentBlock`을 생성합니다.
 
     Args:
-        value: Provider-specific data.
-        id: Content block identifier. Generated automatically if not provided.
-        index: Index of block in aggregate response. Used during streaming.
+        value: 제공자별 데이터입니다.
+        id: 콘텐츠 블록 식별자입니다. 제공되지 않으면 자동으로 생성됩니다.
+        index: 집계 응답에서 블록의 인덱스입니다. 스트리밍 중 사용됩니다.
 
     Returns:
-        A properly formatted `NonStandardContentBlock`.
+        올바르게 포맷된 `NonStandardContentBlock`입니다.
 
     !!! note
-        The `id` is generated automatically if not provided, using a UUID4 format
-        prefixed with `'lc_'` to indicate it is a LangChain-generated ID.
+        `id`는 제공되지 않으면 자동으로 생성되며, LangChain이 생성한 ID임을
+        나타내기 위해 `'lc_'` 접두사가 붙은 UUID4 형식을 사용합니다.
 
     """
     block = NonStandardContentBlock(

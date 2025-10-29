@@ -1,4 +1,4 @@
-"""Internal representation of a structured query language."""
+"""구조화된 쿼리 언어의 내부 표현입니다."""
 
 from __future__ import annotations
 
@@ -13,12 +13,12 @@ if TYPE_CHECKING:
 
 
 class Visitor(ABC):
-    """Defines interface for IR translation using a visitor pattern."""
+    """방문자 패턴을 사용한 IR 변환 인터페이스를 정의합니다."""
 
     allowed_comparators: Sequence[Comparator] | None = None
-    """Allowed comparators for the visitor."""
+    """방문자에 허용된 비교 연산자입니다."""
     allowed_operators: Sequence[Operator] | None = None
-    """Allowed operators for the visitor."""
+    """방문자에 허용된 논리 연산자입니다."""
 
     def _validate_func(self, func: Operator | Comparator) -> None:
         if (
@@ -44,31 +44,31 @@ class Visitor(ABC):
 
     @abstractmethod
     def visit_operation(self, operation: Operation) -> Any:
-        """Translate an Operation.
+        """Operation을 변환합니다.
 
         Args:
-            operation: Operation to translate.
+            operation: 변환할 Operation입니다.
         """
 
     @abstractmethod
     def visit_comparison(self, comparison: Comparison) -> Any:
-        """Translate a Comparison.
+        """Comparison을 변환합니다.
 
         Args:
-            comparison: Comparison to translate.
+            comparison: 변환할 Comparison입니다.
         """
 
     @abstractmethod
     def visit_structured_query(self, structured_query: StructuredQuery) -> Any:
-        """Translate a StructuredQuery.
+        """StructuredQuery를 변환합니다.
 
         Args:
-            structured_query: StructuredQuery to translate.
+            structured_query: 변환할 StructuredQuery입니다.
         """
 
 
 def _to_snake_case(name: str) -> str:
-    """Convert a name into snake_case."""
+    """이름을 snake_case로 변환합니다."""
     snake_case = ""
     for i, char in enumerate(name):
         if char.isupper() and i != 0:
@@ -79,16 +79,16 @@ def _to_snake_case(name: str) -> str:
 
 
 class Expr(BaseModel):
-    """Base class for all expressions."""
+    """모든 표현식의 기본 클래스입니다."""
 
     def accept(self, visitor: Visitor) -> Any:
-        """Accept a visitor.
+        """방문자를 수락합니다.
 
         Args:
-            visitor: visitor to accept.
+            visitor: 수락할 방문자입니다.
 
         Returns:
-            result of visiting.
+            방문 결과입니다.
         """
         return getattr(visitor, f"visit_{_to_snake_case(self.__class__.__name__)}")(
             self
@@ -96,7 +96,7 @@ class Expr(BaseModel):
 
 
 class Operator(str, Enum):
-    """Enumerator of the operations."""
+    """연산자의 열거형입니다."""
 
     AND = "and"
     OR = "or"
@@ -104,7 +104,7 @@ class Operator(str, Enum):
 
 
 class Comparator(str, Enum):
-    """Enumerator of the comparison operators."""
+    """비교 연산자의 열거형입니다."""
 
     EQ = "eq"
     NE = "ne"
@@ -119,28 +119,28 @@ class Comparator(str, Enum):
 
 
 class FilterDirective(Expr, ABC):
-    """Filtering expression."""
+    """필터링 표현식입니다."""
 
 
 class Comparison(FilterDirective):
-    """Comparison to a value."""
+    """값에 대한 비교입니다."""
 
     comparator: Comparator
-    """The comparator to use."""
+    """사용할 비교 연산자입니다."""
     attribute: str
-    """The attribute to compare."""
+    """비교할 속성입니다."""
     value: Any
-    """The value to compare to."""
+    """비교할 값입니다."""
 
     def __init__(
         self, comparator: Comparator, attribute: str, value: Any, **kwargs: Any
     ) -> None:
-        """Create a Comparison.
+        """Comparison을 생성합니다.
 
         Args:
-            comparator: The comparator to use.
-            attribute: The attribute to compare.
-            value: The value to compare to.
+            comparator: 사용할 비교 연산자입니다.
+            attribute: 비교할 속성입니다.
+            value: 비교할 값입니다.
         """
         # super exists from BaseModel
         super().__init__(
@@ -149,35 +149,35 @@ class Comparison(FilterDirective):
 
 
 class Operation(FilterDirective):
-    """Logical operation over other directives."""
+    """다른 지시문에 대한 논리 연산입니다."""
 
     operator: Operator
-    """The operator to use."""
+    """사용할 연산자입니다."""
     arguments: list[FilterDirective]
-    """The arguments to the operator."""
+    """연산자의 인수입니다."""
 
     def __init__(
         self, operator: Operator, arguments: list[FilterDirective], **kwargs: Any
     ) -> None:
-        """Create an Operation.
+        """Operation을 생성합니다.
 
         Args:
-            operator: The operator to use.
-            arguments: The arguments to the operator.
+            operator: 사용할 연산자입니다.
+            arguments: 연산자의 인수입니다.
         """
         # super exists from BaseModel
         super().__init__(operator=operator, arguments=arguments, **kwargs)
 
 
 class StructuredQuery(Expr):
-    """Structured query."""
+    """구조화된 쿼리입니다."""
 
     query: str
-    """Query string."""
+    """쿼리 문자열입니다."""
     filter: FilterDirective | None
-    """Filtering expression."""
+    """필터링 표현식입니다."""
     limit: int | None
-    """Limit on the number of results."""
+    """결과 수의 제한입니다."""
 
     def __init__(
         self,
@@ -186,12 +186,12 @@ class StructuredQuery(Expr):
         limit: int | None = None,
         **kwargs: Any,
     ) -> None:
-        """Create a StructuredQuery.
+        """StructuredQuery를 생성합니다.
 
         Args:
-            query: The query string.
-            filter: The filtering expression.
-            limit: The limit on the number of results.
+            query: 쿼리 문자열입니다.
+            filter: 필터링 표현식입니다.
+            limit: 결과 수의 제한입니다.
         """
         # super exists from BaseModel
         super().__init__(query=query, filter=filter, limit=limit, **kwargs)

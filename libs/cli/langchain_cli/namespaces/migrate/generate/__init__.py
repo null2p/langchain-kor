@@ -1,1 +1,1 @@
-"""Generate migrations."""
+"""마이그레이션을 생성합니다."""

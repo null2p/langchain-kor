@@ -15,19 +15,18 @@ from vcr.request import Request
 
 
 class CustomSerializer:
-    """Custom serializer for VCR cassettes using YAML and gzip.
+    """YAML 및 gzip을 사용하는 VCR 카세트용 커스텀 직렬화기.
 
-    We're using a custom serializer to avoid the default yaml serializer
-    used by VCR, which is not designed to be safe for untrusted input.
+    신뢰할 수 없는 입력에 대해 안전하게 설계되지 않은 VCR의 기본 yaml 직렬화기를
+    사용하지 않기 위해 커스텀 직렬화기를 사용합니다.
 
-    This step is an extra precaution necessary because the cassette files
-    are in compressed YAML format, which makes it more difficult to inspect
-    their contents during development or debugging.
+    이 단계는 카세트 파일이 압축된 YAML 형식이기 때문에 개발 또는 디버깅 중에
+    내용을 검사하기 더 어려워질 수 있어 필요한 추가 예방 조치입니다.
     """
 
     @staticmethod
     def serialize(cassette_dict: dict) -> bytes:
-        """Convert cassette to YAML and compress it."""
+        """카세트를 YAML로 변환하고 압축합니다."""
         cassette_dict["requests"] = [
             {
                 "method": request.method,
@@ -42,7 +41,7 @@ class CustomSerializer:
 
     @staticmethod
     def deserialize(data: bytes) -> dict:
-        """Decompress data and convert it from YAML."""
+        """데이터를 압축 해제하고 YAML에서 변환합니다."""
         decoded_yaml = gzip.decompress(data).decode("utf-8")
         cassette = cast("dict[str, Any]", yaml.safe_load(decoded_yaml))
         cassette["requests"] = [Request(**request) for request in cassette["requests"]]
@@ -50,7 +49,7 @@ class CustomSerializer:
 
 
 class CustomPersister:
-    """A custom persister for VCR that uses the `CustomSerializer`."""
+    """`CustomSerializer`를 사용하는 VCR용 커스텀 영속성 관리자."""
 
     @classmethod
     def load_cassette(
@@ -58,7 +57,7 @@ class CustomPersister:
         cassette_path: str | PathLike[str],
         serializer: CustomSerializer,
     ) -> tuple[dict, dict]:
-        """Load a cassette from a file."""
+        """파일에서 카세트를 로드합니다."""
         # If cassette path is already Path this is a no-op
         cassette_path = Path(cassette_path)
         if not cassette_path.is_file():
@@ -75,7 +74,7 @@ class CustomPersister:
         cassette_dict: dict,
         serializer: CustomSerializer,
     ) -> None:
-        """Save a cassette to a file."""
+        """카세트를 파일에 저장합니다."""
         data = serializer.serialize(cassette_dict)
         # if cassette path is already Path this is no operation
         cassette_path = Path(cassette_path)
@@ -98,9 +97,9 @@ _BASE_FILTER_HEADERS = [
 
 @pytest.fixture(scope="session")
 def _base_vcr_config() -> dict:
-    """Return VCR configuration that every cassette will receive.
+    """모든 카세트가 받을 VCR 구성을 반환합니다.
 
-    (Anything permitted by `vcr.VCR(**kwargs)` can be put here.)
+    (`vcr.VCR(**kwargs)`에서 허용되는 모든 항목을 여기에 넣을 수 있습니다.)
     """
     return {
         "record_mode": "once",
@@ -115,5 +114,5 @@ def _base_vcr_config() -> dict:
 
 @pytest.fixture(scope="session")
 def vcr_config(_base_vcr_config: dict) -> dict:
-    """VCR config fixture."""
+    """VCR 구성 픽스처."""
     return _base_vcr_config

@@ -1,4 +1,4 @@
-"""Azure OpenAI chat wrapper."""
+"""Azure OpenAI 채팅 래퍼."""
 
 from __future__ import annotations
 
@@ -32,14 +32,14 @@ def _is_pydantic_class(obj: Any) -> bool:
 
 
 class AzureChatOpenAI(BaseChatOpenAI):
-    r"""Azure OpenAI chat model integration.
+    r"""Azure OpenAI 채팅 모델 통합.
 
-    Setup:
-        Head to the Azure [OpenAI quickstart guide](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/chatgpt-quickstart?tabs=keyless%2Ctypescript-keyless%2Cpython-new%2Ccommand-line&pivots=programming-language-python)
-        to create your Azure OpenAI deployment.
+    설정:
+        Azure [OpenAI 빠른 시작 가이드](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/chatgpt-quickstart?tabs=keyless%2Ctypescript-keyless%2Cpython-new%2Ccommand-line&pivots=programming-language-python)로
+        이동하여 Azure OpenAI 배포를 생성하세요.
 
-        Then install `langchain-openai` and set environment variables
-        `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT`:
+        그런 다음 `langchain-openai`를 설치하고 환경 변수
+        `AZURE_OPENAI_API_KEY`와 `AZURE_OPENAI_ENDPOINT`를 설정하세요:
 
         ```bash
         pip install -U langchain-openai
@@ -48,37 +48,37 @@ class AzureChatOpenAI(BaseChatOpenAI):
         export AZURE_OPENAI_ENDPOINT="https://your-endpoint.openai.azure.com/"
         ```
 
-    Key init args — completion params:
+    주요 초기화 인자 — completion 매개변수:
         azure_deployment:
-            Name of Azure OpenAI deployment to use.
+            사용할 Azure OpenAI 배포의 이름.
         temperature:
-            Sampling temperature.
+            샘플링 온도.
         max_tokens:
-            Max number of tokens to generate.
+            생성할 최대 토큰 수.
         logprobs:
-            Whether to return logprobs.
+            logprobs를 반환할지 여부.
 
-    Key init args — client params:
+    주요 초기화 인자 — 클라이언트 매개변수:
         api_version:
-            Azure OpenAI REST API version to use (distinct from the version of the
-            underlying model). [See more on the different versions.](https://learn.microsoft.com/en-us/azure/ai-services/openai/reference#rest-api-versioning)
+            사용할 Azure OpenAI REST API 버전(기본 모델 버전과는 다름).
+            [다양한 버전에 대한 자세한 내용.](https://learn.microsoft.com/en-us/azure/ai-services/openai/reference#rest-api-versioning)
         timeout:
-            Timeout for requests.
+            요청 타임아웃.
         max_retries:
-            Max number of retries.
+            최대 재시도 횟수.
         organization:
-            OpenAI organization ID. If not passed in will be read from env
-            var `OPENAI_ORG_ID`.
+            OpenAI 조직 ID. 전달되지 않으면 환경 변수
+            `OPENAI_ORG_ID`에서 읽습니다.
         model:
-            The name of the underlying OpenAI model. Used for tracing and token
-            counting. Does not affect completion. E.g. `'gpt-4'`, `'gpt-35-turbo'`, etc.
+            기본 OpenAI 모델의 이름. 추적 및 토큰
+            계산에 사용됩니다. completion에는 영향을 주지 않습니다. 예: `'gpt-4'`, `'gpt-35-turbo'` 등.
         model_version:
-            The version of the underlying OpenAI model. Used for tracing and token
-            counting. Does not affect completion. E.g., `'0125'`, `'0125-preview'`, etc.
+            기본 OpenAI 모델의 버전. 추적 및 토큰
+            계산에 사용됩니다. completion에는 영향을 주지 않습니다. 예: `'0125'`, `'0125-preview'` 등.
 
-    See full list of supported init args and their descriptions in the params section.
+    지원되는 초기화 인자 및 설명의 전체 목록은 params 섹션을 참조하세요.
 
-    Instantiate:
+    인스턴스화:
         ```python
         from langchain_openai import AzureChatOpenAI
 
@@ -97,11 +97,10 @@ class AzureChatOpenAI(BaseChatOpenAI):
         ```
 
     !!! note
-        Any param which is not explicitly supported will be passed directly to the
-        `openai.AzureOpenAI.chat.completions.create(...)` API every time to the model is
-        invoked.
+        명시적으로 지원되지 않는 모든 매개변수는 모델이 호출될 때마다
+        `openai.AzureOpenAI.chat.completions.create(...)` API로 직접 전달됩니다.
 
-        For example:
+        예를 들어:
 
         ```python
         from langchain_openai import AzureChatOpenAI
@@ -109,16 +108,16 @@ class AzureChatOpenAI(BaseChatOpenAI):
 
         AzureChatOpenAI(..., logprobs=True).invoke(...)
 
-        # results in underlying API call of:
+        # 다음과 같은 기본 API 호출이 발생합니다:
 
         openai.AzureOpenAI(..).chat.completions.create(..., logprobs=True)
 
-        # which is also equivalent to:
+        # 이는 다음과도 동일합니다:
 
         AzureChatOpenAI(...).invoke(..., logprobs=True)
         ```
 
-    Invoke:
+    호출:
         ```python
         messages = [
             (
@@ -170,7 +169,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
         )
         ```
 
-    Stream:
+    스트림:
         ```python
         for chunk in model.stream(messages):
             print(chunk.text, end="")
@@ -219,18 +218,18 @@ class AzureChatOpenAI(BaseChatOpenAI):
         )
         ```
 
-    Async:
+    비동기:
         ```python
         await model.ainvoke(messages)
 
-        # stream:
+        # 스트림:
         # async for chunk in (await model.astream(messages))
 
-        # batch:
+        # 배치:
         # await model.abatch([messages])
         ```
 
-    Tool calling:
+    도구 호출:
         ```python
         from pydantic import BaseModel, Field
 
@@ -283,7 +282,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
         ]
         ```
 
-    Structured output:
+    구조화된 출력:
         ```python
         from typing import Optional
 
@@ -312,9 +311,9 @@ class AzureChatOpenAI(BaseChatOpenAI):
         )
         ```
 
-        See `AzureChatOpenAI.with_structured_output()` for more.
+        자세한 내용은 `AzureChatOpenAI.with_structured_output()`을 참조하세요.
 
-    JSON mode:
+    JSON 모드:
         ```python
         json_model = model.bind(response_format={"type": "json_object"})
         ai_msg = json_model.invoke(
@@ -327,7 +326,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
         '\\n{\\n  "random_ints": [23, 87, 45, 12, 78, 34, 56, 90, 11, 67]\\n}'
         ```
 
-    Image input:
+    이미지 입력:
         ```python
         import base64
         import httpx
@@ -352,7 +351,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
         "The weather in the image appears to be quite pleasant. The sky is mostly clear"
         ```
 
-    Token usage:
+    토큰 사용량:
         ```python
         ai_msg = model.invoke(messages)
         ai_msg.usage_metadata
@@ -361,7 +360,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
         ```python
         {"input_tokens": 28, "output_tokens": 5, "total_tokens": 33}
         ```
-    Logprobs:
+    로그 확률(Logprobs):
         ```python
         logprobs_model = model.bind(logprobs=True)
         ai_msg = logprobs_model.invoke(messages)
@@ -420,7 +419,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
         }
         ```
 
-    Response metadata
+    응답 메타데이터
         ```python
         ai_msg = model.invoke(messages)
         ai_msg.response_metadata
@@ -461,123 +460,117 @@ class AzureChatOpenAI(BaseChatOpenAI):
     azure_endpoint: str | None = Field(
         default_factory=from_env("AZURE_OPENAI_ENDPOINT", default=None)
     )
-    """Your Azure endpoint, including the resource.
+    """리소스를 포함한 Azure 엔드포인트.
 
-        Automatically inferred from env var `AZURE_OPENAI_ENDPOINT` if not provided.
+        제공되지 않으면 환경 변수 `AZURE_OPENAI_ENDPOINT`에서 자동으로 추론됩니다.
 
-        Example: `https://example-resource.azure.openai.com/`
+        예시: `https://example-resource.azure.openai.com/`
     """
     deployment_name: str | None = Field(default=None, alias="azure_deployment")
-    """A model deployment.
+    """모델 배포.
 
-        If given sets the base client URL to include `/deployments/{azure_deployment}`
+        제공되면 기본 클라이언트 URL을 `/deployments/{azure_deployment}`를 포함하도록 설정합니다
 
         !!! note
-            This means you won't be able to use non-deployment endpoints.
+            이는 배포가 아닌 엔드포인트를 사용할 수 없음을 의미합니다.
     """
     openai_api_version: str | None = Field(
         alias="api_version",
         default_factory=from_env("OPENAI_API_VERSION", default=None),
     )
-    """Automatically inferred from env var `OPENAI_API_VERSION` if not provided."""
-    # Check OPENAI_API_KEY for backwards compatibility.
-    # TODO: Remove OPENAI_API_KEY support to avoid possible conflict when using
-    # other forms of azure credentials.
+    """제공되지 않으면 환경 변수 `OPENAI_API_VERSION`에서 자동으로 추론됩니다."""
+    # 하위 호환성을 위해 OPENAI_API_KEY 확인.
+    # TODO: Azure 자격 증명의 다른 형식을 사용할 때 발생할 수 있는 충돌을 피하기 위해
+    # OPENAI_API_KEY 지원을 제거합니다.
     openai_api_key: SecretStr | None = Field(
         alias="api_key",
         default_factory=secret_from_env(
             ["AZURE_OPENAI_API_KEY", "OPENAI_API_KEY"], default=None
         ),
     )
-    """Automatically inferred from env var `AZURE_OPENAI_API_KEY` if not provided."""
+    """제공되지 않으면 환경 변수 `AZURE_OPENAI_API_KEY`에서 자동으로 추론됩니다."""
     azure_ad_token: SecretStr | None = Field(
         default_factory=secret_from_env("AZURE_OPENAI_AD_TOKEN", default=None)
     )
-    """Your Azure Active Directory token.
+    """Azure Active Directory 토큰.
 
-        Automatically inferred from env var `AZURE_OPENAI_AD_TOKEN` if not provided.
+        제공되지 않으면 환경 변수 `AZURE_OPENAI_AD_TOKEN`에서 자동으로 추론됩니다.
 
-        For more, see [this page](https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id).
+        자세한 내용은 [이 페이지](https://www.microsoft.com/en-us/security/business/identity-access/microsoft-entra-id)를 참조하세요.
     """
     azure_ad_token_provider: Callable[[], str] | None = None
-    """A function that returns an Azure Active Directory token.
+    """Azure Active Directory 토큰을 반환하는 함수.
 
-        Will be invoked on every sync request. For async requests,
-        will be invoked if `azure_ad_async_token_provider` is not provided.
+        모든 동기 요청에서 호출됩니다. 비동기 요청의 경우,
+        `azure_ad_async_token_provider`가 제공되지 않으면 호출됩니다.
     """
 
     azure_ad_async_token_provider: Callable[[], Awaitable[str]] | None = None
-    """A function that returns an Azure Active Directory token.
+    """Azure Active Directory 토큰을 반환하는 함수.
 
-        Will be invoked on every async request.
+        모든 비동기 요청에서 호출됩니다.
     """
 
     model_version: str = ""
-    """The version of the model (e.g. `'0125'` for `'gpt-3.5-0125'`).
+    """모델의 버전 (예: `'gpt-3.5-0125'`의 경우 `'0125'`).
 
-    Azure OpenAI doesn't return model version with the response by default so it must
-    be manually specified if you want to use this information downstream, e.g. when
-    calculating costs.
+    Azure OpenAI는 기본적으로 응답과 함께 모델 버전을 반환하지 않으므로
+    비용 계산 등 다운스트림에서 이 정보를 사용하려면 수동으로 지정해야 합니다.
 
-    When you specify the version, it will be appended to the model name in the
-    response. Setting correct version will help you to calculate the cost properly.
-    Model version is not validated, so make sure you set it correctly to get the
-    correct cost.
+    버전을 지정하면 응답의 모델 이름에 추가됩니다. 올바른 버전을 설정하면
+    비용을 올바르게 계산하는 데 도움이 됩니다.
+    모델 버전은 검증되지 않으므로 올바른 비용을 얻으려면 정확하게 설정해야 합니다.
     """
 
     openai_api_type: str | None = Field(
         default_factory=from_env("OPENAI_API_TYPE", default="azure")
     )
-    """Legacy, for `openai<1.0.0` support."""
+    """레거시, `openai<1.0.0` 지원용."""
 
     validate_base_url: bool = True
-    """If legacy arg `openai_api_base` is passed in, try to infer if it is a
-        `base_url` or `azure_endpoint` and update client params accordingly.
+    """레거시 인자 `openai_api_base`가 전달되면 `base_url` 또는 `azure_endpoint`인지
+        추론하고 그에 따라 클라이언트 매개변수를 업데이트합니다.
     """
 
     model_name: str | None = Field(default=None, alias="model")  # type: ignore[assignment]
-    """Name of the deployed OpenAI model, e.g. `'gpt-4o'`, `'gpt-35-turbo'`, etc.
+    """배포된 OpenAI 모델의 이름, 예: `'gpt-4o'`, `'gpt-35-turbo'` 등.
 
-    Distinct from the Azure deployment name, which is set by the Azure user.
-    Used for tracing and token counting.
+    Azure 사용자가 설정하는 Azure 배포 이름과는 다릅니다.
+    추적 및 토큰 계산에 사용됩니다.
 
     !!! warning
-        Does NOT affect completion.
+        completion에는 영향을 주지 않습니다.
     """
 
     disabled_params: dict[str, Any] | None = Field(default=None)
-    """Parameters of the OpenAI client or chat.completions endpoint that should be
-    disabled for the given model.
+    """주어진 모델에 대해 비활성화되어야 하는 OpenAI 클라이언트 또는 chat.completions 엔드포인트의 매개변수.
 
-    Should be specified as `{"param": None | ['val1', 'val2']}` where the key is the
-    parameter and the value is either None, meaning that parameter should never be
-    used, or it's a list of disabled values for the parameter.
+    `{"param": None | ['val1', 'val2']}`로 지정되어야 하며, 여기서 키는
+    매개변수이고 값은 None(해당 매개변수를 절대 사용하지 않음을 의미) 또는
+    매개변수에 대한 비활성화된 값의 목록입니다.
 
-    For example, older models may not support the `'parallel_tool_calls'` parameter at
-    all, in which case `disabled_params={"parallel_tool_calls: None}` can ben passed
-    in.
+    예를 들어, 오래된 모델은 `'parallel_tool_calls'` 매개변수를 전혀
+    지원하지 않을 수 있으며, 이 경우 `disabled_params={"parallel_tool_calls: None}`을 전달할 수 있습니다.
 
-    If a parameter is disabled then it will not be used by default in any methods, e.g.
-    in
-    `langchain_openai.chat_models.azure.AzureChatOpenAI.with_structured_output`.
-    However this does not prevent a user from directly passed in the parameter during
-    invocation.
+    매개변수가 비활성화되면 기본적으로 어떤 메서드에서도 사용되지 않습니다. 예를 들어
+    `langchain_openai.chat_models.azure.AzureChatOpenAI.with_structured_output`에서.
+    그러나 이것이 사용자가 호출 중에 직접 매개변수를 전달하는 것을 막지는 않습니다.
 
-    By default, unless `model_name="gpt-4o"` is specified, then
-    `'parallel_tools_calls'` will be disabled.
+    기본적으로 `model_name="gpt-4o"`가 지정되지 않은 한
+    `'parallel_tools_calls'`가 비활성화됩니다.
     """
 
     max_tokens: int | None = Field(default=None, alias="max_completion_tokens")  # type: ignore[assignment]
-    """Maximum number of tokens to generate."""
+    """생성할 최대 토큰 수."""
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object."""
+        """LangChain 객체의 네임스페이스를 가져옵니다."""
         return ["langchain", "chat_models", "azure_openai"]
 
     @property
     def lc_secrets(self) -> dict[str, str]:
-        """Get the mapping of secret environment variables."""
+        """비밀 환경 변수의 매핑을 가져옵니다."""
         return {
             "openai_api_key": "AZURE_OPENAI_API_KEY",
             "azure_ad_token": "AZURE_OPENAI_AD_TOKEN",
@@ -585,12 +578,12 @@ class AzureChatOpenAI(BaseChatOpenAI):
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Check if the class is serializable in langchain."""
+        """클래스가 langchain에서 직렬화 가능한지 확인합니다."""
         return True
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        """Validate that api key and python package exists in environment."""
+        """API 키와 Python 패키지가 환경에 존재하는지 검증합니다."""
         if self.n is not None and self.n < 1:
             msg = "n must be at least 1."
             raise ValueError(msg)
@@ -599,20 +592,20 @@ class AzureChatOpenAI(BaseChatOpenAI):
             raise ValueError(msg)
 
         if self.disabled_params is None:
-            # As of 09-17-2024 'parallel_tool_calls' param is only supported for gpt-4o.
+            # 2024-09-17 기준 'parallel_tool_calls' 매개변수는 gpt-4o에만 지원됩니다.
             if self.model_name and self.model_name == "gpt-4o":
                 pass
             else:
                 self.disabled_params = {"parallel_tool_calls": None}
 
-        # Check OPENAI_ORGANIZATION for backwards compatibility.
+        # 하위 호환성을 위해 OPENAI_ORGANIZATION 확인.
         self.openai_organization = (
             self.openai_organization
             or os.getenv("OPENAI_ORG_ID")
             or os.getenv("OPENAI_ORGANIZATION")
         )
 
-        # Enable stream_usage by default if using default base URL and client
+        # 기본 base URL 및 클라이언트를 사용하는 경우 기본적으로 stream_usage 활성화
         if all(
             getattr(self, key, None) is None
             for key in (
@@ -630,8 +623,8 @@ class AzureChatOpenAI(BaseChatOpenAI):
         ):
             self.stream_usage = True
 
-        # For backwards compatibility. Before openai v1, no distinction was made
-        # between azure_endpoint and base_url (openai_api_base).
+        # 하위 호환성을 위해. openai v1 이전에는 azure_endpoint와
+        # base_url(openai_api_base) 간에 구분이 없었습니다.
         openai_api_base = self.openai_api_base
         if openai_api_base and self.validate_base_url:
             if "/openai" not in openai_api_base:
@@ -711,7 +704,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
 
     @property
     def lc_attributes(self) -> dict[str, Any]:
-        """Get the attributes relevant to tracing."""
+        """추적과 관련된 속성을 가져옵니다."""
         return {
             "openai_api_type": self.openai_api_type,
             "openai_api_version": self.openai_api_version,
@@ -719,7 +712,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
 
     @property
     def _default_params(self) -> dict[str, Any]:
-        """Get the default parameters for calling Azure OpenAI API."""
+        """Azure OpenAI API 호출을 위한 기본 매개변수를 가져옵니다."""
         params = super()._default_params
         if "max_tokens" in params:
             params["max_completion_tokens"] = params.pop("max_tokens")
@@ -729,7 +722,7 @@ class AzureChatOpenAI(BaseChatOpenAI):
     def _get_ls_params(
         self, stop: list[str] | None = None, **kwargs: Any
     ) -> LangSmithParams:
-        """Get the parameters used to invoke the model."""
+        """모델 호출에 사용되는 매개변수를 가져옵니다."""
         params = super()._get_ls_params(stop=stop, **kwargs)
         params["ls_provider"] = "azure"
         if self.model_name:
@@ -828,77 +821,76 @@ class AzureChatOpenAI(BaseChatOpenAI):
         strict: bool | None = None,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, _DictOrPydantic]:
-        r"""Model wrapper that returns outputs formatted to match the given schema.
+        r"""주어진 스키마와 일치하도록 포맷된 출력을 반환하는 모델 래퍼.
 
         Args:
-            schema: The output schema. Can be passed in as:
+            schema: 출력 스키마. 다음 중 하나로 전달 가능합니다:
 
-                - a JSON Schema,
-                - a `TypedDict` class,
-                - a Pydantic class,
-                - or an OpenAI function/tool schema.
+                - JSON 스키마,
+                - `TypedDict` 클래스,
+                - Pydantic 클래스,
+                - 또는 OpenAI function/tool 스키마.
 
-                If `schema` is a Pydantic class then the model output will be a
-                Pydantic instance of that class, and the model-generated fields will be
-                validated by the Pydantic class. Otherwise the model output will be a
-                dict and will not be validated.
+                `schema`가 Pydantic 클래스인 경우, 모델 출력은 해당 클래스의
+                Pydantic 인스턴스가 되며, 모델이 생성한 필드는
+                Pydantic 클래스에 의해 검증됩니다. 그렇지 않으면 모델 출력은
+                dict가 되며 검증되지 않습니다.
 
-                See `langchain_core.utils.function_calling.convert_to_openai_tool` for
-                more on how to properly specify types and descriptions of schema fields
-                when specifying a Pydantic or `TypedDict` class.
+                Pydantic 또는 `TypedDict` 클래스를 지정할 때 스키마 필드의
+                타입과 설명을 올바르게 지정하는 방법에 대한 자세한 내용은
+                `langchain_core.utils.function_calling.convert_to_openai_tool`을 참조하세요.
 
-            method: The method for steering model generation, one of:
+            method: 모델 생성을 제어하는 방법, 다음 중 하나:
 
                 - `'json_schema'`:
-                    Uses OpenAI's [Structured Output API](https://platform.openai.com/docs/guides/structured-outputs).
-                    Supported for `'gpt-4o-mini'`, `'gpt-4o-2024-08-06'`, `'o1'`, and later
-                    models.
+                    OpenAI의 [Structured Output API](https://platform.openai.com/docs/guides/structured-outputs)를 사용합니다.
+                    `'gpt-4o-mini'`, `'gpt-4o-2024-08-06'`, `'o1'` 및 이후
+                    모델에서 지원됩니다.
                 - `'function_calling'`:
-                    Uses OpenAI's tool-calling (formerly called function calling)
-                    [API](https://platform.openai.com/docs/guides/function-calling)
+                    OpenAI의 tool-calling(이전에는 function calling이라고 불림)
+                    [API](https://platform.openai.com/docs/guides/function-calling)를 사용합니다
                 - `'json_mode'`:
-                    Uses OpenAI's [JSON mode](https://platform.openai.com/docs/guides/structured-outputs/json-mode).
-                    Note that if using JSON mode then you must include instructions for
-                    formatting the output into the desired schema into the model call
+                    OpenAI의 [JSON mode](https://platform.openai.com/docs/guides/structured-outputs/json-mode)를 사용합니다.
+                    JSON 모드를 사용하는 경우 출력을 원하는 스키마로 포맷하기 위한
+                    지침을 모델 호출에 포함해야 합니다
 
-                Learn more about the differences between the methods and which models
-                support which methods [here](https://platform.openai.com/docs/guides/structured-outputs/function-calling-vs-response-format).
+                메서드 간의 차이점과 어떤 모델이 어떤 메서드를 지원하는지에 대한 자세한 내용은
+                [여기](https://platform.openai.com/docs/guides/structured-outputs/function-calling-vs-response-format)를 참조하세요.
 
             include_raw:
-                If `False` then only the parsed structured output is returned. If
-                an error occurs during model output parsing it will be raised. If `True`
-                then both the raw model response (a `BaseMessage`) and the parsed model
-                response will be returned. If an error occurs during output parsing it
-                will be caught and returned as well.
+                `False`인 경우 파싱된 구조화된 출력만 반환됩니다. 모델 출력
+                파싱 중 오류가 발생하면 예외가 발생합니다. `True`인 경우
+                원시 모델 응답(`BaseMessage`)과 파싱된 모델 응답이 모두 반환됩니다.
+                출력 파싱 중 오류가 발생하면 캡처되어 함께 반환됩니다.
 
-                The final output is always a `dict` with keys `'raw'`, `'parsed'`, and
-                `'parsing_error'`.
+                최종 출력은 항상 `'raw'`, `'parsed'`, `'parsing_error'` 키를 가진
+                `dict`입니다.
             strict:
 
                 - True:
-                    Model output is guaranteed to exactly match the schema.
-                    The input schema will also be validated according to the [supported schemas](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas).
+                    모델 출력이 스키마와 정확히 일치하도록 보장됩니다.
+                    입력 스키마도 [지원되는 스키마](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas?api-mode=responses#supported-schemas)에 따라 검증됩니다.
                 - False:
-                    Input schema will not be validated and model output will not be
-                    validated.
+                    입력 스키마가 검증되지 않으며 모델 출력도 검증되지
+                    않습니다.
                 - None:
-                    `strict` argument will not be passed to the model.
+                    `strict` 인자가 모델에 전달되지 않습니다.
 
-                If schema is specified via TypedDict or JSON schema, `strict` is not
-                enabled by default. Pass `strict=True` to enable it.
+                TypedDict 또는 JSON 스키마를 통해 스키마를 지정한 경우, `strict`는
+                기본적으로 활성화되지 않습니다. 활성화하려면 `strict=True`를 전달하세요.
 
                 !!! note
-                    `strict` can only be non-null if `method` is `'json_schema'`
-                    or `'function_calling'`.
+                    `strict`는 `method`가 `'json_schema'` 또는
+                    `'function_calling'`인 경우에만 null이 아닐 수 있습니다.
             tools:
-                A list of tool-like objects to bind to the chat model. Requires that:
+                채팅 모델에 바인딩할 도구 유사 객체의 목록. 다음이 필요합니다:
 
-                - `method` is `'json_schema'` (default).
+                - `method`가 `'json_schema'` (기본값).
                 - `strict=True`
                 - `include_raw=True`
 
-                If a model elects to call a
-                tool, the resulting `AIMessage` in `'raw'` will include tool calls.
+                모델이 도구를 호출하도록 선택하면
+                `'raw'`의 결과 `AIMessage`에 도구 호출이 포함됩니다.
 
                 ??? example
 
@@ -935,39 +927,38 @@ class AzureChatOpenAI(BaseChatOpenAI):
                     }
                     ```
 
-            kwargs: Additional keyword args are passed through to the model.
+            kwargs: 모델에 전달할 추가 키워드 인자.
 
         Returns:
-            A `Runnable` that takes same inputs as a
-                `langchain_core.language_models.chat.BaseChatModel`. If `include_raw` is
-                `False` and `schema` is a Pydantic class, `Runnable` outputs an instance
-                of `schema` (i.e., a Pydantic object). Otherwise, if `include_raw` is
-                `False` then `Runnable` outputs a `dict`.
+            `langchain_core.language_models.chat.BaseChatModel`과 동일한 입력을 받는
+                `Runnable`. `include_raw`가 `False`이고 `schema`가 Pydantic 클래스인 경우,
+                `Runnable`은 `schema`의 인스턴스(즉, Pydantic 객체)를 출력합니다.
+                그렇지 않고 `include_raw`가 `False`인 경우 `Runnable`은 `dict`를 출력합니다.
 
-                If `include_raw` is `True`, then `Runnable` outputs a `dict` with keys:
+                `include_raw`가 `True`인 경우, `Runnable`은 다음 키를 가진 `dict`를 출력합니다:
 
                 - `'raw'`: `BaseMessage`
-                - `'parsed'`: `None` if there was a parsing error, otherwise the type
-                    depends on the `schema` as described above.
+                - `'parsed'`: 파싱 오류가 있었다면 `None`, 그렇지 않으면 위에서 설명한 대로
+                    `schema`에 따라 타입이 결정됩니다.
                 - `'parsing_error'`: `BaseException | None`
 
-        !!! warning "Behavior changed in 0.3.0"
-            `method` default changed from "function_calling" to "json_schema".
+        !!! warning "0.3.0에서 동작 변경"
+            `method` 기본값이 "function_calling"에서 "json_schema"로 변경되었습니다.
 
-        !!! warning "Behavior changed in 0.3.12"
-            Support for `tools` added.
+        !!! warning "0.3.12에서 동작 변경"
+            `tools` 지원이 추가되었습니다.
 
-        !!! warning "Behavior changed in 0.3.21"
-            Pass `kwargs` through to the model.
+        !!! warning "0.3.21에서 동작 변경"
+            `kwargs`가 모델에 전달됩니다.
 
-        ??? note "Example: `schema=Pydantic` class, `method='json_schema'`, `include_raw=False`, `strict=True`"
+        ??? note "예시: `schema=Pydantic` 클래스, `method='json_schema'`, `include_raw=False`, `strict=True`"
 
-            Note, OpenAI has a number of restrictions on what types of schemas can be
-            provided if `strict` = True. When using Pydantic, our model cannot
-            specify any Field metadata (like min/max constraints) and fields cannot
-            have default values.
+            참고로, OpenAI는 `strict` = True인 경우 제공할 수 있는 스키마 타입에
+            여러 제한 사항이 있습니다. Pydantic을 사용할 때 모델은
+            Field 메타데이터(min/max 제약 조건 등)를 지정할 수 없으며 필드에
+            기본값을 가질 수 없습니다.
 
-            See all constraints [here](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas).
+            모든 제약 조건은 [여기](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas)를 참조하세요.
 
             ```python
             from typing import Optional

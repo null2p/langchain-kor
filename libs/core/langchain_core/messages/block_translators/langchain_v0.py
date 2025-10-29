@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from LangChain v0 multimodal content."""
+"""LangChain v0 멀티모달 콘텐츠로부터 표준 콘텐츠 블록 변환."""
 
 from typing import Any, cast
 
@@ -8,20 +8,19 @@ from langchain_core.messages import content as types
 def _convert_v0_multimodal_input_to_v1(
     content: list[types.ContentBlock],
 ) -> list[types.ContentBlock]:
-    """Convert v0 multimodal blocks to v1 format.
+    """v0 멀티모달 블록을 v1 형식으로 변환합니다.
 
-    During the `content_blocks` parsing process, we wrap blocks not recognized as a v1
-    block as a `'non_standard'` block with the original block stored in the `value`
-    field. This function attempts to unpack those blocks and convert any v0 format
-    blocks to v1 format.
+    `content_blocks` 파싱 과정에서 v1 블록으로 인식되지 않는 블록을
+    `'non_standard'` 블록으로 감싸며, 원본 블록은 `value` 필드에 저장됩니다.
+    이 함수는 해당 블록들을 풀어내고 v0 형식 블록을 v1 형식으로 변환합니다.
 
-    If conversion fails, the block is left as a `'non_standard'` block.
+    변환에 실패하면 블록은 `'non_standard'` 블록으로 남습니다.
 
     Args:
-        content: List of content blocks to process.
+        content: 처리할 콘텐츠 블록 리스트.
 
     Returns:
-        v1 content blocks.
+        v1 콘텐츠 블록.
     """
     converted_blocks = []
     unpacked_blocks: list[dict[str, Any]] = [
@@ -46,22 +45,22 @@ def _convert_v0_multimodal_input_to_v1(
 def _convert_legacy_v0_content_block_to_v1(
     block: dict,
 ) -> types.ContentBlock | dict:
-    """Convert a LangChain v0 content block to v1 format.
+    """LangChain v0 콘텐츠 블록을 v1 형식으로 변환합니다.
 
-    Preserves unknown keys as extras to avoid data loss.
+    데이터 손실을 피하기 위해 알 수 없는 키를 extras로 보존합니다.
 
-    Returns the original block unchanged if it's not in v0 format.
+    v0 형식이 아니면 원본 블록을 변경하지 않고 반환합니다.
     """
 
     def _extract_v0_extras(block_dict: dict, known_keys: set[str]) -> dict[str, Any]:
-        """Extract unknown keys from v0 block to preserve as extras.
+        """v0 블록에서 알 수 없는 키를 추출하여 extras로 보존합니다.
 
         Args:
-            block_dict: The original v0 block dictionary.
-            known_keys: Set of keys known to be part of the v0 format for this block.
+            block_dict: 원본 v0 블록 딕셔너리.
+            known_keys: 이 블록의 v0 형식에 포함된 것으로 알려진 키 집합.
 
         Returns:
-            A dictionary of extra keys not part of the known v0 format.
+            알려진 v0 형식에 포함되지 않는 추가 키의 딕셔너리.
         """
         return {k: v for k, v in block_dict.items() if k not in known_keys}
 

@@ -1,4 +1,4 @@
-"""Utility function to validate Ollama models."""
+"""Ollama 모델을 검증하는 유틸리티 함수."""
 
 from __future__ import annotations
 

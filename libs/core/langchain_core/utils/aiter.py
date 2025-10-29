@@ -1,8 +1,8 @@
-"""Asynchronous iterator utilities.
+"""비동기 이터레이터 유틸리티.
 
-Adapted from
+다음 소스에서 수정함:
 https://github.com/maxfischer2781/asyncstdlib/blob/master/asyncstdlib/itertools.py
-MIT License.
+MIT 라이센스.
 """
 
 from collections import deque
@@ -36,24 +36,22 @@ _no_default = object()
 def py_anext(
     iterator: AsyncIterator[T], default: T | Any = _no_default
 ) -> Awaitable[T | Any | None]:
-    """Pure-Python implementation of anext() for testing purposes.
+    """테스트 목적의 순수 Python anext() 구현.
 
-    Closely matches the builtin anext() C implementation.
-    Can be used to compare the built-in implementation of the inner
-    coroutines machinery to C-implementation of __anext__() and send()
-    or throw() on the returned generator.
+    내장 anext() C 구현과 매우 유사합니다.
+    내부 코루틴 메커니즘의 내장 구현을 __anext__() 및 send() 또는
+    throw()의 C 구현과 비교하는 데 사용할 수 있습니다.
 
     Args:
-        iterator: The async iterator to advance.
-        default: The value to return if the iterator is exhausted.
-            If not provided, a StopAsyncIteration exception is raised.
+        iterator: 진행할 비동기 이터레이터.
+        default: 이터레이터가 소진되었을 때 반환할 값.
+            제공되지 않으면 StopAsyncIteration 예외가 발생합니다.
 
     Returns:
-        The next value from the iterator, or the default value
-        if the iterator is exhausted.
+        이터레이터의 다음 값 또는 이터레이터가 소진된 경우 기본값.
 
     Raises:
-        TypeError: If the iterator is not an async iterator.
+        TypeError: 이터레이터가 비동기 이터레이터가 아닌 경우.
     """
     try:
         __anext__ = cast(
@@ -81,10 +79,10 @@ def py_anext(
 
 
 class NoLock:
-    """Dummy lock that provides the proper interface but no protection."""
+    """적절한 인터페이스를 제공하지만 보호 기능이 없는 더미 락."""
 
     async def __aenter__(self) -> None:
-        """Do nothing."""
+        """아무 작업도 수행하지 않습니다."""
 
     async def __aexit__(
         self,
@@ -92,7 +90,7 @@ class NoLock:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool:
-        """Return False, exception not suppressed."""
+        """False를 반환하며, 예외를 억제하지 않습니다."""
         return False
 
 
@@ -104,20 +102,20 @@ async def tee_peer(
     peers: list[deque[T]],
     lock: AbstractAsyncContextManager[Any],
 ) -> AsyncGenerator[T, None]:
-    """An individual iterator of a `tee`.
+    """`tee`의 개별 이터레이터.
 
-    This function is a generator that yields items from the shared iterator
-    `iterator`. It buffers items until the least advanced iterator has
-    yielded them as well. The buffer is shared with all other peers.
+    이 함수는 공유 이터레이터 `iterator`로부터 항목을 생성하는 제너레이터입니다.
+    가장 덜 진행된 이터레이터가 해당 항목을 생성할 때까지 항목을 버퍼링합니다.
+    버퍼는 모든 다른 피어와 공유됩니다.
 
     Args:
-        iterator: The shared iterator.
-        buffer: The buffer for this peer.
-        peers: The buffers of all peers.
-        lock: The lock to synchronise access to the shared buffers.
+        iterator: 공유 이터레이터.
+        buffer: 이 피어를 위한 버퍼.
+        peers: 모든 피어의 버퍼.
+        lock: 공유 버퍼에 대한 접근을 동기화하기 위한 락.
 
     Yields:
-        The next item from the shared iterator.
+        공유 이터레이터의 다음 항목.
     """
     try:
         while True:
@@ -153,15 +151,15 @@ async def tee_peer(
 
 
 class Tee(Generic[T]):
-    """Create `n` separate asynchronous iterators over `iterable`.
+    """`iterable`에 대해 `n`개의 독립적인 비동기 이터레이터를 생성합니다.
 
-    This splits a single `iterable` into multiple iterators, each providing
-    the same items in the same order.
-    All child iterators may advance separately but share the same items
-    from `iterable` -- when the most advanced iterator retrieves an item,
-    it is buffered until the least advanced iterator has yielded it as well.
-    A `tee` works lazily and can handle an infinite `iterable`, provided
-    that all iterators advance.
+    단일 `iterable`을 여러 이터레이터로 분할하며, 각각은 동일한 순서로
+    동일한 항목을 제공합니다.
+    모든 자식 이터레이터는 개별적으로 진행될 수 있지만 `iterable`의 동일한
+    항목을 공유합니다 -- 가장 진행된 이터레이터가 항목을 검색하면,
+    가장 덜 진행된 이터레이터도 해당 항목을 생성할 때까지 버퍼링됩니다.
+    `tee`는 지연 방식으로 작동하며, 모든 이터레이터가 진행되는 한
+    무한 `iterable`을 처리할 수 있습니다.
 
     ```python
     async def derivative(sensor_data):
@@ -170,23 +168,23 @@ class Tee(Generic[T]):
         return a.map(operator.sub, previous, current)
     ```
 
-    Unlike `itertools.tee`, `.tee` returns a custom type instead
-    of a :py`tuple`. Like a tuple, it can be indexed, iterated and unpacked
-    to get the child iterators. In addition, its `.tee.aclose` method
-    immediately closes all children, and it can be used in an `async with` context
-    for the same effect.
+    `itertools.tee`와 달리 `.tee`는 :py`tuple` 대신 커스텀 타입을 반환합니다.
+    튜플처럼 인덱싱, 반복 및 언패킹하여 자식 이터레이터를 가져올 수 있습니다.
+    또한 `.tee.aclose` 메서드는 모든 자식을 즉시 닫으며,
+    동일한 효과를 위해 `async with` 컨텍스트에서 사용할 수 있습니다.
 
-    If `iterable` is an iterator and read elsewhere, `tee` will *not*
-    provide these items. Also, `tee` must internally buffer each item until the
-    last iterator has yielded it; if the most and least advanced iterator differ
-    by most data, using a :py`list` is more efficient (but not lazy).
+    `iterable`이 이터레이터이고 다른 곳에서 읽히는 경우, `tee`는 해당 항목을
+    제공하지 *않습니다*. 또한 `tee`는 마지막 이터레이터가 항목을 생성할 때까지
+    각 항목을 내부적으로 버퍼링해야 합니다. 가장 진행된 이터레이터와
+    가장 덜 진행된 이터레이터의 차이가 큰 경우, :py`list`를 사용하는 것이
+    더 효율적입니다(하지만 지연 방식은 아닙니다).
 
-    If the underlying iterable is concurrency safe (`anext` may be awaited
-    concurrently) the resulting iterators are concurrency safe as well. Otherwise,
-    the iterators are safe if there is only ever one single "most advanced" iterator.
-    To enforce sequential use of `anext`, provide a `lock`
-    - e.g. an :py`asyncio.Lock` instance in an :py:mod:`asyncio` application -
-    and access is automatically synchronised.
+    기본 iterable이 동시성 안전(`anext`를 동시에 await 가능)한 경우,
+    결과 이터레이터도 동시성 안전합니다. 그렇지 않으면, 단 하나의
+    "가장 진행된" 이터레이터만 있는 경우 이터레이터가 안전합니다.
+    `anext`의 순차적 사용을 강제하려면 `lock`을 제공하세요
+    - 예: :py:mod:`asyncio` 애플리케이션의 :py`asyncio.Lock` 인스턴스 -
+    그러면 접근이 자동으로 동기화됩니다.
 
     """
 
@@ -197,12 +195,12 @@ class Tee(Generic[T]):
         *,
         lock: AbstractAsyncContextManager[Any] | None = None,
     ):
-        """Create a `tee`.
+        """`tee`를 생성합니다.
 
         Args:
-            iterable: The iterable to split.
-            n: The number of iterators to create.
-            lock: The lock to synchronise access to the shared buffers.
+            iterable: 분할할 iterable.
+            n: 생성할 이터레이터의 개수.
+            lock: 공유 버퍼에 대한 접근을 동기화하기 위한 락.
 
         """
         self._iterator = iterable.__aiter__()  # before 3.10 aiter() doesn't exist
@@ -218,7 +216,7 @@ class Tee(Generic[T]):
         )
 
     def __len__(self) -> int:
-        """Return the number of child iterators."""
+        """자식 이터레이터의 개수를 반환합니다."""
         return len(self._children)
 
     @overload
@@ -230,19 +228,19 @@ class Tee(Generic[T]):
     def __getitem__(
         self, item: int | slice
     ) -> AsyncIterator[T] | tuple[AsyncIterator[T], ...]:
-        """Return the child iterator(s) for the given index or slice."""
+        """주어진 인덱스 또는 슬라이스에 대한 자식 이터레이터를 반환합니다."""
         return self._children[item]
 
     def __iter__(self) -> Iterator[AsyncIterator[T]]:
-        """Iterate over the child iterators.
+        """자식 이터레이터를 반복합니다.
 
         Yields:
-            The child iterators.
+            자식 이터레이터.
         """
         yield from self._children
 
     async def __aenter__(self) -> "Tee[T]":
-        """Return the tee instance."""
+        """tee 인스턴스를 반환합니다."""
         return self
 
     async def __aexit__(
@@ -251,16 +249,16 @@ class Tee(Generic[T]):
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool:
-        """Close all child iterators.
+        """모든 자식 이터레이터를 닫습니다.
 
         Returns:
-            False, exceptions not suppressed.
+            False, 예외를 억제하지 않습니다.
         """
         await self.aclose()
         return False
 
     async def aclose(self) -> None:
-        """Async close all child iterators."""
+        """모든 자식 이터레이터를 비동기로 닫습니다."""
         for child in self._children:
             await child.aclose()
 
@@ -269,16 +267,16 @@ atee = Tee
 
 
 class aclosing(AbstractAsyncContextManager):  # noqa: N801
-    """Async context manager to wrap an AsyncGenerator that has a `aclose()` method.
+    """`aclose()` 메서드가 있는 AsyncGenerator를 래핑하는 비동기 컨텍스트 매니저.
 
-    Code like this:
+    다음과 같은 코드:
 
     ```python
     async with aclosing(<module>.fetch(<arguments>)) as agen:
         <block>
     ```
 
-    is equivalent to this:
+    는 다음과 동일합니다:
 
     ```python
     agen = <module>.fetch(<arguments>)
@@ -291,10 +289,10 @@ class aclosing(AbstractAsyncContextManager):  # noqa: N801
     """
 
     def __init__(self, thing: AsyncGenerator[Any, Any] | AsyncIterator[Any]) -> None:
-        """Create the context manager.
+        """컨텍스트 매니저를 생성합니다.
 
         Args:
-            thing: The resource to wrap.
+            thing: 래핑할 리소스.
         """
         self.thing = thing
 
@@ -316,14 +314,14 @@ class aclosing(AbstractAsyncContextManager):  # noqa: N801
 async def abatch_iterate(
     size: int, iterable: AsyncIterable[T]
 ) -> AsyncIterator[list[T]]:
-    """Utility batching function for async iterables.
+    """비동기 iterable을 위한 배치 처리 유틸리티 함수.
 
     Args:
-        size: The size of the batch.
-        iterable: The async iterable to batch.
+        size: 배치의 크기.
+        iterable: 배치 처리할 비동기 iterable.
 
     Yields:
-        The batches.
+        배치.
     """
     batch: list[T] = []
     async for element in iterable:

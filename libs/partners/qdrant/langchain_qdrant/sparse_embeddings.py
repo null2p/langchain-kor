@@ -1,3 +1,5 @@
+"""Qdrant용 스파스 임베딩 인터페이스."""
+
 from abc import ABC, abstractmethod
 
 from langchain_core.runnables.config import run_in_executor

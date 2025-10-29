@@ -1,6 +1,6 @@
-"""Draws DAG in ASCII.
+"""DAG를 ASCII로 그립니다.
 
-Adapted from https://github.com/iterative/dvc/blob/main/dvc/dagascii.py.
+https://github.com/iterative/dvc/blob/main/dvc/dagascii.py에서 수정됨.
 """
 
 from __future__ import annotations
@@ -24,49 +24,48 @@ if TYPE_CHECKING:
 
 
 class VertexViewer:
-    """VertexViewer class.
+    """VertexViewer 클래스.
 
-    Class to define vertex box boundaries that will be accounted for during
-    graph building by grandalf.
+    grandalf가 그래프를 구축하는 동안 고려할 정점 박스 경계를 정의하는 클래스입니다.
     """
 
     HEIGHT = 3  # top and bottom box edges + text
-    """Height of the box."""
+    """박스의 높이."""
 
     def __init__(self, name: str) -> None:
-        """Create a VertexViewer.
+        """VertexViewer를 생성합니다.
 
         Args:
-            name: name of the vertex.
+            name: 정점의 이름.
         """
         self._h = self.HEIGHT  # top and bottom box edges + text
         self._w = len(name) + 2  # right and left bottom edges + text
 
     @property
     def h(self) -> int:
-        """Height of the box."""
+        """박스의 높이."""
         return self._h
 
     @property
     def w(self) -> int:
-        """Width of the box."""
+        """박스의 너비."""
         return self._w
 
 
 class AsciiCanvas:
-    """Class for drawing in ASCII."""
+    """ASCII로 그리기 위한 클래스."""
 
     TIMEOUT = 10
 
     def __init__(self, cols: int, lines: int) -> None:
-        """Create an ASCII canvas.
+        """ASCII 캔버스를 생성합니다.
 
         Args:
-            cols: number of columns in the canvas. Should be `> 1`.
-            lines: number of lines in the canvas. Should be `> 1`.
+            cols: 캔버스의 열 수. `> 1`이어야 합니다.
+            lines: 캔버스의 행 수. `> 1`이어야 합니다.
 
         Raises:
-            ValueError: if canvas dimensions are invalid.
+            ValueError: 캔버스 크기가 유효하지 않은 경우.
         """
         if cols <= 1 or lines <= 1:
             msg = "Canvas dimensions should be > 1"
@@ -78,28 +77,24 @@ class AsciiCanvas:
         self.canvas = [[" "] * cols for line in range(lines)]
 
     def draw(self) -> str:
-        """Draws ASCII canvas on the screen.
+        """화면에 ASCII 캔버스를 그립니다.
 
         Returns:
-            The ASCII canvas string.
+            ASCII 캔버스 문자열.
         """
         lines = map("".join, self.canvas)
         return os.linesep.join(lines)
 
     def point(self, x: int, y: int, char: str) -> None:
-        """Create a point on ASCII canvas.
+        """ASCII 캔버스에 점을 생성합니다.
 
         Args:
-            x: x coordinate. Should be `>= 0` and `<` number of columns in
-                the canvas.
-            y: y coordinate. Should be `>= 0` an `<` number of lines in the
-                canvas.
-            char: character to place in the specified point on the
-                canvas.
+            x: x 좌표. `>= 0`이고 캔버스의 열 수보다 `<`이어야 합니다.
+            y: y 좌표. `>= 0`이고 캔버스의 행 수보다 `<`이어야 합니다.
+            char: 캔버스의 지정된 점에 배치할 문자.
 
         Raises:
-            ValueError: if char is not a single character or if
-                coordinates are out of bounds.
+            ValueError: char가 단일 문자가 아니거나 좌표가 범위를 벗어난 경우.
         """
         if len(char) != 1:
             msg = "char should be a single character"
@@ -114,14 +109,14 @@ class AsciiCanvas:
         self.canvas[y][x] = char
 
     def line(self, x0: int, y0: int, x1: int, y1: int, char: str) -> None:
-        """Create a line on ASCII canvas.
+        """ASCII 캔버스에 선을 생성합니다.
 
         Args:
-            x0: x coordinate where the line should start.
-            y0: y coordinate where the line should start.
-            x1: x coordinate where the line should end.
-            y1: y coordinate where the line should end.
-            char: character to draw the line with.
+            x0: 선이 시작되어야 하는 x 좌표.
+            y0: 선이 시작되어야 하는 y 좌표.
+            x1: 선이 끝나야 하는 x 좌표.
+            y1: 선이 끝나야 하는 y 좌표.
+            char: 선을 그릴 문자.
         """
         if x0 > x1:
             x1, x0 = x0, x1
@@ -146,24 +141,24 @@ class AsciiCanvas:
                 self.point(x, y, char)
 
     def text(self, x: int, y: int, text: str) -> None:
-        """Print a text on ASCII canvas.
+        """ASCII 캔버스에 텍스트를 출력합니다.
 
         Args:
-            x: x coordinate where the text should start.
-            y: y coordinate where the text should start.
-            text: string that should be printed.
+            x: 텍스트가 시작되어야 하는 x 좌표.
+            y: 텍스트가 시작되어야 하는 y 좌표.
+            text: 출력되어야 하는 문자열.
         """
         for i, char in enumerate(text):
             self.point(x + i, y, char)
 
     def box(self, x0: int, y0: int, width: int, height: int) -> None:
-        """Create a box on ASCII canvas.
+        """ASCII 캔버스에 박스를 생성합니다.
 
         Args:
-            x0: x coordinate of the box corner.
-            y0: y coordinate of the box corner.
-            width: box width.
-            height: box height.
+            x0: 박스 모서리의 x 좌표.
+            y0: 박스 모서리의 y 좌표.
+            width: 박스 너비.
+            height: 박스 높이.
         """
         if width <= 1 or height <= 1:
             msg = "Box dimensions should be > 1"
@@ -241,18 +236,17 @@ def _build_sugiyama_layout(
 
 
 def draw_ascii(vertices: Mapping[str, str], edges: Sequence[LangEdge]) -> str:
-    """Build a DAG and draw it in ASCII.
+    """DAG를 구축하고 ASCII로 그립니다.
 
     Args:
-        vertices: list of graph vertices.
-        edges: list of graph edges.
+        vertices: 그래프 정점 목록.
+        edges: 그래프 엣지 목록.
 
     Raises:
-        ValueError: if the canvas dimensions are invalid or if
-            edge coordinates are invalid.
+        ValueError: 캔버스 크기가 유효하지 않거나 엣지 좌표가 유효하지 않은 경우.
 
     Returns:
-        ASCII representation
+        ASCII 표현
 
     Example:
         ```python

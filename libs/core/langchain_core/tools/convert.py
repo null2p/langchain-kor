@@ -1,4 +1,4 @@
-"""Convert functions and runnables to tools."""
+"""함수와 Runnable을 도구로 변환합니다."""
 
 import inspect
 from collections.abc import Callable
@@ -81,56 +81,50 @@ def tool(
     parse_docstring: bool = False,
     error_on_invalid_docstring: bool = True,
 ) -> BaseTool | Callable[[Callable | Runnable], BaseTool]:
-    """Make tools out of Python functions, can be used with or without arguments.
+    """Python 함수를 도구로 만듭니다. 인자와 함께 또는 인자 없이 사용할 수 있습니다.
 
     Args:
-        name_or_callable: Optional name of the tool or the callable to be
-            converted to a tool. Must be provided as a positional argument.
-        runnable: Optional runnable to convert to a tool. Must be provided as a
-            positional argument.
-        description: Optional description for the tool.
-            Precedence for the tool description value is as follows:
+        name_or_callable: 도구의 선택적 이름 또는 도구로 변환할 호출 가능 객체입니다.
+            위치 인자로 제공되어야 합니다.
+        runnable: 도구로 변환할 선택적 Runnable입니다. 위치 인자로 제공되어야 합니다.
+        description: 도구에 대한 선택적 설명입니다.
+            도구 설명 값의 우선순위는 다음과 같습니다:
 
-            - `description` argument
-                (used even if docstring and/or `args_schema` are provided)
-            - Tool function docstring
-                (used even if `args_schema` is provided)
-            - `args_schema` description
-                (used only if `description` / docstring are not provided)
-        *args: Extra positional arguments. Must be empty.
-        return_direct: Whether to return directly from the tool rather
-            than continuing the agent loop.
-        args_schema: Optional argument schema for user to specify.
+            - `description` 인자
+                (docstring 및/또는 `args_schema`가 제공되더라도 사용됨)
+            - 도구 함수 docstring
+                (`args_schema`가 제공되더라도 사용됨)
+            - `args_schema` 설명
+                (`description` / docstring이 제공되지 않은 경우에만 사용됨)
+        *args: 추가 위치 인자입니다. 비어 있어야 합니다.
+        return_direct: 에이전트 루프를 계속하지 않고 도구에서 직접 반환할지 여부입니다.
+        args_schema: 사용자가 지정할 선택적 인자 스키마입니다.
 
-        infer_schema: Whether to infer the schema of the arguments from
-            the function's signature. This also makes the resultant tool
-            accept a dictionary input to its `run()` function.
-        response_format: The tool response format. If `"content"` then the output of
-            the tool is interpreted as the contents of a `ToolMessage`. If
-            `"content_and_artifact"` then the output is expected to be a two-tuple
-            corresponding to the `(content, artifact)` of a `ToolMessage`.
-        parse_docstring: if `infer_schema` and `parse_docstring`, will attempt to
-            parse parameter descriptions from Google Style function docstrings.
-        error_on_invalid_docstring: if `parse_docstring` is provided, configure
-            whether to raise `ValueError` on invalid Google Style docstrings.
+        infer_schema: 함수 시그니처에서 인자의 스키마를 추론할지 여부입니다.
+            이는 또한 결과 도구가 `run()` 함수에 딕셔너리 입력을 받아들이도록 합니다.
+        response_format: 도구 응답 형식입니다. `"content"`인 경우 도구의 출력이
+            `ToolMessage`의 내용으로 해석됩니다. `"content_and_artifact"`인 경우
+            출력은 `ToolMessage`의 `(content, artifact)`에 해당하는 두 요소 튜플이어야 합니다.
+        parse_docstring: `infer_schema`와 `parse_docstring`이 모두 참인 경우
+            Google 스타일 함수 docstring에서 매개변수 설명을 파싱하려고 시도합니다.
+        error_on_invalid_docstring: `parse_docstring`이 제공된 경우
+            유효하지 않은 Google 스타일 docstring에 대해 `ValueError`를 발생시킬지 여부를 설정합니다.
 
     Raises:
-        ValueError: If too many positional arguments are provided.
-        ValueError: If a runnable is provided without a string name.
-        ValueError: If the first argument is not a string or callable with
-            a `__name__` attribute.
-        ValueError: If the function does not have a docstring and description
-            is not provided and `infer_schema` is `False`.
-        ValueError: If `parse_docstring` is `True` and the function has an invalid
-            Google-style docstring and `error_on_invalid_docstring` is True.
-        ValueError: If a Runnable is provided that does not have an object schema.
+        ValueError: 너무 많은 위치 인자가 제공된 경우.
+        ValueError: 문자열 이름 없이 Runnable이 제공된 경우.
+        ValueError: 첫 번째 인자가 문자열이 아니거나 `__name__` 속성이 있는 호출 가능 객체가 아닌 경우.
+        ValueError: 함수에 docstring이 없고 description이 제공되지 않았으며 `infer_schema`가 `False`인 경우.
+        ValueError: `parse_docstring`이 `True`이고 함수에 유효하지 않은
+            Google 스타일 docstring이 있으며 `error_on_invalid_docstring`이 True인 경우.
+        ValueError: 객체 스키마가 없는 Runnable이 제공된 경우.
 
     Returns:
-        The tool.
+        도구 객체.
 
     Requires:
-        - Function must be of type `(str) -> str`
-        - Function must have a docstring
+        - 함수는 `(str) -> str` 타입이어야 합니다
+        - 함수는 docstring을 가져야 합니다
 
     Examples:
         ```python
@@ -151,7 +145,7 @@ def tool(
             return "partial json of results", {"full": "object of results"}
         ```
 
-        Parse Google-style docstrings:
+        Google 스타일 docstring 파싱:
 
         ```python
         @tool(parse_docstring=True)
@@ -188,10 +182,10 @@ def tool(
         }
         ```
 
-        Note that parsing by default will raise `ValueError` if the docstring
-        is considered invalid. A docstring is considered invalid if it contains
-        arguments not in the function signature, or is unable to be parsed into
-        a summary and `"Args:"` blocks. Examples below:
+        기본적으로 파싱은 docstring이 유효하지 않은 것으로 간주되면 `ValueError`를 발생시킵니다.
+        docstring이 함수 시그니처에 없는 인자를 포함하거나
+        요약과 `"Args:"` 블록으로 파싱할 수 없는 경우 유효하지 않은 것으로 간주됩니다.
+        아래 예시를 참고하세요:
 
         ```python
         # No args section
@@ -224,13 +218,13 @@ def tool(
     def _create_tool_factory(
         tool_name: str,
     ) -> Callable[[Callable | Runnable], BaseTool]:
-        """Create a decorator that takes a callable and returns a tool.
+        """호출 가능 객체를 받아 도구를 반환하는 데코레이터를 생성합니다.
 
         Args:
-            tool_name: The name that will be assigned to the tool.
+            tool_name: 도구에 할당될 이름입니다.
 
         Returns:
-            A function that takes a callable or Runnable and returns a tool.
+            호출 가능 객체 또는 Runnable을 받아 도구를 반환하는 함수입니다.
         """
 
         def _tool_factory(dec_func: Callable | Runnable) -> BaseTool:
@@ -345,7 +339,7 @@ def tool(
     # def my_tool():
     #    pass
     def _partial(func: Callable | Runnable) -> BaseTool:
-        """Partial function that takes a callable and returns a tool."""
+        """호출 가능 객체를 받아 도구를 반환하는 부분 함수입니다."""
         name_ = func.get_name() if isinstance(func, Runnable) else func.__name__
         tool_factory = _create_tool_factory(name_)
         return tool_factory(func)
@@ -354,7 +348,7 @@ def tool(
 
 
 def _get_description_from_runnable(runnable: Runnable) -> str:
-    """Generate a placeholder description of a runnable."""
+    """Runnable에 대한 자리표시자 설명을 생성합니다."""
     input_schema = runnable.input_schema.model_json_schema()
     return f"Takes {input_schema}."
 
@@ -364,7 +358,7 @@ def _get_schema_from_runnable_and_arg_types(
     name: str,
     arg_types: dict[str, type] | None = None,
 ) -> type[BaseModel]:
-    """Infer args_schema for tool."""
+    """도구의 args_schema를 추론합니다."""
     if arg_types is None:
         try:
             arg_types = get_type_hints(runnable.InputType)
@@ -387,17 +381,17 @@ def convert_runnable_to_tool(
     description: str | None = None,
     arg_types: dict[str, type] | None = None,
 ) -> BaseTool:
-    """Convert a Runnable into a BaseTool.
+    """Runnable을 BaseTool로 변환합니다.
 
     Args:
-        runnable: The runnable to convert.
-        args_schema: The schema for the tool's input arguments.
-        name: The name of the tool.
-        description: The description of the tool.
-        arg_types: The types of the arguments.
+        runnable: 변환할 Runnable입니다.
+        args_schema: 도구의 입력 인자에 대한 스키마입니다.
+        name: 도구의 이름입니다.
+        description: 도구의 설명입니다.
+        arg_types: 인자의 타입입니다.
 
     Returns:
-        The tool.
+        도구 객체.
     """
     if args_schema:
         runnable = runnable.with_types(input_type=args_schema)

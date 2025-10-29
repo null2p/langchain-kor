@@ -1,4 +1,4 @@
-"""Middleware that exposes a persistent shell tool to agents."""
+"""에이전트에 영구 셸 도구를 노출하는 미들웨어."""
 
 from __future__ import annotations
 
@@ -51,13 +51,13 @@ LOGGER = logging.getLogger(__name__)
 _DONE_MARKER_PREFIX = "__LC_SHELL_DONE__"
 
 DEFAULT_TOOL_DESCRIPTION = (
-    "Execute a shell command inside a persistent session. Before running a command, "
-    "confirm the working directory is correct (e.g., inspect with `ls` or `pwd`) and ensure "
-    "any parent directories exist. Prefer absolute paths and quote paths containing spaces, "
-    'such as `cd "/path/with spaces"`. Chain multiple commands with `&&` or `;` instead of '
-    "embedding newlines. Avoid unnecessary `cd` usage unless explicitly required so the "
-    "session remains stable. Outputs may be truncated when they become very large, and long "
-    "running commands will be terminated once their configured timeout elapses."
+    "영구 세션 내부에서 셸 명령을 실행합니다. 명령을 실행하기 전에 "
+    "작업 디렉토리가 올바른지 확인하고(예: `ls` 또는 `pwd`로 검사) "
+    "상위 디렉토리가 존재하는지 확인하세요. 절대 경로를 선호하고 공백이 포함된 경로는 따옴표로 묶으세요. "
+    '예: `cd "/path/with spaces"`. 줄바꿈을 삽입하는 대신 `&&` 또는 `;`로 여러 명령을 연결하세요. '
+    "명시적으로 필요하지 않은 한 불필요한 `cd` 사용을 피하여 "
+    "세션을 안정적으로 유지하세요. 출력이 매우 커지면 잘릴 수 있으며, 장기 실행 "
+    "명령은 구성된 시간 제한이 경과하면 종료됩니다."
 )
 
 
@@ -73,7 +73,7 @@ def _cleanup_resources(
 
 @dataclass
 class _SessionResources:
-    """Container for per-run shell resources."""
+    """실행당 셸 리소스를 위한 컨테이너."""
 
     session: ShellSession
     tempdir: tempfile.TemporaryDirectory[str] | None
@@ -91,7 +91,7 @@ class _SessionResources:
 
 
 class ShellToolState(AgentState):
-    """Agent state extension for tracking shell session resources."""
+    """셸 세션 리소스 추적을 위한 에이전트 상태 확장."""
 
     shell_session_resources: NotRequired[
         Annotated[_SessionResources | None, UntrackedValue, PrivateStateAttr]
@@ -100,7 +100,7 @@ class ShellToolState(AgentState):
 
 @dataclass(frozen=True)
 class CommandExecutionResult:
-    """Structured result from command execution."""
+    """명령 실행 결과를 구조화한 결과."""
 
     output: str
     exit_code: int | None
@@ -112,7 +112,7 @@ class CommandExecutionResult:
 
 
 class ShellSession:
-    """Persistent shell session that supports sequential command execution."""
+    """순차적 명령 실행을 지원하는 영구 셸 세션."""
 
     def __init__(
         self,
@@ -134,7 +134,7 @@ class ShellSession:
         self._terminated = False
 
     def start(self) -> None:
-        """Start the shell subprocess and reader threads."""
+        """셸 서브프로세스와 리더 스레드를 시작합니다."""
         if self._process and self._process.poll() is None:
             return
 
@@ -148,7 +148,7 @@ class ShellSession:
             or self._process.stdout is None
             or self._process.stderr is None
         ):
-            msg = "Failed to initialize shell session pipes."
+            msg = "셸 세션 파이프 초기화에 실패했습니다."
             raise RuntimeError(msg)
 
         self._stdin = self._process.stdin
@@ -169,12 +169,12 @@ class ShellSession:
         self._stderr_thread.start()
 
     def restart(self) -> None:
-        """Restart the shell process."""
+        """셸 프로세스를 재시작합니다."""
         self.stop(self._policy.termination_timeout)
         self.start()
 
     def stop(self, timeout: float) -> None:
-        """Stop the shell subprocess."""
+        """셸 서브프로세스를 중지합니다."""
         if not self._process:
             return
 
@@ -184,7 +184,7 @@ class ShellSession:
                 self._stdin.flush()
             except (BrokenPipeError, OSError):
                 LOGGER.debug(
-                    "Failed to write exit command; terminating shell session.",
+                    "종료 명령 작성에 실패했습니다. 셸 세션을 종료합니다.",
                     exc_info=True,
                 )
 
@@ -200,9 +200,9 @@ class ShellSession:
             self._process = None
 
     def execute(self, command: str, *, timeout: float) -> CommandExecutionResult:
-        """Execute a command in the persistent shell."""
+        """영구 셸에서 명령을 실행합니다."""
         if not self._process or self._process.poll() is not None:
-            msg = "Shell session is not running."
+            msg = "셸 세션이 실행 중이 아닙니다."
             raise RuntimeError(msg)
 
         marker = f"{_DONE_MARKER_PREFIX}{uuid.uuid4().hex}"
@@ -275,7 +275,7 @@ class ShellSession:
 
         if timed_out:
             LOGGER.warning(
-                "Command timed out after %.2f seconds; restarting shell session.",
+                "명령이 %.2f초 후 시간 초과되었습니다. 셸 세션을 재시작합니다.",
                 timeout,
             )
             self.restart()
@@ -331,7 +331,7 @@ class ShellSession:
 
 
 class _ShellToolInput(BaseModel):
-    """Input schema for the persistent shell tool."""
+    """영구 셸 도구의 입력 스키마."""
 
     command: str | None = None
     restart: bool | None = None
@@ -339,16 +339,16 @@ class _ShellToolInput(BaseModel):
     @model_validator(mode="after")
     def validate_payload(self) -> _ShellToolInput:
         if self.command is None and not self.restart:
-            msg = "Shell tool requires either 'command' or 'restart'."
+            msg = "셸 도구는 'command' 또는 'restart' 중 하나가 필요합니다."
             raise ValueError(msg)
         if self.command is not None and self.restart:
-            msg = "Specify only one of 'command' or 'restart'."
+            msg = "'command' 또는 'restart' 중 하나만 지정하세요."
             raise ValueError(msg)
         return self
 
 
 class _PersistentShellTool(BaseTool):
-    """Tool wrapper that relies on middleware interception for execution."""
+    """실행을 위해 미들웨어 가로채기에 의존하는 도구 래퍼."""
 
     name: str = "shell"
     description: str = DEFAULT_TOOL_DESCRIPTION
@@ -361,24 +361,24 @@ class _PersistentShellTool(BaseTool):
             self.description = description
 
     def _run(self, **_: Any) -> Any:  # pragma: no cover - executed via middleware wrapper
-        msg = "Persistent shell tool execution should be intercepted via middleware wrappers."
+        msg = "영구 셸 도구 실행은 미들웨어 래퍼를 통해 가로채져야 합니다."
         raise RuntimeError(msg)
 
 
 class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
-    """Middleware that registers a persistent shell tool for agents.
+    """에이전트에 영구 셸 도구를 등록하는 미들웨어.
 
-    The middleware exposes a single long-lived shell session. Use the execution policy to
-    match your deployment's security posture:
+    미들웨어는 단일 장기 실행 셸 세션을 노출합니다. 실행 정책을 사용하여
+    배포의 보안 태세에 맞추세요:
 
-    * ``HostExecutionPolicy`` - full host access; best for trusted environments where the
-      agent already runs inside a container or VM that provides isolation.
-    * ``CodexSandboxExecutionPolicy`` - reuses the Codex CLI sandbox for additional
-      syscall/filesystem restrictions when the CLI is available.
-    * ``DockerExecutionPolicy`` - launches a separate Docker container for each agent run,
-      providing harder isolation, optional read-only root filesystems, and user remapping.
+    * ``HostExecutionPolicy`` - 전체 호스트 액세스; 에이전트가 이미
+      격리를 제공하는 컨테이너 또는 VM 내부에서 실행되는 신뢰할 수 있는 환경에 가장 적합합니다.
+    * ``CodexSandboxExecutionPolicy`` - CLI를 사용할 수 있을 때 추가
+      시스콜/파일시스템 제한을 위해 Codex CLI 샌드박스를 재사용합니다.
+    * ``DockerExecutionPolicy`` - 각 에이전트 실행마다 별도의 Docker 컨테이너를 시작하여
+      더 강력한 격리, 선택적 읽기 전용 루트 파일시스템 및 사용자 재매핑을 제공합니다.
 
-    When no policy is provided the middleware defaults to ``HostExecutionPolicy``.
+    정책이 제공되지 않으면 미들웨어는 기본적으로 ``HostExecutionPolicy``를 사용합니다.
     """
 
     state_schema = ShellToolState
@@ -395,23 +395,22 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         shell_command: Sequence[str] | str | None = None,
         env: Mapping[str, Any] | None = None,
     ) -> None:
-        """Initialize the middleware.
+        """미들웨어를 초기화합니다.
 
         Args:
-            workspace_root: Base directory for the shell session. If omitted, a temporary
-                directory is created when the agent starts and removed when it ends.
-            startup_commands: Optional commands executed sequentially after the session starts.
-            shutdown_commands: Optional commands executed before the session shuts down.
-            execution_policy: Execution policy controlling timeouts, output limits, and resource
-                configuration. Defaults to :class:`HostExecutionPolicy` for native execution.
-            redaction_rules: Optional redaction rules to sanitize command output before
-                returning it to the model.
-            tool_description: Optional override for the registered shell tool description.
-            shell_command: Optional shell executable (string) or argument sequence used to
-                launch the persistent session. Defaults to an implementation-defined bash command.
-            env: Optional environment variables to supply to the shell session. Values are
-                coerced to strings before command execution. If omitted, the session inherits the
-                parent process environment.
+            workspace_root: 셸 세션의 기본 디렉토리. 생략하면 에이전트가 시작할 때 임시
+                디렉토리가 생성되고 종료할 때 제거됩니다.
+            startup_commands: 세션이 시작된 후 순차적으로 실행되는 선택적 명령.
+            shutdown_commands: 세션이 종료되기 전에 실행되는 선택적 명령.
+            execution_policy: 시간 제한, 출력 제한 및 리소스
+                구성을 제어하는 실행 정책. 기본적으로 네이티브 실행을 위해 :class:`HostExecutionPolicy`를 사용합니다.
+            redaction_rules: 모델에 반환하기 전에 명령 출력을 살균하는 선택적 편집 규칙.
+            tool_description: 등록된 셸 도구 설명에 대한 선택적 재정의.
+            shell_command: 영구 세션을 시작하는 데 사용되는 선택적 셸 실행 파일(문자열) 또는 인수 시퀀스.
+                기본적으로 구현에 정의된 bash 명령을 사용합니다.
+            env: 셸 세션에 제공할 선택적 환경 변수. 값은
+                명령 실행 전에 문자열로 강제 변환됩니다. 생략하면 세션은
+                상위 프로세스 환경을 상속합니다.
         """
         super().__init__()
         self._workspace_root = Path(workspace_root) if workspace_root else None
@@ -450,7 +449,7 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
             return ("/bin/bash",)
         normalized = (shell_command,) if isinstance(shell_command, str) else tuple(shell_command)
         if not normalized:
-            msg = "Shell command must contain at least one argument."
+            msg = "셸 명령은 최소한 하나의 인수를 포함해야 합니다."
             raise ValueError(msg)
         return normalized
 
@@ -461,22 +460,22 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         normalized: dict[str, str] = {}
         for key, value in env.items():
             if not isinstance(key, str):
-                msg = "Environment variable names must be strings."
+                msg = "환경 변수 이름은 문자열이어야 합니다."
                 raise TypeError(msg)
             normalized[key] = str(value)
         return normalized
 
     def before_agent(self, state: ShellToolState, runtime: Runtime) -> dict[str, Any] | None:  # noqa: ARG002
-        """Start the shell session and run startup commands."""
+        """셸 세션을 시작하고 시작 명령을 실행합니다."""
         resources = self._create_resources()
         return {"shell_session_resources": resources}
 
     async def abefore_agent(self, state: ShellToolState, runtime: Runtime) -> dict[str, Any] | None:
-        """Async counterpart to `before_agent`."""
+        """`before_agent`의 비동기 대응 메서드."""
         return self.before_agent(state, runtime)
 
     def after_agent(self, state: ShellToolState, runtime: Runtime) -> None:  # noqa: ARG002
-        """Run shutdown commands and release resources when an agent completes."""
+        """에이전트가 완료되면 종료 명령을 실행하고 리소스를 해제합니다."""
         resources = self._ensure_resources(state)
         try:
             self._run_shutdown_commands(resources.session)
@@ -484,7 +483,7 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
             resources._finalizer()
 
     async def aafter_agent(self, state: ShellToolState, runtime: Runtime) -> None:
-        """Async counterpart to `after_agent`."""
+        """`after_agent`의 비동기 대응 메서드."""
         return self.after_agent(state, runtime)
 
     def _ensure_resources(self, state: ShellToolState) -> _SessionResources:
@@ -493,8 +492,8 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
             resources = None
         if resources is None:
             msg = (
-                "Shell session resources are unavailable. Ensure `before_agent` ran successfully "
-                "before invoking the shell tool."
+                "셸 세션 리소스를 사용할 수 없습니다. 셸 도구를 호출하기 전에 "
+                "`before_agent`가 성공적으로 실행되었는지 확인하세요."
             )
             raise ToolException(msg)
         return resources
@@ -517,10 +516,10 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         )
         try:
             session.start()
-            LOGGER.info("Started shell session in %s", workspace_path)
+            LOGGER.info("%s에서 셸 세션을 시작했습니다.", workspace_path)
             self._run_startup_commands(session)
         except BaseException:
-            LOGGER.exception("Starting shell session failed; cleaning up resources.")
+            LOGGER.exception("셸 세션 시작에 실패했습니다. 리소스를 정리합니다.")
             session.stop(self._execution_policy.termination_timeout)
             if tempdir is not None:
                 tempdir.cleanup()
@@ -534,7 +533,7 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         for command in self._startup_commands:
             result = session.execute(command, timeout=self._execution_policy.startup_timeout)
             if result.timed_out or (result.exit_code not in (0, None)):
-                msg = f"Startup command '{command}' failed with exit code {result.exit_code}"
+                msg = f"시작 명령 '{command}'이(가) 종료 코드 {result.exit_code}(으)로 실패했습니다."
                 raise RuntimeError(msg)
 
     def _run_shutdown_commands(self, session: ShellSession) -> None:
@@ -544,18 +543,18 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
             try:
                 result = session.execute(command, timeout=self._execution_policy.command_timeout)
                 if result.timed_out:
-                    LOGGER.warning("Shutdown command '%s' timed out.", command)
+                    LOGGER.warning("종료 명령 '%s'이(가) 시간 초과되었습니다.", command)
                 elif result.exit_code not in (0, None):
                     LOGGER.warning(
-                        "Shutdown command '%s' exited with %s.", command, result.exit_code
+                        "종료 명령 '%s'이(가) %s(으)로 종료되었습니다.", command, result.exit_code
                     )
             except (RuntimeError, ToolException, OSError) as exc:
                 LOGGER.warning(
-                    "Failed to run shutdown command '%s': %s", command, exc, exc_info=True
+                    "종료 명령 '%s' 실행에 실패했습니다: %s", command, exc, exc_info=True
                 )
 
     def _apply_redactions(self, content: str) -> tuple[str, dict[str, list[PIIMatch]]]:
-        """Apply configured redaction rules to command output."""
+        """명령 출력에 구성된 편집 규칙을 적용합니다."""
         matches_by_type: dict[str, list[PIIMatch]] = {}
         updated = content
         for rule in self._redaction_rules:
@@ -574,28 +573,28 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         session = resources.session
 
         if payload.get("restart"):
-            LOGGER.info("Restarting shell session on request.")
+            LOGGER.info("요청에 따라 셸 세션을 재시작합니다.")
             try:
                 session.restart()
                 self._run_startup_commands(session)
             except BaseException as err:
-                LOGGER.exception("Restarting shell session failed; session remains unavailable.")
-                msg = "Failed to restart shell session."
+                LOGGER.exception("셸 세션 재시작에 실패했습니다. 세션은 계속 사용할 수 없습니다.")
+                msg = "셸 세션 재시작에 실패했습니다."
                 raise ToolException(msg) from err
-            message = "Shell session restarted."
+            message = "셸 세션이 재시작되었습니다."
             return self._format_tool_message(message, tool_call_id, status="success")
 
         command = payload.get("command")
         if not command or not isinstance(command, str):
-            msg = "Shell tool expects a 'command' string when restart is not requested."
+            msg = "셸 도구는 재시작이 요청되지 않은 경우 'command' 문자열을 예상합니다."
             raise ToolException(msg)
 
-        LOGGER.info("Executing shell command: %s", command)
+        LOGGER.info("셸 명령을 실행합니다: %s", command)
         result = session.execute(command, timeout=self._execution_policy.command_timeout)
 
         if result.timed_out:
             timeout_seconds = self._execution_policy.command_timeout
-            message = f"Error: Command timed out after {timeout_seconds:.1f} seconds."
+            message = f"오류: 명령이 {timeout_seconds:.1f}초 후 시간 초과되었습니다."
             return self._format_tool_message(
                 message,
                 tool_call_id,
@@ -609,8 +608,8 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         try:
             sanitized_output, matches = self._apply_redactions(result.output)
         except PIIDetectionError as error:
-            LOGGER.warning("Blocking command output due to detected %s.", error.pii_type)
-            message = f"Output blocked: detected {error.pii_type}."
+            LOGGER.warning("감지된 %s(으)로 인해 명령 출력을 차단합니다.", error.pii_type)
+            message = f"출력 차단됨: {error.pii_type}이(가) 감지되었습니다."
             return self._format_tool_message(
                 message,
                 tool_call_id,
@@ -622,22 +621,22 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
                 },
             )
 
-        sanitized_output = sanitized_output or "<no output>"
+        sanitized_output = sanitized_output or "<출력 없음>"
         if result.truncated_by_lines:
             sanitized_output = (
                 f"{sanitized_output.rstrip()}\n\n"
-                f"... Output truncated at {self._execution_policy.max_output_lines} lines "
-                f"(observed {result.total_lines})."
+                f"... 출력이 {self._execution_policy.max_output_lines}줄에서 잘렸습니다 "
+                f"(관찰됨: {result.total_lines}줄)."
             )
         if result.truncated_by_bytes and self._execution_policy.max_output_bytes is not None:
             sanitized_output = (
                 f"{sanitized_output.rstrip()}\n\n"
-                f"... Output truncated at {self._execution_policy.max_output_bytes} bytes "
-                f"(observed {result.total_bytes})."
+                f"... 출력이 {self._execution_policy.max_output_bytes}바이트에서 잘렸습니다 "
+                f"(관찰됨: {result.total_bytes}바이트)."
             )
 
         if result.exit_code not in (0, None):
-            sanitized_output = f"{sanitized_output.rstrip()}\n\nExit code: {result.exit_code}"
+            sanitized_output = f"{sanitized_output.rstrip()}\n\n종료 코드: {result.exit_code}"
             final_status: Literal["success", "error"] = "error"
         else:
             final_status = "success"
@@ -664,7 +663,7 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         request: ToolCallRequest,
         handler: typing.Callable[[ToolCallRequest], ToolMessage | Command],
     ) -> ToolMessage | Command:
-        """Intercept local shell tool calls and execute them via the managed session."""
+        """로컬 셸 도구 호출을 가로채고 관리되는 세션을 통해 실행합니다."""
         if isinstance(request.tool, _PersistentShellTool):
             resources = self._ensure_resources(request.state)
             return self._run_shell_tool(
@@ -679,7 +678,7 @@ class ShellToolMiddleware(AgentMiddleware[ShellToolState, Any]):
         request: ToolCallRequest,
         handler: typing.Callable[[ToolCallRequest], typing.Awaitable[ToolMessage | Command]],
     ) -> ToolMessage | Command:
-        """Async interception mirroring the synchronous tool handler."""
+        """동기 도구 핸들러를 미러링하는 비동기 가로채기."""
         if isinstance(request.tool, _PersistentShellTool):
             resources = self._ensure_resources(request.state)
             return self._run_shell_tool(

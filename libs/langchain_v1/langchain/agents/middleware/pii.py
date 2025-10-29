@@ -1,4 +1,4 @@
-"""PII detection and handling middleware for agents."""
+"""에이전트를 위한 PII 탐지 및 처리 미들웨어."""
 
 from __future__ import annotations
 
@@ -27,33 +27,33 @@ if TYPE_CHECKING:
 
 
 class PIIMiddleware(AgentMiddleware):
-    """Detect and handle Personally Identifiable Information (PII) in agent conversations.
+    """에이전트 대화에서 개인 식별 정보(PII)를 탐지하고 처리합니다.
 
-    This middleware detects common PII types and applies configurable strategies
-    to handle them. It can detect emails, credit cards, IP addresses,
-    MAC addresses, and URLs in both user input and agent output.
+    이 미들웨어는 일반적인 PII 유형을 탐지하고 이를 처리하기 위해 구성 가능한
+    전략을 적용합니다. 사용자 입력과 에이전트 출력 모두에서 이메일, 신용카드,
+    IP 주소, MAC 주소 및 URL을 탐지할 수 있습니다.
 
-    Built-in PII types:
-        - `email`: Email addresses
-        - `credit_card`: Credit card numbers (validated with Luhn algorithm)
-        - `ip`: IP addresses (validated with stdlib)
-        - `mac_address`: MAC addresses
-        - `url`: URLs (both `http`/`https` and bare URLs)
+    내장 PII 유형:
+        - `email`: 이메일 주소
+        - `credit_card`: 신용카드 번호 (Luhn 알고리즘으로 검증됨)
+        - `ip`: IP 주소 (표준 라이브러리로 검증됨)
+        - `mac_address`: MAC 주소
+        - `url`: URL (`http`/`https` 및 기본 URL 모두)
 
-    Strategies:
-        - `block`: Raise an exception when PII is detected
-        - `redact`: Replace PII with `[REDACTED_TYPE]` placeholders
-        - `mask`: Partially mask PII (e.g., `****-****-****-1234` for credit card)
-        - `hash`: Replace PII with deterministic hash (e.g., `<email_hash:a1b2c3d4>`)
+    전략:
+        - `block`: PII가 탐지되면 예외 발생
+        - `redact`: PII를 `[REDACTED_TYPE]` 플레이스홀더로 교체
+        - `mask`: PII를 부분적으로 마스킹 (예: 신용카드의 경우 `****-****-****-1234`)
+        - `hash`: PII를 결정적 해시로 교체 (예: `<email_hash:a1b2c3d4>`)
 
-    Strategy Selection Guide:
+    전략 선택 가이드:
 
-    | Strategy | Preserves Identity? | Best For                                |
+    | 전략     | 신원 보존 여부?     | 최적 사용                             |
     | -------- | ------------------- | --------------------------------------- |
-    | `block`  | N/A                 | Avoid PII completely                    |
-    | `redact` | No                  | General compliance, log sanitization    |
-    | `mask`   | No                  | Human readability, customer service UIs |
-    | `hash`   | Yes (pseudonymous)  | Analytics, debugging                    |
+    | `block`  | N/A                 | PII 완전히 회피                        |
+    | `redact` | 아니오              | 일반 규정 준수, 로그 정화               |
+    | `mask`   | 아니오              | 인간 가독성, 고객 서비스 UI             |
+    | `hash`   | 예 (가명화)         | 분석, 디버깅                           |
 
     Example:
         ```python
@@ -98,32 +98,32 @@ class PIIMiddleware(AgentMiddleware):
         apply_to_output: bool = False,
         apply_to_tool_results: bool = False,
     ) -> None:
-        """Initialize the PII detection middleware.
+        """PII 탐지 미들웨어를 초기화합니다.
 
         Args:
-            pii_type: Type of PII to detect. Can be a built-in type
+            pii_type: 탐지할 PII 유형. 내장 유형
                 (`email`, `credit_card`, `ip`, `mac_address`, `url`)
-                or a custom type name.
-            strategy: How to handle detected PII:
+                또는 사용자 정의 유형 이름일 수 있습니다.
+            strategy: 탐지된 PII를 처리하는 방법:
 
-                * `block`: Raise PIIDetectionError when PII is detected
-                * `redact`: Replace with `[REDACTED_TYPE]` placeholders
-                * `mask`: Partially mask PII (show last few characters)
-                * `hash`: Replace with deterministic hash (format: `<type_hash:digest>`)
+                * `block`: PII가 탐지되면 PIIDetectionError 발생
+                * `redact`: `[REDACTED_TYPE]` 플레이스홀더로 교체
+                * `mask`: PII를 부분적으로 마스킹 (마지막 몇 문자만 표시)
+                * `hash`: 결정적 해시로 교체 (형식: `<type_hash:digest>`)
 
-            detector: Custom detector function or regex pattern.
+            detector: 사용자 정의 탐지기 함수 또는 정규식 패턴.
 
-                * If `Callable`: Function that takes content string and returns
-                    list of PIIMatch objects
-                * If `str`: Regex pattern to match PII
-                * If `None`: Uses built-in detector for the pii_type
+                * `Callable`인 경우: 콘텐츠 문자열을 받아
+                    PIIMatch 객체 목록을 반환하는 함수
+                * `str`인 경우: PII와 일치하는 정규식 패턴
+                * `None`인 경우: pii_type에 대한 내장 탐지기 사용
 
-            apply_to_input: Whether to check user messages before model call.
-            apply_to_output: Whether to check AI messages after model call.
-            apply_to_tool_results: Whether to check tool result messages after tool execution.
+            apply_to_input: 모델 호출 전에 사용자 메시지를 확인할지 여부.
+            apply_to_output: 모델 호출 후에 AI 메시지를 확인할지 여부.
+            apply_to_tool_results: 도구 실행 후에 도구 결과 메시지를 확인할지 여부.
 
         Raises:
-            ValueError: If pii_type is not built-in and no detector is provided.
+            ValueError: pii_type이 내장 유형이 아니고 탐지기가 제공되지 않은 경우.
         """
         super().__init__()
 
@@ -142,11 +142,11 @@ class PIIMiddleware(AgentMiddleware):
 
     @property
     def name(self) -> str:
-        """Name of the middleware."""
+        """미들웨어의 이름."""
         return f"{self.__class__.__name__}[{self.pii_type}]"
 
     def _process_content(self, content: str) -> tuple[str, list[PIIMatch]]:
-        """Apply the configured redaction rule to the provided content."""
+        """제공된 콘텐츠에 구성된 교정 규칙을 적용합니다."""
         matches = self.detector(content)
         if not matches:
             return content, []
@@ -159,17 +159,17 @@ class PIIMiddleware(AgentMiddleware):
         state: AgentState,
         runtime: Runtime,  # noqa: ARG002
     ) -> dict[str, Any] | None:
-        """Check user messages and tool results for PII before model invocation.
+        """모델 호출 전에 사용자 메시지와 도구 결과에서 PII를 확인합니다.
 
         Args:
-            state: The current agent state.
-            runtime: The langgraph runtime.
+            state: 현재 에이전트 상태.
+            runtime: langgraph 런타임.
 
         Returns:
-            Updated state with PII handled according to strategy, or None if no PII detected.
+            전략에 따라 PII가 처리된 업데이트된 상태, 또는 PII가 탐지되지 않으면 None.
 
         Raises:
-            PIIDetectionError: If PII is detected and strategy is "block".
+            PIIDetectionError: PII가 탐지되고 전략이 "block"인 경우.
         """
         if not self.apply_to_input and not self.apply_to_tool_results:
             return None
@@ -181,9 +181,9 @@ class PIIMiddleware(AgentMiddleware):
         new_messages = list(messages)
         any_modified = False
 
-        # Check user input if enabled
+        # 활성화된 경우 사용자 입력 확인
         if self.apply_to_input:
-            # Get last user message
+            # 마지막 사용자 메시지 가져오기
             last_user_msg = None
             last_user_idx = None
             for i in range(len(messages) - 1, -1, -1):
@@ -193,7 +193,7 @@ class PIIMiddleware(AgentMiddleware):
                     break
 
             if last_user_idx is not None and last_user_msg and last_user_msg.content:
-                # Detect PII in message content
+                # 메시지 콘텐츠에서 PII 탐지
                 content = str(last_user_msg.content)
                 new_content, matches = self._process_content(content)
 
@@ -207,9 +207,9 @@ class PIIMiddleware(AgentMiddleware):
                     new_messages[last_user_idx] = updated_message
                     any_modified = True
 
-        # Check tool results if enabled
+        # 활성화된 경우 도구 결과 확인
         if self.apply_to_tool_results:
-            # Find the last AIMessage, then process all `ToolMessage` objects after it
+            # 마지막 AIMessage를 찾고, 그 후의 모든 `ToolMessage` 객체 처리
             last_ai_idx = None
             for i in range(len(messages) - 1, -1, -1):
                 if isinstance(messages[i], AIMessage):
@@ -217,7 +217,7 @@ class PIIMiddleware(AgentMiddleware):
                     break
 
             if last_ai_idx is not None:
-                # Get all tool messages after the last AI message
+                # 마지막 AI 메시지 이후의 모든 도구 메시지 가져오기
                 for i in range(last_ai_idx + 1, len(messages)):
                     msg = messages[i]
                     if isinstance(msg, ToolMessage):
@@ -231,7 +231,7 @@ class PIIMiddleware(AgentMiddleware):
                         if not matches:
                             continue
 
-                        # Create updated tool message
+                        # 업데이트된 도구 메시지 생성
                         updated_message = ToolMessage(
                             content=new_content,
                             id=tool_msg.id,
@@ -252,17 +252,17 @@ class PIIMiddleware(AgentMiddleware):
         state: AgentState,
         runtime: Runtime,  # noqa: ARG002
     ) -> dict[str, Any] | None:
-        """Check AI messages for PII after model invocation.
+        """모델 호출 후에 AI 메시지에서 PII를 확인합니다.
 
         Args:
-            state: The current agent state.
-            runtime: The langgraph runtime.
+            state: 현재 에이전트 상태.
+            runtime: langgraph 런타임.
 
         Returns:
-            Updated state with PII handled according to strategy, or None if no PII detected.
+            전략에 따라 PII가 처리된 업데이트된 상태, 또는 PII가 탐지되지 않으면 None.
 
         Raises:
-            PIIDetectionError: If PII is detected and strategy is "block".
+            PIIDetectionError: PII가 탐지되고 전략이 "block"인 경우.
         """
         if not self.apply_to_output:
             return None
@@ -271,7 +271,7 @@ class PIIMiddleware(AgentMiddleware):
         if not messages:
             return None
 
-        # Get last AI message
+        # 마지막 AI 메시지 가져오기
         last_ai_msg = None
         last_ai_idx = None
         for i in range(len(messages) - 1, -1, -1):
@@ -284,14 +284,14 @@ class PIIMiddleware(AgentMiddleware):
         if last_ai_idx is None or not last_ai_msg or not last_ai_msg.content:
             return None
 
-        # Detect PII in message content
+        # 메시지 콘텐츠에서 PII 탐지
         content = str(last_ai_msg.content)
         new_content, matches = self._process_content(content)
 
         if not matches:
             return None
 
-        # Create updated message
+        # 업데이트된 메시지 생성
         updated_message = AIMessage(
             content=new_content,
             id=last_ai_msg.id,
@@ -299,7 +299,7 @@ class PIIMiddleware(AgentMiddleware):
             tool_calls=last_ai_msg.tool_calls,
         )
 
-        # Return updated messages
+        # 업데이트된 메시지 반환
         new_messages = list(messages)
         new_messages[last_ai_idx] = updated_message
 

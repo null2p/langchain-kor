@@ -1,4 +1,4 @@
-"""Output parsers for Anthropic tool calls."""
+"""Anthropic 도구 호출을 위한 출력 파서."""
 
 from __future__ import annotations
 
@@ -12,30 +12,30 @@ from pydantic import BaseModel, ConfigDict
 
 
 class ToolsOutputParser(BaseGenerationOutputParser):
-    """Output parser for tool calls."""
+    """도구 호출을 위한 출력 파서."""
 
     first_tool_only: bool = False
-    """Whether to return only the first tool call."""
+    """첫 번째 도구 호출만 반환할지 여부."""
     args_only: bool = False
-    """Whether to return only the arguments of the tool calls."""
+    """도구 호출의 인수만 반환할지 여부."""
     pydantic_schemas: list[type[BaseModel]] | None = None
-    """Pydantic schemas to parse tool calls into."""
+    """도구 호출을 파싱할 Pydantic 스키마."""
 
     model_config = ConfigDict(
         extra="forbid",
     )
 
     def parse_result(self, result: list[Generation], *, partial: bool = False) -> Any:
-        """Parse a list of candidate model Generations into a specific format.
+        """후보 모델 생성 목록을 특정 형식으로 파싱.
 
         Args:
-            result: A list of `Generation` to be parsed. The Generations are assumed
-                to be different candidate outputs for a single model input.
-            partial: (Not used) Whether the result is a partial result. If `True`, the
-                parser may return a partial result, which may not be complete or valid.
+            result: 파싱할 `Generation` 목록. 생성은 단일 모델 입력에 대한
+                서로 다른 후보 출력으로 가정됩니다.
+            partial: (사용되지 않음) 결과가 부분 결과인지 여부. `True`인 경우,
+                파서는 완전하지 않거나 유효하지 않을 수 있는 부분 결과를 반환할 수 있습니다.
 
         Returns:
-            Structured output.
+            구조화된 출력.
 
         """
         if not result or not isinstance(result[0], ChatGeneration):
@@ -71,14 +71,14 @@ class ToolsOutputParser(BaseGenerationOutputParser):
 
 
 def _extract_tool_calls_from_message(message: AIMessage) -> list[ToolCall]:
-    """Extract tool calls from a list of content blocks."""
+    """콘텐츠 블록 목록에서 도구 호출을 추출."""
     if message.tool_calls:
         return message.tool_calls
     return extract_tool_calls(message.content)
 
 
 def extract_tool_calls(content: str | list[str | dict]) -> list[ToolCall]:
-    """Extract tool calls from a list of content blocks."""
+    """콘텐츠 블록 목록에서 도구 호출을 추출."""
     if isinstance(content, list):
         tool_calls = []
         for block in content:

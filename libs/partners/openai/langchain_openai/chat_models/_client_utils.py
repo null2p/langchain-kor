@@ -1,9 +1,9 @@
-"""Helpers for creating OpenAI API clients.
+"""OpenAI API 클라이언트 생성을 위한 헬퍼.
 
-This module allows for the caching of httpx clients to avoid creating new instances
-for each instance of ChatOpenAI.
+이 모듈은 ChatOpenAI의 각 인스턴스마다 새로운 인스턴스를 생성하지 않도록
+httpx 클라이언트의 캐싱을 허용합니다.
 
-Logic is largely replicated from openai._base_client.
+로직은 대부분 openai._base_client에서 복제되었습니다.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from pydantic import SecretStr
 
 
 class _SyncHttpxClientWrapper(openai.DefaultHttpxClient):
-    """Borrowed from openai._base_client."""
+    """openai._base_client에서 차용."""
 
     def __del__(self) -> None:
         if self.is_closed:
@@ -33,7 +33,7 @@ class _SyncHttpxClientWrapper(openai.DefaultHttpxClient):
 
 
 class _AsyncHttpxClientWrapper(openai.DefaultAsyncHttpxClient):
-    """Borrowed from openai._base_client."""
+    """openai._base_client에서 차용."""
 
     def __del__(self) -> None:
         if self.is_closed:
@@ -85,9 +85,9 @@ def _cached_async_httpx_client(
 def _get_default_httpx_client(
     base_url: str | None, timeout: Any
 ) -> _SyncHttpxClientWrapper:
-    """Get default httpx client.
+    """기본 httpx 클라이언트 가져오기.
 
-    Uses cached client unless timeout is `httpx.Timeout`, which is not hashable.
+    timeout이 해시 불가능한 `httpx.Timeout`이 아닌 경우 캐시된 클라이언트를 사용합니다.
     """
     try:
         hash(timeout)
@@ -100,9 +100,9 @@ def _get_default_httpx_client(
 def _get_default_async_httpx_client(
     base_url: str | None, timeout: Any
 ) -> _AsyncHttpxClientWrapper:
-    """Get default httpx client.
+    """기본 httpx 클라이언트 가져오기.
 
-    Uses cached client unless timeout is `httpx.Timeout`, which is not hashable.
+    timeout이 해시 불가능한 `httpx.Timeout`이 아닌 경우 캐시된 클라이언트를 사용합니다.
     """
     try:
         hash(timeout)
@@ -115,10 +115,10 @@ def _get_default_async_httpx_client(
 def _resolve_sync_and_async_api_keys(
     api_key: SecretStr | Callable[[], str] | Callable[[], Awaitable[str]],
 ) -> tuple[str | None | Callable[[], str], str | Callable[[], Awaitable[str]]]:
-    """Resolve sync and async API key values.
+    """동기 및 비동기 API 키 값 해석.
 
-    Because OpenAI and AsyncOpenAI clients support either sync or async callables for
-    the API key, we need to resolve separate values here.
+    OpenAI 및 AsyncOpenAI 클라이언트는 API 키에 대해 동기 또는 비동기 호출 가능 객체를
+    모두 지원하므로, 여기서 별도의 값을 해석해야 합니다.
     """
     if isinstance(api_key, SecretStr):
         sync_api_key_value: str | None | Callable[[], str] = api_key.get_secret_value()

@@ -1,4 +1,4 @@
-"""Global values and configuration that apply to all of LangChain."""
+"""LangChain 전체에 적용되는 전역 값과 설정입니다."""
 
 from typing import TYPE_CHECKING, Optional
 
@@ -16,57 +16,57 @@ _llm_cache: Optional["BaseCache"] = None
 
 
 def set_verbose(value: bool) -> None:  # noqa: FBT001
-    """Set a new value for the `verbose` global setting.
+    """`verbose` 전역 설정의 새 값을 설정합니다.
 
     Args:
-        value: The new value for the `verbose` global setting.
+        value: `verbose` 전역 설정의 새 값
     """
     global _verbose  # noqa: PLW0603
     _verbose = value
 
 
 def get_verbose() -> bool:
-    """Get the value of the `verbose` global setting.
+    """`verbose` 전역 설정의 값을 가져옵니다.
 
     Returns:
-        The value of the `verbose` global setting.
+        `verbose` 전역 설정의 값
     """
     return _verbose
 
 
 def set_debug(value: bool) -> None:  # noqa: FBT001
-    """Set a new value for the `debug` global setting.
+    """`debug` 전역 설정의 새 값을 설정합니다.
 
     Args:
-        value: The new value for the `debug` global setting.
+        value: `debug` 전역 설정의 새 값
     """
     global _debug  # noqa: PLW0603
     _debug = value
 
 
 def get_debug() -> bool:
-    """Get the value of the `debug` global setting.
+    """`debug` 전역 설정의 값을 가져옵니다.
 
     Returns:
-        The value of the `debug` global setting.
+        `debug` 전역 설정의 값
     """
     return _debug
 
 
 def set_llm_cache(value: Optional["BaseCache"]) -> None:
-    """Set a new LLM cache, overwriting the previous value, if any.
+    """새 LLM 캐시를 설정하여 이전 값을 덮어씁니다.
 
     Args:
-        value: The new LLM cache to use. If `None`, the LLM cache is disabled.
+        value: 사용할 새 LLM 캐시. `None`이면 LLM 캐시가 비활성화됩니다.
     """
     global _llm_cache  # noqa: PLW0603
     _llm_cache = value
 
 
 def get_llm_cache() -> Optional["BaseCache"]:
-    """Get the value of the `llm_cache` global setting.
+    """`llm_cache` 전역 설정의 값을 가져옵니다.
 
     Returns:
-        The value of the `llm_cache` global setting.
+        `llm_cache` 전역 설정의 값
     """
     return _llm_cache

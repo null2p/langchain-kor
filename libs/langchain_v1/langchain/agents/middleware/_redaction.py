@@ -1,4 +1,4 @@
-"""Shared redaction utilities for middleware components."""
+"""미들웨어 컴포넌트를 위한 공유 편집 유틸리티."""
 
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ from urllib.parse import urlparse
 from typing_extensions import TypedDict
 
 RedactionStrategy = Literal["block", "redact", "mask", "hash"]
-"""Supported strategies for handling detected sensitive values."""
+"""감지된 민감한 값을 처리하기 위해 지원되는 전략."""
 
 
 class PIIMatch(TypedDict):
-    """Represents an individual match of sensitive data."""
+    """민감한 데이터의 개별 일치 항목을 나타냅니다."""
 
     type: str
     value: str
@@ -26,28 +26,28 @@ class PIIMatch(TypedDict):
 
 
 class PIIDetectionError(Exception):
-    """Raised when configured to block on detected sensitive values."""
+    """감지된 민감한 값을 차단하도록 구성된 경우 발생합니다."""
 
     def __init__(self, pii_type: str, matches: Sequence[PIIMatch]) -> None:
-        """Initialize the exception with match context.
+        """일치 컨텍스트로 예외를 초기화합니다.
 
         Args:
-            pii_type: Name of the detected sensitive type.
-            matches: All matches that were detected for that type.
+            pii_type: 감지된 민감한 유형의 이름.
+            matches: 해당 유형에 대해 감지된 모든 일치 항목.
         """
         self.pii_type = pii_type
         self.matches = list(matches)
         count = len(matches)
-        msg = f"Detected {count} instance(s) of {pii_type} in text content"
+        msg = f"텍스트 콘텐츠에서 {pii_type}의 {count}개 인스턴스가 감지됨"
         super().__init__(msg)
 
 
 Detector = Callable[[str], list[PIIMatch]]
-"""Callable signature for detectors that locate sensitive values."""
+"""민감한 값을 찾는 탐지기를 위한 호출 가능 시그니처."""
 
 
 def detect_email(content: str) -> list[PIIMatch]:
-    """Detect email addresses in content."""
+    """콘텐츠에서 이메일 주소를 감지합니다."""
     pattern = r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
     return [
         PIIMatch(
@@ -61,7 +61,7 @@ def detect_email(content: str) -> list[PIIMatch]:
 
 
 def detect_credit_card(content: str) -> list[PIIMatch]:
-    """Detect credit card numbers in content using Luhn validation."""
+    """Luhn 검증을 사용하여 콘텐츠에서 신용카드 번호를 감지합니다."""
     pattern = r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b"
     matches = []
 
@@ -81,7 +81,7 @@ def detect_credit_card(content: str) -> list[PIIMatch]:
 
 
 def detect_ip(content: str) -> list[PIIMatch]:
-    """Detect IPv4 or IPv6 addresses in content."""
+    """콘텐츠에서 IPv4 또는 IPv6 주소를 감지합니다."""
     matches: list[PIIMatch] = []
     ipv4_pattern = r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b"
 
@@ -104,7 +104,7 @@ def detect_ip(content: str) -> list[PIIMatch]:
 
 
 def detect_mac_address(content: str) -> list[PIIMatch]:
-    """Detect MAC addresses in content."""
+    """콘텐츠에서 MAC 주소를 감지합니다."""
     pattern = r"\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b"
     return [
         PIIMatch(
@@ -118,10 +118,10 @@ def detect_mac_address(content: str) -> list[PIIMatch]:
 
 
 def detect_url(content: str) -> list[PIIMatch]:
-    """Detect URLs in content using regex and stdlib validation."""
+    """정규식과 표준 라이브러리 검증을 사용하여 콘텐츠에서 URL을 감지합니다."""
     matches: list[PIIMatch] = []
 
-    # Pattern 1: URLs with scheme (http:// or https://)
+    # 패턴 1: 스킴이 있는 URL (http:// 또는 https://)
     scheme_pattern = r"https?://[^\s<>\"{}|\\^`\[\]]+"
 
     for match in re.finditer(scheme_pattern, content):
@@ -137,8 +137,8 @@ def detect_url(content: str) -> list[PIIMatch]:
                 )
             )
 
-    # Pattern 2: URLs without scheme (www.example.com or example.com/path)
-    # More conservative to avoid false positives
+    # 패턴 2: 스킴이 없는 URL (www.example.com 또는 example.com/path)
+    # 오탐지를 피하기 위해 더 보수적으로 처리
     bare_pattern = (
         r"\b(?:www\.)?[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
         r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?:/[^\s]*)?"
@@ -146,15 +146,15 @@ def detect_url(content: str) -> list[PIIMatch]:
 
     for match in re.finditer(bare_pattern, content):
         start, end = match.start(), match.end()
-        # Skip if already matched with scheme
+        # 스킴과 함께 이미 일치한 경우 건너뜀
         if any(m["start"] <= start < m["end"] or m["start"] < end <= m["end"] for m in matches):
             continue
 
         url = match.group()
-        # Only accept if it has a path or starts with www
-        # This reduces false positives like "example.com" in prose
+        # 경로가 있거나 www로 시작하는 경우에만 허용
+        # 이는 산문에서 "example.com"과 같은 오탐지를 줄임
         if "/" in url or url.startswith("www."):
-            # Add scheme for validation (required for urlparse to work correctly)
+            # 검증을 위해 스킴 추가 (urlparse가 올바르게 작동하는 데 필요)
             test_url = f"http://{url}"
             result = urlparse(test_url)
             if result.netloc and "." in result.netloc:
@@ -177,11 +177,11 @@ BUILTIN_DETECTORS: dict[str, Detector] = {
     "mac_address": detect_mac_address,
     "url": detect_url,
 }
-"""Registry of built-in detectors keyed by type name."""
+"""유형 이름을 키로 하는 내장 탐지기 레지스트리."""
 
 
 def _passes_luhn(card_number: str) -> bool:
-    """Validate credit card number using the Luhn checksum."""
+    """Luhn 체크섬을 사용하여 신용카드 번호를 검증합니다."""
     digits = [int(d) for d in card_number if d.isdigit()]
     if not 13 <= len(digits) <= 19:
         return False
@@ -258,7 +258,7 @@ def apply_strategy(
     matches: list[PIIMatch],
     strategy: RedactionStrategy,
 ) -> str:
-    """Apply the configured strategy to matches within content."""
+    """콘텐츠 내의 일치 항목에 구성된 전략을 적용합니다."""
     if not matches:
         return content
     if strategy == "redact":
@@ -269,17 +269,17 @@ def apply_strategy(
         return _apply_hash_strategy(content, matches)
     if strategy == "block":
         raise PIIDetectionError(matches[0]["type"], matches)
-    msg = f"Unknown redaction strategy: {strategy}"
+    msg = f"알 수 없는 편집 전략: {strategy}"
     raise ValueError(msg)
 
 
 def resolve_detector(pii_type: str, detector: Detector | str | None) -> Detector:
-    """Return a callable detector for the given configuration."""
+    """주어진 구성에 대한 호출 가능한 탐지기를 반환합니다."""
     if detector is None:
         if pii_type not in BUILTIN_DETECTORS:
             msg = (
-                f"Unknown PII type: {pii_type}. "
-                f"Must be one of {list(BUILTIN_DETECTORS.keys())} or provide a custom detector."
+                f"알 수 없는 PII 유형: {pii_type}. "
+                f"{list(BUILTIN_DETECTORS.keys())} 중 하나이거나 사용자 정의 탐지기를 제공해야 합니다."
             )
             raise ValueError(msg)
         return BUILTIN_DETECTORS[pii_type]
@@ -303,14 +303,14 @@ def resolve_detector(pii_type: str, detector: Detector | str | None) -> Detector
 
 @dataclass(frozen=True)
 class RedactionRule:
-    """Configuration for handling a single PII type."""
+    """단일 PII 유형 처리를 위한 구성."""
 
     pii_type: str
     strategy: RedactionStrategy = "redact"
     detector: Detector | str | None = None
 
     def resolve(self) -> ResolvedRedactionRule:
-        """Resolve runtime detector and return an immutable rule."""
+        """런타임 탐지기를 해결하고 불변 규칙을 반환합니다."""
         resolved_detector = resolve_detector(self.pii_type, self.detector)
         return ResolvedRedactionRule(
             pii_type=self.pii_type,
@@ -321,14 +321,14 @@ class RedactionRule:
 
 @dataclass(frozen=True)
 class ResolvedRedactionRule:
-    """Resolved redaction rule ready for execution."""
+    """실행 준비가 완료된 해결된 편집 규칙."""
 
     pii_type: str
     strategy: RedactionStrategy
     detector: Detector
 
     def apply(self, content: str) -> tuple[str, list[PIIMatch]]:
-        """Apply this rule to content, returning new content and matches."""
+        """이 규칙을 콘텐츠에 적용하여 새 콘텐츠와 일치 항목을 반환합니다."""
         matches = self.detector(content)
         if not matches:
             return content, []

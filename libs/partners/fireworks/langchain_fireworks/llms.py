@@ -1,4 +1,4 @@
-"""Wrapper around Fireworks AI's Completion API."""
+"""Fireworks AI의 Completion API 래퍼."""
 
 from __future__ import annotations
 

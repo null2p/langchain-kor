@@ -1,7 +1,7 @@
-"""Anthropic text editor and memory tool middleware.
+"""Anthropic 텍스트 에디터 및 메모리 도구 미들웨어.
 
-This module provides client-side implementations of Anthropic's text editor and
-memory tools using schema-less tool definitions and tool call interception.
+이 모듈은 스키마 없는 도구 정의와 도구 호출 인터셉션을 사용하여
+Anthropic의 텍스트 에디터와 메모리 도구의 클라이언트 측 구현을 제공합니다.
 """
 
 from __future__ import annotations
@@ -44,35 +44,35 @@ losing any progress that is not recorded in your memory directory."""
 
 
 class FileData(TypedDict):
-    """Data structure for storing file contents."""
+    """파일 내용을 저장하기 위한 데이터 구조."""
 
     content: list[str]
-    """Lines of the file."""
+    """파일의 줄 목록."""
 
     created_at: str
-    """ISO 8601 timestamp of file creation."""
+    """파일 생성 시각의 ISO 8601 타임스탬프."""
 
     modified_at: str
-    """ISO 8601 timestamp of last modification."""
+    """마지막 수정 시각의 ISO 8601 타임스탬프."""
 
 
 def files_reducer(
     left: dict[str, FileData] | None, right: dict[str, FileData | None]
 ) -> dict[str, FileData]:
-    """Custom reducer that merges file updates.
+    """파일 업데이트를 병합하는 커스텀 리듀서.
 
     Args:
-        left: Existing files dict.
-        right: New files dict to merge (None values delete files).
+        left: 기존 파일 딕셔너리.
+        right: 병합할 새 파일 딕셔너리 (None 값은 파일 삭제).
 
     Returns:
-        Merged dict where right overwrites left for matching keys.
+        일치하는 키에 대해 right가 left를 덮어쓰는 병합된 딕셔너리.
     """
     if left is None:
-        # Filter out None values when initializing
+        # 초기화 시 None 값 필터링
         return {k: v for k, v in right.items() if v is not None}
 
-    # Merge, filtering out None values (deletions)
+    # None 값(삭제)을 필터링하며 병합
     result = {**left}
     for k, v in right.items():
         if v is None:
@@ -83,44 +83,44 @@ def files_reducer(
 
 
 class AnthropicToolsState(AgentState):
-    """State schema for Anthropic text editor and memory tools."""
+    """Anthropic 텍스트 에디터 및 메모리 도구를 위한 상태 스키마."""
 
     text_editor_files: NotRequired[Annotated[dict[str, FileData], files_reducer]]
-    """Virtual file system for text editor tools."""
+    """텍스트 에디터 도구용 가상 파일 시스템."""
 
     memory_files: NotRequired[Annotated[dict[str, FileData], files_reducer]]
-    """Virtual file system for memory tools."""
+    """메모리 도구용 가상 파일 시스템."""
 
 
 def _validate_path(path: str, *, allowed_prefixes: Sequence[str] | None = None) -> str:
-    """Validate and normalize file path for security.
+    """보안을 위해 파일 경로를 검증하고 정규화합니다.
 
     Args:
-        path: The path to validate.
-        allowed_prefixes: Optional list of allowed path prefixes.
+        path: 검증할 경로.
+        allowed_prefixes: 허용된 경로 접두사 목록(선택사항).
 
     Returns:
-        Normalized canonical path.
+        정규화된 표준 경로.
 
     Raises:
-        ValueError: If path contains traversal sequences or violates prefix rules.
+        ValueError: 경로에 순회 시퀀스가 포함되어 있거나 접두사 규칙을 위반하는 경우.
     """
-    # Reject paths with traversal attempts
+    # 순회 시도가 있는 경로 거부
     if ".." in path or path.startswith("~"):
         msg = f"Path traversal not allowed: {path}"
         raise ValueError(msg)
 
-    # Normalize path (resolve ., //, etc.)
+    # 경로 정규화 (., // 등 해결)
     normalized = os.path.normpath(path)
 
-    # Convert to forward slashes for consistency
+    # 일관성을 위해 슬래시를 정방향으로 변환
     normalized = normalized.replace("\\", "/")
 
-    # Ensure path starts with /
+    # 경로가 /로 시작하도록 보장
     if not normalized.startswith("/"):
         normalized = f"/{normalized}"
 
-    # Check allowed prefixes if specified
+    # 지정된 경우 허용된 접두사 확인
     if allowed_prefixes is not None and not any(
         normalized.startswith(prefix) for prefix in allowed_prefixes
     ):
@@ -131,24 +131,24 @@ def _validate_path(path: str, *, allowed_prefixes: Sequence[str] | None = None) 
 
 
 def _list_directory(files: dict[str, FileData], path: str) -> list[str]:
-    """List files in a directory.
+    """디렉토리의 파일 목록을 반환합니다.
 
     Args:
-        files: Files dict.
-        path: Normalized directory path.
+        files: 파일 딕셔너리.
+        path: 정규화된 디렉토리 경로.
 
     Returns:
-        Sorted list of file paths in the directory.
+        디렉토리의 파일 경로를 정렬된 목록.
     """
-    # Ensure path ends with / for directory matching
+    # 디렉토리 매칭을 위해 경로가 /로 끝나도록 보장
     dir_path = path if path.endswith("/") else f"{path}/"
 
     matching_files = []
     for file_path in files:
         if file_path.startswith(dir_path):
-            # Get relative path from directory
+            # 디렉토리로부터의 상대 경로 가져오기
             relative = file_path[len(dir_path) :]
-            # Only include direct children (no subdirectories)
+            # 직접 자식만 포함 (하위 디렉토리 제외)
             if "/" not in relative:
                 matching_files.append(file_path)
 
@@ -156,7 +156,7 @@ def _list_directory(files: dict[str, FileData], path: str) -> list[str]:
 
 
 class _StateClaudeFileToolMiddleware(AgentMiddleware):
-    """Base class for state-based file tool middleware (internal)."""
+    """상태 기반 파일 도구 미들웨어의 기본 클래스 (내부용)."""
 
     state_schema = AnthropicToolsState
 
@@ -169,14 +169,14 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         allowed_path_prefixes: Sequence[str] | None = None,
         system_prompt: str | None = None,
     ) -> None:
-        """Initialize the middleware.
+        """미들웨어를 초기화합니다.
 
         Args:
-            tool_type: Tool type identifier.
-            tool_name: Tool name.
-            state_key: State key for file storage.
-            allowed_path_prefixes: Optional list of allowed path prefixes.
-            system_prompt: Optional system prompt to inject.
+            tool_type: 도구 타입 식별자.
+            tool_name: 도구 이름.
+            state_key: 파일 저장을 위한 상태 키.
+            allowed_path_prefixes: 허용된 경로 접두사 목록(선택사항).
+            system_prompt: 주입할 시스템 프롬프트(선택사항).
         """
         self.tool_type = tool_type
         self.tool_name = tool_name
@@ -189,8 +189,8 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         request: ModelRequest,
         handler: Callable[[ModelRequest], ModelResponse],
     ) -> ModelResponse:
-        """Inject tool and optional system prompt."""
-        # Add tool
+        """도구와 선택적 시스템 프롬프트를 주입합니다."""
+        # 도구 추가
         tools = list(request.tools or [])
         tools.append(
             {
@@ -200,7 +200,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         )
         request.tools = tools
 
-        # Inject system prompt if provided
+        # 제공된 경우 시스템 프롬프트 주입
         if self.system_prompt:
             request.system_prompt = (
                 request.system_prompt + "\n\n" + self.system_prompt
@@ -215,8 +215,8 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         request: ModelRequest,
         handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
     ) -> ModelResponse:
-        """Inject tool and optional system prompt (async version)."""
-        # Add tool
+        """도구와 선택적 시스템 프롬프트를 주입합니다 (비동기 버전)."""
+        # 도구 추가
         tools = list(request.tools or [])
         tools.append(
             {
@@ -226,7 +226,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         )
         request.tools = tools
 
-        # Inject system prompt if provided
+        # 제공된 경우 시스템 프롬프트 주입
         if self.system_prompt:
             request.system_prompt = (
                 request.system_prompt + "\n\n" + self.system_prompt
@@ -241,14 +241,14 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], ToolMessage | Command],
     ) -> ToolMessage | Command:
-        """Intercept tool calls."""
+        """도구 호출을 가로챕니다."""
         tool_call = request.tool_call
         tool_name = tool_call.get("name")
 
         if tool_name != self.tool_name:
             return handler(request)
 
-        # Handle tool call
+        # 도구 호출 처리
         try:
             args = tool_call.get("args", {})
             command = args.get("command")
@@ -287,14 +287,14 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
     ) -> ToolMessage | Command:
-        """Intercept tool calls (async version)."""
+        """도구 호출을 가로챕니다 (비동기 버전)."""
         tool_call = request.tool_call
         tool_name = tool_call.get("name")
 
         if tool_name != self.tool_name:
             return await handler(request)
 
-        # Handle tool call
+        # 도구 호출 처리
         try:
             args = tool_call.get("args", {})
             command = args.get("command")
@@ -331,7 +331,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
     def _handle_view(
         self, args: dict, state: AnthropicToolsState, tool_call_id: str | None
     ) -> Command:
-        """Handle view command."""
+        """view 명령을 처리합니다."""
         path = args["path"]
         normalized_path = _validate_path(path, allowed_prefixes=self.allowed_prefixes)
 
@@ -339,7 +339,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         file_data = files.get(normalized_path)
 
         if file_data is None:
-            # Try directory listing
+            # 디렉토리 목록 시도
             matching = _list_directory(files, normalized_path)
 
             if matching:
@@ -359,7 +359,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
             msg = f"File not found: {path}"
             raise FileNotFoundError(msg)
 
-        # Format file content with line numbers
+        # 줄 번호와 함께 파일 내용 포맷
         lines_content = file_data["content"]
         formatted_lines = [f"{i + 1}|{line}" for i, line in enumerate(lines_content)]
         content = "\n".join(formatted_lines)
@@ -379,17 +379,17 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
     def _handle_create(
         self, args: dict, state: AnthropicToolsState, tool_call_id: str | None
     ) -> Command:
-        """Handle create command."""
+        """create 명령을 처리합니다."""
         path = args["path"]
         file_text = args["file_text"]
 
         normalized_path = _validate_path(path, allowed_prefixes=self.allowed_prefixes)
 
-        # Get existing files
+        # 기존 파일 가져오기
         files = cast("dict[str, Any]", state.get(self.state_key, {}))
         existing = files.get(normalized_path)
 
-        # Create file data
+        # 파일 데이터 생성
         now = datetime.now(timezone.utc).isoformat()
         created_at = existing["created_at"] if existing else now
 
@@ -417,14 +417,14 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
     def _handle_str_replace(
         self, args: dict, state: AnthropicToolsState, tool_call_id: str | None
     ) -> Command:
-        """Handle str_replace command."""
+        """str_replace 명령을 처리합니다."""
         path = args["path"]
         old_str = args["old_str"]
         new_str = args.get("new_str", "")
 
         normalized_path = _validate_path(path, allowed_prefixes=self.allowed_prefixes)
 
-        # Read file
+        # 파일 읽기
         files = cast("dict[str, Any]", state.get(self.state_key, {}))
         file_data = files.get(normalized_path)
         if file_data is None:
@@ -434,7 +434,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         lines_content = file_data["content"]
         content = "\n".join(lines_content)
 
-        # Replace string
+        # 문자열 교체
         if old_str not in content:
             msg = f"String not found in file: {old_str}"
             raise ValueError(msg)
@@ -442,7 +442,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         new_content = content.replace(old_str, new_str, 1)
         new_lines = new_content.split("\n")
 
-        # Update file
+        # 파일 업데이트
         now = datetime.now(timezone.utc).isoformat()
 
         return Command(
@@ -467,14 +467,14 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
     def _handle_insert(
         self, args: dict, state: AnthropicToolsState, tool_call_id: str | None
     ) -> Command:
-        """Handle insert command."""
+        """insert 명령을 처리합니다."""
         path = args["path"]
         insert_line = args["insert_line"]
         text_to_insert = args["new_str"]
 
         normalized_path = _validate_path(path, allowed_prefixes=self.allowed_prefixes)
 
-        # Read file
+        # 파일 읽기
         files = cast("dict[str, Any]", state.get(self.state_key, {}))
         file_data = files.get(normalized_path)
         if file_data is None:
@@ -484,12 +484,12 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         lines_content = file_data["content"]
         new_lines = text_to_insert.split("\n")
 
-        # Insert after insert_line (0-indexed)
+        # insert_line 이후에 삽입 (0-인덱스)
         updated_lines = (
             lines_content[:insert_line] + new_lines + lines_content[insert_line:]
         )
 
-        # Update file
+        # 파일 업데이트
         now = datetime.now(timezone.utc).isoformat()
 
         return Command(
@@ -517,7 +517,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
         state: AnthropicToolsState,
         tool_call_id: str | None,
     ) -> Command:
-        """Handle delete command."""
+        """delete 명령을 처리합니다."""
         path = args["path"]
 
         normalized_path = _validate_path(path, allowed_prefixes=self.allowed_prefixes)
@@ -538,7 +538,7 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
     def _handle_rename(
         self, args: dict, state: AnthropicToolsState, tool_call_id: str | None
     ) -> Command:
-        """Handle rename command."""
+        """rename 명령을 처리합니다."""
         old_path = args["old_path"]
         new_path = args["new_path"]
 
@@ -549,14 +549,14 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
             new_path, allowed_prefixes=self.allowed_prefixes
         )
 
-        # Read file
+        # 파일 읽기
         files = cast("dict[str, Any]", state.get(self.state_key, {}))
         file_data = files.get(normalized_old)
         if file_data is None:
             msg = f"File not found: {old_path}"
             raise ValueError(msg)
 
-        # Update timestamp
+        # 타임스탬프 업데이트
         now = datetime.now(timezone.utc).isoformat()
         file_data_copy = file_data.copy()
         file_data_copy["modified_at"] = now
@@ -579,10 +579,10 @@ class _StateClaudeFileToolMiddleware(AgentMiddleware):
 
 
 class StateClaudeTextEditorMiddleware(_StateClaudeFileToolMiddleware):
-    """State-based text editor tool middleware.
+    """상태 기반 텍스트 에디터 도구 미들웨어.
 
-    Provides Anthropic's text_editor tool using LangGraph state for storage.
-    Files persist for the conversation thread.
+    LangGraph 상태를 사용하여 Anthropic의 text_editor 도구를 제공합니다.
+    파일은 대화 스레드 동안 유지됩니다.
 
     Example:
         ```python
@@ -602,11 +602,11 @@ class StateClaudeTextEditorMiddleware(_StateClaudeFileToolMiddleware):
         *,
         allowed_path_prefixes: Sequence[str] | None = None,
     ) -> None:
-        """Initialize the text editor middleware.
+        """텍스트 에디터 미들웨어를 초기화합니다.
 
         Args:
-            allowed_path_prefixes: Optional list of allowed path prefixes.
-                If specified, only paths starting with these prefixes are allowed.
+            allowed_path_prefixes: 허용된 경로 접두사 목록(선택사항).
+                지정된 경우 이 접두사로 시작하는 경로만 허용됩니다.
         """
         super().__init__(
             tool_type=TEXT_EDITOR_TOOL_TYPE,
@@ -617,11 +617,11 @@ class StateClaudeTextEditorMiddleware(_StateClaudeFileToolMiddleware):
 
 
 class StateClaudeMemoryMiddleware(_StateClaudeFileToolMiddleware):
-    """State-based memory tool middleware.
+    """상태 기반 메모리 도구 미들웨어.
 
-    Provides Anthropic's memory tool using LangGraph state for storage.
-    Files persist for the conversation thread. Enforces /memories prefix
-    and injects Anthropic's recommended system prompt.
+    LangGraph 상태를 사용하여 Anthropic의 메모리 도구를 제공합니다.
+    파일은 대화 스레드 동안 유지됩니다. /memories 접두사를 강제하고
+    Anthropic이 권장하는 시스템 프롬프트를 주입합니다.
 
     Example:
         ```python
@@ -642,13 +642,13 @@ class StateClaudeMemoryMiddleware(_StateClaudeFileToolMiddleware):
         allowed_path_prefixes: Sequence[str] | None = None,
         system_prompt: str = MEMORY_SYSTEM_PROMPT,
     ) -> None:
-        """Initialize the memory middleware.
+        """메모리 미들웨어를 초기화합니다.
 
         Args:
-            allowed_path_prefixes: Optional list of allowed path prefixes.
-                Defaults to ["/memories"].
-            system_prompt: System prompt to inject. Defaults to Anthropic's
-                recommended memory prompt.
+            allowed_path_prefixes: 허용된 경로 접두사 목록(선택사항).
+                기본값은 ["/memories"]입니다.
+            system_prompt: 주입할 시스템 프롬프트. 기본값은 Anthropic이
+                권장하는 메모리 프롬프트입니다.
         """
         super().__init__(
             tool_type=MEMORY_TOOL_TYPE,
@@ -660,7 +660,7 @@ class StateClaudeMemoryMiddleware(_StateClaudeFileToolMiddleware):
 
 
 class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
-    """Base class for filesystem-based file tool middleware (internal)."""
+    """파일시스템 기반 파일 도구 미들웨어의 기본 클래스 (내부용)."""
 
     def __init__(
         self,
@@ -672,15 +672,15 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         max_file_size_mb: int = 10,
         system_prompt: str | None = None,
     ) -> None:
-        """Initialize the middleware.
+        """미들웨어를 초기화합니다.
 
         Args:
-            tool_type: Tool type identifier.
-            tool_name: Tool name.
-            root_path: Root directory for file operations.
-            allowed_prefixes: Optional list of allowed virtual path prefixes.
-            max_file_size_mb: Maximum file size in MB.
-            system_prompt: Optional system prompt to inject.
+            tool_type: 도구 타입 식별자.
+            tool_name: 도구 이름.
+            root_path: 파일 작업을 위한 루트 디렉토리.
+            allowed_prefixes: 허용된 가상 경로 접두사 목록(선택사항).
+            max_file_size_mb: 최대 파일 크기(MB 단위).
+            system_prompt: 주입할 시스템 프롬프트(선택사항).
         """
         self.tool_type = tool_type
         self.tool_name = tool_name
@@ -689,7 +689,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         self.max_file_size_bytes = max_file_size_mb * 1024 * 1024
         self.system_prompt = system_prompt
 
-        # Create root directory if it doesn't exist
+        # 루트 디렉토리가 없으면 생성
         self.root_path.mkdir(parents=True, exist_ok=True)
 
     def wrap_model_call(
@@ -697,8 +697,8 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         request: ModelRequest,
         handler: Callable[[ModelRequest], ModelResponse],
     ) -> ModelResponse:
-        """Inject tool and optional system prompt."""
-        # Add tool
+        """도구와 선택적 시스템 프롬프트를 주입합니다."""
+        # 도구 추가
         tools = list(request.tools or [])
         tools.append(
             {
@@ -708,7 +708,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         )
         request.tools = tools
 
-        # Inject system prompt if provided
+        # 제공된 경우 시스템 프롬프트 주입
         if self.system_prompt:
             request.system_prompt = (
                 request.system_prompt + "\n\n" + self.system_prompt
@@ -722,8 +722,8 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         request: ModelRequest,
         handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
     ) -> ModelResponse:
-        """Inject tool and optional system prompt (async version)."""
-        # Add tool
+        """도구와 선택적 시스템 프롬프트를 주입합니다 (비동기 버전)."""
+        # 도구 추가
         tools = list(request.tools or [])
         tools.append(
             {
@@ -733,7 +733,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         )
         request.tools = tools
 
-        # Inject system prompt if provided
+        # 제공된 경우 시스템 프롬프트 주입
         if self.system_prompt:
             request.system_prompt = (
                 request.system_prompt + "\n\n" + self.system_prompt
@@ -748,14 +748,14 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], ToolMessage | Command],
     ) -> ToolMessage | Command:
-        """Intercept tool calls."""
+        """도구 호출을 가로챕니다."""
         tool_call = request.tool_call
         tool_name = tool_call.get("name")
 
         if tool_name != self.tool_name:
             return handler(request)
 
-        # Handle tool call
+        # 도구 호출 처리
         try:
             args = tool_call.get("args", {})
             command = args.get("command")
@@ -793,14 +793,14 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
     ) -> ToolMessage | Command:
-        """Intercept tool calls (async version)."""
+        """도구 호출을 가로챕니다 (비동기 버전)."""
         tool_call = request.tool_call
         tool_name = tool_call.get("name")
 
         if tool_name != self.tool_name:
             return await handler(request)
 
-        # Handle tool call
+        # 도구 호출 처리
         try:
             args = tool_call.get("args", {})
             command = args.get("command")
@@ -834,40 +834,40 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
             )
 
     def _validate_and_resolve_path(self, path: str) -> Path:
-        """Validate and resolve a virtual path to filesystem path.
+        """가상 경로를 파일시스템 경로로 검증하고 해석합니다.
 
         Args:
-            path: Virtual path (e.g., /file.txt or /src/main.py).
+            path: 가상 경로 (예: /file.txt 또는 /src/main.py).
 
         Returns:
-            Resolved absolute filesystem path within root_path.
+            root_path 내의 해석된 절대 파일시스템 경로.
 
         Raises:
-            ValueError: If path contains traversal attempts, escapes root directory,
-                or violates allowed_prefixes restrictions.
+            ValueError: 경로에 순회 시도가 포함되어 있거나, 루트 디렉토리를 벗어나거나,
+                allowed_prefixes 제한을 위반하는 경우.
         """
-        # Normalize path
+        # 경로 정규화
         if not path.startswith("/"):
             path = "/" + path
 
-        # Check for path traversal
+        # 경로 순회 확인
         if ".." in path or "~" in path:
             msg = "Path traversal not allowed"
             raise ValueError(msg)
 
-        # Convert virtual path to filesystem path
-        # Remove leading / and resolve relative to root
+        # 가상 경로를 파일시스템 경로로 변환
+        # 선행 /를 제거하고 루트에 대해 상대적으로 해석
         relative = path.lstrip("/")
         full_path = (self.root_path / relative).resolve()
 
-        # Ensure path is within root
+        # 경로가 루트 내에 있는지 확인
         try:
             full_path.relative_to(self.root_path)
         except ValueError:
             msg = f"Path outside root directory: {path}"
             raise ValueError(msg) from None
 
-        # Check allowed prefixes
+        # 허용된 접두사 확인
         virtual_path = "/" + str(full_path.relative_to(self.root_path))
         if self.allowed_prefixes:
             allowed = any(
@@ -881,7 +881,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         return full_path
 
     def _handle_view(self, args: dict, tool_call_id: str | None) -> Command:
-        """Handle view command."""
+        """view 명령을 처리합니다."""
         path = args["path"]
         full_path = self._validate_and_resolve_path(path)
 
@@ -889,22 +889,22 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
             msg = f"File not found: {path}"
             raise FileNotFoundError(msg)
 
-        # Check file size
+        # 파일 크기 확인
         if full_path.stat().st_size > self.max_file_size_bytes:
             max_mb = self.max_file_size_bytes / 1024 / 1024
             msg = f"File too large: {path} exceeds {max_mb}MB"
             raise ValueError(msg)
 
-        # Read file
+        # 파일 읽기
         try:
             content = full_path.read_text()
         except UnicodeDecodeError as e:
             msg = f"Cannot decode file {path}: {e}"
             raise ValueError(msg) from e
 
-        # Format with line numbers
+        # 줄 번호와 함께 포맷
         lines = content.split("\n")
-        # Remove trailing newline's empty string if present
+        # 존재하는 경우 후행 개행문자의 빈 문자열 제거
         if lines and lines[-1] == "":
             lines = lines[:-1]
         formatted_lines = [f"{i + 1}|{line}" for i, line in enumerate(lines)]
@@ -923,16 +923,16 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         )
 
     def _handle_create(self, args: dict, tool_call_id: str | None) -> Command:
-        """Handle create command."""
+        """create 명령을 처리합니다."""
         path = args["path"]
         file_text = args["file_text"]
 
         full_path = self._validate_and_resolve_path(path)
 
-        # Create parent directories
+        # 부모 디렉토리 생성
         full_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # Write file
+        # 파일 쓰기
         full_path.write_text(file_text + "\n")
 
         return Command(
@@ -948,7 +948,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         )
 
     def _handle_str_replace(self, args: dict, tool_call_id: str | None) -> Command:
-        """Handle str_replace command."""
+        """str_replace 명령을 처리합니다."""
         path = args["path"]
         old_str = args["old_str"]
         new_str = args.get("new_str", "")
@@ -959,17 +959,17 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
             msg = f"File not found: {path}"
             raise FileNotFoundError(msg)
 
-        # Read file
+        # 파일 읽기
         content = full_path.read_text()
 
-        # Replace string
+        # 문자열 교체
         if old_str not in content:
             msg = f"String not found in file: {old_str}"
             raise ValueError(msg)
 
         new_content = content.replace(old_str, new_str, 1)
 
-        # Write back
+        # 다시 쓰기
         full_path.write_text(new_content)
 
         return Command(
@@ -985,7 +985,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         )
 
     def _handle_insert(self, args: dict, tool_call_id: str | None) -> Command:
-        """Handle insert command."""
+        """insert 명령을 처리합니다."""
         path = args["path"]
         insert_line = args["insert_line"]
         text_to_insert = args["new_str"]
@@ -996,10 +996,10 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
             msg = f"File not found: {path}"
             raise FileNotFoundError(msg)
 
-        # Read file
+        # 파일 읽기
         content = full_path.read_text()
         lines = content.split("\n")
-        # Handle trailing newline
+        # 후행 개행문자 처리
         if lines and lines[-1] == "":
             lines = lines[:-1]
             had_trailing_newline = True
@@ -1008,10 +1008,10 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
 
         new_lines = text_to_insert.split("\n")
 
-        # Insert after insert_line (0-indexed)
+        # insert_line 이후에 삽입 (0-인덱스)
         updated_lines = lines[:insert_line] + new_lines + lines[insert_line:]
 
-        # Write back
+        # 다시 쓰기
         new_content = "\n".join(updated_lines)
         if had_trailing_newline:
             new_content += "\n"
@@ -1030,7 +1030,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         )
 
     def _handle_delete(self, args: dict, tool_call_id: str | None) -> Command:
-        """Handle delete command."""
+        """삭제 명령을 처리합니다."""
         path = args["path"]
         full_path = self._validate_and_resolve_path(path)
 
@@ -1038,7 +1038,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
             full_path.unlink()
         elif full_path.is_dir():
             shutil.rmtree(full_path)
-        # If doesn't exist, silently succeed
+        # 존재하지 않으면 조용히 성공
 
         return Command(
             update={
@@ -1053,7 +1053,7 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
         )
 
     def _handle_rename(self, args: dict, tool_call_id: str | None) -> Command:
-        """Handle rename command."""
+        """이름 변경 명령을 처리합니다."""
         old_path = args["old_path"]
         new_path = args["new_path"]
 
@@ -1064,10 +1064,10 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
             msg = f"File not found: {old_path}"
             raise ValueError(msg)
 
-        # Create parent directory for new path
+        # 새 경로의 부모 디렉토리 생성
         new_full.parent.mkdir(parents=True, exist_ok=True)
 
-        # Rename
+        # 이름 변경
         old_full.rename(new_full)
 
         return Command(
@@ -1084,10 +1084,10 @@ class _FilesystemClaudeFileToolMiddleware(AgentMiddleware):
 
 
 class FilesystemClaudeTextEditorMiddleware(_FilesystemClaudeFileToolMiddleware):
-    """Filesystem-based text editor tool middleware.
+    """파일시스템 기반 텍스트 에디터 도구 미들웨어.
 
-    Provides Anthropic's text_editor tool using local filesystem for storage.
-    User handles persistence via volumes, git, or other mechanisms.
+    로컬 파일시스템을 사용하여 Anthropic의 text_editor 도구를 제공합니다.
+    사용자는 볼륨, git 또는 기타 메커니즘을 통해 영속성을 처리합니다.
 
     Example:
         ```python
@@ -1109,13 +1109,13 @@ class FilesystemClaudeTextEditorMiddleware(_FilesystemClaudeFileToolMiddleware):
         allowed_prefixes: list[str] | None = None,
         max_file_size_mb: int = 10,
     ) -> None:
-        """Initialize the text editor middleware.
+        """텍스트 에디터 미들웨어를 초기화합니다.
 
         Args:
-            root_path: Root directory for file operations.
-            allowed_prefixes: Optional list of allowed virtual path prefixes
-                (default: ["/"]).
-            max_file_size_mb: Maximum file size in MB (default: 10).
+            root_path: 파일 작업을 위한 루트 디렉토리.
+            allowed_prefixes: 허용된 가상 경로 접두사 목록(선택사항,
+                기본값: ["/"]).
+            max_file_size_mb: 최대 파일 크기(MB 단위, 기본값: 10).
         """
         super().__init__(
             tool_type=TEXT_EDITOR_TOOL_TYPE,
@@ -1127,11 +1127,11 @@ class FilesystemClaudeTextEditorMiddleware(_FilesystemClaudeFileToolMiddleware):
 
 
 class FilesystemClaudeMemoryMiddleware(_FilesystemClaudeFileToolMiddleware):
-    """Filesystem-based memory tool middleware.
+    """파일시스템 기반 메모리 도구 미들웨어.
 
-    Provides Anthropic's memory tool using local filesystem for storage.
-    User handles persistence via volumes, git, or other mechanisms.
-    Enforces /memories prefix and injects Anthropic's recommended system prompt.
+    로컬 파일시스템을 사용하여 Anthropic의 메모리 도구를 제공합니다.
+    사용자는 볼륨, git 또는 기타 메커니즘을 통해 영속성을 처리합니다.
+    /memories 접두사를 강제하고 Anthropic이 권장하는 시스템 프롬프트를 주입합니다.
 
     Example:
         ```python
@@ -1154,15 +1154,15 @@ class FilesystemClaudeMemoryMiddleware(_FilesystemClaudeFileToolMiddleware):
         max_file_size_mb: int = 10,
         system_prompt: str = MEMORY_SYSTEM_PROMPT,
     ) -> None:
-        """Initialize the memory middleware.
+        """메모리 미들웨어를 초기화합니다.
 
         Args:
-            root_path: Root directory for file operations.
-            allowed_prefixes: Optional list of allowed virtual path prefixes.
-                Defaults to ["/memories"].
-            max_file_size_mb: Maximum file size in MB (default: 10).
-            system_prompt: System prompt to inject. Defaults to Anthropic's
-                recommended memory prompt.
+            root_path: 파일 작업을 위한 루트 디렉토리.
+            allowed_prefixes: 허용된 가상 경로 접두사 목록(선택사항).
+                기본값은 ["/memories"]입니다.
+            max_file_size_mb: 최대 파일 크기(MB 단위, 기본값: 10).
+            system_prompt: 주입할 시스템 프롬프트. 기본값은 Anthropic이
+                권장하는 메모리 프롬프트입니다.
         """
         super().__init__(
             tool_type=MEMORY_TOOL_TYPE,

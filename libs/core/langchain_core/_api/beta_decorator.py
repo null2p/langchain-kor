@@ -1,13 +1,13 @@
-"""Helper functions for marking parts of the LangChain API as beta.
+"""LangChain API의 일부를 베타로 표시하기 위한 헬퍼 함수입니다.
 
-This module was loosely adapted from matplotlibs _api/deprecation.py module:
+이 모듈은 matplotlib의 _api/deprecation.py 모듈에서 느슨하게 각색되었습니다:
 
 https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_api/deprecation.py
 
 !!! warning
 
-    This module is for internal use only. Do not use it in your own code. We may change
-    the API at any time with no warning.
+    이 모듈은 내부 용도로만 사용됩니다. 자신의 코드에서 사용하지 마세요.
+    사전 경고 없이 언제든지 API를 변경할 수 있습니다.
 """
 
 import contextlib
@@ -21,7 +21,7 @@ from langchain_core._api.internal import is_caller_internal
 
 
 class LangChainBetaWarning(DeprecationWarning):
-    """A class for issuing beta warnings for LangChain users."""
+    """LangChain 사용자에게 베타 경고를 발행하기 위한 클래스입니다."""
 
 
 # PUBLIC API
@@ -37,34 +37,34 @@ def beta(
     obj_type: str = "",
     addendum: str = "",
 ) -> Callable[[T], T]:
-    """Decorator to mark a function, a class, or a property as beta.
+    """함수, 클래스 또는 프로퍼티를 베타로 표시하는 데코레이터입니다.
 
-    When marking a classmethod, a staticmethod, or a property, the
-    `@beta` decorator should go *under* `@classmethod` and
-    `@staticmethod` (i.e., `beta` should directly decorate the
-    underlying callable), but *over* `@property`.
+    classmethod, staticmethod 또는 property를 표시할 때
+    `@beta` 데코레이터는 `@classmethod` 및 `@staticmethod` *아래에*
+    (즉, `beta`는 기본 호출 가능 객체를 직접 데코레이트해야 함),
+    하지만 `@property` *위에* 위치해야 합니다.
 
-    When marking a class `C` intended to be used as a base class in a
-    multiple inheritance hierarchy, `C` *must* define an `__init__` method
-    (if `C` instead inherited its `__init__` from its own base class, then
-    `@beta` would mess up `__init__` inheritance when installing its
-    own (annotation-emitting) `C.__init__`).
+    다중 상속 계층 구조에서 기본 클래스로 사용될 클래스 `C`를 표시할 때,
+    `C`는 `__init__` 메서드를 정의*해야* 합니다
+    (`C`가 자체 기본 클래스에서 `__init__`을 상속받은 경우,
+    `@beta`는 자체(주석을 생성하는) `C.__init__`을 설치할 때
+    `__init__` 상속을 망칠 수 있습니다).
 
     Args:
         message:
-            Override the default beta message. The %(since)s,
+            기본 베타 메시지를 재정의합니다. %(since)s,
             %(name)s, %(alternative)s, %(obj_type)s, %(addendum)s,
-            and %(removal)s format specifiers will be replaced by the
-            values of the respective arguments passed to this function.
+            및 %(removal)s 형식 지정자는 이 함수에 전달된
+            각 인수의 값으로 대체됩니다.
         name:
-            The name of the beta object.
+            베타 객체의 이름입니다.
         obj_type:
-            The object type being beta.
+            베타로 지정되는 객체 유형입니다.
         addendum:
-            Additional text appended directly to the final message.
+            최종 메시지에 직접 추가되는 추가 텍스트입니다.
 
     Returns:
-        A decorator which can be used to mark functions or classes as beta.
+        함수나 클래스를 베타로 표시하는 데 사용할 수 있는 데코레이터입니다.
 
     ```python
     @beta
@@ -81,10 +81,10 @@ def beta(
         _message: str = message,
         _addendum: str = addendum,
     ) -> T:
-        """Implementation of the decorator returned by `beta`."""
+        """`beta`가 반환하는 데코레이터의 구현입니다."""
 
         def emit_warning() -> None:
-            """Emit the warning."""
+            """경고를 발행합니다."""
             warn_beta(
                 message=_message,
                 name=_name,
@@ -95,14 +95,14 @@ def beta(
         warned = False
 
         def warning_emitting_wrapper(*args: Any, **kwargs: Any) -> Any:
-            """Wrapper for the original wrapped callable that emits a warning.
+            """경고를 발행하는 원래 래핑된 호출 가능 객체의 래퍼입니다.
 
             Args:
-                *args: The positional arguments to the function.
-                **kwargs: The keyword arguments to the function.
+                *args: 함수에 대한 위치 인수입니다.
+                **kwargs: 함수에 대한 키워드 인수입니다.
 
             Returns:
-                The return value of the function being wrapped.
+                래핑되는 함수의 반환 값입니다.
             """
             nonlocal warned
             if not warned and not is_caller_internal():
@@ -111,7 +111,7 @@ def beta(
             return wrapped(*args, **kwargs)
 
         async def awarning_emitting_wrapper(*args: Any, **kwargs: Any) -> Any:
-            """Same as warning_emitting_wrapper, but for async functions."""
+            """warning_emitting_wrapper와 동일하지만 비동기 함수용입니다."""
             nonlocal warned
             if not warned and not is_caller_internal():
                 warned = True
@@ -126,15 +126,15 @@ def beta(
             old_doc = obj.__doc__
 
             def finalize(wrapper: Callable[..., Any], new_doc: str) -> T:  # noqa: ARG001
-                """Finalize the annotation of a class."""
-                # Can't set new_doc on some extension objects.
+                """클래스의 주석을 완료합니다."""
+                # 일부 확장 객체에는 new_doc을 설정할 수 없습니다.
                 with contextlib.suppress(AttributeError):
                     obj.__doc__ = new_doc
 
                 def warn_if_direct_instance(
                     self: Any, *args: Any, **kwargs: Any
                 ) -> Any:
-                    """Warn that the class is in beta."""
+                    """클래스가 베타 상태임을 경고합니다."""
                     nonlocal warned
                     if not warned and type(self) is obj and not is_caller_internal():
                         warned = True
@@ -169,27 +169,27 @@ def beta(
                 obj.fdel(instance)
 
             def finalize(_wrapper: Callable[..., Any], new_doc: str) -> Any:
-                """Finalize the property."""
+                """프로퍼티를 완료합니다."""
                 return property(fget=_fget, fset=_fset, fdel=_fdel, doc=new_doc)
 
         else:
             _name = _name or obj.__qualname__
             if not _obj_type:
-                # edge case: when a function is within another function
-                # within a test, this will call it a "method" not a "function"
+                # 엣지 케이스: 함수가 다른 함수 내에 있을 때,
+                # 테스트 내에서는 "function"이 아닌 "method"로 호출됩니다.
                 _obj_type = "function" if "." not in _name else "method"
             wrapped = obj
             old_doc = wrapped.__doc__
 
             def finalize(wrapper: Callable[..., Any], new_doc: str) -> T:
-                """Wrap the wrapped function using the wrapper and update the docstring.
+                """래퍼를 사용하여 래핑된 함수를 래핑하고 docstring을 업데이트합니다.
 
                 Args:
-                    wrapper: The wrapper function.
-                    new_doc: The new docstring.
+                    wrapper: 래퍼 함수입니다.
+                    new_doc: 새 docstring입니다.
 
                 Returns:
-                    The wrapped function.
+                    래핑된 함수입니다.
                 """
                 wrapper = functools.wraps(wrapped)(wrapper)
                 wrapper.__doc__ = new_doc
@@ -209,7 +209,7 @@ def beta(
 
 @contextlib.contextmanager
 def suppress_langchain_beta_warning() -> Generator[None, None, None]:
-    """Context manager to suppress LangChainDeprecationWarning."""
+    """LangChainDeprecationWarning을 억제하는 컨텍스트 관리자입니다."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", LangChainBetaWarning)
         yield
@@ -222,20 +222,20 @@ def warn_beta(
     obj_type: str = "",
     addendum: str = "",
 ) -> None:
-    """Display a standardized beta annotation.
+    """표준화된 베타 주석을 표시합니다.
 
     Args:
         message:
-            Override the default beta message. The
+            기본 베타 메시지를 재정의합니다.
             %(name)s, %(obj_type)s, %(addendum)s
-            format specifiers will be replaced by the
-            values of the respective arguments passed to this function.
+            형식 지정자는 이 함수에 전달된
+            각 인수의 값으로 대체됩니다.
         name:
-            The name of the annotated object.
+            주석이 달린 객체의 이름입니다.
         obj_type:
-            The object type being annotated.
+            주석이 달리는 객체 유형입니다.
         addendum:
-            Additional text appended directly to the final message.
+            최종 메시지에 직접 추가되는 추가 텍스트입니다.
     """
     if not message:
         message = ""
@@ -255,7 +255,7 @@ def warn_beta(
 
 
 def surface_langchain_beta_warnings() -> None:
-    """Unmute LangChain beta warnings."""
+    """LangChain 베타 경고의 음소거를 해제합니다."""
     warnings.filterwarnings(
         "default",
         category=LangChainBetaWarning,

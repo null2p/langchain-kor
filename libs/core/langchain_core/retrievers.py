@@ -1,8 +1,8 @@
-"""**Retriever** class returns Documents given a text **query**.
+"""**Retriever** 클래스는 텍스트 **쿼리**가 주어지면 Document를 반환합니다.
 
-It is more general than a vector store. A retriever does not need to be able to
-store documents, only to return (or retrieve) it. Vector stores can be used as
-the backbone of a retriever, but there are other types of retrievers as well.
+벡터 저장소보다 더 일반적입니다. Retriever는 문서를 저장할 수 있을 필요는 없으며,
+단지 반환(또는 검색)하기만 하면 됩니다. 벡터 저장소는 retriever의 백본으로 사용될 수 있지만,
+다른 유형의 retriever도 있습니다.
 """
 
 from __future__ import annotations
@@ -37,38 +37,38 @@ RetrieverOutputLike = Runnable[Any, RetrieverOutput]
 
 
 class LangSmithRetrieverParams(TypedDict, total=False):
-    """LangSmith parameters for tracing."""
+    """추적을 위한 LangSmith 매개변수입니다."""
 
     ls_retriever_name: str
-    """Retriever name."""
+    """Retriever 이름입니다."""
     ls_vector_store_provider: str | None
-    """Vector store provider."""
+    """벡터 저장소 제공자입니다."""
     ls_embedding_provider: str | None
-    """Embedding provider."""
+    """임베딩 제공자입니다."""
     ls_embedding_model: str | None
-    """Embedding model."""
+    """임베딩 모델입니다."""
 
 
 class BaseRetriever(RunnableSerializable[RetrieverInput, RetrieverOutput], ABC):
-    """Abstract base class for a Document retrieval system.
+    """Document 검색 시스템을 위한 추상 기본 클래스입니다.
 
-    A retrieval system is defined as something that can take string queries and return
-    the most 'relevant' Documents from some source.
+    검색 시스템은 문자열 쿼리를 받아 어떤 소스로부터 가장 '관련성 있는' Document를
+    반환할 수 있는 것으로 정의됩니다.
 
-    Usage:
+    사용법:
 
-    A retriever follows the standard Runnable interface, and should be used
-    via the standard Runnable methods of `invoke`, `ainvoke`, `batch`, `abatch`.
+    Retriever는 표준 Runnable 인터페이스를 따르며, `invoke`, `ainvoke`, `batch`, `abatch`의
+    표준 Runnable 메서드를 통해 사용해야 합니다.
 
-    Implementation:
+    구현:
 
-    When implementing a custom retriever, the class should implement
-    the `_get_relevant_documents` method to define the logic for retrieving documents.
+    커스텀 retriever를 구현할 때, 클래스는 문서를 검색하는 로직을 정의하기 위해
+    `_get_relevant_documents` 메서드를 구현해야 합니다.
 
-    Optionally, an async native implementations can be provided by overriding the
-    `_aget_relevant_documents` method.
+    선택적으로, `_aget_relevant_documents` 메서드를 오버라이드하여
+    비동기 네이티브 구현을 제공할 수 있습니다.
 
-    Example: A retriever that returns the first 5 documents from a list of documents
+    예제: 문서 리스트에서 처음 5개의 문서를 반환하는 retriever
 
     ```python
     from langchain_core.documents import Document

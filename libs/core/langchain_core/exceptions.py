@@ -1,24 +1,23 @@
-"""Custom **exceptions** for LangChain."""
+"""LangChain을 위한 커스텀 **예외**입니다."""
 
 from enum import Enum
 from typing import Any
 
 
 class LangChainException(Exception):  # noqa: N818
-    """General LangChain exception."""
+    """일반 LangChain 예외입니다."""
 
 
 class TracerException(LangChainException):
-    """Base class for exceptions in tracers module."""
+    """tracers 모듈의 예외를 위한 기본 클래스입니다."""
 
 
 class OutputParserException(ValueError, LangChainException):  # noqa: N818
-    """Exception that output parsers should raise to signify a parsing error.
+    """출력 파서가 파싱 오류를 나타내기 위해 발생시켜야 하는 예외입니다.
 
-    This exists to differentiate parsing errors from other code or execution errors
-    that also may arise inside the output parser. `OutputParserException` will be
-    available to catch and handle in ways to fix the parsing error, while other
-    errors will be raised.
+    이는 출력 파서 내에서 발생할 수 있는 다른 코드나 실행 오류와 파싱 오류를 구분하기 위해
+    존재합니다. `OutputParserException`은 파싱 오류를 수정하는 방식으로 catch하고 처리할 수 있으며,
+    다른 오류는 발생됩니다.
     """
 
     def __init__(
@@ -28,23 +27,22 @@ class OutputParserException(ValueError, LangChainException):  # noqa: N818
         llm_output: str | None = None,
         send_to_llm: bool = False,  # noqa: FBT001,FBT002
     ):
-        """Create an `OutputParserException`.
+        """`OutputParserException`을 생성합니다.
 
         Args:
-            error: The error that's being re-raised or an error message.
-            observation: String explanation of error which can be passed to a
-                model to try and remediate the issue.
-            llm_output: String model output which is error-ing.
+            error: 다시 발생되는 오류 또는 오류 메시지
+            observation: 문제를 해결하기 위해 모델에 전달할 수 있는
+                오류에 대한 문자열 설명
+            llm_output: 오류가 발생한 문자열 모델 출력
 
-            send_to_llm: Whether to send the observation and llm_output back to an Agent
-                after an `OutputParserException` has been raised.
-                This gives the underlying model driving the agent the context that the
-                previous output was improperly structured, in the hopes that it will
-                update the output to the correct format.
+            send_to_llm: `OutputParserException`이 발생한 후
+                observation과 llm_output을 에이전트로 다시 전송할지 여부.
+                이는 에이전트를 구동하는 기본 모델에게 이전 출력이 잘못 구조화되었다는
+                컨텍스트를 제공하여, 올바른 형식으로 출력을 업데이트하기를 기대합니다.
 
         Raises:
-            ValueError: If `send_to_llm` is True but either observation or
-                `llm_output` are not provided.
+            ValueError: `send_to_llm`이 True이지만 observation 또는
+                `llm_output`이 제공되지 않은 경우
         """
         if isinstance(error, str):
             error = create_message(
@@ -63,7 +61,7 @@ class OutputParserException(ValueError, LangChainException):  # noqa: N818
 
 
 class ErrorCode(Enum):
-    """Error codes."""
+    """오류 코드입니다."""
 
     INVALID_PROMPT_INPUT = "INVALID_PROMPT_INPUT"
     INVALID_TOOL_RESULTS = "INVALID_TOOL_RESULTS"
@@ -75,14 +73,14 @@ class ErrorCode(Enum):
 
 
 def create_message(*, message: str, error_code: ErrorCode) -> str:
-    """Create a message with a link to the LangChain troubleshooting guide.
+    """LangChain 문제 해결 가이드 링크가 포함된 메시지를 생성합니다.
 
     Args:
-        message: The message to display.
-        error_code: The error code to display.
+        message: 표시할 메시지
+        error_code: 표시할 오류 코드
 
     Returns:
-        The full message with the troubleshooting link.
+        문제 해결 링크가 포함된 전체 메시지
     """
     return (
         f"{message}\n"

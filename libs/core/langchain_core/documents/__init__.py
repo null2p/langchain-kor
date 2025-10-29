@@ -1,7 +1,7 @@
-"""Documents module.
+"""Documents 모듈.
 
-**Document** module is a collection of classes that handle documents
-and their transformations.
+**Document** 모듈은 문서와 그 변환을 처리하는
+클래스들의 모음입니다.
 """
 
 from typing import TYPE_CHECKING

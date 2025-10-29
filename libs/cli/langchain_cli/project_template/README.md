@@ -1,40 +1,39 @@
 # __app_name__
 
-## Installation
+## 설치
 
-Install the LangChain CLI if you haven't yet
+아직 설치하지 않았다면 LangChain CLI를 설치하세요.
 
 ```bash
 pip install -U langchain-cli
 ```
 
-## Adding packages
+## 패키지 추가
 
 ```bash
-# adding packages from
-# https://github.com/langchain-ai/langchain/tree/master/templates
+# https://github.com/langchain-ai/langchain/tree/master/templates 에서 패키지 추가
 langchain app add $PROJECT_NAME
 
-# adding custom GitHub repo packages
+# 커스텀 GitHub 레포지토리 패키지 추가
 langchain app add --repo $OWNER/$REPO
-# or with whole git string (supports other git providers):
+# 또는 전체 git 문자열로 (다른 git 제공자 지원):
 # langchain app add git+https://github.com/hwchase17/chain-of-verification
 
-# with a custom api mount point (defaults to `/{package_name}`)
+# 커스텀 API 마운트 포인트 사용 (기본값은 `/{package_name}`)
 langchain app add $PROJECT_NAME --api_path=/my/custom/path/rag
 ```
 
-Note: you remove packages by their api path
+참고: 패키지는 API 경로로 제거합니다.
 
 ```bash
 langchain app remove my/custom/path/rag
 ```
 
-## Setup LangSmith (Optional)
+## LangSmith 설정 (선택사항)
 
-LangSmith will help us trace, monitor and debug LangChain applications.
-You can sign up for LangSmith [here](https://smith.langchain.com/).
-If you don't have access, you can skip this section
+LangSmith는 LangChain 애플리케이션을 추적, 모니터링 및 디버깅하는 데 도움을 줍니다.
+LangSmith에 가입하려면 [여기](https://smith.langchain.com/)를 방문하세요.
+액세스 권한이 없다면 이 섹션을 건너뛰어도 됩니다.
 
 ```shell
 export LANGSMITH_TRACING=true
@@ -42,37 +41,35 @@ export LANGSMITH_API_KEY=<your-api-key>
 export LANGSMITH_PROJECT=<your-project>  # if not specified, defaults to "default"
 ```
 
-## Launch LangServe
+## LangServe 실행
 
 ```bash
 langchain serve
 ```
 
-## Running in Docker
+## Docker에서 실행
 
-This project folder includes a Dockerfile that allows you to easily build and host your LangServe app.
+이 프로젝트 폴더에는 LangServe 앱을 쉽게 빌드하고 호스팅할 수 있는 Dockerfile이 포함되어 있습니다.
 
-### Building the Image
+### 이미지 빌드
 
-To build the image, you simply:
+이미지를 빌드하려면 다음과 같이 하세요:
 
 ```shell
 docker build . -t my-langserve-app
 ```
 
-If you tag your image with something other than `my-langserve-app`,
-note it for use in the next step.
+`my-langserve-app` 이외의 다른 이름으로 이미지를 태그한 경우,
+다음 단계에서 사용할 수 있도록 메모해두세요.
 
-### Running the Image Locally
+### 로컬에서 이미지 실행
 
-To run the image, you'll need to include any environment variables
-necessary for your application.
+이미지를 실행하려면 애플리케이션에 필요한 모든 환경 변수를 포함해야 합니다.
 
-In the below example, we inject the `OPENAI_API_KEY` environment
-variable with the value set in my local environment
-(`$OPENAI_API_KEY`)
+아래 예시에서는 로컬 환경에 설정된 값으로 `OPENAI_API_KEY` 환경 변수를 주입합니다
+(`$OPENAI_API_KEY`).
 
-We also expose port 8080 with the `-p 8080:8080` option.
+또한 `-p 8080:8080` 옵션으로 8080 포트를 노출합니다.
 
 ```shell
 docker run -e OPENAI_API_KEY=$OPENAI_API_KEY -p 8080:8080 my-langserve-app

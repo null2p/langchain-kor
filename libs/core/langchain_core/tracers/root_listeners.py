@@ -1,4 +1,4 @@
-"""Tracers that call listeners."""
+"""리스너를 호출하는 tracer입니다."""
 
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING
@@ -21,10 +21,10 @@ AsyncListener = (
 
 
 class RootListenersTracer(BaseTracer):
-    """Tracer that calls listeners on run start, end, and error."""
+    """실행 시작, 종료 및 오류 시 리스너를 호출하는 tracer입니다."""
 
     log_missing_parent = False
-    """Whether to log a warning if the parent is missing."""
+    """부모가 누락된 경우 경고를 기록할지 여부."""
 
     def __init__(
         self,
@@ -34,13 +34,13 @@ class RootListenersTracer(BaseTracer):
         on_end: Listener | None,
         on_error: Listener | None,
     ) -> None:
-        """Initialize the tracer.
+        """Tracer를 초기화합니다.
 
         Args:
-            config: The runnable config.
-            on_start: The listener to call on run start.
-            on_end: The listener to call on run end.
-            on_error: The listener to call on run error
+            config: Runnable 설정.
+            on_start: 실행 시작 시 호출할 리스너.
+            on_end: 실행 종료 시 호출할 리스너.
+            on_error: 실행 오류 시 호출할 리스너
         """
         super().__init__(_schema_format="original+chat")
 
@@ -51,8 +51,8 @@ class RootListenersTracer(BaseTracer):
         self.root_id: UUID | None = None
 
     def _persist_run(self, run: Run) -> None:
-        # This is a legacy method only called once for an entire run tree
-        # therefore not useful here
+        # 이것은 전체 실행 트리에 대해 한 번만 호출되는 레거시 메서드이므로
+        # 여기서는 유용하지 않습니다
         pass
 
     def _on_run_create(self, run: Run) -> None:
@@ -76,10 +76,10 @@ class RootListenersTracer(BaseTracer):
 
 
 class AsyncRootListenersTracer(AsyncBaseTracer):
-    """Async Tracer that calls listeners on run start, end, and error."""
+    """실행 시작, 종료 및 오류 시 리스너를 호출하는 비동기 tracer입니다."""
 
     log_missing_parent = False
-    """Whether to log a warning if the parent is missing."""
+    """부모가 누락된 경우 경고를 기록할지 여부."""
 
     def __init__(
         self,
@@ -89,13 +89,13 @@ class AsyncRootListenersTracer(AsyncBaseTracer):
         on_end: AsyncListener | None,
         on_error: AsyncListener | None,
     ) -> None:
-        """Initialize the tracer.
+        """Tracer를 초기화합니다.
 
         Args:
-            config: The runnable config.
-            on_start: The listener to call on run start.
-            on_end: The listener to call on run end.
-            on_error: The listener to call on run error
+            config: Runnable 설정.
+            on_start: 실행 시작 시 호출할 리스너.
+            on_end: 실행 종료 시 호출할 리스너.
+            on_error: 실행 오류 시 호출할 리스너
         """
         super().__init__(_schema_format="original+chat")
 
@@ -106,8 +106,8 @@ class AsyncRootListenersTracer(AsyncBaseTracer):
         self.root_id: UUID | None = None
 
     async def _persist_run(self, run: Run) -> None:
-        # This is a legacy method only called once for an entire run tree
-        # therefore not useful here
+        # 이것은 전체 실행 트리에 대해 한 번만 호출되는 레거시 메서드이므로
+        # 여기서는 유용하지 않습니다
         pass
 
     async def _on_run_create(self, run: Run) -> None:

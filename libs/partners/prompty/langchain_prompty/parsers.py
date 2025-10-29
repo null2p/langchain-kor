@@ -1,3 +1,5 @@
+"""Prompty 파서."""
+
 import base64
 import re
 

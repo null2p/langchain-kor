@@ -1,14 +1,14 @@
-# Build the API reference documentation for v0.3 branch.
+# v0.3 브랜치에 대한 API 참조 문서를 빌드합니다.
 #
-# Manual trigger only.
+# 수동 트리거 전용.
 #
-# Built HTML pushed to langchain-ai/langchain-api-docs-html.
+# 빌드된 HTML은 langchain-ai/langchain-api-docs-html로 푸시됩니다.
 #
-# Looks for langchain-ai org repos in packages.yml and checks them out.
-# Calls prep_api_docs_build.py.
+# packages.yml에서 langchain-ai org 저장소를 찾아 체크아웃합니다.
+# prep_api_docs_build.py를 호출합니다.
 
-name: "📚 API Docs (v0.3)"
-run-name: "Build & Deploy API Reference (v0.3)"
+name: "📚 API 문서 (v0.3)"
+run-name: "API 참조 빌드 및 배포 (v0.3)"
 
 on:
   workflow_dispatch:
@@ -34,13 +34,13 @@ jobs:
           path: langchain-api-docs-html
           token: ${{ secrets.TOKEN_GITHUB_API_DOCS_HTML }}
 
-      - name: "📋 Extract Repository List with yq"
+      - name: "📋 yq로 저장소 목록 추출"
         id: get-unsorted-repos
         uses: mikefarah/yq@master
         with:
           cmd: |
-            # Extract repos from packages.yml that are in the langchain-ai org
-            # (excluding 'langchain' itself)
+            # langchain-ai org에 있는 packages.yml의 저장소 추출
+            # ('langchain' 자체 제외)
             yq '
               .packages[]
               | select(
@@ -55,31 +55,31 @@ jobs:
               | .repo
             ' langchain/libs/packages.yml
 
-      - name: "📋 Parse YAML & Checkout Repositories"
+      - name: "📋 YAML 파싱 및 저장소 체크아웃"
         env:
           REPOS_UNSORTED: ${{ steps.get-unsorted-repos.outputs.result }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Get unique repositories
+          # 고유한 저장소 가져오기
           REPOS=$(echo "$REPOS_UNSORTED" | sort -u)
-          # Checkout each unique repository
+          # 각 고유 저장소 체크아웃
           for repo in $REPOS; do
-            # Validate repository format (allow any org with proper format)
+            # 저장소 형식 검증 (적절한 형식의 모든 org 허용)
             if [[ ! "$repo" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]; then
-              echo "Error: Invalid repository format: $repo"
+              echo "오류: 잘못된 저장소 형식: $repo"
               exit 1
             fi
 
             REPO_NAME=$(echo $repo | cut -d'/' -f2)
 
-            # Additional validation for repo name
+            # 저장소 이름에 대한 추가 검증
             if [[ ! "$REPO_NAME" =~ ^[a-zA-Z0-9_.-]+$ ]]; then
-              echo "Error: Invalid repository name: $REPO_NAME"
+              echo "오류: 잘못된 저장소 이름: $REPO_NAME"
               exit 1
             fi
-            echo "Checking out $repo to $REPO_NAME"
+            echo "$repo를 $REPO_NAME으로 체크아웃 중"
 
-            # Special handling for langchain-tavily: checkout by commit hash
+            # langchain-tavily에 대한 특별 처리: 커밋 해시로 체크아웃
             if [[ "$REPO_NAME" == "langchain-tavily" ]]; then
               git clone https://github.com/$repo.git $REPO_NAME
               cd $REPO_NAME
@@ -90,75 +90,75 @@ jobs:
             fi
           done
 
-      - name: "🐍 Setup Python ${{ env.PYTHON_VERSION }}"
+      - name: "🐍 Python ${{ env.PYTHON_VERSION }} 설정"
         uses: actions/setup-python@v6
         id: setup-python
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: "📦 Install Initial Python Dependencies using uv"
+      - name: "📦 uv를 사용하여 초기 Python 의존성 설치"
         working-directory: langchain
         run: |
           python -m pip install -U uv
           python -m uv pip install --upgrade --no-cache-dir pip setuptools pyyaml
 
-      - name: "📦 Organize Library Directories"
-        # Places cloned partner packages into libs/partners structure
+      - name: "📦 라이브러리 디렉토리 정리"
+        # 복제된 파트너 패키지를 libs/partners 구조에 배치
         run: python langchain/.github/scripts/prep_api_docs_build.py
 
-      - name: "🧹 Clear Prior Build"
+      - name: "🧹 이전 빌드 정리"
         run:
-          # Remove artifacts from prior docs build
+          # 이전 문서 빌드의 아티팩트 제거
           rm -rf langchain-api-docs-html/api_reference_build/html
 
-      - name: "📦 Install Documentation Dependencies using uv"
+      - name: "📦 uv를 사용하여 문서 의존성 설치"
         working-directory: langchain
         run: |
-          # Install all partner packages in editable mode with overrides
+          # 오버라이드와 함께 모든 파트너 패키지를 편집 가능 모드로 설치
           python -m uv pip install $(ls ./libs/partners | grep -v azure-ai | xargs -I {} echo "./libs/partners/{}") --overrides ./docs/vercel_overrides.txt --prerelease=allow
 
-          # Install langchain-azure-ai with tools extra
+          # tools extra와 함께 langchain-azure-ai 설치
           python -m uv pip install "./libs/partners/azure-ai[tools]" --overrides ./docs/vercel_overrides.txt --prerelease=allow
 
-          # Install core langchain and other main packages
+          # 핵심 langchain 및 기타 주요 패키지 설치
           python -m uv pip install libs/core libs/langchain libs/text-splitters libs/community libs/experimental libs/standard-tests
 
-          # Install Sphinx and related packages for building docs
+          # 문서 빌드를 위한 Sphinx 및 관련 패키지 설치
           python -m uv pip install -r docs/api_reference/requirements.txt
 
-      - name: "🔧 Configure Git Settings"
+      - name: "🔧 Git 설정 구성"
         working-directory: langchain
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "Github Actions"
 
-      - name: "📚 Build API Documentation"
+      - name: "📚 API 문서 빌드"
         working-directory: langchain
         run: |
-          # Generate the API reference RST files
+          # API 참조 RST 파일 생성
           python docs/api_reference/create_api_rst.py
 
-          # Build the HTML documentation using Sphinx
-          # -T: show full traceback on exception
-          # -E: don't use cached environment (force rebuild, ignore cached doctrees)
-          # -b html: build HTML docs (vs PDS, etc.)
-          # -d: path for the cached environment (parsed document trees / doctrees)
-          #     - Separate from output dir for faster incremental builds
-          # -c: path to conf.py
-          # -j auto: parallel build using all available CPU cores
+          # Sphinx를 사용하여 HTML 문서 빌드
+          # -T: 예외 발생 시 전체 traceback 표시
+          # -E: 캐시된 환경 사용 안 함 (강제 재빌드, 캐시된 doctrees 무시)
+          # -b html: HTML 문서 빌드 (PDF 등이 아닌)
+          # -d: 캐시된 환경(파싱된 문서 트리/doctrees)의 경로
+          #     - 더 빠른 증분 빌드를 위해 출력 디렉토리와 분리
+          # -c: conf.py 경로
+          # -j auto: 사용 가능한 모든 CPU 코어를 사용하여 병렬 빌드
           python -m sphinx -T -E -b html -d ../langchain-api-docs-html/_build/doctrees -c docs/api_reference docs/api_reference ../langchain-api-docs-html/api_reference_build/html -j auto
 
-          # Post-process the generated HTML
+          # 생성된 HTML 후처리
           python docs/api_reference/scripts/custom_formatter.py ../langchain-api-docs-html/api_reference_build/html
 
-          # Default index page is blank so we copy in the actual home page.
+          # 기본 인덱스 페이지가 비어 있으므로 실제 홈 페이지를 복사합니다.
           cp ../langchain-api-docs-html/api_reference_build/html/{reference,index}.html
 
-          # Removes Sphinx's intermediate build artifacts after the build is complete.
+          # 빌드 완료 후 Sphinx의 중간 빌드 아티팩트를 제거합니다.
           rm -rf ../langchain-api-docs-html/_build/
 
-      # Commit and push changes to langchain-api-docs-html repo
+      # langchain-api-docs-html 저장소에 변경 사항 커밋 및 푸시
       - uses: EndBug/add-and-commit@v9
         with:
           cwd: langchain-api-docs-html
-          message: "Update API docs build from v0.3 branch"
+          message: "v0.3 브랜치에서 API 문서 빌드 업데이트"

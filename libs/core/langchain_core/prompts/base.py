@@ -1,4 +1,4 @@
-"""Base class for prompt templates."""
+"""프롬프트 템플릿의 기본 클래스."""
 
 from __future__ import annotations
 
@@ -42,33 +42,31 @@ FormatOutputType = TypeVar("FormatOutputType")
 class BasePromptTemplate(
     RunnableSerializable[dict, PromptValue], ABC, Generic[FormatOutputType]
 ):
-    """Base class for all prompt templates, returning a prompt."""
+    """프롬프트를 반환하는 모든 프롬프트 템플릿의 기본 클래스."""
 
     input_variables: list[str]
-    """A list of the names of the variables whose values are required as inputs to the
-    prompt."""
+    """프롬프트의 입력으로 필요한 변수 이름 목록."""
     optional_variables: list[str] = Field(default=[])
-    """optional_variables: A list of the names of the variables for placeholder
-       or MessagePlaceholder that are optional. These variables are auto inferred
-       from the prompt and user need not provide them."""
+    """선택적 placeholder 또는 MessagePlaceholder에 사용되는 변수 이름 목록.
+       이 변수들은 프롬프트에서 자동으로 추론되며 사용자가 제공할 필요가 없습니다."""
     input_types: typing.Dict[str, Any] = Field(default_factory=dict, exclude=True)  # noqa: UP006
-    """A dictionary of the types of the variables the prompt template expects.
-    If not provided, all variables are assumed to be strings."""
+    """프롬프트 템플릿이 기대하는 변수 타입의 딕셔너리.
+    제공되지 않으면 모든 변수는 문자열로 간주됩니다."""
     output_parser: BaseOutputParser | None = None
-    """How to parse the output of calling an LLM on this formatted prompt."""
+    """포맷된 프롬프트로 LLM을 호출한 출력을 파싱하는 방법."""
     partial_variables: Mapping[str, Any] = Field(default_factory=dict)
-    """A dictionary of the partial variables the prompt template carries.
+    """프롬프트 템플릿이 보유한 부분 변수의 딕셔너리.
 
-    Partial variables populate the template so that you don't need to
-    pass them in every time you call the prompt."""
+    부분 변수는 템플릿에 미리 채워지므로 프롬프트를 호출할 때마다
+    전달할 필요가 없습니다."""
     metadata: typing.Dict[str, Any] | None = None  # noqa: UP006
-    """Metadata to be used for tracing."""
+    """추적에 사용될 메타데이터."""
     tags: list[str] | None = None
-    """Tags to be used for tracing."""
+    """추적에 사용될 태그."""
 
     @model_validator(mode="after")
     def validate_variable_names(self) -> Self:
-        """Validate variable names do not include restricted names."""
+        """변수 이름에 제한된 이름이 포함되지 않았는지 검증합니다."""
         if "stop" in self.input_variables:
             msg = (
                 "Cannot have an input variable named 'stop', as it is used internally,"
@@ -96,7 +94,7 @@ class BasePromptTemplate(
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "prompt_template"]`
@@ -105,7 +103,7 @@ class BasePromptTemplate(
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 `True`를 반환합니다."""
         return True
 
     model_config = ConfigDict(
@@ -119,18 +117,18 @@ class BasePromptTemplate(
     @property
     @override
     def OutputType(self) -> Any:
-        """Return the output type of the prompt."""
+        """프롬프트의 출력 타입을 반환합니다."""
         return StringPromptValue | ChatPromptValueConcrete
 
     @override
     def get_input_schema(self, config: RunnableConfig | None = None) -> type[BaseModel]:
-        """Get the input schema for the prompt.
+        """프롬프트의 입력 스키마를 가져옵니다.
 
         Args:
-            config: configuration for the prompt.
+            config: 프롬프트의 설정.
 
         Returns:
-            The input schema for the prompt.
+            프롬프트의 입력 스키마.
         """
         # This is correct, but pydantic typings/mypy don't think so.
         required_input_variables = {
@@ -192,14 +190,14 @@ class BasePromptTemplate(
     def invoke(
         self, input: dict, config: RunnableConfig | None = None, **kwargs: Any
     ) -> PromptValue:
-        """Invoke the prompt.
+        """프롬프트를 호출합니다.
 
         Args:
-            input: Dict, input to the prompt.
-            config: RunnableConfig, configuration for the prompt.
+            input: 프롬프트에 전달할 입력 딕셔너리.
+            config: 프롬프트의 설정.
 
         Returns:
-            The output of the prompt.
+            프롬프트의 출력.
         """
         config = ensure_config(config)
         if self.metadata:
@@ -218,14 +216,14 @@ class BasePromptTemplate(
     async def ainvoke(
         self, input: dict, config: RunnableConfig | None = None, **kwargs: Any
     ) -> PromptValue:
-        """Async invoke the prompt.
+        """비동기적으로 프롬프트를 호출합니다.
 
         Args:
-            input: Dict, input to the prompt.
-            config: RunnableConfig, configuration for the prompt.
+            input: 프롬프트에 전달할 입력 딕셔너리.
+            config: 프롬프트의 설정.
 
         Returns:
-            The output of the prompt.
+            프롬프트의 출력.
         """
         config = ensure_config(config)
         if self.metadata:
@@ -242,34 +240,34 @@ class BasePromptTemplate(
 
     @abstractmethod
     def format_prompt(self, **kwargs: Any) -> PromptValue:
-        """Create Prompt Value.
+        """프롬프트 값을 생성합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 모든 인자.
 
         Returns:
-            The output of the prompt.
+            프롬프트의 출력.
         """
 
     async def aformat_prompt(self, **kwargs: Any) -> PromptValue:
-        """Async create Prompt Value.
+        """비동기적으로 프롬프트 값을 생성합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 모든 인자.
 
         Returns:
-            The output of the prompt.
+            프롬프트의 출력.
         """
         return self.format_prompt(**kwargs)
 
     def partial(self, **kwargs: str | Callable[[], str]) -> BasePromptTemplate:
-        """Return a partial of the prompt template.
+        """프롬프트 템플릿의 부분 인스턴스를 반환합니다.
 
         Args:
-            **kwargs: partial variables to set.
+            **kwargs: 설정할 부분 변수.
 
         Returns:
-            A partial of the prompt template.
+            프롬프트 템플릿의 부분 인스턴스.
         """
         prompt_dict = self.__dict__.copy()
         prompt_dict["input_variables"] = list(
@@ -287,13 +285,13 @@ class BasePromptTemplate(
 
     @abstractmethod
     def format(self, **kwargs: Any) -> FormatOutputType:
-        """Format the prompt with the inputs.
+        """입력으로 프롬프트를 포맷합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 모든 인자.
 
         Returns:
-            A formatted string.
+            포맷된 문자열.
 
         Example:
         ```python
@@ -302,13 +300,13 @@ class BasePromptTemplate(
         """
 
     async def aformat(self, **kwargs: Any) -> FormatOutputType:
-        """Async format the prompt with the inputs.
+        """비동기적으로 입력으로 프롬프트를 포맷합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 모든 인자.
 
         Returns:
-            A formatted string.
+            포맷된 문자열.
 
         Example:
         ```python
@@ -319,17 +317,17 @@ class BasePromptTemplate(
 
     @property
     def _prompt_type(self) -> str:
-        """Return the prompt type key."""
+        """프롬프트 타입 키를 반환합니다."""
         raise NotImplementedError
 
     def dict(self, **kwargs: Any) -> dict:
-        """Return dictionary representation of prompt.
+        """프롬프트의 딕셔너리 표현을 반환합니다.
 
         Args:
-            **kwargs: Any additional arguments to pass to the dictionary.
+            **kwargs: 딕셔너리에 전달할 추가 인자.
 
         Returns:
-            Dictionary representation of the prompt.
+            프롬프트의 딕셔너리 표현.
         """
         prompt_dict = super().model_dump(**kwargs)
         with contextlib.suppress(NotImplementedError):
@@ -337,15 +335,15 @@ class BasePromptTemplate(
         return prompt_dict
 
     def save(self, file_path: Path | str) -> None:
-        """Save the prompt.
+        """프롬프트를 저장합니다.
 
         Args:
-            file_path: Path to directory to save prompt to.
+            file_path: 프롬프트를 저장할 디렉토리 경로.
 
         Raises:
-            ValueError: If the prompt has partial variables.
-            ValueError: If the file path is not json or yaml.
-            NotImplementedError: If the prompt type is not implemented.
+            `ValueError`: 프롬프트에 부분 변수가 있는 경우.
+            `ValueError`: 파일 경로가 json 또는 yaml이 아닌 경우.
+            `NotImplementedError`: 프롬프트 타입이 구현되지 않은 경우.
 
         Example:
         ```python
@@ -398,27 +396,25 @@ def _get_document_info(doc: Document, prompt: BasePromptTemplate[str]) -> dict:
 
 
 def format_document(doc: Document, prompt: BasePromptTemplate[str]) -> str:
-    """Format a document into a string based on a prompt template.
+    """프롬프트 템플릿을 기반으로 문서를 문자열로 포맷합니다.
 
-    First, this pulls information from the document from two sources:
+    먼저 문서에서 두 소스로부터 정보를 가져옵니다:
 
     1. page_content:
-        This takes the information from the `document.page_content`
-        and assigns it to a variable named `page_content`.
+        `document.page_content`의 정보를 가져와서
+        `page_content`라는 이름의 변수에 할당합니다.
     2. metadata:
-        This takes information from `document.metadata` and assigns
-        it to variables of the same name.
+        `document.metadata`의 정보를 가져와서
+        동일한 이름의 변수에 할당합니다.
 
-    Those variables are then passed into the `prompt` to produce a formatted string.
+    그런 다음 이러한 변수들이 `prompt`에 전달되어 포맷된 문자열을 생성합니다.
 
     Args:
-        doc: Document, the page_content and metadata will be used to create
-            the final string.
-        prompt: BasePromptTemplate, will be used to format the page_content
-            and metadata into the final string.
+        doc: page_content와 metadata가 최종 문자열을 생성하는 데 사용될 Document.
+        prompt: page_content와 metadata를 최종 문자열로 포맷하는 데 사용될 BasePromptTemplate.
 
     Returns:
-        string of the document formatted.
+        포맷된 문서의 문자열.
 
     Example:
         ```python
@@ -436,26 +432,24 @@ def format_document(doc: Document, prompt: BasePromptTemplate[str]) -> str:
 
 
 async def aformat_document(doc: Document, prompt: BasePromptTemplate[str]) -> str:
-    """Async format a document into a string based on a prompt template.
+    """프롬프트 템플릿을 기반으로 비동기적으로 문서를 문자열로 포맷합니다.
 
-    First, this pulls information from the document from two sources:
+    먼저 문서에서 두 소스로부터 정보를 가져옵니다:
 
     1. page_content:
-        This takes the information from the `document.page_content`
-        and assigns it to a variable named `page_content`.
+        `document.page_content`의 정보를 가져와서
+        `page_content`라는 이름의 변수에 할당합니다.
     2. metadata:
-        This takes information from `document.metadata` and assigns
-        it to variables of the same name.
+        `document.metadata`의 정보를 가져와서
+        동일한 이름의 변수에 할당합니다.
 
-    Those variables are then passed into the `prompt` to produce a formatted string.
+    그런 다음 이러한 변수들이 `prompt`에 전달되어 포맷된 문자열을 생성합니다.
 
     Args:
-        doc: Document, the page_content and metadata will be used to create
-            the final string.
-        prompt: BasePromptTemplate, will be used to format the page_content
-            and metadata into the final string.
+        doc: page_content와 metadata가 최종 문자열을 생성하는 데 사용될 Document.
+        prompt: page_content와 metadata를 최종 문자열로 포맷하는 데 사용될 BasePromptTemplate.
 
     Returns:
-        string of the document formatted.
+        포맷된 문서의 문자열.
     """
     return await prompt.aformat(**_get_document_info(doc, prompt))

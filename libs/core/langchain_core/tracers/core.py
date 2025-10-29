@@ -1,4 +1,4 @@
-"""Utilities for the root listener."""
+"""루트 리스너를 위한 유틸리티."""
 
 from __future__ import annotations
 
@@ -38,9 +38,9 @@ SCHEMA_FORMAT_TYPE = Literal["original", "streaming_events"]
 
 
 class _TracerCore(ABC):
-    """Abstract base class for tracers.
+    """트레이서를 위한 추상 기본 클래스.
 
-    This class provides common methods, and reusable methods for tracers.
+    이 클래스는 트레이서를 위한 공통 메서드와 재사용 가능한 메서드를 제공합니다.
     """
 
     log_missing_parent: bool = True
@@ -53,23 +53,20 @@ class _TracerCore(ABC):
         ] = "original",
         **kwargs: Any,
     ) -> None:
-        """Initialize the tracer.
+        """트레이서를 초기화합니다.
 
         Args:
-            _schema_format: Primarily changes how the inputs and outputs are
-                handled. For internal use only. This API will change.
+            _schema_format: 주로 입력과 출력을 처리하는 방법을 변경합니다.
+                내부 용도로만 사용됩니다. 이 API는 변경될 수 있습니다.
 
-                - 'original' is the format used by all current tracers.
-                  This format is slightly inconsistent with respect to inputs
-                  and outputs.
-                - 'streaming_events' is used for supporting streaming events,
-                  for internal usage. It will likely change in the future, or
-                  be deprecated entirely in favor of a dedicated async tracer
-                  for streaming events.
-                - 'original+chat' is a format that is the same as 'original'
-                  except it does NOT raise an attribute error on_chat_model_start
-            **kwargs: Additional keyword arguments that will be passed to
-                the superclass.
+                - 'original'은 모든 현재 트레이서에서 사용하는 형식입니다.
+                  이 형식은 입력과 출력에 대해 약간 일관성이 없습니다.
+                - 'streaming_events'는 스트리밍 이벤트를 지원하기 위해 사용되며,
+                  내부 용도입니다. 향후 변경되거나 스트리밍 이벤트를 위한
+                  전용 비동기 트레이서를 위해 완전히 deprecated될 가능성이 있습니다.
+                - 'original+chat'은 'original'과 동일한 형식이지만
+                  on_chat_model_start에서 속성 오류를 발생시키지 않습니다
+            **kwargs: 상위 클래스에 전달될 추가 키워드 인수.
         """
         super().__init__(**kwargs)
         self._schema_format = _schema_format  # For internal use only API will change.
@@ -80,19 +77,19 @@ class _TracerCore(ABC):
 
     @abstractmethod
     def _persist_run(self, run: Run) -> Coroutine[Any, Any, None] | None:
-        """Persist a run."""
+        """실행을 영속화합니다."""
 
     @staticmethod
     def _add_child_run(
         parent_run: Run,
         child_run: Run,
     ) -> None:
-        """Add child run to a chain run or tool run."""
+        """체인 실행 또는 도구 실행에 자식 실행을 추가합니다."""
         parent_run.child_runs.append(child_run)
 
     @staticmethod
     def _get_stacktrace(error: BaseException) -> str:
-        """Get the stacktrace of the parent error."""
+        """부모 오류의 스택트레이스를 가져옵니다."""
         msg = repr(error)
         try:
             tb = traceback.format_exception(error)
@@ -154,7 +151,7 @@ class _TracerCore(ABC):
         name: str | None = None,
         **kwargs: Any,
     ) -> Run:
-        """Create a chat model run."""
+        """채팅 모델 실행을 생성합니다."""
         if self._schema_format not in {"streaming_events", "original+chat"}:
             # Please keep this un-implemented for backwards compatibility.
             # When it's unimplemented old tracers that use the "original" format
@@ -198,7 +195,7 @@ class _TracerCore(ABC):
         name: str | None = None,
         **kwargs: Any,
     ) -> Run:
-        """Create a llm run."""
+        """LLM 실행을 생성합니다."""
         start_time = datetime.now(timezone.utc)
         if metadata:
             kwargs.update({"metadata": metadata})
@@ -223,7 +220,7 @@ class _TracerCore(ABC):
         chunk: GenerationChunk | ChatGenerationChunk | None = None,
         parent_run_id: UUID | None = None,  # noqa: ARG002
     ) -> Run:
-        """Append token event to LLM run and return the run."""
+        """LLM 실행에 토큰 이벤트를 추가하고 실행을 반환합니다."""
         llm_run = self._get_run(run_id, run_type={"llm", "chat_model"})
         event_kwargs: dict[str, Any] = {"token": token}
         if chunk:
@@ -322,7 +319,7 @@ class _TracerCore(ABC):
         name: str | None = None,
         **kwargs: Any,
     ) -> Run:
-        """Create a chain Run."""
+        """체인 실행을 생성합니다."""
         start_time = datetime.now(timezone.utc)
         if metadata:
             kwargs.update({"metadata": metadata})
@@ -341,7 +338,7 @@ class _TracerCore(ABC):
         )
 
     def _get_chain_inputs(self, inputs: Any) -> Any:
-        """Get the inputs for a chain run."""
+        """체인 실행의 입력을 가져옵니다."""
         if self._schema_format in {"original", "original+chat"}:
             return inputs if isinstance(inputs, dict) else {"input": inputs}
         if self._schema_format == "streaming_events":
@@ -352,7 +349,7 @@ class _TracerCore(ABC):
         raise ValueError(msg)
 
     def _get_chain_outputs(self, outputs: Any) -> Any:
-        """Get the outputs for a chain run."""
+        """체인 실행의 출력을 가져옵니다."""
         if self._schema_format in {"original", "original+chat"}:
             return outputs if isinstance(outputs, dict) else {"output": outputs}
         if self._schema_format == "streaming_events":
@@ -368,7 +365,7 @@ class _TracerCore(ABC):
         run_id: UUID,
         inputs: dict[str, Any] | None = None,
     ) -> Run:
-        """Update a chain run with outputs and end time."""
+        """체인 실행을 출력 및 종료 시간으로 업데이트합니다."""
         chain_run = self._get_run(run_id)
         if getattr(chain_run, "outputs", None) is None:
             chain_run.outputs = {}
@@ -408,7 +405,7 @@ class _TracerCore(ABC):
         inputs: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> Run:
-        """Create a tool run."""
+        """도구 실행을 생성합니다."""
         start_time = datetime.now(timezone.utc)
         if metadata:
             kwargs.update({"metadata": metadata})
@@ -441,7 +438,7 @@ class _TracerCore(ABC):
         output: dict[str, Any],
         run_id: UUID,
     ) -> Run:
-        """Update a tool run with outputs and end time."""
+        """도구 실행을 출력 및 종료 시간으로 업데이트합니다."""
         tool_run = self._get_run(run_id, run_type="tool")
         if getattr(tool_run, "outputs", None) is None:
             tool_run.outputs = {}
@@ -456,7 +453,7 @@ class _TracerCore(ABC):
         error: BaseException,
         run_id: UUID,
     ) -> Run:
-        """Update a tool run with error and end time."""
+        """도구 실행을 오류 및 종료 시간으로 업데이트합니다."""
         tool_run = self._get_run(run_id, run_type="tool")
         tool_run.error = self._get_stacktrace(error)
         tool_run.end_time = datetime.now(timezone.utc)
@@ -474,7 +471,7 @@ class _TracerCore(ABC):
         name: str | None = None,
         **kwargs: Any,
     ) -> Run:
-        """Create a retrieval run."""
+        """검색 실행을 생성합니다."""
         start_time = datetime.now(timezone.utc)
         if metadata:
             kwargs.update({"metadata": metadata})
@@ -497,7 +494,7 @@ class _TracerCore(ABC):
         documents: Sequence[Document],
         run_id: UUID,
     ) -> Run:
-        """Update a retrieval run with outputs and end time."""
+        """검색 실행을 출력 및 종료 시간으로 업데이트합니다."""
         retrieval_run = self._get_run(run_id, run_type="retriever")
         if getattr(retrieval_run, "outputs", None) is None:
             retrieval_run.outputs = {}
@@ -521,42 +518,42 @@ class _TracerCore(ABC):
         return retrieval_run
 
     def __deepcopy__(self, memo: dict) -> _TracerCore:
-        """Return self deepcopied."""
+        """딥카피된 자신을 반환합니다."""
         return self
 
     def __copy__(self) -> _TracerCore:
-        """Return self copied."""
+        """복사된 자신을 반환합니다."""
         return self
 
     def _end_trace(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """End a trace for a run.
+        """실행의 추적을 종료합니다.
 
         Args:
-            run: The run.
+            run: 실행.
         """
         return None
 
     def _on_run_create(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process a run upon creation.
+        """생성 시 실행을 처리합니다.
 
         Args:
-            run: The created run.
+            run: 생성된 실행.
         """
         return None
 
     def _on_run_update(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process a run upon update.
+        """업데이트 시 실행을 처리합니다.
 
         Args:
-            run: The updated run.
+            run: 업데이트된 실행.
         """
         return None
 
     def _on_llm_start(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the LLM Run upon start.
+        """시작 시 LLM 실행을 처리합니다.
 
         Args:
-            run: The LLM run.
+            run: LLM 실행.
         """
         return None
 
@@ -566,107 +563,107 @@ class _TracerCore(ABC):
         token: str,  # noqa: ARG002
         chunk: GenerationChunk | ChatGenerationChunk | None,  # noqa: ARG002
     ) -> Coroutine[Any, Any, None] | None:
-        """Process new LLM token.
+        """새로운 LLM 토큰을 처리합니다.
 
         Args:
-            run: The LLM run.
-            token: The new token.
-            chunk: Optional chunk.
+            run: LLM 실행.
+            token: 새 토큰.
+            chunk: 선택적 청크.
         """
         return None
 
     def _on_llm_end(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the LLM Run.
+        """LLM 실행을 처리합니다.
 
         Args:
-            run: The LLM run.
+            run: LLM 실행.
         """
         return None
 
     def _on_llm_error(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the LLM Run upon error.
+        """오류 시 LLM 실행을 처리합니다.
 
         Args:
-            run: The LLM run.
+            run: LLM 실행.
         """
         return None
 
     def _on_chain_start(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Chain Run upon start.
+        """시작 시 체인 실행을 처리합니다.
 
         Args:
-            run: The chain run.
+            run: 체인 실행.
         """
         return None
 
     def _on_chain_end(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Chain Run.
+        """체인 실행을 처리합니다.
 
         Args:
-            run: The chain run.
+            run: 체인 실행.
         """
         return None
 
     def _on_chain_error(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Chain Run upon error.
+        """오류 시 체인 실행을 처리합니다.
 
         Args:
-            run: The chain run.
+            run: 체인 실행.
         """
         return None
 
     def _on_tool_start(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Tool Run upon start.
+        """시작 시 도구 실행을 처리합니다.
 
         Args:
-            run: The tool run.
+            run: 도구 실행.
         """
         return None
 
     def _on_tool_end(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Tool Run.
+        """도구 실행을 처리합니다.
 
         Args:
-            run: The tool run.
+            run: 도구 실행.
         """
         return None
 
     def _on_tool_error(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Tool Run upon error.
+        """오류 시 도구 실행을 처리합니다.
 
         Args:
-            run: The tool run.
+            run: 도구 실행.
         """
         return None
 
     def _on_chat_model_start(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Chat Model Run upon start.
+        """시작 시 채팅 모델 실행을 처리합니다.
 
         Args:
-            run: The chat model run.
+            run: 채팅 모델 실행.
         """
         return None
 
     def _on_retriever_start(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Retriever Run upon start.
+        """시작 시 검색기 실행을 처리합니다.
 
         Args:
-            run: The retriever run.
+            run: 검색기 실행.
         """
         return None
 
     def _on_retriever_end(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Retriever Run.
+        """검색기 실행을 처리합니다.
 
         Args:
-            run: The retriever run.
+            run: 검색기 실행.
         """
         return None
 
     def _on_retriever_error(self, run: Run) -> Coroutine[Any, Any, None] | None:  # noqa: ARG002
-        """Process the Retriever Run upon error.
+        """오류 시 검색기 실행을 처리합니다.
 
         Args:
-            run: The retriever run.
+            run: 검색기 실행.
         """
         return None

@@ -1,4 +1,4 @@
-"""**Messages** are objects used in prompts and chat conversations."""
+"""**메시지**는 프롬프트와 채팅 대화에서 사용되는 객체입니다."""
 
 from typing import TYPE_CHECKING
 

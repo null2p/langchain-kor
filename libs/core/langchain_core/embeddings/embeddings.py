@@ -1,4 +1,4 @@
-"""**Embeddings** interface."""
+"""**임베딩** 인터페이스."""
 
 from abc import ABC, abstractmethod
 
@@ -6,73 +6,69 @@ from langchain_core.runnables.config import run_in_executor
 
 
 class Embeddings(ABC):
-    """Interface for embedding models.
+    """임베딩 모델을 위한 인터페이스입니다.
 
-    This is an interface meant for implementing text embedding models.
+    이것은 텍스트 임베딩 모델을 구현하기 위한 인터페이스입니다.
 
-    Text embedding models are used to map text to a vector (a point in n-dimensional
-    space).
+    텍스트 임베딩 모델은 텍스트를 벡터(n차원 공간의 점)로 매핑하는 데 사용됩니다.
 
-    Texts that are similar will usually be mapped to points that are close to each
-    other in this space. The exact details of what's considered "similar" and how
-    "distance" is measured in this space are dependent on the specific embedding model.
+    유사한 텍스트는 일반적으로 이 공간에서 서로 가까운 점으로 매핑됩니다. "유사한" 것으로
+    간주되는 것과 이 공간에서 "거리"를 측정하는 방법의 정확한 세부 사항은
+    특정 임베딩 모델에 따라 다릅니다.
 
-    This abstraction contains a method for embedding a list of documents and a method
-    for embedding a query text. The embedding of a query text is expected to be a single
-    vector, while the embedding of a list of documents is expected to be a list of
-    vectors.
+    이 추상화에는 문서 목록을 임베딩하는 메서드와 쿼리 텍스트를 임베딩하는 메서드가 포함되어 있습니다.
+    쿼리 텍스트의 임베딩은 단일 벡터가 될 것으로 예상되는 반면,
+    문서 목록의 임베딩은 벡터 목록이 될 것으로 예상됩니다.
 
-    Usually the query embedding is identical to the document embedding, but the
-    abstraction allows treating them independently.
+    일반적으로 쿼리 임베딩은 문서 임베딩과 동일하지만,
+    추상화는 이들을 독립적으로 처리할 수 있도록 합니다.
 
-    In addition to the synchronous methods, this interface also provides asynchronous
-    versions of the methods.
+    동기 메서드 외에도 이 인터페이스는 비동기 버전의 메서드도 제공합니다.
 
-    By default, the asynchronous methods are implemented using the synchronous methods;
-    however, implementations may choose to override the asynchronous methods with
-    an async native implementation for performance reasons.
+    기본적으로 비동기 메서드는 동기 메서드를 사용하여 구현됩니다.
+    그러나 구현은 성능상의 이유로 비동기 메서드를 네이티브 비동기 구현으로 재정의하도록 선택할 수 있습니다.
     """
 
     @abstractmethod
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        """Embed search docs.
+        """검색 문서를 임베딩합니다.
 
         Args:
-            texts: List of text to embed.
+            texts: 임베딩할 텍스트 목록.
 
         Returns:
-            List of embeddings.
+            임베딩 목록.
         """
 
     @abstractmethod
     def embed_query(self, text: str) -> list[float]:
-        """Embed query text.
+        """쿼리 텍스트를 임베딩합니다.
 
         Args:
-            text: Text to embed.
+            text: 임베딩할 텍스트.
 
         Returns:
-            Embedding.
+            임베딩.
         """
 
     async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
-        """Asynchronous Embed search docs.
+        """검색 문서를 비동기적으로 임베딩합니다.
 
         Args:
-            texts: List of text to embed.
+            texts: 임베딩할 텍스트 목록.
 
         Returns:
-            List of embeddings.
+            임베딩 목록.
         """
         return await run_in_executor(None, self.embed_documents, texts)
 
     async def aembed_query(self, text: str) -> list[float]:
-        """Asynchronous Embed query text.
+        """쿼리 텍스트를 비동기적으로 임베딩합니다.
 
         Args:
-            text: Text to embed.
+            text: 임베딩할 텍스트.
 
         Returns:
-            Embedding.
+            임베딩.
         """
         return await run_in_executor(None, self.embed_query, text)

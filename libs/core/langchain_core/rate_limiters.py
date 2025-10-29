@@ -1,4 +1,4 @@
-"""Interface for a rate limiter and an in-memory rate limiter."""
+"""속도 제한기 인터페이스와 인메모리 속도 제한기."""
 
 from __future__ import annotations
 
@@ -9,87 +9,73 @@ import time
 
 
 class BaseRateLimiter(abc.ABC):
-    """Base class for rate limiters.
+    """속도 제한기를 위한 기본 클래스.
 
-    Usage of the base limiter is through the acquire and aacquire methods depending
-    on whether running in a sync or async context.
+    기본 제한기는 동기 또는 비동기 컨텍스트에서 실행되는지에 따라 acquire 및 aacquire 메서드를 통해 사용됩니다.
 
-    Implementations are free to add a timeout parameter to their initialize method
-    to allow users to specify a timeout for acquiring the necessary tokens when
-    using a blocking call.
+    구현체는 블로킹 호출을 사용할 때 필요한 토큰을 획득하기 위한 타임아웃을 사용자가 지정할 수 있도록
+    초기화 메서드에 timeout 매개변수를 자유롭게 추가할 수 있습니다.
 
-    Current limitations:
+    현재 제한사항:
 
-    - Rate limiting information is not surfaced in tracing or callbacks. This means
-        that the total time it takes to invoke a chat model will encompass both
-        the time spent waiting for tokens and the time spent making the request.
+    - 속도 제한 정보가 추적이나 콜백에 표시되지 않습니다. 즉, 채팅 모델을 호출하는 데 걸리는 총 시간에는
+        토큰을 기다리는 시간과 요청을 수행하는 시간이 모두 포함됩니다.
     """
 
     @abc.abstractmethod
     def acquire(self, *, blocking: bool = True) -> bool:
-        """Attempt to acquire the necessary tokens for the rate limiter.
+        """속도 제한기에 필요한 토큰을 획득하려고 시도합니다.
 
-        This method blocks until the required tokens are available if `blocking`
-        is set to `True`.
+        `blocking`이 `True`로 설정되면 이 메서드는 필요한 토큰이 사용 가능해질 때까지 차단됩니다.
 
-        If `blocking` is set to `False`, the method will immediately return the result
-        of the attempt to acquire the tokens.
+        `blocking`이 `False`로 설정되면 메서드는 토큰 획득 시도의 결과를 즉시 반환합니다.
 
         Args:
-            blocking: If `True`, the method will block until the tokens are available.
-                If `False`, the method will return immediately with the result of
-                the attempt.
+            blocking: `True`인 경우 토큰이 사용 가능해질 때까지 메서드가 차단됩니다.
+                `False`인 경우 시도 결과와 함께 즉시 반환됩니다.
 
         Returns:
-            `True` if the tokens were successfully acquired, `False` otherwise.
+            토큰이 성공적으로 획득되면 `True`, 그렇지 않으면 `False`.
         """
 
     @abc.abstractmethod
     async def aacquire(self, *, blocking: bool = True) -> bool:
-        """Attempt to acquire the necessary tokens for the rate limiter.
+        """속도 제한기에 필요한 토큰을 획득하려고 시도합니다.
 
-        This method blocks until the required tokens are available if `blocking`
-        is set to `True`.
+        `blocking`이 `True`로 설정되면 이 메서드는 필요한 토큰이 사용 가능해질 때까지 차단됩니다.
 
-        If `blocking` is set to `False`, the method will immediately return the result
-        of the attempt to acquire the tokens.
+        `blocking`이 `False`로 설정되면 메서드는 토큰 획득 시도의 결과를 즉시 반환합니다.
 
         Args:
-            blocking: If `True`, the method will block until the tokens are available.
-                If `False`, the method will return immediately with the result of
-                the attempt.
+            blocking: `True`인 경우 토큰이 사용 가능해질 때까지 메서드가 차단됩니다.
+                `False`인 경우 시도 결과와 함께 즉시 반환됩니다.
 
         Returns:
-            `True` if the tokens were successfully acquired, `False` otherwise.
+            토큰이 성공적으로 획득되면 `True`, 그렇지 않으면 `False`.
         """
 
 
 class InMemoryRateLimiter(BaseRateLimiter):
-    """An in memory rate limiter based on a token bucket algorithm.
+    """토큰 버킷 알고리즘 기반의 인메모리 속도 제한기.
 
-    This is an in memory rate limiter, so it cannot rate limit across
-    different processes.
+    인메모리 속도 제한기이므로 서로 다른 프로세스 간에 속도 제한을 수행할 수 없습니다.
 
-    The rate limiter only allows time-based rate limiting and does not
-    take into account any information about the input or the output, so it
-    cannot be used to rate limit based on the size of the request.
+    속도 제한기는 시간 기반 속도 제한만 허용하며 입력 또는 출력에 대한 정보를 고려하지 않으므로
+    요청 크기를 기반으로 속도 제한을 수행하는 데 사용할 수 없습니다.
 
-    It is thread safe and can be used in either a sync or async context.
+    스레드 세이프하며 동기 또는 비동기 컨텍스트에서 모두 사용할 수 있습니다.
 
-    The in memory rate limiter is based on a token bucket. The bucket is filled
-    with tokens at a given rate. Each request consumes a token. If there are
-    not enough tokens in the bucket, the request is blocked until there are
-    enough tokens.
+    인메모리 속도 제한기는 토큰 버킷을 기반으로 합니다. 버킷은 주어진 속도로 토큰으로 채워집니다.
+    각 요청은 토큰을 소비합니다. 버킷에 충분한 토큰이 없으면 충분한 토큰이 생길 때까지 요청이 차단됩니다.
 
-    These tokens have nothing to do with LLM tokens. They are just
-    a way to keep track of how many requests can be made at a given time.
+    이러한 토큰은 LLM 토큰과 아무 관련이 없습니다. 단지 주어진 시간에 수행할 수 있는 요청 수를
+    추적하는 방법일 뿐입니다.
 
-    Current limitations:
+    현재 제한사항:
 
-    - The rate limiter is not designed to work across different processes. It is
-        an in-memory rate limiter, but it is thread safe.
-    - The rate limiter only supports time-based rate limiting. It does not take
-        into account the size of the request or any other factors.
+    - 속도 제한기는 서로 다른 프로세스 간에 작동하도록 설계되지 않았습니다.
+        인메모리 속도 제한기이지만 스레드 세이프합니다.
+    - 속도 제한기는 시간 기반 속도 제한만 지원합니다. 요청 크기나 기타 요인을 고려하지 않습니다.
 
     Example:
         ```python
@@ -122,26 +108,23 @@ class InMemoryRateLimiter(BaseRateLimiter):
         check_every_n_seconds: float = 0.1,
         max_bucket_size: float = 1,
     ) -> None:
-        """A rate limiter based on a token bucket.
+        """토큰 버킷 기반의 속도 제한기.
 
-        These tokens have nothing to do with LLM tokens. They are just
-        a way to keep track of how many requests can be made at a given time.
+        이러한 토큰은 LLM 토큰과 아무 관련이 없습니다. 단지 주어진 시간에 수행할 수 있는 요청 수를
+        추적하는 방법일 뿐입니다.
 
-        This rate limiter is designed to work in a threaded environment.
+        이 속도 제한기는 스레드 환경에서 작동하도록 설계되었습니다.
 
-        It works by filling up a bucket with tokens at a given rate. Each
-        request consumes a given number of tokens. If there are not enough
-        tokens in the bucket, the request is blocked until there are enough
-        tokens.
+        주어진 속도로 버킷을 토큰으로 채워 작동합니다. 각 요청은 주어진 수의 토큰을 소비합니다.
+        버킷에 충분한 토큰이 없으면 충분한 토큰이 생길 때까지 요청이 차단됩니다.
 
         Args:
-            requests_per_second: The number of tokens to add per second to the bucket.
-                The tokens represent "credit" that can be used to make requests.
-            check_every_n_seconds: Check whether the tokens are available
-                every this many seconds. Can be a float to represent
-                fractions of a second.
-            max_bucket_size: The maximum number of tokens that can be in the bucket.
-                Must be at least `1`. Used to prevent bursts of requests.
+            requests_per_second: 초당 버킷에 추가할 토큰 수.
+                토큰은 요청을 수행하는 데 사용할 수 있는 "크레딧"을 나타냅니다.
+            check_every_n_seconds: 토큰이 사용 가능한지 확인하는 주기(초).
+                소수점을 사용하여 초의 분수를 나타낼 수 있습니다.
+            max_bucket_size: 버킷에 있을 수 있는 최대 토큰 수.
+                최소 `1`이어야 합니다. 요청의 버스트를 방지하는 데 사용됩니다.
         """
         # Number of requests that we can make per second.
         self.requests_per_second = requests_per_second
@@ -156,12 +139,11 @@ class InMemoryRateLimiter(BaseRateLimiter):
         self.check_every_n_seconds = check_every_n_seconds
 
     def _consume(self) -> bool:
-        """Try to consume a token.
+        """토큰을 소비하려고 시도합니다.
 
         Returns:
-            True means that the tokens were consumed, and the caller can proceed to
-            make the request. A False means that the tokens were not consumed, and
-            the caller should try again later.
+            True는 토큰이 소비되었으며 호출자가 요청을 진행할 수 있음을 의미합니다.
+            False는 토큰이 소비되지 않았으며 호출자가 나중에 다시 시도해야 함을 의미합니다.
         """
         with self._consume_lock:
             now = time.monotonic()
@@ -188,21 +170,18 @@ class InMemoryRateLimiter(BaseRateLimiter):
             return False
 
     def acquire(self, *, blocking: bool = True) -> bool:
-        """Attempt to acquire a token from the rate limiter.
+        """속도 제한기에서 토큰을 획득하려고 시도합니다.
 
-        This method blocks until the required tokens are available if `blocking`
-        is set to `True`.
+        `blocking`이 `True`로 설정되면 이 메서드는 필요한 토큰이 사용 가능해질 때까지 차단됩니다.
 
-        If `blocking` is set to `False`, the method will immediately return the result
-        of the attempt to acquire the tokens.
+        `blocking`이 `False`로 설정되면 메서드는 토큰 획득 시도의 결과를 즉시 반환합니다.
 
         Args:
-            blocking: If `True`, the method will block until the tokens are available.
-                If `False`, the method will return immediately with the result of
-                the attempt.
+            blocking: `True`인 경우 토큰이 사용 가능해질 때까지 메서드가 차단됩니다.
+                `False`인 경우 시도 결과와 함께 즉시 반환됩니다.
 
         Returns:
-            `True` if the tokens were successfully acquired, `False` otherwise.
+            토큰이 성공적으로 획득되면 `True`, 그렇지 않으면 `False`.
         """
         if not blocking:
             return self._consume()
@@ -212,21 +191,18 @@ class InMemoryRateLimiter(BaseRateLimiter):
         return True
 
     async def aacquire(self, *, blocking: bool = True) -> bool:
-        """Attempt to acquire a token from the rate limiter. Async version.
+        """속도 제한기에서 토큰을 획득하려고 시도합니다. 비동기 버전.
 
-        This method blocks until the required tokens are available if `blocking`
-        is set to `True`.
+        `blocking`이 `True`로 설정되면 이 메서드는 필요한 토큰이 사용 가능해질 때까지 차단됩니다.
 
-        If `blocking` is set to `False`, the method will immediately return the result
-        of the attempt to acquire the tokens.
+        `blocking`이 `False`로 설정되면 메서드는 토큰 획득 시도의 결과를 즉시 반환합니다.
 
         Args:
-            blocking: If `True`, the method will block until the tokens are available.
-                If `False`, the method will return immediately with the result of
-                the attempt.
+            blocking: `True`인 경우 토큰이 사용 가능해질 때까지 메서드가 차단됩니다.
+                `False`인 경우 시도 결과와 함께 즉시 반환됩니다.
 
         Returns:
-            `True` if the tokens were successfully acquired, `False` otherwise.
+            토큰이 성공적으로 획득되면 `True`, 그렇지 않으면 `False`.
         """
         if not blocking:
             return self._consume()

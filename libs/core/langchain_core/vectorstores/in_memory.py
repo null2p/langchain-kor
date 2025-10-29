@@ -1,4 +1,4 @@
-"""In-memory vector store."""
+"""인메모리 벡터 저장소."""
 
 from __future__ import annotations
 
@@ -33,22 +33,22 @@ except ImportError:
 
 
 class InMemoryVectorStore(VectorStore):
-    """In-memory vector store implementation.
+    """인메모리 벡터 저장소 구현.
 
-    Uses a dictionary, and computes cosine similarity for search using numpy.
+    딕셔너리를 사용하고 numpy를 사용하여 검색을 위한 코사인 유사도를 계산합니다.
 
     Setup:
-        Install `langchain-core`.
+        `langchain-core`를 설치합니다.
 
         ```bash
         pip install -U langchain-core
         ```
 
-    Key init args — indexing params:
+    주요 초기화 인수 — 인덱싱 파라미터:
         embedding_function: Embeddings
-            Embedding function to use.
+            사용할 임베딩 함수입니다.
 
-    Instantiate:
+    인스턴스화:
         ```python
         from langchain_core.vectorstores import InMemoryVectorStore
         from langchain_openai import OpenAIEmbeddings
@@ -56,7 +56,7 @@ class InMemoryVectorStore(VectorStore):
         vector_store = InMemoryVectorStore(OpenAIEmbeddings())
         ```
 
-    Add Documents:
+    문서 추가:
         ```python
         from langchain_core.documents import Document
 
@@ -68,7 +68,7 @@ class InMemoryVectorStore(VectorStore):
         vector_store.add_documents(documents=documents)
         ```
 
-    Inspect documents:
+    문서 검사:
         ```python
         top_n = 10
         for index, (id, doc) in enumerate(vector_store.store.items()):
@@ -79,12 +79,12 @@ class InMemoryVectorStore(VectorStore):
                 break
         ```
 
-    Delete Documents:
+    문서 삭제:
         ```python
         vector_store.delete(ids=["3"])
         ```
 
-    Search:
+    검색:
         ```python
         results = vector_store.similarity_search(query="thud", k=1)
         for doc in results:
@@ -95,7 +95,7 @@ class InMemoryVectorStore(VectorStore):
         * thud [{'bar': 'baz'}]
         ```
 
-    Search with filter:
+    필터를 사용한 검색:
         ```python
         def _filter_function(doc: Document) -> bool:
             return doc.metadata.get("bar") == "baz"
@@ -112,7 +112,7 @@ class InMemoryVectorStore(VectorStore):
         * thud [{'bar': 'baz'}]
         ```
 
-    Search with score:
+    점수를 사용한 검색:
         ```python
         results = vector_store.similarity_search_with_score(query="qux", k=1)
         for doc, score in results:
@@ -123,7 +123,7 @@ class InMemoryVectorStore(VectorStore):
         * [SIM=0.832268] foo [{'baz': 'bar'}]
         ```
 
-    Async:
+    비동기:
         ```python
         # add documents
         # await vector_store.aadd_documents(documents=documents)
@@ -144,7 +144,7 @@ class InMemoryVectorStore(VectorStore):
         * [SIM=0.832268] foo [{'baz': 'bar'}]
         ```
 
-    Use as Retriever:
+    리트리버로 사용:
         ```python
         retriever = vector_store.as_retriever(
             search_type="mmr",
@@ -159,10 +159,10 @@ class InMemoryVectorStore(VectorStore):
     """
 
     def __init__(self, embedding: Embeddings) -> None:
-        """Initialize with the given embedding function.
+        """주어진 임베딩 함수로 초기화합니다.
 
         Args:
-            embedding: embedding function to use.
+            embedding: 사용할 임베딩 함수입니다.
         """
         # TODO: would be nice to change to
         # dict[str, Document] at some point (will be a breaking change)
@@ -254,13 +254,13 @@ class InMemoryVectorStore(VectorStore):
 
     @override
     def get_by_ids(self, ids: Sequence[str], /) -> list[Document]:
-        """Get documents by their ids.
+        """ID로 문서를 가져옵니다.
 
         Args:
-            ids: The ids of the documents to get.
+            ids: 가져올 문서의 ID입니다.
 
         Returns:
-            A list of `Document` objects.
+            `Document` 객체 목록을 반환합니다.
         """
         documents = []
 
@@ -338,15 +338,15 @@ class InMemoryVectorStore(VectorStore):
         filter: Callable[[Document], bool] | None = None,  # noqa: A002
         **_kwargs: Any,
     ) -> list[tuple[Document, float]]:
-        """Search for the most similar documents to the given embedding.
+        """주어진 임베딩과 가장 유사한 문서를 검색합니다.
 
         Args:
-            embedding: The embedding to search for.
-            k: The number of documents to return.
-            filter: A function to filter the documents.
+            embedding: 검색할 임베딩입니다.
+            k: 반환할 문서의 수입니다.
+            filter: 문서를 필터링할 함수입니다.
 
         Returns:
-            A list of tuples of Document objects and their similarity scores.
+            Document 객체와 유사도 점수의 튜플 목록을 반환합니다.
         """
         return [
             (doc, similarity)
@@ -517,15 +517,15 @@ class InMemoryVectorStore(VectorStore):
     def load(
         cls, path: str, embedding: Embeddings, **kwargs: Any
     ) -> InMemoryVectorStore:
-        """Load a vector store from a file.
+        """파일에서 벡터 저장소를 로드합니다.
 
         Args:
-            path: The path to load the vector store from.
-            embedding: The embedding to use.
-            **kwargs: Additional arguments to pass to the constructor.
+            path: 벡터 저장소를 로드할 경로입니다.
+            embedding: 사용할 임베딩입니다.
+            **kwargs: 생성자에 전달할 추가 인수입니다.
 
         Returns:
-            A VectorStore object.
+            VectorStore 객체를 반환합니다.
         """
         path_: Path = Path(path)
         with path_.open("r", encoding="utf-8") as f:
@@ -535,10 +535,10 @@ class InMemoryVectorStore(VectorStore):
         return vectorstore
 
     def dump(self, path: str) -> None:
-        """Dump the vector store to a file.
+        """벡터 저장소를 파일에 덤프합니다.
 
         Args:
-            path: The path to dump the vector store to.
+            path: 벡터 저장소를 덤프할 경로입니다.
         """
         path_: Path = Path(path)
         path_.parent.mkdir(exist_ok=True, parents=True)

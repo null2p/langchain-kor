@@ -1,4 +1,4 @@
-"""Output parser for XML format."""
+"""XML 형식을 위한 출력 파서."""
 
 import contextlib
 import re
@@ -40,22 +40,22 @@ Here are the output tags:
 
 
 class _StreamingParser:
-    """Streaming parser for XML.
+    """XML을 위한 스트리밍 파서입니다.
 
-    This implementation is pulled into a class to avoid implementation
-    drift between transform and atransform of the XMLOutputParser.
+    이 구현은 XMLOutputParser의 transform과 atransform 사이의
+    구현 차이를 방지하기 위해 클래스로 분리되었습니다.
     """
 
     def __init__(self, parser: Literal["defusedxml", "xml"]) -> None:
-        """Initialize the streaming parser.
+        """스트리밍 파서를 초기화합니다.
 
         Args:
-            parser: Parser to use for XML parsing. Can be either 'defusedxml' or 'xml'.
-              See documentation in XMLOutputParser for more information.
+            parser: XML 파싱에 사용할 파서입니다. 'defusedxml' 또는 'xml'이 될 수 있습니다.
+              자세한 내용은 XMLOutputParser의 문서를 참조하세요.
 
         Raises:
-            ImportError: If defusedxml is not installed and the defusedxml
-                parser is requested.
+            ImportError: defusedxml이 설치되지 않았는데 defusedxml
+                파서가 요청된 경우 발생합니다.
         """
         if parser == "defusedxml":
             if not _HAS_DEFUSEDXML:
@@ -76,16 +76,16 @@ class _StreamingParser:
         self.xml_started = False
 
     def parse(self, chunk: str | BaseMessage) -> Iterator[AddableDict]:
-        """Parse a chunk of text.
+        """텍스트 청크를 파싱합니다.
 
         Args:
-            chunk: A chunk of text to parse. This can be a string or a BaseMessage.
+            chunk: 파싱할 텍스트 청크입니다. 문자열 또는 BaseMessage가 될 수 있습니다.
 
         Yields:
-            A dictionary representing the parsed XML element.
+            파싱된 XML 요소를 나타내는 딕셔너리입니다.
 
         Raises:
-            xml.etree.ElementTree.ParseError: If the XML is not well-formed.
+            xml.etree.ElementTree.ParseError: XML이 올바른 형식이 아닌 경우 발생합니다.
         """
         if isinstance(chunk, BaseMessage):
             # extract text
@@ -137,9 +137,9 @@ class _StreamingParser:
                 raise
 
     def close(self) -> None:
-        """Close the parser.
+        """파서를 닫습니다.
 
-        This should be called after all chunks have been parsed.
+        모든 청크가 파싱된 후에 호출되어야 합니다.
         """
         # Ignore ParseError. This will ignore any incomplete XML at the end of the input
         with contextlib.suppress(xml.etree.ElementTree.ParseError):
@@ -147,65 +147,65 @@ class _StreamingParser:
 
 
 class XMLOutputParser(BaseTransformOutputParser):
-    """Parse an output using xml format."""
+    """xml 형식을 사용하여 출력을 파싱합니다."""
 
     tags: list[str] | None = None
-    """Tags to tell the LLM to expect in the XML output.
+    """LLM이 XML 출력에서 기대할 태그들입니다.
 
-    Note this may not be perfect depending on the LLM implementation.
+    LLM 구현에 따라 완벽하지 않을 수 있습니다.
 
-    For example, with tags=["foo", "bar", "baz"]:
+    예를 들어, tags=["foo", "bar", "baz"]인 경우:
 
-    1. A well-formatted XML instance:
+    1. 올바른 형식의 XML 인스턴스:
        "<foo>\n   <bar>\n      <baz></baz>\n   </bar>\n</foo>"
 
-    2. A badly-formatted XML instance (missing closing tag for 'bar'):
+    2. 잘못된 형식의 XML 인스턴스 ('bar'의 닫는 태그 누락):
        "<foo>\n   <bar>\n   </foo>"
 
-    3. A badly-formatted XML instance (unexpected 'tag' element):
+    3. 잘못된 형식의 XML 인스턴스 (예상치 못한 'tag' 요소):
        "<foo>\n   <tag>\n   </tag>\n</foo>"
     """
     encoding_matcher: re.Pattern = re.compile(
         r"<([^>]*encoding[^>]*)>\n(.*)", re.MULTILINE | re.DOTALL
     )
     parser: Literal["defusedxml", "xml"] = "defusedxml"
-    """Parser to use for XML parsing. Can be either 'defusedxml' or 'xml'.
+    """XML 파싱에 사용할 파서입니다. 'defusedxml' 또는 'xml'이 될 수 있습니다.
 
-    * 'defusedxml' is the default parser and is used to prevent XML vulnerabilities
-       present in some distributions of Python's standard library xml.
-       `defusedxml` is a wrapper around the standard library parser that
-       sets up the parser with secure defaults.
-    * 'xml' is the standard library parser.
+    * 'defusedxml'은 기본 파서이며 Python 표준 라이브러리 xml의 일부 배포판에
+       존재하는 XML 취약점을 방지하는 데 사용됩니다.
+       `defusedxml`은 보안 기본값으로 파서를 설정하는
+       표준 라이브러리 파서의 래퍼입니다.
+    * 'xml'은 표준 라이브러리 파서입니다.
 
-    Use `xml` only if you are sure that your distribution of the standard library
-    is not vulnerable to XML vulnerabilities.
+    표준 라이브러리의 배포판이 XML 취약점에 취약하지 않다고 확신하는 경우에만
+    `xml`을 사용하세요.
 
-    Please review the following resources for more information:
+    자세한 내용은 다음 리소스를 참조하세요:
 
     * https://docs.python.org/3/library/xml.html#xml-vulnerabilities
     * https://github.com/tiran/defusedxml
 
-    The standard library relies on libexpat for parsing XML:
+    표준 라이브러리는 XML 파싱에 libexpat을 사용합니다:
     https://github.com/libexpat/libexpat
     """
 
     def get_format_instructions(self) -> str:
-        """Return the format instructions for the XML output."""
+        """XML 출력에 대한 형식 지침을 반환합니다."""
         return XML_FORMAT_INSTRUCTIONS.format(tags=self.tags)
 
     def parse(self, text: str) -> dict[str, str | list[Any]]:
-        """Parse the output of an LLM call.
+        """LLM 호출의 출력을 파싱합니다.
 
         Args:
-            text: The output of an LLM call.
+            text: LLM 호출의 출력입니다.
 
         Returns:
-            A dictionary representing the parsed XML.
+            파싱된 XML을 나타내는 딕셔너리입니다.
 
         Raises:
-            OutputParserException: If the XML is not well-formed.
-            ImportError: If defusedxml is not installed and the defusedxml
-                parser is requested.
+            OutputParserException: XML이 올바른 형식이 아닌 경우 발생합니다.
+            ImportError: defusedxml이 설치되지 않았는데 defusedxml
+                파서가 요청된 경우 발생합니다.
         """
         # Try to find XML string within triple backticks
         # Imports are temporarily placed here to avoid issue with caching on CI
@@ -257,7 +257,7 @@ class XMLOutputParser(BaseTransformOutputParser):
         streaming_parser.close()
 
     def _root_to_dict(self, root: ET.Element) -> dict[str, str | list[Any]]:
-        """Converts xml tree to python dictionary."""
+        """xml 트리를 파이썬 딕셔너리로 변환합니다."""
         if root.text and bool(re.search(r"\S", root.text)):
             # If root text contains any non-whitespace character it
             # returns {root.tag: root.text}
@@ -276,14 +276,14 @@ class XMLOutputParser(BaseTransformOutputParser):
 
 
 def nested_element(path: list[str], elem: ET.Element) -> Any:
-    """Get nested element from path.
+    """경로에서 중첩된 요소를 가져옵니다.
 
     Args:
-        path: The path to the element.
-        elem: The element to extract.
+        path: 요소에 대한 경로입니다.
+        elem: 추출할 요소입니다.
 
     Returns:
-        The nested element.
+        중첩된 요소입니다.
     """
     if len(path) == 0:
         return AddableDict({elem.tag: elem.text})

@@ -1,4 +1,4 @@
-"""Call tracking middleware for agents."""
+"""에이전트를 위한 호출 추적 미들웨어."""
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ if TYPE_CHECKING:
 
 
 class ModelCallLimitState(AgentState):
-    """State schema for ModelCallLimitMiddleware.
+    """ModelCallLimitMiddleware의 상태 스키마.
 
-    Extends AgentState with model call tracking fields.
+    모델 호출 추적 필드로 AgentState를 확장합니다.
     """
 
     thread_model_call_count: NotRequired[Annotated[int, PrivateStateAttr]]
@@ -35,31 +35,31 @@ def _build_limit_exceeded_message(
     thread_limit: int | None,
     run_limit: int | None,
 ) -> str:
-    """Build a message indicating which limits were exceeded.
+    """어떤 제한이 초과되었는지 나타내는 메시지를 생성합니다.
 
     Args:
-        thread_count: Current thread model call count.
-        run_count: Current run model call count.
-        thread_limit: Thread model call limit (if set).
-        run_limit: Run model call limit (if set).
+        thread_count: 현재 스레드 모델 호출 횟수.
+        run_count: 현재 실행 모델 호출 횟수.
+        thread_limit: 스레드 모델 호출 제한 (설정된 경우).
+        run_limit: 실행 모델 호출 제한 (설정된 경우).
 
     Returns:
-        A formatted message describing which limits were exceeded.
+        어떤 제한이 초과되었는지 설명하는 포맷된 메시지.
     """
     exceeded_limits = []
     if thread_limit is not None and thread_count >= thread_limit:
-        exceeded_limits.append(f"thread limit ({thread_count}/{thread_limit})")
+        exceeded_limits.append(f"스레드 제한 ({thread_count}/{thread_limit})")
     if run_limit is not None and run_count >= run_limit:
-        exceeded_limits.append(f"run limit ({run_count}/{run_limit})")
+        exceeded_limits.append(f"실행 제한 ({run_count}/{run_limit})")
 
-    return f"Model call limits exceeded: {', '.join(exceeded_limits)}"
+    return f"모델 호출 제한 초과: {', '.join(exceeded_limits)}"
 
 
 class ModelCallLimitExceededError(Exception):
-    """Exception raised when model call limits are exceeded.
+    """모델 호출 제한이 초과될 때 발생하는 예외.
 
-    This exception is raised when the configured exit behavior is 'error'
-    and either the thread or run model call limit has been exceeded.
+    이 예외는 구성된 종료 동작이 'error'이고
+    스레드 또는 실행 모델 호출 제한이 초과되었을 때 발생합니다.
     """
 
     def __init__(
@@ -69,13 +69,13 @@ class ModelCallLimitExceededError(Exception):
         thread_limit: int | None,
         run_limit: int | None,
     ) -> None:
-        """Initialize the exception with call count information.
+        """호출 횟수 정보로 예외를 초기화합니다.
 
         Args:
-            thread_count: Current thread model call count.
-            run_count: Current run model call count.
-            thread_limit: Thread model call limit (if set).
-            run_limit: Run model call limit (if set).
+            thread_count: 현재 스레드 모델 호출 횟수.
+            run_count: 현재 실행 모델 호출 횟수.
+            thread_limit: 스레드 모델 호출 제한 (설정된 경우).
+            run_limit: 실행 모델 호출 제한 (설정된 경우).
         """
         self.thread_count = thread_count
         self.run_count = run_count
@@ -87,29 +87,29 @@ class ModelCallLimitExceededError(Exception):
 
 
 class ModelCallLimitMiddleware(AgentMiddleware[ModelCallLimitState, Any]):
-    """Middleware that tracks model call counts and enforces limits.
+    """모델 호출 횟수를 추적하고 제한을 적용하는 미들웨어.
 
-    This middleware monitors the number of model calls made during agent execution
-    and can terminate the agent when specified limits are reached. It supports
-    both thread-level and run-level call counting with configurable exit behaviors.
+    이 미들웨어는 에이전트 실행 중 수행된 모델 호출 횟수를 모니터링하고
+    지정된 제한에 도달하면 에이전트를 종료할 수 있습니다. 구성 가능한 종료 동작과 함께
+    스레드 수준 및 실행 수준 호출 카운팅을 모두 지원합니다.
 
-    Thread-level: The middleware tracks the number of model calls and persists
-    call count across multiple runs (invocations) of the agent.
+    스레드 수준: 미들웨어는 모델 호출 횟수를 추적하고
+    에이전트의 여러 실행(호출)에 걸쳐 호출 횟수를 유지합니다.
 
-    Run-level: The middleware tracks the number of model calls made during a single
-    run (invocation) of the agent.
+    실행 수준: 미들웨어는 에이전트의 단일
+    실행(호출) 중 수행된 모델 호출 횟수를 추적합니다.
 
     Example:
         ```python
         from langchain.agents.middleware.call_tracking import ModelCallLimitMiddleware
         from langchain.agents import create_agent
 
-        # Create middleware with limits
+        # 제한이 있는 미들웨어 생성
         call_tracker = ModelCallLimitMiddleware(thread_limit=10, run_limit=5, exit_behavior="end")
 
         agent = create_agent("openai:gpt-4o", middleware=[call_tracker])
 
-        # Agent will automatically jump to end when limits are exceeded
+        # 제한이 초과되면 에이전트가 자동으로 종료로 이동합니다
         result = await agent.invoke({"messages": [HumanMessage("Help me with a task")]})
         ```
     """
@@ -123,29 +123,29 @@ class ModelCallLimitMiddleware(AgentMiddleware[ModelCallLimitState, Any]):
         run_limit: int | None = None,
         exit_behavior: Literal["end", "error"] = "end",
     ) -> None:
-        """Initialize the call tracking middleware.
+        """호출 추적 미들웨어를 초기화합니다.
 
         Args:
-            thread_limit: Maximum number of model calls allowed per thread.
-                None means no limit.
-            run_limit: Maximum number of model calls allowed per run.
-                None means no limit.
-            exit_behavior: What to do when limits are exceeded.
-                - "end": Jump to the end of the agent execution and
-                    inject an artificial AI message indicating that the limit was exceeded.
-                - "error": Raise a `ModelCallLimitExceededError`
+            thread_limit: 스레드당 허용되는 최대 모델 호출 횟수.
+                None은 제한 없음을 의미합니다.
+            run_limit: 실행당 허용되는 최대 모델 호출 횟수.
+                None은 제한 없음을 의미합니다.
+            exit_behavior: 제한이 초과되었을 때 수행할 작업.
+                - "end": 에이전트 실행의 끝으로 이동하고
+                    제한이 초과되었음을 나타내는 인공 AI 메시지를 주입합니다.
+                - "error": `ModelCallLimitExceededError`를 발생시킵니다
 
         Raises:
-            ValueError: If both limits are `None` or if `exit_behavior` is invalid.
+            ValueError: 두 제한이 모두 `None`이거나 `exit_behavior`가 유효하지 않은 경우.
         """
         super().__init__()
 
         if thread_limit is None and run_limit is None:
-            msg = "At least one limit must be specified (thread_limit or run_limit)"
+            msg = "최소 하나의 제한을 지정해야 합니다 (thread_limit 또는 run_limit)"
             raise ValueError(msg)
 
         if exit_behavior not in ("end", "error"):
-            msg = f"Invalid exit_behavior: {exit_behavior}. Must be 'end' or 'error'"
+            msg = f"잘못된 exit_behavior: {exit_behavior}. 'end' 또는 'error'이어야 합니다"
             raise ValueError(msg)
 
         self.thread_limit = thread_limit
@@ -154,24 +154,24 @@ class ModelCallLimitMiddleware(AgentMiddleware[ModelCallLimitState, Any]):
 
     @hook_config(can_jump_to=["end"])
     def before_model(self, state: ModelCallLimitState, runtime: Runtime) -> dict[str, Any] | None:  # noqa: ARG002
-        """Check model call limits before making a model call.
+        """모델 호출 전에 모델 호출 제한을 확인합니다.
 
         Args:
-            state: The current agent state containing call counts.
-            runtime: The langgraph runtime.
+            state: 호출 횟수를 포함하는 현재 에이전트 상태.
+            runtime: langgraph 런타임.
 
         Returns:
-            If limits are exceeded and exit_behavior is "end", returns
-            a Command to jump to the end with a limit exceeded message. Otherwise returns None.
+            제한이 초과되고 exit_behavior가 "end"인 경우,
+            제한 초과 메시지와 함께 종료로 이동하는 Command를 반환합니다. 그렇지 않으면 None을 반환합니다.
 
         Raises:
-            ModelCallLimitExceededError: If limits are exceeded and exit_behavior
-                is "error".
+            ModelCallLimitExceededError: 제한이 초과되고 exit_behavior가
+                "error"인 경우.
         """
         thread_count = state.get("thread_model_call_count", 0)
         run_count = state.get("run_model_call_count", 0)
 
-        # Check if any limits will be exceeded after the next call
+        # 다음 호출 후 제한이 초과될지 확인합니다
         thread_limit_exceeded = self.thread_limit is not None and thread_count >= self.thread_limit
         run_limit_exceeded = self.run_limit is not None and run_count >= self.run_limit
 
@@ -184,7 +184,7 @@ class ModelCallLimitMiddleware(AgentMiddleware[ModelCallLimitState, Any]):
                     run_limit=self.run_limit,
                 )
             if self.exit_behavior == "end":
-                # Create a message indicating the limit was exceeded
+                # 제한이 초과되었음을 나타내는 메시지를 생성합니다
                 limit_message = _build_limit_exceeded_message(
                     thread_count, run_count, self.thread_limit, self.run_limit
                 )
@@ -195,14 +195,14 @@ class ModelCallLimitMiddleware(AgentMiddleware[ModelCallLimitState, Any]):
         return None
 
     def after_model(self, state: ModelCallLimitState, runtime: Runtime) -> dict[str, Any] | None:  # noqa: ARG002
-        """Increment model call counts after a model call.
+        """모델 호출 후 모델 호출 횟수를 증가시킵니다.
 
         Args:
-            state: The current agent state.
-            runtime: The langgraph runtime.
+            state: 현재 에이전트 상태.
+            runtime: langgraph 런타임.
 
         Returns:
-            State updates with incremented call counts.
+            증가된 호출 횟수를 포함하는 상태 업데이트.
         """
         return {
             "thread_model_call_count": state.get("thread_model_call_count", 0) + 1,

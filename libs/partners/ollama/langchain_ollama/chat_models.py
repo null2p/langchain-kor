@@ -1,4 +1,4 @@
-"""Ollama chat models.
+"""Ollama 채팅 모델.
 
 **Input Flow (LangChain -> Ollama)**
 

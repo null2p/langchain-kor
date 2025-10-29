@@ -1,11 +1,11 @@
-"""Standard tests."""
+"""표준 테스트."""
 
 
 class BaseStandardTests:
-    """Base class for standard tests."""
+    """표준 테스트를 위한 기본 클래스."""
 
     def test_no_overrides_DO_NOT_OVERRIDE(self) -> None:  # noqa: N802
-        """Test that no standard tests are overridden."""
+        """표준 테스트가 오버라이드되지 않았는지 테스트합니다."""
         # Find path to standard test implementations
         comparison_class = None
 

@@ -1,4 +1,4 @@
-"""Dict prompt template."""
+"""딕셔너리 프롬프트 템플릿."""
 
 import warnings
 from functools import cached_property
@@ -16,10 +16,10 @@ from langchain_core.runnables.config import ensure_config
 
 
 class DictPromptTemplate(RunnableSerializable[dict, dict]):
-    """Template represented by a dict.
+    """딕셔너리로 표현된 템플릿.
 
-    Recognizes variables in f-string or mustache formatted string dict values. Does NOT
-    recognize variables in dict keys. Applies recursively.
+    f-string 또는 mustache 형식의 문자열 딕셔너리 값에서 변수를 인식합니다.
+    딕셔너리 키에서는 변수를 인식하지 않습니다. 재귀적으로 적용됩니다.
     """
 
     template: dict[str, Any]
@@ -27,22 +27,22 @@ class DictPromptTemplate(RunnableSerializable[dict, dict]):
 
     @property
     def input_variables(self) -> list[str]:
-        """Template input variables."""
+        """템플릿 입력 변수."""
         return _get_input_variables(self.template, self.template_format)
 
     def format(self, **kwargs: Any) -> dict[str, Any]:
-        """Format the prompt with the inputs.
+        """입력으로 프롬프트를 형식화합니다.
 
         Returns:
-            A formatted dict.
+            형식화된 딕셔너리.
         """
         return _insert_input_variables(self.template, kwargs, self.template_format)
 
     async def aformat(self, **kwargs: Any) -> dict[str, Any]:
-        """Format the prompt with the inputs.
+        """입력으로 프롬프트를 형식화합니다.
 
         Returns:
-            A formatted dict.
+            형식화된 딕셔너리.
         """
         return self.format(**kwargs)
 
@@ -69,12 +69,12 @@ class DictPromptTemplate(RunnableSerializable[dict, dict]):
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain_core", "prompts", "dict"]`
@@ -82,13 +82,13 @@ class DictPromptTemplate(RunnableSerializable[dict, dict]):
         return ["langchain_core", "prompts", "dict"]
 
     def pretty_repr(self, *, html: bool = False) -> str:
-        """Human-readable representation.
+        """사람이 읽을 수 있는 표현.
 
         Args:
-            html: Whether to format as HTML.
+            html: HTML로 형식화할지 여부.
 
         Returns:
-            Human-readable representation.
+            사람이 읽을 수 있는 표현.
         """
         raise NotImplementedError
 

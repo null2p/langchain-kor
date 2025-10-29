@@ -1,4 +1,4 @@
-"""LangChain integration for Exa."""
+"""Exa를 위한 LangChain 통합."""
 
 from exa_py.api import (
     HighlightsContentsOptions,

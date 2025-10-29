@@ -1,4 +1,4 @@
-"""Message prompt templates."""
+"""메시지 프롬프트 템플릿."""
 
 from __future__ import annotations
 
@@ -14,16 +14,16 @@ if TYPE_CHECKING:
 
 
 class BaseMessagePromptTemplate(Serializable, ABC):
-    """Base class for message prompt templates."""
+    """메시지 프롬프트 템플릿의 기본 클래스."""
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "prompts", "chat"]`
@@ -32,61 +32,61 @@ class BaseMessagePromptTemplate(Serializable, ABC):
 
     @abstractmethod
     def format_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Format messages from kwargs. Should return a list of BaseMessages.
+        """kwargs에서 메시지를 형식화합니다. BaseMessage 리스트를 반환해야 합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 형식화에 사용할 키워드 인자.
 
         Returns:
-            List of BaseMessages.
+            BaseMessage 리스트.
         """
 
     async def aformat_messages(self, **kwargs: Any) -> list[BaseMessage]:
-        """Async format messages from kwargs.
+        """kwargs에서 메시지를 비동기적으로 형식화합니다.
 
         Args:
-            **kwargs: Keyword arguments to use for formatting.
+            **kwargs: 형식화에 사용할 키워드 인자.
 
         Returns:
-            List of BaseMessages.
+            BaseMessage 리스트.
         """
         return self.format_messages(**kwargs)
 
     @property
     @abstractmethod
     def input_variables(self) -> list[str]:
-        """Input variables for this prompt template.
+        """이 프롬프트 템플릿의 입력 변수.
 
         Returns:
-            List of input variables.
+            입력 변수 리스트.
         """
 
     def pretty_repr(
         self,
         html: bool = False,  # noqa: FBT001,FBT002
     ) -> str:
-        """Human-readable representation.
+        """사람이 읽을 수 있는 표현.
 
         Args:
-            html: Whether to format as HTML.
+            html: HTML로 형식화할지 여부.
 
         Returns:
-            Human-readable representation.
+            사람이 읽을 수 있는 표현.
         """
         raise NotImplementedError
 
     def pretty_print(self) -> None:
-        """Print a human-readable representation."""
+        """사람이 읽을 수 있는 표현을 출력합니다."""
         print(self.pretty_repr(html=is_interactive_env()))  # noqa: T201
 
     def __add__(self, other: Any) -> ChatPromptTemplate:
-        """Combine two prompt templates.
+        """두 프롬프트 템플릿을 결합합니다.
 
         Args:
-            other: Another prompt template.
+            other: 다른 프롬프트 템플릿.
 
         Returns:
-            Combined prompt template.
+            결합된 프롬프트 템플릿.
         """
         # Import locally to avoid circular import.
         from langchain_core.prompts.chat import ChatPromptTemplate  # noqa: PLC0415

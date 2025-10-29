@@ -1,11 +1,11 @@
-# Runs linting.
+# 린팅을 실행합니다.
 #
-# Uses the package's Makefile to run the checks, specifically the
-# `lint_package` and `lint_tests` targets.
+# 패키지의 Makefile을 사용하여 검사를 실행하며,
+# 특히 `lint_package` 및 `lint_tests` 대상을 실행합니다.
 #
-# Called as part of check_diffs.yml workflow.
+# check_diffs.yml 워크플로의 일부로 호출됩니다.
 
-name: "🧹 Linting"
+name: "🧹 린팅"
 
 on:
   workflow_call:
@@ -13,11 +13,11 @@ on:
       working-directory:
         required: true
         type: string
-        description: "From which folder this pipeline executes"
+        description: "이 파이프라인이 실행되는 폴더"
       python-version:
         required: true
         type: string
-        description: "Python version to use"
+        description: "사용할 Python 버전"
 
 permissions:
   contents: read
@@ -25,51 +25,51 @@ permissions:
 env:
   WORKDIR: ${{ inputs.working-directory == '' && '.' || inputs.working-directory }}
 
-  # This env var allows us to get inline annotations when ruff has complaints.
+  # 이 환경 변수는 ruff에 불만 사항이 있을 때 인라인 주석을 받을 수 있게 해줍니다.
   RUFF_OUTPUT_FORMAT: github
 
   UV_FROZEN: "true"
 
 jobs:
-  # Linting job - runs quality checks on package and test code
+  # 린팅 작업 - 패키지 및 테스트 코드의 품질 검사를 실행합니다
   build:
     name: "Python ${{ inputs.python-version }}"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: "📋 Checkout Code"
+      - name: "📋 코드 체크아웃"
         uses: actions/checkout@v5
 
-      - name: "🐍 Set up Python ${{ inputs.python-version }} + UV"
+      - name: "🐍 Python ${{ inputs.python-version }} + UV 설정"
         uses: "./.github/actions/uv_setup"
         with:
           python-version: ${{ inputs.python-version }}
           cache-suffix: lint-${{ inputs.working-directory }}
           working-directory: ${{ inputs.working-directory }}
 
-      - name: "📦 Install Lint & Typing Dependencies"
+      - name: "📦 린트 및 타이핑 의존성 설치"
         working-directory: ${{ inputs.working-directory }}
         run: |
           uv sync --group lint --group typing
 
-      - name: "🔍 Analyze Package Code with Linters"
+      - name: "🔍 린터로 패키지 코드 분석"
         working-directory: ${{ inputs.working-directory }}
         run: |
           make lint_package
 
-      - name: "📦 Install Test Dependencies (non-partners)"
-        # (For directories NOT starting with libs/partners/)
+      - name: "📦 테스트 의존성 설치 (파트너 제외)"
+        # (libs/partners/로 시작하지 않는 디렉토리의 경우)
         if: ${{ ! startsWith(inputs.working-directory, 'libs/partners/') }}
         working-directory: ${{ inputs.working-directory }}
         run: |
           uv sync --inexact --group test
-      - name: "📦 Install Test Dependencies"
+      - name: "📦 테스트 의존성 설치"
         if: ${{ startsWith(inputs.working-directory, 'libs/partners/') }}
         working-directory: ${{ inputs.working-directory }}
         run: |
           uv sync --inexact --group test --group test_integration
 
-      - name: "🔍 Analyze Test Code with Linters"
+      - name: "🔍 린터로 테스트 코드 분석"
         working-directory: ${{ inputs.working-directory }}
         run: |
           make lint_tests

@@ -1,4 +1,4 @@
-"""Runnable that retries a Runnable if it fails."""
+"""실패할 경우 Runnable을 재시도하는 Runnable입니다."""
 
 from typing import (
     TYPE_CHECKING,
@@ -33,32 +33,32 @@ U = TypeVar("U")
 
 
 class ExponentialJitterParams(TypedDict, total=False):
-    """Parameters for `tenacity.wait_exponential_jitter`."""
+    """`tenacity.wait_exponential_jitter`에 대한 매개변수입니다."""
 
     initial: float
-    """Initial wait."""
+    """초기 대기 시간입니다."""
     max: float
-    """Maximum wait."""
+    """최대 대기 시간입니다."""
     exp_base: float
-    """Base for exponential backoff."""
+    """지수 백오프의 기저입니다."""
     jitter: float
-    """Random additional wait sampled from random.uniform(0, jitter)."""
+    """random.uniform(0, jitter)에서 샘플링된 랜덤 추가 대기 시간입니다."""
 
 
 class RunnableRetry(RunnableBindingBase[Input, Output]):  # type: ignore[no-redef]
-    """Retry a Runnable if it fails.
+    """실패할 경우 Runnable을 재시도합니다.
 
-    RunnableRetry can be used to add retry logic to any object
-    that subclasses the base Runnable.
+    RunnableRetry는 기본 Runnable을 서브클래스화하는 모든 객체에
+    재시도 로직을 추가하는 데 사용할 수 있습니다.
 
-    Such retries are especially useful for network calls that may fail
-    due to transient errors.
+    이러한 재시도는 일시적인 오류로 인해 실패할 수 있는 네트워크 호출에
+    특히 유용합니다.
 
-    The RunnableRetry is implemented as a RunnableBinding. The easiest
-    way to use it is through the `.with_retry()` method on all Runnables.
+    RunnableRetry는 RunnableBinding으로 구현됩니다. 이를 사용하는 가장 쉬운
+    방법은 모든 Runnable의 `.with_retry()` 메서드를 통하는 것입니다.
 
     Example:
-    Here's an example that uses a RunnableLambda to raise an exception
+    다음은 예외를 발생시키기 위해 RunnableLambda를 사용하는 예제입니다
 
         ```python
         import time
@@ -89,10 +89,10 @@ class RunnableRetry(RunnableBindingBase[Input, Output]):  # type: ignore[no-rede
         )
         ```
 
-    This logic can be used to retry any Runnable, including a chain of Runnables,
-    but in general it's best practice to keep the scope of the retry as small as
-    possible. For example, if you have a chain of Runnables, you should only retry
-    the Runnable that is likely to fail, not the entire chain.
+    이 로직은 Runnable 체인을 포함하여 모든 Runnable을 재시도하는 데 사용할 수 있지만,
+    일반적으로 재시도 범위를 가능한 한 작게 유지하는 것이 모범 사례입니다.
+    예를 들어, Runnable 체인이 있는 경우 전체 체인이 아닌 실패할 가능성이 있는
+    Runnable만 재시도해야 합니다.
 
     Example:
         ```python
@@ -112,25 +112,25 @@ class RunnableRetry(RunnableBindingBase[Input, Output]):  # type: ignore[no-rede
     """
 
     retry_exception_types: tuple[type[BaseException], ...] = (Exception,)
-    """The exception types to retry on. By default all exceptions are retried.
+    """재시도할 예외 타입입니다. 기본적으로 모든 예외가 재시도됩니다.
 
-    In general you should only retry on exceptions that are likely to be
-    transient, such as network errors.
+    일반적으로 네트워크 오류와 같이 일시적일 가능성이 있는 예외에 대해서만
+    재시도해야 합니다.
 
-    Good exceptions to retry are all server errors (5xx) and selected client
-    errors (4xx) such as 429 Too Many Requests.
+    재시도하기 좋은 예외는 모든 서버 오류(5xx)와 429 Too Many Requests와 같은
+    선택된 클라이언트 오류(4xx)입니다.
     """
 
     wait_exponential_jitter: bool = True
-    """Whether to add jitter to the exponential backoff."""
+    """지수 백오프에 지터를 추가할지 여부입니다."""
 
     exponential_jitter_params: ExponentialJitterParams | None = None
-    """Parameters for `tenacity.wait_exponential_jitter`. Namely: `initial`,
-    `max`, `exp_base`, and `jitter` (all `float` values).
+    """`tenacity.wait_exponential_jitter`에 대한 매개변수입니다. 구체적으로: `initial`,
+    `max`, `exp_base`, `jitter` (모두 `float` 값).
     """
 
     max_attempt_number: int = 3
-    """The maximum number of attempts to retry the Runnable."""
+    """Runnable을 재시도할 최대 시도 횟수입니다."""
 
     @property
     def _kwargs_retrying(self) -> dict[str, Any]:

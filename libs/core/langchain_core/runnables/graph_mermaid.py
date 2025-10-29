@@ -1,4 +1,4 @@
-"""Mermaid graph drawing utilities."""
+"""Mermaid 그래프 그리기 유틸리티."""
 
 from __future__ import annotations
 
@@ -53,24 +53,24 @@ def draw_mermaid(
     wrap_label_n_words: int = 9,
     frontmatter_config: dict[str, Any] | None = None,
 ) -> str:
-    """Draws a Mermaid graph using the provided graph data.
+    """제공된 그래프 데이터를 사용하여 Mermaid 그래프를 그립니다.
 
     Args:
-        nodes: List of node ids.
-        edges: List of edges, object with a source, target and data.
-        first_node: Id of the first node.
-        last_node: Id of the last node.
-        with_styles: Whether to include styles in the graph.
-        curve_style: Curve style for the edges.
-        node_styles: Node colors for different types.
-        wrap_label_n_words: Words to wrap the edge labels.
-        frontmatter_config: Mermaid frontmatter config.
-            Can be used to customize theme and styles. Will be converted to YAML and
-            added to the beginning of the mermaid graph.
+        nodes: 노드 ID 목록.
+        edges: 소스, 타겟 및 데이터가 있는 엣지 목록.
+        first_node: 첫 번째 노드의 ID.
+        last_node: 마지막 노드의 ID.
+        with_styles: 그래프에 스타일을 포함할지 여부.
+        curve_style: 엣지의 곡선 스타일.
+        node_styles: 다양한 타입에 대한 노드 색상.
+        wrap_label_n_words: 엣지 레이블을 래핑할 단어 수.
+        frontmatter_config: Mermaid frontmatter 설정.
+            테마와 스타일을 사용자 정의하는 데 사용할 수 있습니다. YAML로 변환되어
+            Mermaid 그래프의 시작 부분에 추가됩니다.
 
-            See more here: https://mermaid.js.org/config/configuration.html.
+            자세한 내용은 https://mermaid.js.org/config/configuration.html 참조.
 
-            Example config:
+            설정 예시:
 
             ```python
             {
@@ -82,7 +82,7 @@ def draw_mermaid(
             }
             ```
     Returns:
-        Mermaid graph syntax.
+        Mermaid 그래프 구문.
 
     """
     # Initialize Mermaid graph configuration
@@ -128,7 +128,7 @@ def draw_mermaid(
         format_dict[last_node] = "{0}([{1}]):::last"
 
     def render_node(key: str, node: Node, indent: str = "\t") -> str:
-        """Helper function to render a node with consistent formatting."""
+        """일관된 형식으로 노드를 렌더링하는 헬퍼 함수."""
         node_name = node.name.split(":")[-1]
         label = (
             f"<p>{node_name}</p>"
@@ -251,13 +251,13 @@ def draw_mermaid(
 
 
 def _to_safe_id(label: str) -> str:
-    """Convert a string into a Mermaid-compatible node id.
+    """문자열을 Mermaid 호환 노드 ID로 변환합니다.
 
-    Keep [a-zA-Z0-9_-] characters unchanged.
-    Map every other character -> backslash + lowercase hex codepoint.
+    [a-zA-Z0-9_-] 문자는 변경하지 않고 유지합니다.
+    다른 모든 문자는 백슬래시 + 소문자 16진수 코드포인트로 매핑합니다.
 
-    Result is guaranteed to be unique and Mermaid-compatible,
-    so nodes with special characters always render correctly.
+    결과는 고유하고 Mermaid 호환이 보장되므로
+    특수 문자가 있는 노드가 항상 올바르게 렌더링됩니다.
     """
     allowed = string.ascii_letters + string.digits + "_-"
     out = [ch if ch in allowed else "\\" + format(ord(ch), "x") for ch in label]
@@ -265,7 +265,7 @@ def _to_safe_id(label: str) -> str:
 
 
 def _generate_mermaid_graph_styles(node_colors: NodeStyles) -> str:
-    """Generates Mermaid graph styles for different node types."""
+    """다양한 노드 타입에 대한 Mermaid 그래프 스타일을 생성합니다."""
     styles = ""
     for class_name, style in asdict(node_colors).items():
         styles += f"\tclassDef {class_name} {style}\n"
@@ -282,23 +282,23 @@ def draw_mermaid_png(
     retry_delay: float = 1.0,
     base_url: str | None = None,
 ) -> bytes:
-    """Draws a Mermaid graph as PNG using provided syntax.
+    """제공된 구문을 사용하여 Mermaid 그래프를 PNG로 그립니다.
 
     Args:
-        mermaid_syntax: Mermaid graph syntax.
-        output_file_path: Path to save the PNG image.
-        draw_method: Method to draw the graph.
-        background_color: Background color of the image.
-        padding: Padding around the image.
-        max_retries: Maximum number of retries (MermaidDrawMethod.API).
-        retry_delay: Delay between retries (MermaidDrawMethod.API).
-        base_url: Base URL for the Mermaid.ink API.
+        mermaid_syntax: Mermaid 그래프 구문.
+        output_file_path: PNG 이미지를 저장할 경로.
+        draw_method: 그래프를 그릴 방법.
+        background_color: 이미지의 배경색.
+        padding: 이미지 주변의 패딩.
+        max_retries: 최대 재시도 횟수 (MermaidDrawMethod.API).
+        retry_delay: 재시도 간 지연 시간 (MermaidDrawMethod.API).
+        base_url: Mermaid.ink API의 기본 URL.
 
     Returns:
-        PNG image bytes.
+        PNG 이미지 바이트.
 
     Raises:
-        ValueError: If an invalid draw method is provided.
+        ValueError: 유효하지 않은 그리기 방법이 제공된 경우.
     """
     if draw_method == MermaidDrawMethod.PYPPETEER:
         img_bytes = asyncio.run(
@@ -333,7 +333,7 @@ async def _render_mermaid_using_pyppeteer(
     padding: int = 10,
     device_scale_factor: int = 3,
 ) -> bytes:
-    """Renders Mermaid graph using Pyppeteer."""
+    """Pyppeteer를 사용하여 Mermaid 그래프를 렌더링합니다."""
     if not _HAS_PYPPETEER:
         msg = "Install Pyppeteer to use the Pyppeteer method: `pip install pyppeteer`."
         raise ImportError(msg)
@@ -407,7 +407,7 @@ def _render_mermaid_using_api(
     retry_delay: float = 1.0,
     base_url: str | None = None,
 ) -> bytes:
-    """Renders Mermaid graph using the Mermaid.INK API."""
+    """Mermaid.INK API를 사용하여 Mermaid 그래프를 렌더링합니다."""
     # Defaults to using the public mermaid.ink server.
     base_url = base_url if base_url is not None else "https://mermaid.ink"
 

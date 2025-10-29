@@ -1,4 +1,4 @@
-"""Chat models for conversational AI."""
+"""대화형 AI를 위한 채팅 모델."""
 
 from __future__ import annotations
 
@@ -108,17 +108,16 @@ def _generate_response_from_error(error: BaseException) -> list[ChatGeneration]:
 
 
 def _format_for_tracing(messages: list[BaseMessage]) -> list[BaseMessage]:
-    """Format messages for tracing in `on_chat_model_start`.
+    """`on_chat_model_start`에서 추적을 위한 메시지 포맷팅.
 
-    - Update image content blocks to OpenAI Chat Completions format (backward
-    compatibility).
-    - Add `type` key to content blocks that have a single key.
+    - 이미지 콘텐츠 블록을 OpenAI Chat Completions 형식으로 업데이트 (하위 호환성).
+    - 단일 키를 가진 콘텐츠 블록에 `type` 키를 추가.
 
     Args:
-        messages: List of messages to format.
+        messages: 포맷팅할 메시지 리스트.
 
     Returns:
-        List of messages formatted for tracing.
+        추적을 위해 포맷팅된 메시지 리스트.
 
     """
     messages_to_trace = []
@@ -127,14 +126,14 @@ def _format_for_tracing(messages: list[BaseMessage]) -> list[BaseMessage]:
         if isinstance(message.content, list):
             for idx, block in enumerate(message.content):
                 if isinstance(block, dict):
-                    # Update image content blocks to OpenAI # Chat Completions format.
+                    # 이미지 콘텐츠 블록을 OpenAI Chat Completions 형식으로 업데이트합니다.
                     if (
                         block.get("type") == "image"
                         and is_data_content_block(block)
                         and not ("file_id" in block or block.get("source_type") == "id")
                     ):
                         if message_to_trace is message:
-                            # Shallow copy
+                            # 얕은 복사
                             message_to_trace = message.model_copy()
                             message_to_trace.content = list(message_to_trace.content)
 
@@ -143,12 +142,12 @@ def _format_for_tracing(messages: list[BaseMessage]) -> list[BaseMessage]:
                         )
                     elif (
                         block.get("type") == "file"
-                        and is_data_content_block(block)  # v0 (image/audio/file) or v1
+                        and is_data_content_block(block)  # v0 (image/audio/file) 또는 v1
                         and "base64" in block
-                        # Backward compat: convert v1 base64 blocks to v0
+                        # 하위 호환성: v1 base64 블록을 v0로 변환합니다
                     ):
                         if message_to_trace is message:
-                            # Shallow copy
+                            # 얕은 복사
                             message_to_trace = message.model_copy()
                             message_to_trace.content = list(message_to_trace.content)
 
@@ -158,11 +157,11 @@ def _format_for_tracing(messages: list[BaseMessage]) -> list[BaseMessage]:
                             "source_type": "base64",
                         }
                     elif len(block) == 1 and "type" not in block:
-                        # Tracing assumes all content blocks have a "type" key. Here
-                        # we add this key if it is missing, and there's an obvious
-                        # choice for the type (e.g., a single key in the block).
+                        # 추적은 모든 콘텐츠 블록에 "type" 키가 있다고 가정합니다. 여기서는
+                        # 이 키가 없고 타입에 대한 명백한 선택이 있는 경우(예: 블록에 단일 키)
+                        # 이 키를 추가합니다.
                         if message_to_trace is message:
-                            # Shallow copy
+                            # 얕은 복사
                             message_to_trace = message.model_copy()
                             message_to_trace.content = list(message_to_trace.content)
                         key = next(iter(block))
@@ -176,16 +175,16 @@ def _format_for_tracing(messages: list[BaseMessage]) -> list[BaseMessage]:
 
 
 def generate_from_stream(stream: Iterator[ChatGenerationChunk]) -> ChatResult:
-    """Generate from a stream.
+    """스트림으로부터 생성.
 
     Args:
-        stream: Iterator of `ChatGenerationChunk`.
+        stream: `ChatGenerationChunk`의 이터레이터.
 
     Raises:
-        ValueError: If no generations are found in the stream.
+        ValueError: 스트림에서 생성 결과를 찾을 수 없는 경우.
 
     Returns:
-        Chat result.
+        채팅 결과.
 
     """
     generation = next(stream, None)
@@ -207,13 +206,13 @@ def generate_from_stream(stream: Iterator[ChatGenerationChunk]) -> ChatResult:
 async def agenerate_from_stream(
     stream: AsyncIterator[ChatGenerationChunk],
 ) -> ChatResult:
-    """Async generate from a stream.
+    """스트림으로부터 비동기 생성.
 
     Args:
-        stream: Iterator of `ChatGenerationChunk`.
+        stream: `ChatGenerationChunk`의 이터레이터.
 
     Returns:
-        Chat result.
+        채팅 결과.
 
     """
     chunks = [chunk async for chunk in stream]
@@ -240,96 +239,95 @@ def _format_ls_structured_output(ls_structured_output_format: dict | None) -> di
 
 
 class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
-    r"""Base class for chat models.
+    r"""채팅 모델의 기본 클래스.
 
-    Key imperative methods:
-        Methods that actually call the underlying model.
+    주요 명령형 메서드:
+        실제로 기본 모델을 호출하는 메서드들.
 
-        This table provides a brief overview of the main imperative methods. Please see the base `Runnable` reference for full documentation.
+        이 표는 주요 명령형 메서드의 간략한 개요를 제공합니다. 전체 문서는 기본 `Runnable` 참조를 확인하세요.
 
-        | Method                 | Input                                                        | Output                                                     | Description                                                                      |
+        | 메서드                 | 입력                                                        | 출력                                                     | 설명                                                                      |
         | ---------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
-        | `invoke`               | `str` \| `list[dict | tuple | BaseMessage]` \| `PromptValue` | `BaseMessage`                                              | A single chat model call.                                                        |
-        | `ainvoke`              | `'''`                                                        | `BaseMessage`                                              | Defaults to running `invoke` in an async executor.                               |
-        | `stream`               | `'''`                                                        | `Iterator[BaseMessageChunk]`                               | Defaults to yielding output of `invoke`.                                         |
-        | `astream`              | `'''`                                                        | `AsyncIterator[BaseMessageChunk]`                          | Defaults to yielding output of `ainvoke`.                                        |
-        | `astream_events`       | `'''`                                                        | `AsyncIterator[StreamEvent]`                               | Event types: `on_chat_model_start`, `on_chat_model_stream`, `on_chat_model_end`. |
-        | `batch`                | `list[''']`                                                  | `list[BaseMessage]`                                        | Defaults to running `invoke` in concurrent threads.                              |
-        | `abatch`               | `list[''']`                                                  | `list[BaseMessage]`                                        | Defaults to running `ainvoke` in concurrent threads.                             |
-        | `batch_as_completed`   | `list[''']`                                                  | `Iterator[tuple[int, Union[BaseMessage, Exception]]]`      | Defaults to running `invoke` in concurrent threads.                              |
-        | `abatch_as_completed`  | `list[''']`                                                  | `AsyncIterator[tuple[int, Union[BaseMessage, Exception]]]` | Defaults to running `ainvoke` in concurrent threads.                             |
+        | `invoke`               | `str` \| `list[dict | tuple | BaseMessage]` \| `PromptValue` | `BaseMessage`                                              | 단일 채팅 모델 호출.                                                        |
+        | `ainvoke`              | `'''`                                                        | `BaseMessage`                                              | 비동기 실행기에서 `invoke`를 실행하는 것이 기본값.                               |
+        | `stream`               | `'''`                                                        | `Iterator[BaseMessageChunk]`                               | `invoke`의 출력을 생성하는 것이 기본값.                                         |
+        | `astream`              | `'''`                                                        | `AsyncIterator[BaseMessageChunk]`                          | `ainvoke`의 출력을 생성하는 것이 기본값.                                        |
+        | `astream_events`       | `'''`                                                        | `AsyncIterator[StreamEvent]`                               | 이벤트 유형: `on_chat_model_start`, `on_chat_model_stream`, `on_chat_model_end`. |
+        | `batch`                | `list[''']`                                                  | `list[BaseMessage]`                                        | 동시 스레드에서 `invoke`를 실행하는 것이 기본값.                              |
+        | `abatch`               | `list[''']`                                                  | `list[BaseMessage]`                                        | 동시 스레드에서 `ainvoke`를 실행하는 것이 기본값.                             |
+        | `batch_as_completed`   | `list[''']`                                                  | `Iterator[tuple[int, Union[BaseMessage, Exception]]]`      | 동시 스레드에서 `invoke`를 실행하는 것이 기본값.                              |
+        | `abatch_as_completed`  | `list[''']`                                                  | `AsyncIterator[tuple[int, Union[BaseMessage, Exception]]]` | 동시 스레드에서 `ainvoke`를 실행하는 것이 기본값.                             |
 
-    Key declarative methods:
-        Methods for creating another `Runnable` using the chat model.
+    주요 선언형 메서드:
+        채팅 모델을 사용하여 다른 `Runnable`을 생성하는 메서드들.
 
-        This table provides a brief overview of the main declarative methods. Please see the reference for each method for full documentation.
+        이 표는 주요 선언형 메서드의 간략한 개요를 제공합니다. 전체 문서는 각 메서드의 참조를 확인하세요.
 
-        | Method                       | Description                                                                                |
+        | 메서드                       | 설명                                                                                |
         | ---------------------------- | ------------------------------------------------------------------------------------------ |
-        | `bind_tools`                 | Create chat model that can call tools.                                                     |
-        | `with_structured_output`     | Create wrapper that structures model output using schema.                                  |
-        | `with_retry`                 | Create wrapper that retries model calls on failure.                                        |
-        | `with_fallbacks`             | Create wrapper that falls back to other models on failure.                                 |
-        | `configurable_fields`        | Specify init args of the model that can be configured at runtime via the `RunnableConfig`. |
-        | `configurable_alternatives`  | Specify alternative models which can be swapped in at runtime via the `RunnableConfig`.    |
+        | `bind_tools`                 | 도구를 호출할 수 있는 채팅 모델 생성.                                                     |
+        | `with_structured_output`     | 스키마를 사용하여 모델 출력을 구조화하는 래퍼 생성.                                  |
+        | `with_retry`                 | 실패 시 모델 호출을 재시도하는 래퍼 생성.                                        |
+        | `with_fallbacks`             | 실패 시 다른 모델로 대체하는 래퍼 생성.                                 |
+        | `configurable_fields`        | `RunnableConfig`를 통해 런타임에 구성할 수 있는 모델의 초기화 인자 지정. |
+        | `configurable_alternatives`  | `RunnableConfig`를 통해 런타임에 교체할 수 있는 대체 모델 지정.    |
 
-    Creating custom chat model:
-        Custom chat model implementations should inherit from this class.
-        Please reference the table below for information about which
-        methods and properties are required or optional for implementations.
+    커스텀 채팅 모델 생성:
+        커스텀 채팅 모델 구현은 이 클래스를 상속해야 합니다.
+        구현에 필요하거나 선택적인 메서드 및 속성에 대한 정보는
+        아래 표를 참조하세요.
 
-        | Method/Property                  | Description                                                        | Required          |
+        | 메서드/속성                  | 설명                                                        | 필수 여부          |
         | -------------------------------- | ------------------------------------------------------------------ | ----------------- |
-        | `_generate`                      | Use to generate a chat result from a prompt                        | Required          |
-        | `_llm_type` (property)           | Used to uniquely identify the type of the model. Used for logging. | Required          |
-        | `_identifying_params` (property) | Represent model parameterization for tracing purposes.             | Optional          |
-        | `_stream`                        | Use to implement streaming                                         | Optional          |
-        | `_agenerate`                     | Use to implement a native async method                             | Optional          |
-        | `_astream`                       | Use to implement async version of `_stream`                        | Optional          |
+        | `_generate`                      | 프롬프트로부터 채팅 결과를 생성하는 데 사용                        | 필수          |
+        | `_llm_type` (속성)           | 모델 유형을 고유하게 식별하는 데 사용. 로깅에 사용. | 필수          |
+        | `_identifying_params` (속성) | 추적 목적을 위한 모델 매개변수화 표현.             | 선택          |
+        | `_stream`                        | 스트리밍을 구현하는 데 사용                                         | 선택          |
+        | `_agenerate`                     | 네이티브 비동기 메서드를 구현하는 데 사용                             | 선택          |
+        | `_astream`                       | `_stream`의 비동기 버전을 구현하는 데 사용                        | 선택          |
 
     """  # noqa: E501
 
     rate_limiter: BaseRateLimiter | None = Field(default=None, exclude=True)
-    "An optional rate limiter to use for limiting the number of requests."
+    "요청 수를 제한하는 데 사용할 선택적 속도 제한기."
 
     disable_streaming: bool | Literal["tool_calling"] = False
-    """Whether to disable streaming for this model.
+    """이 모델에 대해 스트리밍을 비활성화할지 여부.
 
-    If streaming is bypassed, then `stream`/`astream`/`astream_events` will
-    defer to `invoke`/`ainvoke`.
+    스트리밍이 우회되면 `stream`/`astream`/`astream_events`가
+    `invoke`/`ainvoke`로 위임됩니다.
 
-    - If `True`, will always bypass streaming case.
-    - If `'tool_calling'`, will bypass streaming case only when the model is called
-        with a `tools` keyword argument. In other words, LangChain will automatically
-        switch to non-streaming behavior (`invoke`) only when the tools argument is
-        provided. This offers the best of both worlds.
-    - If `False` (Default), will always use streaming case if available.
+    - `True`인 경우, 항상 스트리밍 케이스를 우회합니다.
+    - `'tool_calling'`인 경우, 모델이 `tools` 키워드 인자와 함께
+        호출될 때만 스트리밍 케이스를 우회합니다. 즉, LangChain이 tools 인자가
+        제공될 때만 자동으로 비스트리밍 동작(`invoke`)으로 전환합니다.
+        이는 두 가지 장점을 모두 제공합니다.
+    - `False` (기본값)인 경우, 가능하면 항상 스트리밍 케이스를 사용합니다.
 
-    The main reason for this flag is that code might be written using `stream` and
-    a user may want to swap out a given model for another model whose the implementation
-    does not properly support streaming.
+    이 플래그의 주요 이유는 코드가 `stream`을 사용하여 작성되었을 때
+    사용자가 구현이 스트리밍을 제대로 지원하지 않는 다른 모델로
+    교체하고 싶을 수 있기 때문입니다.
     """
 
     output_version: str | None = Field(
         default_factory=from_env("LC_OUTPUT_VERSION", default=None)
     )
-    """Version of `AIMessage` output format to store in message content.
+    """메시지 콘텐츠에 저장할 `AIMessage` 출력 형식의 버전.
 
-    `AIMessage.content_blocks` will lazily parse the contents of `content` into a
-    standard format. This flag can be used to additionally store the standard format
-    in message content, e.g., for serialization purposes.
+    `AIMessage.content_blocks`는 `content`의 내용을 표준 형식으로
+    지연 파싱합니다. 이 플래그는 예를 들어 직렬화 목적으로 표준 형식을
+    메시지 콘텐츠에 추가로 저장하는 데 사용할 수 있습니다.
 
-    Supported values:
+    지원되는 값:
 
-    - `'v0'`: provider-specific format in content (can lazily-parse with
-        `content_blocks`)
-    - `'v1'`: standardized format in content (consistent with `content_blocks`)
+    - `'v0'`: 콘텐츠의 제공자별 형식 (`content_blocks`로 지연 파싱 가능)
+    - `'v1'`: 콘텐츠의 표준화된 형식 (`content_blocks`와 일치)
 
-    Partner packages (e.g.,
-    [`langchain-openai`](https://pypi.org/project/langchain-openai)) can also use this
-    field to roll out new content formats in a backward-compatible way.
+    파트너 패키지(예:
+    [`langchain-openai`](https://pypi.org/project/langchain-openai))도 이 필드를
+    사용하여 하위 호환 방식으로 새로운 콘텐츠 형식을 출시할 수 있습니다.
 
-    !!! version-added "Added in version 1.0"
+    !!! version-added "버전 1.0에서 추가됨"
 
     """
 
@@ -346,7 +344,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
     @property
     @override
     def OutputType(self) -> Any:
-        """Get the output type for this `Runnable`."""
+        """이 `Runnable`의 출력 타입 가져오기."""
         return AnyMessage
 
     def _convert_input(self, model_input: LanguageModelInput) -> PromptValue:
@@ -422,25 +420,25 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         | None = None,
         **kwargs: Any,
     ) -> bool:
-        """Determine if a given model call should hit the streaming API."""
+        """주어진 모델 호출이 스트리밍 API를 사용해야 하는지 결정."""
         sync_not_implemented = type(self)._stream == BaseChatModel._stream  # noqa: SLF001
         async_not_implemented = type(self)._astream == BaseChatModel._astream  # noqa: SLF001
 
-        # Check if streaming is implemented.
+        # 스트리밍이 구현되었는지 확인합니다.
         if (not async_api) and sync_not_implemented:
             return False
-        # Note, since async falls back to sync we check both here.
+        # 비동기는 동기로 대체되므로 여기서 둘 다 확인합니다.
         if async_api and async_not_implemented and sync_not_implemented:
             return False
 
-        # Check if streaming has been disabled on this instance.
+        # 이 인스턴스에서 스트리밍이 비활성화되었는지 확인합니다.
         if self.disable_streaming is True:
             return False
-        # We assume tools are passed in via "tools" kwarg in all models.
+        # 모든 모델에서 도구는 "tools" kwarg를 통해 전달된다고 가정합니다.
         if self.disable_streaming == "tool_calling" and kwargs.get("tools"):
             return False
 
-        # Check if a runtime streaming flag has been passed in.
+        # 런타임 스트리밍 플래그가 전달되었는지 확인합니다.
         if "stream" in kwargs:
             return kwargs["stream"]
 
@@ -449,7 +447,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
             if isinstance(streaming_value, bool):
                 return streaming_value
 
-        # Check if any streaming callback handlers have been passed in.
+        # 스트리밍 콜백 핸들러가 전달되었는지 확인합니다.
         handlers = run_manager.handlers if run_manager else []
         return any(isinstance(h, _StreamingCallbackHandler) for h in handlers)
 
@@ -463,7 +461,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         **kwargs: Any,
     ) -> Iterator[AIMessageChunk]:
         if not self._should_stream(async_api=False, **{**kwargs, "stream": True}):
-            # Model doesn't implement streaming, so use default implementation
+            # 모델이 스트리밍을 구현하지 않으므로 기본 구현을 사용합니다
             yield cast(
                 "AIMessageChunk",
                 self.invoke(input, config=config, stop=stop, **kwargs),
@@ -538,8 +536,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
                     yield cast("AIMessageChunk", chunk.message)
                     yielded = True
 
-                # Yield a final empty chunk with chunk_position="last" if not yet
-                # yielded
+                # 아직 생성되지 않은 경우 chunk_position="last"로 최종 빈 청크를 생성합니다
                 if (
                     yielded
                     and isinstance(chunk.message, AIMessageChunk)
@@ -589,7 +586,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         **kwargs: Any,
     ) -> AsyncIterator[AIMessageChunk]:
         if not self._should_stream(async_api=True, **{**kwargs, "stream": True}):
-            # No async or sync stream is implemented, so fall back to ainvoke
+            # 비동기 또는 동기 스트림이 구현되지 않았으므로 ainvoke로 대체합니다
             yield cast(
                 "AIMessageChunk",
                 await self.ainvoke(input, config=config, stop=stop, **kwargs),
@@ -670,7 +667,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
                 yield cast("AIMessageChunk", chunk.message)
                 yielded = True
 
-            # Yield a final empty chunk with chunk_position="last" if not yet yielded
+            # 아직 생성되지 않은 경우 chunk_position="last"로 최종 빈 청크를 생성합니다
             if (
                 yielded
                 and isinstance(chunk.message, AIMessageChunk)
@@ -715,33 +712,32 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         return {}
 
     def _convert_cached_generations(self, cache_val: list) -> list[ChatGeneration]:
-        """Convert cached Generation objects to ChatGeneration objects.
+        """캐시된 Generation 객체를 ChatGeneration 객체로 변환.
 
-        Handle case where cache contains Generation objects instead of
-        ChatGeneration objects. This can happen due to serialization/deserialization
-        issues or legacy cache data (see #22389).
+        캐시에 ChatGeneration 객체 대신 Generation 객체가 포함된 경우를 처리합니다.
+        이는 직렬화/역직렬화 문제 또는 레거시 캐시 데이터 때문에 발생할 수 있습니다 (#22389 참조).
 
         Args:
-            cache_val: List of cached generation objects.
+            cache_val: 캐시된 생성 객체의 리스트.
 
         Returns:
-            List of ChatGeneration objects.
+            ChatGeneration 객체의 리스트.
 
         """
         converted_generations = []
         for gen in cache_val:
             if isinstance(gen, Generation) and not isinstance(gen, ChatGeneration):
-                # Convert Generation to ChatGeneration by creating AIMessage
-                # from the text content
+                # 텍스트 콘텐츠에서 AIMessage를 생성하여
+                # Generation을 ChatGeneration으로 변환합니다
                 chat_gen = ChatGeneration(
                     message=AIMessage(content=gen.text),
                     generation_info=gen.generation_info,
                 )
                 converted_generations.append(chat_gen)
             else:
-                # Already a ChatGeneration or other expected type
+                # 이미 ChatGeneration이거나 다른 예상 타입입니다
                 if hasattr(gen, "message") and isinstance(gen.message, AIMessage):
-                    # We zero out cost on cache hits
+                    # 캐시 히트 시 비용을 0으로 초기화합니다
                     gen.message = gen.message.model_copy(
                         update={
                             "usage_metadata": {
@@ -767,8 +763,8 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         stop: list[str] | None = None,
         **kwargs: Any,
     ) -> LangSmithParams:
-        """Get standard params for tracing."""
-        # get default provider from class name
+        """추적을 위한 표준 매개변수 가져오기."""
+        # 클래스 이름에서 기본 제공자를 가져옵니다
         default_provider = self.__class__.__name__
         if default_provider.startswith("Chat"):
             default_provider = default_provider[4:].lower()
@@ -806,8 +802,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         if self.is_lc_serializable():
             params = {**kwargs, "stop": stop}
             param_string = str(sorted(params.items()))
-            # This code is not super efficient as it goes back and forth between
-            # json and dict.
+            # 이 코드는 json과 dict 사이를 왔다갔다하므로 매우 효율적이지는 않습니다.
             serialized_repr = self._serialized
             _cleanup_llm_representation(serialized_repr, 1)
             llm_string = json.dumps(serialized_repr, sort_keys=True)
@@ -828,34 +823,33 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         run_id: uuid.UUID | None = None,
         **kwargs: Any,
     ) -> LLMResult:
-        """Pass a sequence of prompts to the model and return model generations.
+        """일련의 프롬프트를 모델에 전달하고 모델 생성 결과를 반환합니다.
 
-        This method should make use of batched calls for models that expose a batched
-        API.
+        이 메서드는 배치 API를 제공하는 모델에 대해 배치 호출을 활용해야 합니다.
 
-        Use this method when you want to:
+        다음과 같은 경우에 이 메서드를 사용하세요:
 
-        1. Take advantage of batched calls,
-        2. Need more output from the model than just the top generated value,
-        3. Are building chains that are agnostic to the underlying language model
-            type (e.g., pure text completion models vs chat models).
+        1. 배치 호출을 활용하고자 할 때,
+        2. 모델로부터 최상위 생성 값 이상의 출력이 필요할 때,
+        3. 기본 언어 모델 유형에 구애받지 않는 체인을 구축할 때
+            (예: 순수 텍스트 완성 모델 vs 채팅 모델).
 
         Args:
-            messages: List of list of messages.
-            stop: Stop words to use when generating. Model output is cut off at the
-                first occurrence of any of these substrings.
-            callbacks: `Callbacks` to pass through. Used for executing additional
-                functionality, such as logging or streaming, throughout generation.
-            tags: The tags to apply.
-            metadata: The metadata to apply.
-            run_name: The name of the run.
-            run_id: The ID of the run.
-            **kwargs: Arbitrary additional keyword arguments. These are usually passed
-                to the model provider API call.
+            messages: 메시지의 리스트의 리스트.
+            stop: 생성 시 사용할 중단 단어. 모델 출력은 이러한 부분 문자열 중 하나가
+                처음 나타날 때 잘립니다.
+            callbacks: 전달할 `Callbacks`. 생성 과정 전반에 걸쳐 로깅이나 스트리밍과 같은
+                추가 기능을 실행하는 데 사용됩니다.
+            tags: 적용할 태그.
+            metadata: 적용할 메타데이터.
+            run_name: 실행 이름.
+            run_id: 실행 ID.
+            **kwargs: 임의의 추가 키워드 인자. 일반적으로 모델 제공자 API 호출에
+                전달됩니다.
 
         Returns:
-            An `LLMResult`, which contains a list of candidate `Generations` for each
-                input prompt and additional model provider-specific output.
+            각 입력 프롬프트에 대한 후보 `Generations` 리스트와 추가 모델 제공자별 출력을
+                포함하는 `LLMResult`.
 
         """
         ls_structured_output_format = kwargs.pop(
@@ -946,34 +940,33 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         run_id: uuid.UUID | None = None,
         **kwargs: Any,
     ) -> LLMResult:
-        """Asynchronously pass a sequence of prompts to a model and return generations.
+        """일련의 프롬프트를 모델에 비동기적으로 전달하고 생성 결과를 반환합니다.
 
-        This method should make use of batched calls for models that expose a batched
-        API.
+        이 메서드는 배치 API를 제공하는 모델에 대해 배치 호출을 활용해야 합니다.
 
-        Use this method when you want to:
+        다음과 같은 경우에 이 메서드를 사용하세요:
 
-        1. Take advantage of batched calls,
-        2. Need more output from the model than just the top generated value,
-        3. Are building chains that are agnostic to the underlying language model
-            type (e.g., pure text completion models vs chat models).
+        1. 배치 호출을 활용하고자 할 때,
+        2. 모델로부터 최상위 생성 값 이상의 출력이 필요할 때,
+        3. 기본 언어 모델 유형에 구애받지 않는 체인을 구축할 때
+            (예: 순수 텍스트 완성 모델 vs 채팅 모델).
 
         Args:
-            messages: List of list of messages.
-            stop: Stop words to use when generating. Model output is cut off at the
-                first occurrence of any of these substrings.
-            callbacks: `Callbacks` to pass through. Used for executing additional
-                functionality, such as logging or streaming, throughout generation.
-            tags: The tags to apply.
-            metadata: The metadata to apply.
-            run_name: The name of the run.
-            run_id: The ID of the run.
-            **kwargs: Arbitrary additional keyword arguments. These are usually passed
-                to the model provider API call.
+            messages: 메시지의 리스트의 리스트.
+            stop: 생성 시 사용할 중단 단어. 모델 출력은 이러한 부분 문자열 중 하나가
+                처음 나타날 때 잘립니다.
+            callbacks: 전달할 `Callbacks`. 생성 과정 전반에 걸쳐 로깅이나 스트리밍과 같은
+                추가 기능을 실행하는 데 사용됩니다.
+            tags: 적용할 태그.
+            metadata: 적용할 메타데이터.
+            run_name: 실행 이름.
+            run_id: 실행 ID.
+            **kwargs: 임의의 추가 키워드 인자. 일반적으로 모델 제공자 API 호출에
+                전달됩니다.
 
         Returns:
-            An `LLMResult`, which contains a list of candidate `Generations` for each
-                input prompt and additional model provider-specific output.
+            각 입력 프롬프트에 대한 후보 `Generations` 리스트와 추가 모델 제공자별 출력을
+                포함하는 `LLMResult`.
 
         """
         ls_structured_output_format = kwargs.pop(
@@ -1108,9 +1101,8 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         **kwargs: Any,
     ) -> ChatResult:
         llm_cache = self.cache if isinstance(self.cache, BaseCache) else get_llm_cache()
-        # We should check the cache unless it's explicitly set to False
-        # A None cache means we should use the default global cache
-        # if it's configured.
+        # 명시적으로 False로 설정되지 않은 한 캐시를 확인해야 합니다
+        # None 캐시는 구성된 경우 기본 전역 캐시를 사용해야 함을 의미합니다.
         check_cache = self.cache or self.cache is None
         if check_cache:
             if llm_cache:
@@ -1126,14 +1118,14 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
                 msg = "Asked to cache, but no cache found at `langchain.cache`."
                 raise ValueError(msg)
 
-        # Apply the rate limiter after checking the cache, since
-        # we usually don't want to rate limit cache lookups, but
-        # we do want to rate limit API requests.
+        # 캐시를 확인한 후 속도 제한기를 적용합니다.
+        # 일반적으로 캐시 조회는 속도 제한을 하지 않지만
+        # API 요청은 속도 제한을 해야 합니다.
         if self.rate_limiter:
             self.rate_limiter.acquire(blocking=True)
 
-        # If stream is not explicitly set, check if implicitly requested by
-        # astream_events() or astream_log(). Bail out if _stream not implemented
+        # stream이 명시적으로 설정되지 않은 경우 astream_events() 또는 astream_log()에 의해
+        # 암시적으로 요청되었는지 확인합니다. _stream이 구현되지 않은 경우 중단합니다.
         if self._should_stream(
             async_api=False,
             run_manager=run_manager,
@@ -1170,7 +1162,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
                 chunks.append(chunk)
                 yielded = True
 
-            # Yield a final empty chunk with chunk_position="last" if not yet yielded
+            # 아직 생성되지 않은 경우 chunk_position="last"로 최종 빈 청크를 생성합니다
             if (
                 yielded
                 and isinstance(chunk.message, AIMessageChunk)
@@ -1196,13 +1188,13 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
             result = self._generate(messages, stop=stop, **kwargs)
 
         if self.output_version == "v1":
-            # Overwrite .content with .content_blocks
+            # .content를 .content_blocks로 덮어씁니다
             for generation in result.generations:
                 generation.message = _update_message_content_to_blocks(
                     generation.message, "v1"
                 )
 
-        # Add response metadata to each generation
+        # 각 생성 결과에 응답 메타데이터를 추가합니다
         for idx, generation in enumerate(result.generations):
             if run_manager and generation.message.id is None:
                 generation.message.id = f"{LC_ID_PREFIX}-{run_manager.run_id}-{idx}"
@@ -1226,9 +1218,8 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         **kwargs: Any,
     ) -> ChatResult:
         llm_cache = self.cache if isinstance(self.cache, BaseCache) else get_llm_cache()
-        # We should check the cache unless it's explicitly set to False
-        # A None cache means we should use the default global cache
-        # if it's configured.
+        # 명시적으로 False로 설정되지 않은 한 캐시를 확인해야 합니다
+        # None 캐시는 구성된 경우 기본 전역 캐시를 사용해야 함을 의미합니다.
         check_cache = self.cache or self.cache is None
         if check_cache:
             if llm_cache:
@@ -1244,14 +1235,14 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
                 msg = "Asked to cache, but no cache found at `langchain.cache`."
                 raise ValueError(msg)
 
-        # Apply the rate limiter after checking the cache, since
-        # we usually don't want to rate limit cache lookups, but
-        # we do want to rate limit API requests.
+        # 캐시를 확인한 후 속도 제한기를 적용합니다.
+        # 일반적으로 캐시 조회는 속도 제한을 하지 않지만
+        # API 요청은 속도 제한을 해야 합니다.
         if self.rate_limiter:
             await self.rate_limiter.aacquire(blocking=True)
 
-        # If stream is not explicitly set, check if implicitly requested by
-        # astream_events() or astream_log(). Bail out if _astream not implemented
+        # stream이 명시적으로 설정되지 않은 경우 astream_events() 또는 astream_log()에 의해
+        # 암시적으로 요청되었는지 확인합니다. _astream이 구현되지 않은 경우 중단합니다.
         if self._should_stream(
             async_api=True,
             run_manager=run_manager,
@@ -1288,7 +1279,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
                 chunks.append(chunk)
                 yielded = True
 
-            # Yield a final empty chunk with chunk_position="last" if not yet yielded
+            # 아직 생성되지 않은 경우 chunk_position="last"로 최종 빈 청크를 생성합니다
             if (
                 yielded
                 and isinstance(chunk.message, AIMessageChunk)
@@ -1314,13 +1305,13 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
             result = await self._agenerate(messages, stop=stop, **kwargs)
 
         if self.output_version == "v1":
-            # Overwrite .content with .content_blocks
+            # .content를 .content_blocks로 덮어씁니다
             for generation in result.generations:
                 generation.message = _update_message_content_to_blocks(
                     generation.message, "v1"
                 )
 
-        # Add response metadata to each generation
+        # 각 생성 결과에 응답 메타데이터를 추가합니다
         for idx, generation in enumerate(result.generations):
             if run_manager and generation.message.id is None:
                 generation.message.id = f"{LC_ID_PREFIX}-{run_manager.run_id}-{idx}"
@@ -1344,16 +1335,16 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> ChatResult:
-        """Generate the result.
+        """결과를 생성합니다.
 
         Args:
-            messages: The messages to generate from.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager to use for this call.
-            **kwargs: Additional keyword arguments to pass to the model.
+            messages: 생성할 메시지.
+            stop: 생성 시 사용할 선택적 중단 단어 리스트.
+            run_manager: 이 호출에 사용할 선택적 콜백 매니저.
+            **kwargs: 모델에 전달할 추가 키워드 인자.
 
         Returns:
-            The chat result.
+            채팅 결과.
         """
 
     async def _agenerate(
@@ -1363,16 +1354,16 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         run_manager: AsyncCallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> ChatResult:
-        """Generate the result.
+        """결과를 생성합니다.
 
         Args:
-            messages: The messages to generate from.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager to use for this call.
-            **kwargs: Additional keyword arguments to pass to the model.
+            messages: 생성할 메시지.
+            stop: 생성 시 사용할 선택적 중단 단어 리스트.
+            run_manager: 이 호출에 사용할 선택적 콜백 매니저.
+            **kwargs: 모델에 전달할 추가 키워드 인자.
 
         Returns:
-            The chat result.
+            채팅 결과.
         """
         return await run_in_executor(
             None,
@@ -1390,16 +1381,16 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> Iterator[ChatGenerationChunk]:
-        """Stream the output of the model.
+        """모델의 출력을 스트리밍합니다.
 
         Args:
-            messages: The messages to generate from.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager to use for this call.
-            **kwargs: Additional keyword arguments to pass to the model.
+            messages: 생성할 메시지.
+            stop: 생성 시 사용할 선택적 중단 단어 리스트.
+            run_manager: 이 호출에 사용할 선택적 콜백 매니저.
+            **kwargs: 모델에 전달할 추가 키워드 인자.
 
         Yields:
-            The chat generation chunks.
+            채팅 생성 청크.
         """
         raise NotImplementedError
 
@@ -1410,16 +1401,16 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         run_manager: AsyncCallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> AsyncIterator[ChatGenerationChunk]:
-        """Stream the output of the model.
+        """모델의 출력을 스트리밍합니다.
 
         Args:
-            messages: The messages to generate from.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager to use for this call.
-            **kwargs: Additional keyword arguments to pass to the model.
+            messages: 생성할 메시지.
+            stop: 생성 시 사용할 선택적 중단 단어 리스트.
+            run_manager: 이 호출에 사용할 선택적 콜백 매니저.
+            **kwargs: 모델에 전달할 추가 키워드 인자.
 
         Yields:
-            The chat generation chunks.
+            채팅 생성 청크.
         """
         iterator = await run_in_executor(
             None,
@@ -1460,11 +1451,11 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
     @property
     @abstractmethod
     def _llm_type(self) -> str:
-        """Return type of chat model."""
+        """채팅 모델의 유형을 반환합니다."""
 
     @override
     def dict(self, **kwargs: Any) -> dict:
-        """Return a dictionary of the LLM."""
+        """LLM의 딕셔너리를 반환합니다."""
         starter_dict = dict(self._identifying_params)
         starter_dict["_type"] = self._llm_type
         return starter_dict
@@ -1478,14 +1469,14 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         tool_choice: str | None = None,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, AIMessage]:
-        """Bind tools to the model.
+        """모델에 도구를 바인딩합니다.
 
         Args:
-            tools: Sequence of tools to bind to the model.
-            tool_choice: The tool to use. If "any" then any tool can be used.
+            tools: 모델에 바인딩할 도구의 시퀀스.
+            tool_choice: 사용할 도구. "any"인 경우 모든 도구를 사용할 수 있습니다.
 
         Returns:
-            A Runnable that returns a message.
+            메시지를 반환하는 Runnable.
 
         """
         raise NotImplementedError
@@ -1497,55 +1488,50 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         include_raw: bool = False,
         **kwargs: Any,
     ) -> Runnable[LanguageModelInput, typing.Dict | BaseModel]:  # noqa: UP006
-        """Model wrapper that returns outputs formatted to match the given schema.
+        """주어진 스키마와 일치하도록 포맷된 출력을 반환하는 모델 래퍼.
 
         Args:
-            schema: The output schema. Can be passed in as:
+            schema: 출력 스키마. 다음과 같이 전달할 수 있습니다:
 
-                - an OpenAI function/tool schema,
-                - a JSON Schema,
-                - a `TypedDict` class,
-                - or a Pydantic class.
+                - OpenAI 함수/도구 스키마,
+                - JSON 스키마,
+                - `TypedDict` 클래스,
+                - 또는 Pydantic 클래스.
 
-                If `schema` is a Pydantic class then the model output will be a
-                Pydantic instance of that class, and the model-generated fields will be
-                validated by the Pydantic class. Otherwise the model output will be a
-                dict and will not be validated.
+                `schema`가 Pydantic 클래스인 경우 모델 출력은 해당 클래스의
+                Pydantic 인스턴스가 되며, 모델이 생성한 필드는 Pydantic 클래스에 의해
+                검증됩니다. 그렇지 않으면 모델 출력은 dict가 되며 검증되지 않습니다.
 
-                See `langchain_core.utils.function_calling.convert_to_openai_tool` for
-                more on how to properly specify types and descriptions of schema fields
-                when specifying a Pydantic or `TypedDict` class.
+                Pydantic 또는 `TypedDict` 클래스를 지정할 때 스키마 필드의 타입과
+                설명을 올바르게 지정하는 방법에 대한 자세한 내용은
+                `langchain_core.utils.function_calling.convert_to_openai_tool`을 참조하세요.
 
             include_raw:
-                If `False` then only the parsed structured output is returned. If
-                an error occurs during model output parsing it will be raised. If `True`
-                then both the raw model response (a `BaseMessage`) and the parsed model
-                response will be returned. If an error occurs during output parsing it
-                will be caught and returned as well.
+                `False`인 경우 파싱된 구조화된 출력만 반환됩니다.
+                모델 출력 파싱 중 오류가 발생하면 예외가 발생합니다. `True`인 경우
+                원시 모델 응답(`BaseMessage`)과 파싱된 모델 응답이 모두 반환됩니다.
+                출력 파싱 중 오류가 발생하면 포착되어 함께 반환됩니다.
 
-                The final output is always a `dict` with keys `'raw'`, `'parsed'`, and
-                `'parsing_error'`.
+                최종 출력은 항상 `'raw'`, `'parsed'`, `'parsing_error'` 키를 가진 `dict`입니다.
 
         Raises:
-            ValueError: If there are any unsupported `kwargs`.
-            NotImplementedError: If the model does not implement
-                `with_structured_output()`.
+            ValueError: 지원되지 않는 `kwargs`가 있는 경우.
+            NotImplementedError: 모델이 `with_structured_output()`을 구현하지 않은 경우.
 
         Returns:
-            A `Runnable` that takes same inputs as a
-                `langchain_core.language_models.chat.BaseChatModel`. If `include_raw` is
-                `False` and `schema` is a Pydantic class, `Runnable` outputs an instance
-                of `schema` (i.e., a Pydantic object). Otherwise, if `include_raw` is
-                `False` then `Runnable` outputs a `dict`.
+            `langchain_core.language_models.chat.BaseChatModel`과 동일한 입력을 받는 `Runnable`.
+                `include_raw`가 `False`이고 `schema`가 Pydantic 클래스인 경우,
+                `Runnable`은 `schema`의 인스턴스(즉, Pydantic 객체)를 출력합니다.
+                그렇지 않고 `include_raw`가 `False`인 경우 `Runnable`은 `dict`를 출력합니다.
 
-                If `include_raw` is `True`, then `Runnable` outputs a `dict` with keys:
+                `include_raw`가 `True`인 경우, `Runnable`은 다음 키를 가진 `dict`를 출력합니다:
 
                 - `'raw'`: `BaseMessage`
-                - `'parsed'`: `None` if there was a parsing error, otherwise the type
-                    depends on the `schema` as described above.
+                - `'parsed'`: 파싱 오류가 발생한 경우 `None`, 그렇지 않으면 위에서 설명한 대로
+                    `schema`에 따라 타입이 결정됩니다.
                 - `'parsing_error'`: `BaseException | None`
 
-        Example: Pydantic schema (`include_raw=False`):
+        Example: Pydantic 스키마 (`include_raw=False`):
 
         ```python
         from pydantic import BaseModel
@@ -1571,7 +1557,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         # )
         ```
 
-        Example: Pydantic schema (`include_raw=True`):
+        Example: Pydantic 스키마 (`include_raw=True`):
 
         ```python
         from pydantic import BaseModel
@@ -1599,7 +1585,7 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         # }
         ```
 
-        Example: `dict` schema (`include_raw=False`):
+        Example: `dict` 스키마 (`include_raw=False`):
 
         ```python
         from pydantic import BaseModel
@@ -1626,8 +1612,8 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
         # }
         ```
 
-        !!! warning "Behavior changed in 0.2.26"
-            Added support for TypedDict class.
+        !!! warning "버전 0.2.26에서 동작 변경됨"
+            TypedDict 클래스 지원이 추가되었습니다.
 
         """  # noqa: E501
         _ = kwargs.pop("method", None)
@@ -1670,11 +1656,11 @@ class BaseChatModel(BaseLanguageModel[AIMessage], ABC):
 
 
 class SimpleChatModel(BaseChatModel):
-    """Simplified implementation for a chat model to inherit from.
+    """채팅 모델이 상속할 수 있는 단순화된 구현.
 
     !!! note
-        This implementation is primarily here for backwards compatibility. For new
-        implementations, please use `BaseChatModel` directly.
+        이 구현은 주로 하위 호환성을 위해 존재합니다. 새로운
+        구현의 경우 `BaseChatModel`을 직접 사용하세요.
 
     """
 
@@ -1698,7 +1684,7 @@ class SimpleChatModel(BaseChatModel):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> str:
-        """Simpler interface."""
+        """더 간단한 인터페이스."""
 
     async def _agenerate(
         self,
@@ -1727,8 +1713,8 @@ def _gen_info_and_msg_metadata(
 
 
 def _cleanup_llm_representation(serialized: Any, depth: int) -> None:
-    """Remove non-serializable objects from a serialized object."""
-    if depth > 100:  # Don't cooperate for pathological cases
+    """직렬화된 객체에서 직렬화할 수 없는 객체를 제거합니다."""
+    if depth > 100:  # 병리학적 경우에는 처리하지 않습니다
         return
 
     if not isinstance(serialized, dict):

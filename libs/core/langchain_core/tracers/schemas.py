@@ -1,4 +1,4 @@
-"""Schemas for tracers."""
+"""Tracer를 위한 스키마입니다."""
 
 from __future__ import annotations
 

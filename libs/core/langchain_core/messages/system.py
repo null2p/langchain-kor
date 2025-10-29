@@ -1,4 +1,4 @@
-"""System message."""
+"""시스템 메시지."""
 
 from typing import Any, Literal, cast, overload
 
@@ -7,10 +7,9 @@ from langchain_core.messages.base import BaseMessage, BaseMessageChunk
 
 
 class SystemMessage(BaseMessage):
-    """Message for priming AI behavior.
+    """AI 동작을 설정하기 위한 메시지입니다.
 
-    The system message is usually passed in as the first of a sequence
-    of input messages.
+    시스템 메시지는 일반적으로 입력 메시지 시퀀스의 첫 번째로 전달됩니다.
 
     Example:
         ```python
@@ -27,7 +26,7 @@ class SystemMessage(BaseMessage):
     """
 
     type: Literal["system"] = "system"
-    """The type of the message (used for serialization)."""
+    """메시지의 타입입니다 (직렬화에 사용됨)."""
 
     @overload
     def __init__(
@@ -50,7 +49,7 @@ class SystemMessage(BaseMessage):
         content_blocks: list[types.ContentBlock] | None = None,
         **kwargs: Any,
     ) -> None:
-        """Specify `content` as positional arg or `content_blocks` for typing."""
+        """타이핑을 위해 `content`를 위치 인자로 지정하거나 `content_blocks`를 지정합니다."""
         if content_blocks is not None:
             super().__init__(
                 content=cast("str | list[str | dict]", content_blocks),
@@ -61,10 +60,10 @@ class SystemMessage(BaseMessage):
 
 
 class SystemMessageChunk(SystemMessage, BaseMessageChunk):
-    """System Message chunk."""
+    """시스템 메시지 청크입니다."""
 
     # Ignoring mypy re-assignment here since we're overriding the value
     # to make sure that the chunk variant can be discriminated from the
     # non-chunk variant.
     type: Literal["SystemMessageChunk"] = "SystemMessageChunk"  # type: ignore[assignment]
-    """The type of the message (used for serialization)."""
+    """메시지의 타입입니다 (직렬화에 사용됨)."""

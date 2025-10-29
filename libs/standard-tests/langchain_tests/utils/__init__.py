@@ -1,1 +1,1 @@
-"""Langchain tests utilities."""
+"""Langchain 테스트 유틸리티."""

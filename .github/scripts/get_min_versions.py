@@ -1,4 +1,4 @@
-"""Get minimum versions of dependencies from a pyproject.toml file."""
+"""pyproject.toml 파일에서 의존성의 최소 버전을 가져옵니다."""
 
 import sys
 from collections import defaultdict
@@ -6,7 +6,7 @@ from collections import defaultdict
 if sys.version_info >= (3, 11):
     import tomllib
 else:
-    # For Python 3.10 and below, which doesnt have stdlib tomllib
+    # stdlib tomllib이 없는 Python 3.10 이하용
     import tomli as tomllib
 
 import re
@@ -25,8 +25,8 @@ MIN_VERSION_LIBS = [
     "SQLAlchemy",
 ]
 
-# some libs only get checked on release because of simultaneous changes in
-# multiple libs
+# 일부 라이브러리는 여러 라이브러리의 동시 변경으로 인해
+# 릴리스 시에만 확인됩니다
 SKIP_IF_PULL_REQUEST = [
     "langchain-core",
     "langchain-text-splitters",
@@ -35,17 +35,17 @@ SKIP_IF_PULL_REQUEST = [
 
 
 def get_pypi_versions(package_name: str) -> List[str]:
-    """Fetch all available versions for a package from PyPI.
+    """PyPI에서 패키지의 사용 가능한 모든 버전을 가져옵니다.
 
     Args:
-        package_name: Name of the package
+        package_name: 패키지 이름
 
     Returns:
-        List of all available versions
+        사용 가능한 모든 버전 목록
 
     Raises:
-        requests.exceptions.RequestException: If PyPI API request fails
-        KeyError: If package not found or response format unexpected
+        requests.exceptions.RequestException: PyPI API 요청이 실패한 경우
+        KeyError: 패키지를 찾을 수 없거나 응답 형식이 예상과 다른 경우
     """
     pypi_url = f"https://pypi.org/pypi/{package_name}/json"
     response = requests.get(pypi_url)
@@ -54,23 +54,23 @@ def get_pypi_versions(package_name: str) -> List[str]:
 
 
 def get_minimum_version(package_name: str, spec_string: str) -> str | None:
-    """Find the minimum published version that satisfies the given constraints.
+    """주어진 제약 조건을 만족하는 최소 게시된 버전을 찾습니다.
 
     Args:
-        package_name: Name of the package
-        spec_string: Version specification string (e.g., ">=0.2.43,<0.4.0,!=0.3.0")
+        package_name: 패키지 이름
+        spec_string: 버전 사양 문자열(예: ">=0.2.43,<0.4.0,!=0.3.0")
 
     Returns:
-        Minimum compatible version or None if no compatible version found
+        최소 호환 버전 또는 호환 버전을 찾을 수 없는 경우 None
     """
-    # Rewrite occurrences of ^0.0.z to 0.0.z (can be anywhere in constraint string)
+    # ^0.0.z를 0.0.z로 재작성(제약 조건 문자열의 어디에나 있을 수 있음)
     spec_string = re.sub(r"\^0\.0\.(\d+)", r"0.0.\1", spec_string)
-    # Rewrite occurrences of ^0.y.z to >=0.y.z,<0.y+1 (can be anywhere in constraint string)
+    # ^0.y.z를 >=0.y.z,<0.y+1로 재작성(제약 조건 문자열의 어디에나 있을 수 있음)
     for y in range(1, 10):
         spec_string = re.sub(
             rf"\^0\.{y}\.(\d+)", rf">=0.{y}.\1,<0.{y + 1}", spec_string
         )
-    # Rewrite occurrences of ^x.y.z to >=x.y.z,<x+1.0.0 (can be anywhere in constraint string)
+    # ^x.y.z를 >=x.y.z,<x+1.0.0으로 재작성(제약 조건 문자열의 어디에나 있을 수 있음)
     for x in range(1, 10):
         spec_string = re.sub(
             rf"\^{x}\.(\d+)\.(\d+)", rf">={x}.\1.\2,<{x + 1}", spec_string
@@ -115,7 +115,7 @@ def get_min_version_from_toml(
     *,
     include: list | None = None,
 ):
-    # Parse the TOML file
+    # TOML 파일 파싱
     with open(toml_path, "rb") as file:
         toml_data = tomllib.load(file)
 
@@ -124,16 +124,16 @@ def get_min_version_from_toml(
         requirement = Requirement(dep)
         dependencies[requirement.name].append(requirement)
 
-    # Initialize a dictionary to store the minimum versions
+    # 최소 버전을 저장할 딕셔너리 초기화
     min_versions = {}
 
-    # Iterate over the libs in MIN_VERSION_LIBS
+    # MIN_VERSION_LIBS의 라이브러리에 대해 반복
     for lib in set(MIN_VERSION_LIBS + (include or [])):
         if versions_for == "pull_request" and lib in SKIP_IF_PULL_REQUEST:
-            # some libs only get checked on release because of simultaneous
-            # changes in multiple libs
+            # 일부 라이브러리는 여러 라이브러리의 동시 변경으로 인해
+            # 릴리스 시에만 확인됩니다
             continue
-        # Check if the lib is present in the dependencies
+        # 의존성에 라이브러리가 있는지 확인
         if lib in dependencies:
             if include and lib not in include:
                 continue
@@ -143,35 +143,35 @@ def get_min_version_from_toml(
                     version_string = str(requirement.specifier)
                     break
 
-            # Use parse_version to get the minimum supported version from version_string
+            # parse_version을 사용하여 version_string에서 최소 지원 버전 가져오기
             min_version = get_minimum_version(lib, version_string)
 
-            # Store the minimum version in the min_versions dictionary
+            # min_versions 딕셔너리에 최소 버전 저장
             min_versions[lib] = min_version
 
     return min_versions
 
 
 def check_python_version(version_string, constraint_string):
-    """Check if the given Python version matches the given constraints.
+    """주어진 Python 버전이 주어진 제약 조건과 일치하는지 확인합니다.
 
     Args:
-        version_string: A string representing the Python version (e.g. "3.8.5").
-        constraint_string: A string representing the package's Python version
-            constraints (e.g. ">=3.6, <4.0").
+        version_string: Python 버전을 나타내는 문자열(예: "3.8.5").
+        constraint_string: 패키지의 Python 버전 제약 조건을 나타내는 문자열
+            (예: ">=3.6, <4.0").
 
     Returns:
-        True if the version matches the constraints
+        버전이 제약 조건과 일치하면 True
     """
 
-    # Rewrite occurrences of ^0.0.z to 0.0.z (can be anywhere in constraint string)
+    # ^0.0.z를 0.0.z로 재작성(제약 조건 문자열의 어디에나 있을 수 있음)
     constraint_string = re.sub(r"\^0\.0\.(\d+)", r"0.0.\1", constraint_string)
-    # Rewrite occurrences of ^0.y.z to >=0.y.z,<0.y+1.0 (can be anywhere in constraint string)
+    # ^0.y.z를 >=0.y.z,<0.y+1.0으로 재작성(제약 조건 문자열의 어디에나 있을 수 있음)
     for y in range(1, 10):
         constraint_string = re.sub(
             rf"\^0\.{y}\.(\d+)", rf">=0.{y}.\1,<0.{y + 1}.0", constraint_string
         )
-    # Rewrite occurrences of ^x.y.z to >=x.y.z,<x+1.0.0 (can be anywhere in constraint string)
+    # ^x.y.z를 >=x.y.z,<x+1.0.0으로 재작성(제약 조건 문자열의 어디에나 있을 수 있음)
     for x in range(1, 10):
         constraint_string = re.sub(
             rf"\^{x}\.0\.(\d+)", rf">={x}.0.\1,<{x + 1}.0.0", constraint_string
@@ -182,18 +182,18 @@ def check_python_version(version_string, constraint_string):
         constraints = SpecifierSet(constraint_string)
         return version in constraints
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"오류: {e}")
         return False
 
 
 if __name__ == "__main__":
-    # Get the TOML file path from the command line argument
+    # 명령줄 인자에서 TOML 파일 경로 가져오기
     toml_file = sys.argv[1]
     versions_for = sys.argv[2]
     python_version = sys.argv[3]
     assert versions_for in ["release", "pull_request"]
 
-    # Call the function to get the minimum versions
+    # 함수를 호출하여 최소 버전 가져오기
     min_versions = get_min_version_from_toml(toml_file, versions_for, python_version)
 
     print(" ".join([f"{lib}=={version}" for lib, version in min_versions.items()]))

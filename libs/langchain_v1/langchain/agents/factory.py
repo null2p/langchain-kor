@@ -1,4 +1,4 @@
-"""Agent factory for creating agents with middleware support."""
+"""미들웨어를 지원하는 에이전트를 생성하기 위한 에이전트 팩토리입니다."""
 
 from __future__ import annotations
 
@@ -50,13 +50,13 @@ if TYPE_CHECKING:
 
     from langchain.tools.tool_node import ToolCallRequest, ToolCallWrapper
 
-STRUCTURED_OUTPUT_ERROR_TEMPLATE = "Error: {error}\n Please fix your mistakes."
+STRUCTURED_OUTPUT_ERROR_TEMPLATE = "오류: {error}\n 실수를 수정해주세요."
 
 ResponseT = TypeVar("ResponseT")
 
 
 def _normalize_to_model_response(result: ModelResponse | AIMessage) -> ModelResponse:
-    """Normalize middleware return value to ModelResponse."""
+    """미들웨어의 반환 값을 ModelResponse로 정규화합니다."""
     if isinstance(result, AIMessage):
         return ModelResponse(result=[result], structured_response=None)
     return result
@@ -76,21 +76,21 @@ def _chain_model_call_handlers(
     ]
     | None
 ):
-    """Compose multiple wrap_model_call handlers into single middleware stack.
+    """여러 wrap_model_call 핸들러를 하나의 미들웨어 스택으로 결합합니다.
 
-    Composes handlers so first in list becomes outermost layer. Each handler
-    receives a handler callback to execute inner layers.
+    핸들러를 결합하여 리스트의 첫 번째가 가장 바깥쪽 레이어가 되도록 합니다. 각 핸들러는
+    내부 레이어를 실행하기 위한 핸들러 콜백을 받습니다.
 
     Args:
-        handlers: List of handlers. First handler wraps all others.
+        handlers: 핸들러 리스트. 첫 번째 핸들러가 나머지 모든 핸들러를 감쌉니다.
 
     Returns:
-        Composed handler, or `None` if handlers empty.
+        결합된 핸들러, 또는 handlers가 비어있으면 `None`을 반환합니다.
 
     Example:
         ```python
-        # handlers=[auth, retry] means: auth wraps retry
-        # Flow: auth calls retry, retry calls base handler
+        # handlers=[auth, retry]는 auth가 retry를 감싸는 것을 의미합니다
+        # 흐름: auth가 retry를 호출하고, retry가 기본 핸들러를 호출합니다
         def auth(req, state, runtime, handler):
             try:
                 return handler(req)
@@ -115,7 +115,7 @@ def _chain_model_call_handlers(
         return None
 
     if len(handlers) == 1:
-        # Single handler - wrap to normalize output
+        # 단일 핸들러 - 출력을 정규화하기 위해 래핑
         single_handler = handlers[0]
 
         def normalized_single(
@@ -140,34 +140,34 @@ def _chain_model_call_handlers(
         [ModelRequest, Callable[[ModelRequest], ModelResponse]],
         ModelResponse,
     ]:
-        """Compose two handlers where outer wraps inner."""
+        """outer가 inner를 감싸는 방식으로 두 핸들러를 결합합니다."""
 
         def composed(
             request: ModelRequest,
             handler: Callable[[ModelRequest], ModelResponse],
         ) -> ModelResponse:
-            # Create a wrapper that calls inner with the base handler and normalizes
+            # 기본 핸들러로 inner를 호출하고 정규화하는 래퍼를 생성합니다
             def inner_handler(req: ModelRequest) -> ModelResponse:
                 inner_result = inner(req, handler)
                 return _normalize_to_model_response(inner_result)
 
-            # Call outer with the wrapped inner as its handler and normalize
+            # 래핑된 inner를 핸들러로 사용하여 outer를 호출하고 정규화합니다
             outer_result = outer(request, inner_handler)
             return _normalize_to_model_response(outer_result)
 
         return composed
 
-    # Compose right-to-left: outer(inner(innermost(handler)))
+    # 오른쪽에서 왼쪽으로 결합: outer(inner(innermost(handler)))
     result = handlers[-1]
     for handler in reversed(handlers[:-1]):
         result = compose_two(handler, result)
 
-    # Wrap to ensure final return type is exactly ModelResponse
+    # 최종 반환 타입이 정확히 ModelResponse가 되도록 래핑합니다
     def final_normalized(
         request: ModelRequest,
         handler: Callable[[ModelRequest], ModelResponse],
     ) -> ModelResponse:
-        # result here is typed as returning ModelResponse | AIMessage but compose_two normalizes
+        # result는 ModelResponse | AIMessage를 반환하는 것으로 타입이 지정되지만 compose_two가 정규화합니다
         final_result = result(request, handler)
         return _normalize_to_model_response(final_result)
 
@@ -188,19 +188,19 @@ def _chain_async_model_call_handlers(
     ]
     | None
 ):
-    """Compose multiple async `wrap_model_call` handlers into single middleware stack.
+    """여러 비동기 `wrap_model_call` 핸들러를 하나의 미들웨어 스택으로 결합합니다.
 
     Args:
-        handlers: List of async handlers. First handler wraps all others.
+        handlers: 비동기 핸들러 리스트. 첫 번째 핸들러가 나머지 모든 핸들러를 감쌉니다.
 
     Returns:
-        Composed async handler, or `None` if handlers empty.
+        결합된 비동기 핸들러, 또는 handlers가 비어있으면 `None`을 반환합니다.
     """
     if not handlers:
         return None
 
     if len(handlers) == 1:
-        # Single handler - wrap to normalize output
+        # 단일 핸들러 - 출력을 정규화하기 위해 래핑
         single_handler = handlers[0]
 
         async def normalized_single(
@@ -225,34 +225,34 @@ def _chain_async_model_call_handlers(
         [ModelRequest, Callable[[ModelRequest], Awaitable[ModelResponse]]],
         Awaitable[ModelResponse],
     ]:
-        """Compose two async handlers where outer wraps inner."""
+        """outer가 inner를 감싸는 방식으로 두 비동기 핸들러를 결합합니다."""
 
         async def composed(
             request: ModelRequest,
             handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
         ) -> ModelResponse:
-            # Create a wrapper that calls inner with the base handler and normalizes
+            # 기본 핸들러로 inner를 호출하고 정규화하는 래퍼를 생성합니다
             async def inner_handler(req: ModelRequest) -> ModelResponse:
                 inner_result = await inner(req, handler)
                 return _normalize_to_model_response(inner_result)
 
-            # Call outer with the wrapped inner as its handler and normalize
+            # 래핑된 inner를 핸들러로 사용하여 outer를 호출하고 정규화합니다
             outer_result = await outer(request, inner_handler)
             return _normalize_to_model_response(outer_result)
 
         return composed
 
-    # Compose right-to-left: outer(inner(innermost(handler)))
+    # 오른쪽에서 왼쪽으로 결합: outer(inner(innermost(handler)))
     result = handlers[-1]
     for handler in reversed(handlers[:-1]):
         result = compose_two(handler, result)
 
-    # Wrap to ensure final return type is exactly ModelResponse
+    # 최종 반환 타입이 정확히 ModelResponse가 되도록 래핑합니다
     async def final_normalized(
         request: ModelRequest,
         handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
     ) -> ModelResponse:
-        # result here is typed as returning ModelResponse | AIMessage but compose_two normalizes
+        # result는 ModelResponse | AIMessage를 반환하는 것으로 타입이 지정되지만 compose_two가 정규화합니다
         final_result = await result(request, handler)
         return _normalize_to_model_response(final_result)
 
@@ -260,12 +260,12 @@ def _chain_async_model_call_handlers(
 
 
 def _resolve_schema(schemas: set[type], schema_name: str, omit_flag: str | None = None) -> type:
-    """Resolve schema by merging schemas and optionally respecting `OmitFromSchema` annotations.
+    """스키마를 병합하고 선택적으로 `OmitFromSchema` 어노테이션을 존중하여 스키마를 해석합니다.
 
     Args:
-        schemas: List of schema types to merge
-        schema_name: Name for the generated `TypedDict`
-        omit_flag: If specified, omit fields with this flag set (`'input'` or
+        schemas: 병합할 스키마 타입 리스트
+        schema_name: 생성될 `TypedDict`의 이름
+        omit_flag: 지정된 경우, 이 플래그가 설정된 필드를 생략합니다 (`'input'` 또는
             `'output'`)
     """
     all_annotations = {}
@@ -277,7 +277,7 @@ def _resolve_schema(schemas: set[type], schema_name: str, omit_flag: str | None 
             should_omit = False
 
             if omit_flag:
-                # Check for omission in the annotation metadata
+                # 어노테이션 메타데이터에서 생략 여부를 확인합니다
                 metadata = _extract_metadata(field_type)
                 for meta in metadata:
                     if isinstance(meta, OmitFromSchema) and getattr(meta, omit_flag) is True:
@@ -291,14 +291,14 @@ def _resolve_schema(schemas: set[type], schema_name: str, omit_flag: str | None 
 
 
 def _extract_metadata(type_: type) -> list:
-    """Extract metadata from a field type, handling Required/NotRequired and Annotated wrappers."""
-    # Handle Required[Annotated[...]] or NotRequired[Annotated[...]]
+    """Required/NotRequired 및 Annotated 래퍼를 처리하여 필드 타입에서 메타데이터를 추출합니다."""
+    # Required[Annotated[...]] 또는 NotRequired[Annotated[...]]를 처리합니다
     if get_origin(type_) in (Required, NotRequired):
         inner_type = get_args(type_)[0]
         if get_origin(inner_type) is Annotated:
             return list(get_args(inner_type)[1:])
 
-    # Handle direct Annotated[...]
+    # 직접 Annotated[...]를 처리합니다
     elif get_origin(type_) is Annotated:
         return list(get_args(type_)[1:])
 
@@ -306,20 +306,20 @@ def _extract_metadata(type_: type) -> list:
 
 
 def _get_can_jump_to(middleware: AgentMiddleware[Any, Any], hook_name: str) -> list[JumpTo]:
-    """Get the `can_jump_to` list from either sync or async hook methods.
+    """동기 또는 비동기 훅 메서드로부터 `can_jump_to` 리스트를 가져옵니다.
 
     Args:
-        middleware: The middleware instance to inspect.
-        hook_name: The name of the hook (`'before_model'` or `'after_model'`).
+        middleware: 검사할 미들웨어 인스턴스
+        hook_name: 훅의 이름 (`'before_model'` 또는 `'after_model'`)
 
     Returns:
-        List of jump destinations, or empty list if not configured.
+        점프 대상 리스트, 설정되지 않은 경우 빈 리스트를 반환합니다.
     """
-    # Get the base class method for comparison
+    # 비교를 위해 기본 클래스 메서드를 가져옵니다
     base_sync_method = getattr(AgentMiddleware, hook_name, None)
     base_async_method = getattr(AgentMiddleware, f"a{hook_name}", None)
 
-    # Try sync method first - only if it's overridden from base class
+    # 동기 메서드를 먼저 시도합니다 - 기본 클래스에서 재정의된 경우에만
     sync_method = getattr(middleware.__class__, hook_name, None)
     if (
         sync_method
@@ -328,7 +328,7 @@ def _get_can_jump_to(middleware: AgentMiddleware[Any, Any], hook_name: str) -> l
     ):
         return sync_method.__can_jump_to__
 
-    # Try async method - only if it's overridden from base class
+    # 비동기 메서드를 시도합니다 - 기본 클래스에서 재정의된 경우에만
     async_method = getattr(middleware.__class__, f"a{hook_name}", None)
     if (
         async_method
@@ -341,13 +341,13 @@ def _get_can_jump_to(middleware: AgentMiddleware[Any, Any], hook_name: str) -> l
 
 
 def _supports_provider_strategy(model: str | BaseChatModel) -> bool:
-    """Check if a model supports provider-specific structured output.
+    """모델이 제공자별 구조화된 출력을 지원하는지 확인합니다.
 
     Args:
-        model: Model name string or `BaseChatModel` instance.
+        model: 모델 이름 문자열 또는 `BaseChatModel` 인스턴스
 
     Returns:
-        `True` if the model supports provider-specific structured output, `False` otherwise.
+        모델이 제공자별 구조화된 출력을 지원하면 `True`, 그렇지 않으면 `False`를 반환합니다.
     """
     model_name: str | None = None
     if isinstance(model, str):
@@ -367,7 +367,7 @@ def _handle_structured_output_error(
     exception: Exception,
     response_format: ResponseFormat,
 ) -> tuple[bool, str]:
-    """Handle structured output error. Returns `(should_retry, retry_tool_message)`."""
+    """구조화된 출력 오류를 처리합니다. `(should_retry, retry_tool_message)`를 반환합니다."""
     if not isinstance(response_format, ToolStrategy):
         return False, ""
 
@@ -396,18 +396,18 @@ def _handle_structured_output_error(
 def _chain_tool_call_wrappers(
     wrappers: Sequence[ToolCallWrapper],
 ) -> ToolCallWrapper | None:
-    """Compose wrappers into middleware stack (first = outermost).
+    """래퍼를 미들웨어 스택으로 결합합니다 (첫 번째 = 가장 바깥쪽).
 
     Args:
-        wrappers: Wrappers in middleware order.
+        wrappers: 미들웨어 순서대로 정렬된 래퍼
 
     Returns:
-        Composed wrapper, or `None` if empty.
+        결합된 래퍼, 또는 비어있으면 `None`을 반환합니다.
 
     Example:
         wrapper = _chain_tool_call_wrappers([auth, cache, retry])
-        # Request flows: auth -> cache -> retry -> tool
-        # Response flows: tool -> retry -> cache -> auth
+        # 요청 흐름: auth -> cache -> retry -> tool
+        # 응답 흐름: tool -> retry -> cache -> auth
     """
     if not wrappers:
         return None
@@ -416,22 +416,22 @@ def _chain_tool_call_wrappers(
         return wrappers[0]
 
     def compose_two(outer: ToolCallWrapper, inner: ToolCallWrapper) -> ToolCallWrapper:
-        """Compose two wrappers where outer wraps inner."""
+        """outer가 inner를 감싸는 방식으로 두 래퍼를 결합합니다."""
 
         def composed(
             request: ToolCallRequest,
             execute: Callable[[ToolCallRequest], ToolMessage | Command],
         ) -> ToolMessage | Command:
-            # Create a callable that invokes inner with the original execute
+            # 원본 execute로 inner를 호출하는 callable을 생성합니다
             def call_inner(req: ToolCallRequest) -> ToolMessage | Command:
                 return inner(req, execute)
 
-            # Outer can call call_inner multiple times
+            # Outer는 call_inner를 여러 번 호출할 수 있습니다
             return outer(request, call_inner)
 
         return composed
 
-    # Chain all wrappers: first -> second -> ... -> last
+    # 모든 래퍼를 연결합니다: first -> second -> ... -> last
     result = wrappers[-1]
     for wrapper in reversed(wrappers[:-1]):
         result = compose_two(wrapper, result)
@@ -453,13 +453,13 @@ def _chain_async_tool_call_wrappers(
     ]
     | None
 ):
-    """Compose async wrappers into middleware stack (first = outermost).
+    """비동기 래퍼를 미들웨어 스택으로 결합합니다 (첫 번째 = 가장 바깥쪽).
 
     Args:
-        wrappers: Async wrappers in middleware order.
+        wrappers: 미들웨어 순서대로 정렬된 비동기 래퍼
 
     Returns:
-        Composed async wrapper, or `None` if empty.
+        결합된 비동기 래퍼, 또는 비어있으면 `None`을 반환합니다.
     """
     if not wrappers:
         return None
@@ -480,22 +480,22 @@ def _chain_async_tool_call_wrappers(
         [ToolCallRequest, Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]]],
         Awaitable[ToolMessage | Command],
     ]:
-        """Compose two async wrappers where outer wraps inner."""
+        """outer가 inner를 감싸는 방식으로 두 비동기 래퍼를 결합합니다."""
 
         async def composed(
             request: ToolCallRequest,
             execute: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
         ) -> ToolMessage | Command:
-            # Create an async callable that invokes inner with the original execute
+            # 원본 execute로 inner를 호출하는 비동기 callable을 생성합니다
             async def call_inner(req: ToolCallRequest) -> ToolMessage | Command:
                 return await inner(req, execute)
 
-            # Outer can call call_inner multiple times
+            # Outer는 call_inner를 여러 번 호출할 수 있습니다
             return await outer(request, call_inner)
 
         return composed
 
-    # Chain all wrappers: first -> second -> ... -> last
+    # 모든 래퍼를 연결합니다: first -> second -> ... -> last
     result = wrappers[-1]
     for wrapper in reversed(wrappers[:-1]):
         result = compose_two(wrapper, result)
@@ -522,65 +522,60 @@ def create_agent(  # noqa: PLR0915
 ) -> CompiledStateGraph[
     AgentState[ResponseT], ContextT, _InputAgentState, _OutputAgentState[ResponseT]
 ]:
-    """Creates an agent graph that calls tools in a loop until a stopping condition is met.
+    """중단 조건이 충족될 때까지 반복적으로 도구를 호출하는 에이전트 그래프를 생성합니다.
 
-    For more details on using `create_agent`,
-    visit the [Agents](https://docs.langchain.com/oss/python/langchain/agents) docs.
+    `create_agent` 사용에 대한 자세한 내용은
+    [에이전트](https://docs.langchain.com/oss/python/langchain/agents) 문서를 참조하세요.
 
     Args:
-        model: The language model for the agent. Can be a string identifier
-            (e.g., `"openai:gpt-4"`) or a chat model instance (e.g., `ChatOpenAI()`).
-            For a full list of supported model strings, see
-            [`init_chat_model`][langchain.chat_models.init_chat_model(model_provider)].
-        tools: A list of tools, `dicts`, or `Callable`. If `None` or an empty list,
-            the agent will consist of a model node without a tool calling loop.
-        system_prompt: An optional system prompt for the LLM. Prompts are converted to a
-            `SystemMessage` and added to the beginning of the message list.
-        middleware: A sequence of middleware instances to apply to the agent.
-            Middleware can intercept and modify agent behavior at various stages.
-        response_format: An optional configuration for structured responses.
-            Can be a `ToolStrategy`, `ProviderStrategy`, or a Pydantic model class.
-            If provided, the agent will handle structured output during the
-            conversation flow. Raw schemas will be wrapped in an appropriate strategy
-            based on model capabilities.
-        state_schema: An optional `TypedDict` schema that extends `AgentState`.
-            When provided, this schema is used instead of `AgentState` as the base
-            schema for merging with middleware state schemas. This allows users to
-            add custom state fields without needing to create custom middleware.
-            Generally, it's recommended to use state_schema extensions via middleware
-            to keep relevant extensions scoped to corresponding hooks / tools.
-            The schema must be a subclass of `AgentState[ResponseT]`.
-        context_schema: An optional schema for runtime context.
-        checkpointer: An optional checkpoint saver object. This is used for persisting
-            the state of the graph (e.g., as chat memory) for a single thread
-            (e.g., a single conversation).
-        store: An optional store object. This is used for persisting data
-            across multiple threads (e.g., multiple conversations / users).
-        interrupt_before: An optional list of node names to interrupt before.
-            Useful if you want to add a user confirmation or other interrupt
-            before taking an action.
-        interrupt_after: An optional list of node names to interrupt after.
-            Useful if you want to return directly or run additional processing
-            on an output.
-        debug: Whether to enable verbose logging for graph execution. When enabled,
-            prints detailed information about each node execution, state updates,
-            and transitions during agent runtime. Useful for debugging middleware
-            behavior and understanding agent execution flow.
-        name: An optional name for the `CompiledStateGraph`.
-            This name will be automatically used when adding the agent graph to
-            another graph as a subgraph node - particularly useful for building
-            multi-agent systems.
-        cache: An optional `BaseCache` instance to enable caching of graph execution.
+        model: 에이전트가 사용할 언어 모델. 문자열 식별자
+            (예: `"openai:gpt-4"`) 또는 채팅 모델 인스턴스 (예: `ChatOpenAI()`)를 사용할 수 있습니다.
+            지원되는 모델 문자열의 전체 목록은
+            [`init_chat_model`][langchain.chat_models.init_chat_model(model_provider)]를 참조하세요.
+        tools: 도구, `dict`, 또는 `Callable`의 리스트. `None` 또는 빈 리스트인 경우,
+            에이전트는 도구 호출 루프 없이 모델 노드로만 구성됩니다.
+        system_prompt: LLM을 위한 선택적 시스템 프롬프트. 프롬프트는
+            `SystemMessage`로 변환되어 메시지 리스트의 맨 앞에 추가됩니다.
+        middleware: 에이전트에 적용할 미들웨어 인스턴스의 시퀀스.
+            미들웨어는 다양한 단계에서 에이전트 동작을 가로채고 수정할 수 있습니다.
+        response_format: 구조화된 응답을 위한 선택적 설정.
+            `ToolStrategy`, `ProviderStrategy`, 또는 Pydantic 모델 클래스를 사용할 수 있습니다.
+            제공되면 에이전트는 대화 흐름 중에 구조화된 출력을 처리합니다.
+            원시 스키마는 모델 기능에 따라 적절한 전략으로 래핑됩니다.
+        state_schema: `AgentState`를 확장하는 선택적 `TypedDict` 스키마.
+            제공되면 이 스키마는 미들웨어 상태 스키마와 병합하기 위한 기본
+            스키마로 `AgentState` 대신 사용됩니다. 이를 통해 사용자가
+            사용자 정의 미들웨어를 만들지 않고도 커스텀 상태 필드를 추가할 수 있습니다.
+            일반적으로는 관련 확장을 해당 훅/도구에 한정하기 위해
+            미들웨어를 통한 state_schema 확장을 사용하는 것이 권장됩니다.
+            스키마는 `AgentState[ResponseT]`의 서브클래스여야 합니다.
+        context_schema: 런타임 컨텍스트를 위한 선택적 스키마.
+        checkpointer: 선택적 체크포인트 저장 객체. 단일 스레드
+            (예: 단일 대화)에 대한 그래프 상태(예: 채팅 메모리)를 유지하는 데 사용됩니다.
+        store: 선택적 저장소 객체. 여러 스레드
+            (예: 여러 대화/사용자)에 걸쳐 데이터를 유지하는 데 사용됩니다.
+        interrupt_before: 중단할 노드 이름의 선택적 리스트 (노드 실행 전).
+            작업을 수행하기 전에 사용자 확인이나 기타 중단을 추가하려는 경우 유용합니다.
+        interrupt_after: 중단할 노드 이름의 선택적 리스트 (노드 실행 후).
+            직접 반환하거나 출력에 대한 추가 처리를 실행하려는 경우 유용합니다.
+        debug: 그래프 실행에 대한 상세 로깅을 활성화할지 여부. 활성화되면
+            에이전트 런타임 동안 각 노드 실행, 상태 업데이트,
+            전환에 대한 세부 정보를 출력합니다. 미들웨어 동작을 디버깅하고
+            에이전트 실행 흐름을 이해하는 데 유용합니다.
+        name: `CompiledStateGraph`의 선택적 이름.
+            이 이름은 에이전트 그래프를 다른 그래프에 서브그래프 노드로 추가할 때
+            자동으로 사용됩니다 - 멀티 에이전트 시스템 구축에 특히 유용합니다.
+        cache: 그래프 실행 캐싱을 활성화하기 위한 선택적 `BaseCache` 인스턴스.
 
     Returns:
-        A compiled `StateGraph` that can be used for chat interactions.
+        채팅 상호작용에 사용할 수 있는 컴파일된 `StateGraph`.
 
-    The agent node calls the language model with the messages list (after applying
-    the system prompt). If the resulting `AIMessage` contains `tool_calls`, the graph
-    will then call the tools. The tools node executes the tools and adds the responses
-    to the messages list as `ToolMessage` objects. The agent node then calls the
-    language model again. The process repeats until no more `tool_calls` are
-    present in the response. The agent then returns the full list of messages.
+    에이전트 노드는 메시지 리스트로 언어 모델을 호출합니다 (시스템 프롬프트 적용 후).
+    결과 `AIMessage`에 `tool_calls`가 포함되어 있으면 그래프는 도구를 호출합니다.
+    도구 노드는 도구를 실행하고 응답을 `ToolMessage` 객체로 메시지 리스트에 추가합니다.
+    그런 다음 에이전트 노드는 언어 모델을 다시 호출합니다. 이 프로세스는
+    응답에 더 이상 `tool_calls`가 없을 때까지 반복됩니다.
+    그런 다음 에이전트는 전체 메시지 리스트를 반환합니다.
 
     Example:
         ```python
@@ -588,47 +583,47 @@ def create_agent(  # noqa: PLR0915
 
 
         def check_weather(location: str) -> str:
-            '''Return the weather forecast for the specified location.'''
-            return f"It's always sunny in {location}"
+            '''지정된 위치의 날씨 예보를 반환합니다.'''
+            return f"{location}은(는) 항상 맑습니다"
 
 
         graph = create_agent(
             model="anthropic:claude-sonnet-4-5",
             tools=[check_weather],
-            system_prompt="You are a helpful assistant",
+            system_prompt="당신은 유용한 어시스턴트입니다",
         )
-        inputs = {"messages": [{"role": "user", "content": "what is the weather in sf"}]}
+        inputs = {"messages": [{"role": "user", "content": "샌프란시스코의 날씨는 어때?"}]}
         for chunk in graph.stream(inputs, stream_mode="updates"):
             print(chunk)
         ```
     """
-    # init chat model
+    # 채팅 모델을 초기화합니다
     if isinstance(model, str):
         model = init_chat_model(model)
 
-    # Handle tools being None or empty
+    # tools가 None이거나 비어있는 경우를 처리합니다
     if tools is None:
         tools = []
 
-    # Convert response format and setup structured output tools
-    # Raw schemas are wrapped in AutoStrategy to preserve auto-detection intent.
-    # AutoStrategy is converted to ToolStrategy upfront to calculate tools during agent creation,
-    # but may be replaced with ProviderStrategy later based on model capabilities.
+    # 응답 형식을 변환하고 구조화된 출력 도구를 설정합니다
+    # 원시 스키마는 자동 감지 의도를 보존하기 위해 AutoStrategy로 래핑됩니다.
+    # AutoStrategy는 에이전트 생성 중에 도구를 계산하기 위해 미리 ToolStrategy로 변환되지만,
+    # 나중에 모델 기능에 따라 ProviderStrategy로 대체될 수 있습니다.
     initial_response_format: ToolStrategy | ProviderStrategy | AutoStrategy | None
     if response_format is None:
         initial_response_format = None
     elif isinstance(response_format, (ToolStrategy, ProviderStrategy)):
-        # Preserve explicitly requested strategies
+        # 명시적으로 요청된 전략을 보존합니다
         initial_response_format = response_format
     elif isinstance(response_format, AutoStrategy):
-        # AutoStrategy provided - preserve it for later auto-detection
+        # AutoStrategy가 제공됨 - 나중에 자동 감지를 위해 보존합니다
         initial_response_format = response_format
     else:
-        # Raw schema - wrap in AutoStrategy to enable auto-detection
+        # 원시 스키마 - 자동 감지를 활성화하기 위해 AutoStrategy로 래핑합니다
         initial_response_format = AutoStrategy(schema=response_format)
 
-    # For AutoStrategy, convert to ToolStrategy to setup tools upfront
-    # (may be replaced with ProviderStrategy later based on model)
+    # AutoStrategy의 경우, 도구를 미리 설정하기 위해 ToolStrategy로 변환합니다
+    # (나중에 모델에 따라 ProviderStrategy로 대체될 수 있음)
     tool_strategy_for_setup: ToolStrategy | None = None
     if isinstance(initial_response_format, AutoStrategy):
         tool_strategy_for_setup = ToolStrategy(schema=initial_response_format.schema)
@@ -642,9 +637,9 @@ def create_agent(  # noqa: PLR0915
             structured_output_tools[structured_tool_info.tool.name] = structured_tool_info
     middleware_tools = [t for m in middleware for t in getattr(m, "tools", [])]
 
-    # Collect middleware with wrap_tool_call or awrap_tool_call hooks
-    # Include middleware with either implementation to ensure NotImplementedError is raised
-    # when middleware doesn't support the execution path
+    # wrap_tool_call 또는 awrap_tool_call 훅이 있는 미들웨어를 수집합니다
+    # 미들웨어가 실행 경로를 지원하지 않을 때 NotImplementedError가 발생하도록
+    # 두 구현 중 하나라도 있는 미들웨어를 포함합니다
     middleware_w_wrap_tool_call = [
         m
         for m in middleware
@@ -652,15 +647,15 @@ def create_agent(  # noqa: PLR0915
         or m.__class__.awrap_tool_call is not AgentMiddleware.awrap_tool_call
     ]
 
-    # Chain all wrap_tool_call handlers into a single composed handler
+    # 모든 wrap_tool_call 핸들러를 하나의 결합된 핸들러로 연결합니다
     wrap_tool_call_wrapper = None
     if middleware_w_wrap_tool_call:
         wrappers = [m.wrap_tool_call for m in middleware_w_wrap_tool_call]
         wrap_tool_call_wrapper = _chain_tool_call_wrappers(wrappers)
 
-    # Collect middleware with awrap_tool_call or wrap_tool_call hooks
-    # Include middleware with either implementation to ensure NotImplementedError is raised
-    # when middleware doesn't support the execution path
+    # awrap_tool_call 또는 wrap_tool_call 훅이 있는 미들웨어를 수집합니다
+    # 미들웨어가 실행 경로를 지원하지 않을 때 NotImplementedError가 발생하도록
+    # 두 구현 중 하나라도 있는 미들웨어를 포함합니다
     middleware_w_awrap_tool_call = [
         m
         for m in middleware
@@ -668,22 +663,22 @@ def create_agent(  # noqa: PLR0915
         or m.__class__.wrap_tool_call is not AgentMiddleware.wrap_tool_call
     ]
 
-    # Chain all awrap_tool_call handlers into a single composed async handler
+    # 모든 awrap_tool_call 핸들러를 하나의 결합된 비동기 핸들러로 연결합니다
     awrap_tool_call_wrapper = None
     if middleware_w_awrap_tool_call:
         async_wrappers = [m.awrap_tool_call for m in middleware_w_awrap_tool_call]
         awrap_tool_call_wrapper = _chain_async_tool_call_wrappers(async_wrappers)
 
-    # Setup tools
+    # 도구를 설정합니다
     tool_node: _ToolNode | None = None
-    # Extract built-in provider tools (dict format) and regular tools (BaseTool/callables)
+    # 내장 제공자 도구(dict 형식)와 일반 도구(BaseTool/callables)를 추출합니다
     built_in_tools = [t for t in tools if isinstance(t, dict)]
     regular_tools = [t for t in tools if not isinstance(t, dict)]
 
-    # Tools that require client-side execution (must be in ToolNode)
+    # 클라이언트 측에서 실행해야 하는 도구(ToolNode에 있어야 함)
     available_tools = middleware_tools + regular_tools
 
-    # Only create ToolNode if we have client-side tools
+    # 클라이언트 측 도구가 있는 경우에만 ToolNode를 생성합니다
     tool_node = (
         _ToolNode(
             tools=available_tools,
@@ -694,18 +689,18 @@ def create_agent(  # noqa: PLR0915
         else None
     )
 
-    # Default tools for ModelRequest initialization
-    # Use converted BaseTool instances from ToolNode (not raw callables)
-    # Include built-ins and converted tools (can be changed dynamically by middleware)
-    # Structured tools are NOT included - they're added dynamically based on response_format
+    # ModelRequest 초기화를 위한 기본 도구
+    # ToolNode에서 변환된 BaseTool 인스턴스를 사용합니다(원시 callables가 아님)
+    # 내장 도구와 변환된 도구를 포함합니다(미들웨어에 의해 동적으로 변경될 수 있음)
+    # 구조화된 도구는 포함되지 않습니다 - response_format에 따라 동적으로 추가됩니다
     if tool_node:
         default_tools = list(tool_node.tools_by_name.values()) + built_in_tools
     else:
         default_tools = list(built_in_tools)
 
-    # validate middleware
+    # 미들웨어를 검증합니다
     assert len({m.name for m in middleware}) == len(middleware), (  # noqa: S101
-        "Please remove duplicate middleware instances."
+        "중복된 미들웨어 인스턴스를 제거해주세요."
     )
     middleware_w_before_agent = [
         m
@@ -731,18 +726,18 @@ def create_agent(  # noqa: PLR0915
         if m.__class__.after_agent is not AgentMiddleware.after_agent
         or m.__class__.aafter_agent is not AgentMiddleware.aafter_agent
     ]
-    # Collect middleware with wrap_model_call or awrap_model_call hooks
-    # Include middleware with either implementation to ensure NotImplementedError is raised
-    # when middleware doesn't support the execution path
+    # wrap_model_call 또는 awrap_model_call 훅이 있는 미들웨어를 수집합니다
+    # 미들웨어가 실행 경로를 지원하지 않을 때 NotImplementedError가 발생하도록
+    # 두 구현 중 하나라도 있는 미들웨어를 포함합니다
     middleware_w_wrap_model_call = [
         m
         for m in middleware
         if m.__class__.wrap_model_call is not AgentMiddleware.wrap_model_call
         or m.__class__.awrap_model_call is not AgentMiddleware.awrap_model_call
     ]
-    # Collect middleware with awrap_model_call or wrap_model_call hooks
-    # Include middleware with either implementation to ensure NotImplementedError is raised
-    # when middleware doesn't support the execution path
+    # awrap_model_call 또는 wrap_model_call 훅이 있는 미들웨어를 수집합니다
+    # 미들웨어가 실행 경로를 지원하지 않을 때 NotImplementedError가 발생하도록
+    # 두 구현 중 하나라도 있는 미들웨어를 포함합니다
     middleware_w_awrap_model_call = [
         m
         for m in middleware
@@ -750,20 +745,20 @@ def create_agent(  # noqa: PLR0915
         or m.__class__.wrap_model_call is not AgentMiddleware.wrap_model_call
     ]
 
-    # Compose wrap_model_call handlers into a single middleware stack (sync)
+    # wrap_model_call 핸들러를 하나의 미들웨어 스택으로 결합합니다 (동기)
     wrap_model_call_handler = None
     if middleware_w_wrap_model_call:
         sync_handlers = [m.wrap_model_call for m in middleware_w_wrap_model_call]
         wrap_model_call_handler = _chain_model_call_handlers(sync_handlers)
 
-    # Compose awrap_model_call handlers into a single middleware stack (async)
+    # awrap_model_call 핸들러를 하나의 미들웨어 스택으로 결합합니다 (비동기)
     awrap_model_call_handler = None
     if middleware_w_awrap_model_call:
         async_handlers = [m.awrap_model_call for m in middleware_w_awrap_model_call]
         awrap_model_call_handler = _chain_async_model_call_handlers(async_handlers)
 
     state_schemas = {m.state_schema for m in middleware}
-    # Use provided state_schema if available, otherwise use base AgentState
+    # 제공된 state_schema가 있으면 사용하고, 그렇지 않으면 기본 AgentState를 사용합니다
     base_state = state_schema if state_schema is not None else AgentState
     state_schemas.add(base_state)
 
@@ -771,7 +766,7 @@ def create_agent(  # noqa: PLR0915
     input_schema = _resolve_schema(state_schemas, "InputSchema", "input")
     output_schema = _resolve_schema(state_schemas, "OutputSchema", "output")
 
-    # create graph, add nodes
+    # 그래프를 생성하고 노드를 추가합니다
     graph: StateGraph[
         AgentState[ResponseT], ContextT, _InputAgentState, _OutputAgentState[ResponseT]
     ] = StateGraph(
@@ -784,14 +779,14 @@ def create_agent(  # noqa: PLR0915
     def _handle_model_output(
         output: AIMessage, effective_response_format: ResponseFormat | None
     ) -> dict[str, Any]:
-        """Handle model output including structured responses.
+        """구조화된 응답을 포함한 모델 출력을 처리합니다.
 
         Args:
-            output: The AI message output from the model.
-            effective_response_format: The actual strategy used
-                (may differ from initial if auto-detected).
+            output: 모델로부터의 AI 메시지 출력
+            effective_response_format: 실제로 사용된 전략
+                (자동 감지된 경우 초기 값과 다를 수 있음)
         """
-        # Handle structured output with provider strategy
+        # 제공자 전략으로 구조화된 출력을 처리합니다
         if isinstance(effective_response_format, ProviderStrategy):
             if not output.tool_calls:
                 provider_strategy_binding = ProviderStrategyBinding.from_schema_spec(
@@ -801,7 +796,7 @@ def create_agent(  # noqa: PLR0915
                 return {"messages": [output], "structured_response": structured_response}
             return {"messages": [output]}
 
-        # Handle structured output with tool strategy
+        # 도구 전략으로 구조화된 출력을 처리합니다
         if (
             isinstance(effective_response_format, ToolStrategy)
             and isinstance(output, AIMessage)
@@ -814,7 +809,7 @@ def create_agent(  # noqa: PLR0915
             if structured_tool_calls:
                 exception: Exception | None = None
                 if len(structured_tool_calls) > 1:
-                    # Handle multiple structured outputs error
+                    # 여러 구조화된 출력 오류를 처리합니다
                     tool_names = [tc["name"] for tc in structured_tool_calls]
                     exception = MultipleStructuredOutputsError(tool_names)
                     should_retry, error_message = _handle_structured_output_error(
@@ -823,7 +818,7 @@ def create_agent(  # noqa: PLR0915
                     if not should_retry:
                         raise exception
 
-                    # Add error messages and retry
+                    # 오류 메시지를 추가하고 재시도합니다
                     tool_messages = [
                         ToolMessage(
                             content=error_message,
@@ -834,7 +829,7 @@ def create_agent(  # noqa: PLR0915
                     ]
                     return {"messages": [output, *tool_messages]}
 
-                # Handle single structured output
+                # 단일 구조화된 출력을 처리합니다
                 tool_call = structured_tool_calls[0]
                 try:
                     structured_tool_binding = structured_output_tools[tool_call["name"]]
@@ -843,7 +838,7 @@ def create_agent(  # noqa: PLR0915
                     tool_message_content = (
                         effective_response_format.tool_message_content
                         if effective_response_format.tool_message_content
-                        else f"Returning structured response: {structured_response}"
+                        else f"구조화된 응답을 반환합니다: {structured_response}"
                     )
 
                     return {
@@ -879,29 +874,29 @@ def create_agent(  # noqa: PLR0915
         return {"messages": [output]}
 
     def _get_bound_model(request: ModelRequest) -> tuple[Runnable, ResponseFormat | None]:
-        """Get the model with appropriate tool bindings.
+        """적절한 도구 바인딩이 적용된 모델을 가져옵니다.
 
-        Performs auto-detection of strategy if needed based on model capabilities.
+        필요한 경우 모델 기능에 따라 전략을 자동 감지합니다.
 
         Args:
-            request: The model request containing model, tools, and response format.
+            request: 모델, 도구, 응답 형식을 포함하는 모델 요청
 
         Returns:
-            Tuple of `(bound_model, effective_response_format)` where
-            `effective_response_format` is the actual strategy used (may differ from
-            initial if auto-detected).
+            `(bound_model, effective_response_format)` 튜플, 여기서
+            `effective_response_format`는 실제로 사용된 전략입니다 (자동 감지된 경우
+            초기 값과 다를 수 있음).
         """
-        # Validate ONLY client-side tools that need to exist in tool_node
-        # Build map of available client-side tools from the ToolNode
-        # (which has already converted callables)
+        # tool_node에 존재해야 하는 클라이언트 측 도구만 검증합니다
+        # ToolNode에서 사용 가능한 클라이언트 측 도구의 맵을 구축합니다
+        # (이미 callables를 변환한 상태)
         available_tools_by_name = {}
         if tool_node:
             available_tools_by_name = tool_node.tools_by_name.copy()
 
-        # Check if any requested tools are unknown CLIENT-SIDE tools
+        # 요청된 도구 중 알 수 없는 클라이언트 측 도구가 있는지 확인합니다
         unknown_tool_names = []
         for t in request.tools:
-            # Only validate BaseTool instances (skip built-in dict tools)
+            # BaseTool 인스턴스만 검증합니다 (내장 dict 도구는 건너뜁니다)
             if isinstance(t, dict):
                 continue
             if isinstance(t, BaseTool) and t.name not in available_tools_by_name:
@@ -910,45 +905,44 @@ def create_agent(  # noqa: PLR0915
         if unknown_tool_names:
             available_tool_names = sorted(available_tools_by_name.keys())
             msg = (
-                f"Middleware returned unknown tool names: {unknown_tool_names}\n\n"
-                f"Available client-side tools: {available_tool_names}\n\n"
-                "To fix this issue:\n"
-                "1. Ensure the tools are passed to create_agent() via "
-                "the 'tools' parameter\n"
-                "2. If using custom middleware with tools, ensure "
-                "they're registered via middleware.tools attribute\n"
-                "3. Verify that tool names in ModelRequest.tools match "
-                "the actual tool.name values\n"
-                "Note: Built-in provider tools (dict format) can be added dynamically."
+                f"미들웨어가 알 수 없는 도구 이름을 반환했습니다: {unknown_tool_names}\n\n"
+                f"사용 가능한 클라이언트 측 도구: {available_tool_names}\n\n"
+                "이 문제를 해결하려면:\n"
+                "1. create_agent()의 'tools' 매개변수를 통해 도구가 전달되었는지 확인하세요\n"
+                "2. 도구가 있는 사용자 정의 미들웨어를 사용하는 경우, "
+                "middleware.tools 속성을 통해 등록되었는지 확인하세요\n"
+                "3. ModelRequest.tools의 도구 이름이 "
+                "실제 tool.name 값과 일치하는지 확인하세요\n"
+                "참고: 내장 제공자 도구(dict 형식)는 동적으로 추가할 수 있습니다."
             )
             raise ValueError(msg)
 
-        # Determine effective response format (auto-detect if needed)
+        # 효과적인 응답 형식을 결정합니다 (필요한 경우 자동 감지)
         effective_response_format: ResponseFormat | None
         if isinstance(request.response_format, AutoStrategy):
-            # User provided raw schema via AutoStrategy - auto-detect best strategy based on model
+            # 사용자가 AutoStrategy를 통해 원시 스키마를 제공 - 모델 기반으로 최상의 전략을 자동 감지
             if _supports_provider_strategy(request.model):
-                # Model supports provider strategy - use it
+                # 모델이 제공자 전략을 지원함 - 사용
                 effective_response_format = ProviderStrategy(schema=request.response_format.schema)
             else:
-                # Model doesn't support provider strategy - use ToolStrategy
+                # 모델이 제공자 전략을 지원하지 않음 - ToolStrategy 사용
                 effective_response_format = ToolStrategy(schema=request.response_format.schema)
         else:
-            # User explicitly specified a strategy - preserve it
+            # 사용자가 명시적으로 전략을 지정 - 보존
             effective_response_format = request.response_format
 
-        # Build final tools list including structured output tools
-        # request.tools now only contains BaseTool instances (converted from callables)
-        # and dicts (built-ins)
+        # 구조화된 출력 도구를 포함한 최종 도구 리스트를 구축합니다
+        # request.tools는 이제 BaseTool 인스턴스(callables에서 변환됨)와
+        # dict(내장 도구)만 포함합니다
         final_tools = list(request.tools)
         if isinstance(effective_response_format, ToolStrategy):
-            # Add structured output tools to final tools list
+            # 최종 도구 리스트에 구조화된 출력 도구를 추가합니다
             structured_tools = [info.tool for info in structured_output_tools.values()]
             final_tools.extend(structured_tools)
 
-        # Bind model based on effective response format
+        # 효과적인 응답 형식에 따라 모델을 바인딩합니다
         if isinstance(effective_response_format, ProviderStrategy):
-            # Use provider-specific structured output
+            # 제공자별 구조화된 출력을 사용합니다
             kwargs = effective_response_format.to_model_kwargs()
             return (
                 request.model.bind_tools(
@@ -958,22 +952,22 @@ def create_agent(  # noqa: PLR0915
             )
 
         if isinstance(effective_response_format, ToolStrategy):
-            # Current implementation requires that tools used for structured output
-            # have to be declared upfront when creating the agent as part of the
-            # response format. Middleware is allowed to change the response format
-            # to a subset of the original structured tools when using ToolStrategy,
-            # but not to add new structured tools that weren't declared upfront.
-            # Compute output binding
+            # 현재 구현에서는 구조화된 출력에 사용되는 도구가
+            # 응답 형식의 일부로 에이전트를 생성할 때 미리 선언되어야 합니다.
+            # 미들웨어는 ToolStrategy를 사용할 때 응답 형식을 원래 구조화된 도구의
+            # 하위 집합으로 변경할 수 있지만,
+            # 미리 선언되지 않은 새 구조화된 도구를 추가할 수는 없습니다.
+            # 출력 바인딩을 계산합니다
             for tc in effective_response_format.schema_specs:
                 if tc.name not in structured_output_tools:
                     msg = (
-                        f"ToolStrategy specifies tool '{tc.name}' "
-                        "which wasn't declared in the original "
-                        "response format when creating the agent."
+                        f"ToolStrategy가 도구 '{tc.name}'를 지정하지만 "
+                        "에이전트를 생성할 때 원래 응답 형식에서 "
+                        "선언되지 않았습니다."
                     )
                     raise ValueError(msg)
 
-            # Force tool use if we have structured output tools
+            # 구조화된 출력 도구가 있으면 도구 사용을 강제합니다
             tool_choice = "any" if structured_output_tools else request.tool_choice
             return (
                 request.model.bind_tools(
@@ -982,7 +976,7 @@ def create_agent(  # noqa: PLR0915
                 effective_response_format,
             )
 
-        # No structured output - standard model binding
+        # 구조화된 출력 없음 - 표준 모델 바인딩
         if final_tools:
             return (
                 request.model.bind_tools(
@@ -993,12 +987,12 @@ def create_agent(  # noqa: PLR0915
         return request.model.bind(**request.model_settings), None
 
     def _execute_model_sync(request: ModelRequest) -> ModelResponse:
-        """Execute model and return response.
+        """모델을 실행하고 응답을 반환합니다.
 
-        This is the core model execution logic wrapped by `wrap_model_call` handlers.
-        Raises any exceptions that occur during model invocation.
+        `wrap_model_call` 핸들러로 래핑된 핵심 모델 실행 로직입니다.
+        모델 호출 중 발생하는 모든 예외를 발생시킵니다.
         """
-        # Get the bound model (with auto-detection if needed)
+        # 바인딩된 모델을 가져옵니다 (필요한 경우 자동 감지 포함)
         model_, effective_response_format = _get_bound_model(request)
         messages = request.messages
         if request.system_prompt:
@@ -1006,7 +1000,7 @@ def create_agent(  # noqa: PLR0915
 
         output = model_.invoke(messages)
 
-        # Handle model output to get messages and structured_response
+        # 모델 출력을 처리하여 messages와 structured_response를 가져옵니다
         handled_output = _handle_model_output(output, effective_response_format)
         messages_list = handled_output["messages"]
         structured_response = handled_output.get("structured_response")
@@ -1017,7 +1011,7 @@ def create_agent(  # noqa: PLR0915
         )
 
     def model_node(state: AgentState, runtime: Runtime[ContextT]) -> dict[str, Any]:
-        """Sync model request handler with sequential middleware processing."""
+        """순차적 미들웨어 처리를 사용하는 동기 모델 요청 핸들러입니다."""
         request = ModelRequest(
             model=model,
             tools=default_tools,
@@ -1030,13 +1024,13 @@ def create_agent(  # noqa: PLR0915
         )
 
         if wrap_model_call_handler is None:
-            # No handlers - execute directly
+            # 핸들러 없음 - 직접 실행
             response = _execute_model_sync(request)
         else:
-            # Call composed handler with base handler
+            # 기본 핸들러로 결합된 핸들러를 호출합니다
             response = wrap_model_call_handler(request, _execute_model_sync)
 
-        # Extract state updates from ModelResponse
+        # ModelResponse에서 상태 업데이트를 추출합니다
         state_updates = {"messages": response.result}
         if response.structured_response is not None:
             state_updates["structured_response"] = response.structured_response
@@ -1044,14 +1038,13 @@ def create_agent(  # noqa: PLR0915
         return state_updates
 
     async def _execute_model_async(request: ModelRequest) -> ModelResponse:
-        """Execute model asynchronously and return response.
+        """모델을 비동기적으로 실행하고 응답을 반환합니다.
 
-        This is the core async model execution logic wrapped by `wrap_model_call`
-        handlers.
+        `wrap_model_call` 핸들러로 래핑된 핵심 비동기 모델 실행 로직입니다.
 
-        Raises any exceptions that occur during model invocation.
+        모델 호출 중 발생하는 모든 예외를 발생시킵니다.
         """
-        # Get the bound model (with auto-detection if needed)
+        # 바인딩된 모델을 가져옵니다 (필요한 경우 자동 감지 포함)
         model_, effective_response_format = _get_bound_model(request)
         messages = request.messages
         if request.system_prompt:
@@ -1059,7 +1052,7 @@ def create_agent(  # noqa: PLR0915
 
         output = await model_.ainvoke(messages)
 
-        # Handle model output to get messages and structured_response
+        # 모델 출력을 처리하여 messages와 structured_response를 가져옵니다
         handled_output = _handle_model_output(output, effective_response_format)
         messages_list = handled_output["messages"]
         structured_response = handled_output.get("structured_response")
@@ -1070,7 +1063,7 @@ def create_agent(  # noqa: PLR0915
         )
 
     async def amodel_node(state: AgentState, runtime: Runtime[ContextT]) -> dict[str, Any]:
-        """Async model request handler with sequential middleware processing."""
+        """순차적 미들웨어 처리를 사용하는 비동기 모델 요청 핸들러입니다."""
         request = ModelRequest(
             model=model,
             tools=default_tools,
@@ -1083,34 +1076,34 @@ def create_agent(  # noqa: PLR0915
         )
 
         if awrap_model_call_handler is None:
-            # No async handlers - execute directly
+            # 비동기 핸들러 없음 - 직접 실행
             response = await _execute_model_async(request)
         else:
-            # Call composed async handler with base handler
+            # 기본 핸들러로 결합된 비동기 핸들러를 호출합니다
             response = await awrap_model_call_handler(request, _execute_model_async)
 
-        # Extract state updates from ModelResponse
+        # ModelResponse에서 상태 업데이트를 추출합니다
         state_updates = {"messages": response.result}
         if response.structured_response is not None:
             state_updates["structured_response"] = response.structured_response
 
         return state_updates
 
-    # Use sync or async based on model capabilities
+    # 모델 기능에 따라 동기 또는 비동기를 사용합니다
     graph.add_node("model", RunnableCallable(model_node, amodel_node, trace=False))
 
-    # Only add tools node if we have tools
+    # 도구가 있는 경우에만 tools 노드를 추가합니다
     if tool_node is not None:
         graph.add_node("tools", tool_node)
 
-    # Add middleware nodes
+    # 미들웨어 노드를 추가합니다
     for m in middleware:
         if (
             m.__class__.before_agent is not AgentMiddleware.before_agent
             or m.__class__.abefore_agent is not AgentMiddleware.abefore_agent
         ):
-            # Use RunnableCallable to support both sync and async
-            # Pass None for sync if not overridden to avoid signature conflicts
+            # 동기와 비동기 모두를 지원하기 위해 RunnableCallable을 사용합니다
+            # 시그니처 충돌을 피하기 위해 재정의되지 않은 경우 동기에는 None을 전달합니다
             sync_before_agent = (
                 m.before_agent
                 if m.__class__.before_agent is not AgentMiddleware.before_agent
@@ -1130,8 +1123,8 @@ def create_agent(  # noqa: PLR0915
             m.__class__.before_model is not AgentMiddleware.before_model
             or m.__class__.abefore_model is not AgentMiddleware.abefore_model
         ):
-            # Use RunnableCallable to support both sync and async
-            # Pass None for sync if not overridden to avoid signature conflicts
+            # 동기와 비동기 모두를 지원하기 위해 RunnableCallable을 사용합니다
+            # 시그니처 충돌을 피하기 위해 재정의되지 않은 경우 동기에는 None을 전달합니다
             sync_before = (
                 m.before_model
                 if m.__class__.before_model is not AgentMiddleware.before_model
@@ -1151,8 +1144,8 @@ def create_agent(  # noqa: PLR0915
             m.__class__.after_model is not AgentMiddleware.after_model
             or m.__class__.aafter_model is not AgentMiddleware.aafter_model
         ):
-            # Use RunnableCallable to support both sync and async
-            # Pass None for sync if not overridden to avoid signature conflicts
+            # 동기와 비동기 모두를 지원하기 위해 RunnableCallable을 사용합니다
+            # 시그니처 충돌을 피하기 위해 재정의되지 않은 경우 동기에는 None을 전달합니다
             sync_after = (
                 m.after_model
                 if m.__class__.after_model is not AgentMiddleware.after_model
@@ -1170,8 +1163,8 @@ def create_agent(  # noqa: PLR0915
             m.__class__.after_agent is not AgentMiddleware.after_agent
             or m.__class__.aafter_agent is not AgentMiddleware.aafter_agent
         ):
-            # Use RunnableCallable to support both sync and async
-            # Pass None for sync if not overridden to avoid signature conflicts
+            # 동기와 비동기 모두를 지원하기 위해 RunnableCallable을 사용합니다
+            # 시그니처 충돌을 피하기 위해 재정의되지 않은 경우 동기에는 None을 전달합니다
             sync_after_agent = (
                 m.after_agent
                 if m.__class__.after_agent is not AgentMiddleware.after_agent
@@ -1187,7 +1180,7 @@ def create_agent(  # noqa: PLR0915
                 f"{m.name}.after_agent", after_agent_node, input_schema=resolved_state_schema
             )
 
-    # Determine the entry node (runs once at start): before_agent -> before_model -> model
+    # 진입 노드를 결정합니다 (시작 시 한 번 실행): before_agent -> before_model -> model
     if middleware_w_before_agent:
         entry_node = f"{middleware_w_before_agent[0].name}.before_agent"
     elif middleware_w_before_model:
@@ -1195,31 +1188,31 @@ def create_agent(  # noqa: PLR0915
     else:
         entry_node = "model"
 
-    # Determine the loop entry node (beginning of agent loop, excludes before_agent)
-    # This is where tools will loop back to for the next iteration
+    # 루프 진입 노드를 결정합니다 (에이전트 루프의 시작, before_agent 제외)
+    # 도구가 다음 반복을 위해 다시 루프백하는 지점입니다
     if middleware_w_before_model:
         loop_entry_node = f"{middleware_w_before_model[0].name}.before_model"
     else:
         loop_entry_node = "model"
 
-    # Determine the loop exit node (end of each iteration, can run multiple times)
-    # This is after_model or model, but NOT after_agent
+    # 루프 종료 노드를 결정합니다 (각 반복의 끝, 여러 번 실행될 수 있음)
+    # after_model 또는 model이지만, after_agent는 아닙니다
     if middleware_w_after_model:
         loop_exit_node = f"{middleware_w_after_model[0].name}.after_model"
     else:
         loop_exit_node = "model"
 
-    # Determine the exit node (runs once at end): after_agent or END
+    # 종료 노드를 결정합니다 (끝에서 한 번 실행): after_agent 또는 END
     if middleware_w_after_agent:
         exit_node = f"{middleware_w_after_agent[-1].name}.after_agent"
     else:
         exit_node = END
 
     graph.add_edge(START, entry_node)
-    # add conditional edges only if tools exist
+    # 도구가 존재하는 경우에만 조건부 엣지를 추가합니다
     if tool_node is not None:
-        # Only include exit_node in destinations if any tool has return_direct=True
-        # or if there are structured output tools
+        # 도구 중 return_direct=True가 있거나
+        # 구조화된 출력 도구가 있는 경우에만 destinations에 exit_node를 포함합니다
         tools_to_model_destinations = [loop_entry_node]
         if (
             any(tool.return_direct for tool in tool_node.tools_by_name.values())
@@ -1238,12 +1231,12 @@ def create_agent(  # noqa: PLR0915
             tools_to_model_destinations,
         )
 
-        # base destinations are tools and exit_node
-        # we add the loop_entry node to edge destinations if:
-        # - there is an after model hook(s) -- allows jump_to to model
-        #   potentially artificially injected tool messages, ex HITL
-        # - there is a response format -- to allow for jumping to model to handle
-        #   regenerating structured output tool calls
+        # 기본 destinations는 tools와 exit_node입니다
+        # 다음 경우에 edge destinations에 loop_entry 노드를 추가합니다:
+        # - after model 훅이 있는 경우 -- jump_to를 모델로 허용하여
+        #   인위적으로 주입된 도구 메시지를 처리 (예: HITL)
+        # - response format이 있는 경우 -- 구조화된 출력 도구 호출을
+        #   재생성하기 위해 모델로 점프할 수 있도록 허용
         model_to_tools_destinations = ["tools", exit_node]
         if response_format or loop_exit_node != "model":
             model_to_tools_destinations.append(loop_entry_node)
@@ -1267,9 +1260,9 @@ def create_agent(  # noqa: PLR0915
             [loop_entry_node, exit_node],
         )
     elif loop_exit_node == "model":
-        # If no tools and no after_model, go directly to exit_node
+        # 도구가 없고 after_model도 없으면 exit_node로 직접 이동합니다
         graph.add_edge(loop_exit_node, exit_node)
-    # No tools but we have after_model - connect after_model to exit_node
+    # 도구는 없지만 after_model이 있음 - after_model을 exit_node에 연결합니다
     else:
         _add_middleware_edge(
             graph,
@@ -1280,7 +1273,7 @@ def create_agent(  # noqa: PLR0915
             can_jump_to=_get_can_jump_to(middleware_w_after_model[0], "after_model"),
         )
 
-    # Add before_agent middleware edges
+    # before_agent 미들웨어 엣지를 추가합니다
     if middleware_w_before_agent:
         for m1, m2 in itertools.pairwise(middleware_w_before_agent):
             _add_middleware_edge(
@@ -1291,7 +1284,7 @@ def create_agent(  # noqa: PLR0915
                 end_destination=exit_node,
                 can_jump_to=_get_can_jump_to(m1, "before_agent"),
             )
-        # Connect last before_agent to loop_entry_node (before_model or model)
+        # 마지막 before_agent를 loop_entry_node에 연결합니다 (before_model 또는 model)
         _add_middleware_edge(
             graph,
             name=f"{middleware_w_before_agent[-1].name}.before_agent",
@@ -1301,7 +1294,7 @@ def create_agent(  # noqa: PLR0915
             can_jump_to=_get_can_jump_to(middleware_w_before_agent[-1], "before_agent"),
         )
 
-    # Add before_model middleware edges
+    # before_model 미들웨어 엣지를 추가합니다
     if middleware_w_before_model:
         for m1, m2 in itertools.pairwise(middleware_w_before_model):
             _add_middleware_edge(
@@ -1312,7 +1305,7 @@ def create_agent(  # noqa: PLR0915
                 end_destination=exit_node,
                 can_jump_to=_get_can_jump_to(m1, "before_model"),
             )
-        # Go directly to model after the last before_model
+        # 마지막 before_model 이후에 모델로 직접 이동합니다
         _add_middleware_edge(
             graph,
             name=f"{middleware_w_before_model[-1].name}.before_model",
@@ -1322,7 +1315,7 @@ def create_agent(  # noqa: PLR0915
             can_jump_to=_get_can_jump_to(middleware_w_before_model[-1], "before_model"),
         )
 
-    # Add after_model middleware edges
+    # after_model 미들웨어 엣지를 추가합니다
     if middleware_w_after_model:
         graph.add_edge("model", f"{middleware_w_after_model[-1].name}.after_model")
         for idx in range(len(middleware_w_after_model) - 1, 0, -1):
@@ -1336,12 +1329,12 @@ def create_agent(  # noqa: PLR0915
                 end_destination=exit_node,
                 can_jump_to=_get_can_jump_to(m1, "after_model"),
             )
-        # Note: Connection from after_model to after_agent/END is handled above
-        # in the conditional edges section
+        # 참고: after_model에서 after_agent/END로의 연결은 위의
+        # 조건부 엣지 섹션에서 처리됩니다
 
-    # Add after_agent middleware edges
+    # after_agent 미들웨어 엣지를 추가합니다
     if middleware_w_after_agent:
-        # Chain after_agent middleware (runs once at the very end, before END)
+        # after_agent 미들웨어를 연결합니다 (END 전 맨 마지막에 한 번 실행)
         for idx in range(len(middleware_w_after_agent) - 1, 0, -1):
             m1 = middleware_w_after_agent[idx]
             m2 = middleware_w_after_agent[idx - 1]
@@ -1354,7 +1347,7 @@ def create_agent(  # noqa: PLR0915
                 can_jump_to=_get_can_jump_to(m1, "after_agent"),
             )
 
-        # Connect the last after_agent to END
+        # 마지막 after_agent를 END에 연결합니다
         _add_middleware_edge(
             graph,
             name=f"{middleware_w_after_agent[0].name}.after_agent",
@@ -1415,7 +1408,7 @@ def _make_model_to_tools_edge(
     def model_to_tools(
         state: dict[str, Any],
     ) -> str | list[Send] | None:
-        # 1. if there's an explicit jump_to in the state, use it
+        # 1. 우선순위: 상태에 명시적인 jump_to가 있으면 사용합니다
         if jump_to := state.get("jump_to"):
             return _resolve_jump(
                 jump_to,
@@ -1426,8 +1419,8 @@ def _make_model_to_tools_edge(
         last_ai_message, tool_messages = _fetch_last_ai_and_tool_messages(state["messages"])
         tool_message_ids = [m.tool_call_id for m in tool_messages]
 
-        # 2. if the model hasn't called any tools, exit the loop
-        # this is the classic exit condition for an agent loop
+        # 2. 종료 조건: 모델이 도구를 호출하지 않았습니다
+        # 이것은 에이전트 루프의 전형적인 종료 조건입니다
         if len(last_ai_message.tool_calls) == 0:
             return end_destination
 
@@ -1437,7 +1430,7 @@ def _make_model_to_tools_edge(
             if c["id"] not in tool_message_ids and c["name"] not in structured_output_tools
         ]
 
-        # 3. if there are pending tool calls, jump to the tool node
+        # 3. 도구 실행: 대기 중인 도구 호출이 있으면 도구 노드로 이동합니다
         if pending_tool_calls:
             return [
                 Send(
@@ -1451,12 +1444,12 @@ def _make_model_to_tools_edge(
                 for tool_call in pending_tool_calls
             ]
 
-        # 4. if there is a structured response, exit the loop
+        # 4. 종료 조건: 구조화된 응답이 있으면 루프를 종료합니다
         if "structured_response" in state:
             return end_destination
 
-        # 5. AIMessage has tool calls, but there are no pending tool calls
-        # which suggests the injection of artificial tool messages. jump to the model node
+        # 5. 엣지 케이스: AIMessage에 도구 호출이 있지만 대기 중인 도구 호출이 없습니다
+        # 이는 인위적인 도구 메시지가 주입되었음을 시사합니다. 모델 노드로 이동합니다
         return model_destination
 
     return model_to_tools
@@ -1470,7 +1463,7 @@ def _make_model_to_model_edge(
     def model_to_model(
         state: dict[str, Any],
     ) -> str | list[Send] | None:
-        # 1. Priority: Check for explicit jump_to directive from middleware
+        # 1. 우선순위: 미들웨어로부터의 명시적인 jump_to 지시를 확인합니다
         if jump_to := state.get("jump_to"):
             return _resolve_jump(
                 jump_to,
@@ -1478,12 +1471,12 @@ def _make_model_to_model_edge(
                 end_destination=end_destination,
             )
 
-        # 2. Exit condition: A structured response was generated
+        # 2. 종료 조건: 구조화된 응답이 생성되었습니다
         if "structured_response" in state:
             return end_destination
 
-        # 3. Default: Continue the loop, there may have been an issue
-        #     with structured output generation, so we need to retry
+        # 3. 기본값: 루프를 계속합니다. 구조화된 출력 생성에 문제가 있었을 수 있으므로
+        #     재시도가 필요합니다
         return model_destination
 
     return model_to_model
@@ -1499,8 +1492,8 @@ def _make_tools_to_model_edge(
     def tools_to_model(state: dict[str, Any]) -> str | None:
         last_ai_message, tool_messages = _fetch_last_ai_and_tool_messages(state["messages"])
 
-        # 1. Exit condition: All executed tools have return_direct=True
-        # Filter to only client-side tools (provider tools are not in tool_node)
+        # 1. 종료 조건: 실행된 모든 도구가 return_direct=True를 가집니다
+        # 클라이언트 측 도구로만 필터링합니다 (제공자 도구는 tool_node에 없음)
         client_side_tool_calls = [
             c for c in last_ai_message.tool_calls if c["name"] in tool_node.tools_by_name
         ]
@@ -1509,13 +1502,13 @@ def _make_tools_to_model_edge(
         ):
             return end_destination
 
-        # 2. Exit condition: A structured output tool was executed
+        # 2. 종료 조건: 구조화된 출력 도구가 실행되었습니다
         if any(t.name in structured_output_tools for t in tool_messages):
             return end_destination
 
-        # 3. Default: Continue the loop
-        #    Tool execution completed successfully, route back to the model
-        #    so it can process the tool results and decide the next action.
+        # 3. 기본값: 루프를 계속합니다
+        #    도구 실행이 성공적으로 완료되었으므로 모델로 돌아가
+        #    도구 결과를 처리하고 다음 작업을 결정할 수 있도록 합니다.
         return model_destination
 
     return tools_to_model
@@ -1532,15 +1525,15 @@ def _add_middleware_edge(
     end_destination: str,
     can_jump_to: list[JumpTo] | None,
 ) -> None:
-    """Add an edge to the graph for a middleware node.
+    """미들웨어 노드를 위한 엣지를 그래프에 추가합니다.
 
     Args:
-        graph: The graph to add the edge to.
-        name: The name of the middleware node.
-        default_destination: The default destination for the edge.
-        model_destination: The destination for the edge to the model.
-        end_destination: The destination for the edge to the end.
-        can_jump_to: The conditionally jumpable destinations for the edge.
+        graph: 엣지를 추가할 그래프
+        name: 미들웨어 노드의 이름
+        default_destination: 엣지의 기본 목적지
+        model_destination: 모델로 가는 엣지의 목적지
+        end_destination: 종료로 가는 엣지의 목적지
+        can_jump_to: 엣지의 조건부 점프 가능한 목적지
     """
     if can_jump_to:
 

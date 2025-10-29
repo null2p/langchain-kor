@@ -1,7 +1,7 @@
-"""Internal utilities for the in memory implementation of `VectorStore`.
+"""VectorStore의 인메모리 구현을 위한 내부 유틸리티.
 
-These are part of a private API, and users should not use them directly
-as they can change without notice.
+이들은 비공개 API의 일부이며, 사용자는 이를 직접 사용해서는 안 됩니다.
+예고 없이 변경될 수 있습니다.
 """
 
 from __future__ import annotations
@@ -31,19 +31,19 @@ logger = logging.getLogger(__name__)
 
 
 def _cosine_similarity(x: Matrix, y: Matrix) -> np.ndarray:
-    """Row-wise cosine similarity between two equal-width matrices.
+    """두 개의 동일한 너비 행렬 간의 행별 코사인 유사도를 계산합니다.
 
     Args:
-        x: A matrix of shape (n, m).
-        y: A matrix of shape (k, m).
+        x: 형태가 (n, m)인 행렬입니다.
+        y: 형태가 (k, m)인 행렬입니다.
 
     Returns:
-        A matrix of shape (n, k) where each element (i, j) is the cosine similarity
-        between the ith row of X and the jth row of Y.
+        형태가 (n, k)인 행렬을 반환하며, 각 요소 (i, j)는 X의 i번째 행과 Y의 j번째
+        행 간의 코사인 유사도입니다.
 
     Raises:
-        ValueError: If the number of columns in X and Y are not the same.
-        ImportError: If numpy is not installed.
+        ValueError: X와 Y의 열 수가 같지 않은 경우 발생합니다.
+        ImportError: numpy가 설치되지 않은 경우 발생합니다.
     """
     if not _HAS_NUMPY:
         msg = (
@@ -107,19 +107,19 @@ def maximal_marginal_relevance(
     lambda_mult: float = 0.5,
     k: int = 4,
 ) -> list[int]:
-    """Calculate maximal marginal relevance.
+    """최대 한계 관련성을 계산합니다.
 
     Args:
-        query_embedding: The query embedding.
-        embedding_list: A list of embeddings.
-        lambda_mult: The lambda parameter for MMR.
-        k: The number of embeddings to return.
+        query_embedding: 쿼리 임베딩입니다.
+        embedding_list: 임베딩 목록입니다.
+        lambda_mult: MMR의 람다 파라미터입니다.
+        k: 반환할 임베딩의 수입니다.
 
     Returns:
-        A list of indices of the embeddings to return.
+        반환할 임베딩의 인덱스 목록을 반환합니다.
 
     Raises:
-        ImportError: If numpy is not installed.
+        ImportError: numpy가 설치되지 않은 경우 발생합니다.
     """
     if not _HAS_NUMPY:
         msg = (

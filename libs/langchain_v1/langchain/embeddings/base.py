@@ -1,4 +1,4 @@
-"""Factory functions for embeddings."""
+"""임베딩을 위한 팩토리 함수입니다."""
 
 import functools
 from importlib import util
@@ -19,21 +19,21 @@ _SUPPORTED_PROVIDERS = {
 
 
 def _get_provider_list() -> str:
-    """Get formatted list of providers and their packages."""
+    """제공자와 해당 패키지의 형식화된 목록을 가져옵니다."""
     return "\n".join(f"  - {p}: {pkg.replace('_', '-')}" for p, pkg in _SUPPORTED_PROVIDERS.items())
 
 
 def _parse_model_string(model_name: str) -> tuple[str, str]:
-    """Parse a model string into provider and model name components.
+    """모델 문자열을 제공자와 모델 이름 구성 요소로 파싱합니다.
 
-    The model string should be in the format 'provider:model-name', where provider
-    is one of the supported providers.
+    모델 문자열은 'provider:model-name' 형식이어야 하며, provider는
+    지원되는 제공자 중 하나여야 합니다.
 
     Args:
-        model_name: A model string in the format 'provider:model-name'
+        model_name: 'provider:model-name' 형식의 모델 문자열
 
     Returns:
-        A tuple of (provider, model_name)
+        (provider, model_name)의 튜플
 
     ```python
     _parse_model_string("openai:text-embedding-3-small")
@@ -44,20 +44,20 @@ def _parse_model_string(model_name: str) -> tuple[str, str]:
     ```
 
     Raises:
-        ValueError: If the model string is not in the correct format or
-            the provider is unsupported
+        ValueError: 모델 문자열이 올바른 형식이 아니거나
+            제공자가 지원되지 않는 경우
 
     """
     if ":" not in model_name:
         providers = _SUPPORTED_PROVIDERS
         msg = (
-            f"Invalid model format '{model_name}'.\n"
-            f"Model name must be in format 'provider:model-name'\n"
-            f"Example valid model strings:\n"
+            f"잘못된 모델 형식 '{model_name}'.\n"
+            f"모델 이름은 'provider:model-name' 형식이어야 합니다\n"
+            f"유효한 모델 문자열의 예:\n"
             f"  - openai:text-embedding-3-small\n"
             f"  - bedrock:amazon.titan-embed-text-v1\n"
             f"  - cohere:embed-english-v3.0\n"
-            f"Supported providers: {providers}"
+            f"지원되는 제공자: {providers}"
         )
         raise ValueError(msg)
 
@@ -67,13 +67,13 @@ def _parse_model_string(model_name: str) -> tuple[str, str]:
 
     if provider not in _SUPPORTED_PROVIDERS:
         msg = (
-            f"Provider '{provider}' is not supported.\n"
-            f"Supported providers and their required packages:\n"
+            f"제공자 '{provider}'는 지원되지 않습니다.\n"
+            f"지원되는 제공자 및 필요한 패키지:\n"
             f"{_get_provider_list()}"
         )
         raise ValueError(msg)
     if not model:
-        msg = "Model name cannot be empty"
+        msg = "모델 이름은 비어 있을 수 없습니다"
         raise ValueError(msg)
     return provider, model
 
@@ -84,7 +84,7 @@ def _infer_model_and_provider(
     provider: str | None = None,
 ) -> tuple[str, str]:
     if not model.strip():
-        msg = "Model name cannot be empty"
+        msg = "모델 이름은 비어 있을 수 없습니다"
         raise ValueError(msg)
     if provider is None and ":" in model:
         provider, model_name = _parse_model_string(model)
@@ -94,18 +94,18 @@ def _infer_model_and_provider(
     if not provider:
         providers = _SUPPORTED_PROVIDERS
         msg = (
-            "Must specify either:\n"
-            "1. A model string in format 'provider:model-name'\n"
-            "   Example: 'openai:text-embedding-3-small'\n"
-            "2. Or explicitly set provider from: "
+            "다음 중 하나를 지정해야 합니다:\n"
+            "1. 'provider:model-name' 형식의 모델 문자열\n"
+            "   예: 'openai:text-embedding-3-small'\n"
+            "2. 또는 다음 중에서 명시적으로 provider를 설정: "
             f"{providers}"
         )
         raise ValueError(msg)
 
     if provider not in _SUPPORTED_PROVIDERS:
         msg = (
-            f"Provider '{provider}' is not supported.\n"
-            f"Supported providers and their required packages:\n"
+            f"제공자 '{provider}'는 지원되지 않습니다.\n"
+            f"지원되는 제공자 및 필요한 패키지:\n"
             f"{_get_provider_list()}"
         )
         raise ValueError(msg)
@@ -114,9 +114,9 @@ def _infer_model_and_provider(
 
 @functools.lru_cache(maxsize=len(_SUPPORTED_PROVIDERS))
 def _check_pkg(pkg: str) -> None:
-    """Check if a package is installed."""
+    """패키지가 설치되어 있는지 확인합니다."""
     if not util.find_spec(pkg):
-        msg = f"Could not import {pkg} python package. Please install it with `pip install {pkg}`"
+        msg = f"{pkg} 파이썬 패키지를 임포트할 수 없습니다. `pip install {pkg}`를 사용하여 설치해주세요"
         raise ImportError(msg)
 
 
@@ -126,26 +126,24 @@ def init_embeddings(
     provider: str | None = None,
     **kwargs: Any,
 ) -> Embeddings:
-    """Initialize an embeddings model from a model name and optional provider.
+    """모델 이름과 선택적 제공자로부터 임베딩 모델을 초기화합니다.
 
     !!! note
-        Must have the integration package corresponding to the model provider
-        installed.
+        모델 제공자에 대한 통합 패키지가 설치되어 있어야 합니다.
 
     Args:
-        model: Name of the model to use.
+        model: 사용할 모델의 이름입니다.
 
-            Can be either:
+            다음 중 하나일 수 있습니다:
 
-            - A model string like `"openai:text-embedding-3-small"`
-            - Just the model name if the provider is specified separately or can be
-                inferred.
+            - `"openai:text-embedding-3-small"`과 같은 모델 문자열
+            - 제공자가 별도로 지정되거나 추론될 수 있는 경우 모델 이름만
 
-            See supported providers under the `provider` arg description.
-        provider: Optional explicit provider name. If not specified, will attempt to
-            parse from the model string in the `model` arg.
+            `provider` 인자 설명에서 지원되는 제공자를 참조하세요.
+        provider: 선택적 명시적 제공자 이름입니다. 지정하지 않으면 `model` 인자의
+            모델 문자열에서 파싱을 시도합니다.
 
-            Supported providers:
+            지원되는 제공자:
 
             - `openai`                  -> [`langchain-openai`](https://docs.langchain.com/oss/python/integrations/providers/openai)
             - `azure_openai`            -> [`langchain-openai`](https://docs.langchain.com/oss/python/integrations/providers/openai)
@@ -156,37 +154,37 @@ def init_embeddings(
             - `mistraiai`               -> [`langchain-mistralai`](https://docs.langchain.com/oss/python/integrations/providers/mistralai)
             - `ollama`                  -> [`langchain-ollama`](https://docs.langchain.com/oss/python/integrations/providers/ollama)
 
-        **kwargs: Additional model-specific parameters passed to the embedding model.
-            These vary by provider, see the provider-specific documentation for details.
+        **kwargs: 임베딩 모델에 전달되는 추가 모델별 매개변수입니다.
+            이는 제공자마다 다르며, 자세한 내용은 제공자별 문서를 참조하세요.
 
     Returns:
-        An `Embeddings` instance that can generate embeddings for text.
+        텍스트에 대한 임베딩을 생성할 수 있는 `Embeddings` 인스턴스입니다.
 
     Raises:
-        ValueError: If the model provider is not supported or cannot be determined
-        ImportError: If the required provider package is not installed
+        ValueError: 모델 제공자가 지원되지 않거나 확인할 수 없는 경우
+        ImportError: 필요한 제공자 패키지가 설치되지 않은 경우
 
-    ???+ note "Example Usage"
+    ???+ note "사용 예시"
 
         ```python
-        # Using a model string
+        # 모델 문자열 사용
         model = init_embeddings("openai:text-embedding-3-small")
         model.embed_query("Hello, world!")
 
-        # Using explicit provider
+        # 명시적 제공자 사용
         model = init_embeddings(model="text-embedding-3-small", provider="openai")
         model.embed_documents(["Hello, world!", "Goodbye, world!"])
 
-        # With additional parameters
+        # 추가 매개변수 사용
         model = init_embeddings("openai:text-embedding-3-small", api_key="sk-...")
         ```
 
-    !!! version-added "Added in version 0.3.9"
+    !!! version-added "버전 0.3.9에서 추가됨"
 
     """
     if not model:
         providers = _SUPPORTED_PROVIDERS.keys()
-        msg = f"Must specify model name. Supported providers are: {', '.join(providers)}"
+        msg = f"모델 이름을 지정해야 합니다. 지원되는 제공자는: {', '.join(providers)}"
         raise ValueError(msg)
 
     provider, model_name = _infer_model_and_provider(model, provider=provider)
@@ -226,14 +224,14 @@ def init_embeddings(
 
         return OllamaEmbeddings(model=model_name, **kwargs)
     msg = (
-        f"Provider '{provider}' is not supported.\n"
-        f"Supported providers and their required packages:\n"
+        f"제공자 '{provider}'는 지원되지 않습니다.\n"
+        f"지원되는 제공자 및 필요한 패키지:\n"
         f"{_get_provider_list()}"
     )
     raise ValueError(msg)
 
 
 __all__ = [
-    "Embeddings",  # This one is for backwards compatibility
+    "Embeddings",  # 이전 버전과의 호환성을 위함
     "init_embeddings",
 ]

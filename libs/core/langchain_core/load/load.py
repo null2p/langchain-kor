@@ -1,4 +1,4 @@
-"""Load LangChain objects from JSON strings or objects."""
+"""JSON 문자열 또는 객체로부터 LangChain 객체를 로드합니다."""
 
 import importlib
 import json
@@ -46,7 +46,7 @@ ALL_SERIALIZABLE_MAPPINGS = {
 
 
 class Reviver:
-    """Reviver for JSON objects."""
+    """JSON 객체용 복원기입니다."""
 
     def __init__(
         self,
@@ -58,18 +58,16 @@ class Reviver:
         *,
         ignore_unserializable_fields: bool = False,
     ) -> None:
-        """Initialize the reviver.
+        """복원기를 초기화합니다.
 
         Args:
-            secrets_map: A map of secrets to load. If a secret is not found in
-                the map, it will be loaded from the environment if `secrets_from_env`
-                is True.
-            valid_namespaces: A list of additional namespaces (modules)
-                to allow to be deserialized.
-            secrets_from_env: Whether to load secrets from the environment.
-            additional_import_mappings: A dictionary of additional namespace mappings
-                You can use this to override default mappings or add new mappings.
-            ignore_unserializable_fields: Whether to ignore unserializable fields.
+            secrets_map: 로드할 시크릿의 맵입니다. 시크릿이 맵에서 발견되지 않으면
+                `secrets_from_env`가 True일 때 환경 변수에서 로드됩니다.
+            valid_namespaces: 역직렬화를 허용할 추가 네임스페이스(모듈) 목록입니다.
+            secrets_from_env: 환경 변수에서 시크릿을 로드할지 여부입니다.
+            additional_import_mappings: 추가 네임스페이스 매핑 딕셔너리입니다.
+                기본 매핑을 재정의하거나 새 매핑을 추가하는 데 사용할 수 있습니다.
+            ignore_unserializable_fields: 직렬화할 수 없는 필드를 무시할지 여부입니다.
         """
         self.secrets_from_env = secrets_from_env
         self.secrets_map = secrets_map or {}
@@ -91,20 +89,20 @@ class Reviver:
         self.ignore_unserializable_fields = ignore_unserializable_fields
 
     def __call__(self, value: dict[str, Any]) -> Any:
-        """Revive the value.
+        """값을 복원합니다.
 
         Args:
-            value: The value to revive.
+            value: 복원할 값입니다.
 
         Returns:
-            The revived value.
+            복원된 값입니다.
 
         Raises:
-            ValueError: If the namespace is invalid.
-            ValueError: If trying to deserialize something that cannot
-                be deserialized in the current version of langchain-core.
-            NotImplementedError: If the object is not implemented and
-                `ignore_unserializable_fields` is False.
+            ValueError: 네임스페이스가 유효하지 않은 경우 발생합니다.
+            ValueError: 현재 버전의 langchain-core에서 역직렬화할 수 없는 것을
+                역직렬화하려고 시도하는 경우 발생합니다.
+            NotImplementedError: 객체가 구현되지 않았고
+                `ignore_unserializable_fields`가 False인 경우 발생합니다.
         """
         if (
             value.get("lc") == 1
@@ -189,24 +187,22 @@ def loads(
     additional_import_mappings: dict[tuple[str, ...], tuple[str, ...]] | None = None,
     ignore_unserializable_fields: bool = False,
 ) -> Any:
-    """Revive a LangChain class from a JSON string.
+    """JSON 문자열로부터 LangChain 클래스를 복원합니다.
 
-    Equivalent to `load(json.loads(text))`.
+    `load(json.loads(text))`와 동일합니다.
 
     Args:
-        text: The string to load.
-        secrets_map: A map of secrets to load. If a secret is not found in
-            the map, it will be loaded from the environment if `secrets_from_env`
-            is True.
-        valid_namespaces: A list of additional namespaces (modules)
-            to allow to be deserialized.
-        secrets_from_env: Whether to load secrets from the environment.
-        additional_import_mappings: A dictionary of additional namespace mappings
-            You can use this to override default mappings or add new mappings.
-        ignore_unserializable_fields: Whether to ignore unserializable fields.
+        text: 로드할 문자열입니다.
+        secrets_map: 로드할 시크릿의 맵입니다. 시크릿이 맵에서 발견되지 않으면
+            `secrets_from_env`가 True일 때 환경 변수에서 로드됩니다.
+        valid_namespaces: 역직렬화를 허용할 추가 네임스페이스(모듈) 목록입니다.
+        secrets_from_env: 환경 변수에서 시크릿을 로드할지 여부입니다.
+        additional_import_mappings: 추가 네임스페이스 매핑 딕셔너리입니다.
+            기본 매핑을 재정의하거나 새 매핑을 추가하는 데 사용할 수 있습니다.
+        ignore_unserializable_fields: 직렬화할 수 없는 필드를 무시할지 여부입니다.
 
     Returns:
-        Revived LangChain objects.
+        복원된 LangChain 객체입니다.
     """
     return json.loads(
         text,
@@ -230,25 +226,23 @@ def load(
     additional_import_mappings: dict[tuple[str, ...], tuple[str, ...]] | None = None,
     ignore_unserializable_fields: bool = False,
 ) -> Any:
-    """Revive a LangChain class from a JSON object.
+    """JSON 객체로부터 LangChain 클래스를 복원합니다.
 
-    Use this if you already have a parsed JSON object,
-    eg. from `json.load` or `orjson.loads`.
+    이미 파싱된 JSON 객체가 있는 경우 사용합니다.
+    예: `json.load` 또는 `orjson.loads`를 통해 얻은 경우.
 
     Args:
-        obj: The object to load.
-        secrets_map: A map of secrets to load. If a secret is not found in
-            the map, it will be loaded from the environment if `secrets_from_env`
-            is True.
-        valid_namespaces: A list of additional namespaces (modules)
-            to allow to be deserialized.
-        secrets_from_env: Whether to load secrets from the environment.
-        additional_import_mappings: A dictionary of additional namespace mappings
-            You can use this to override default mappings or add new mappings.
-        ignore_unserializable_fields: Whether to ignore unserializable fields.
+        obj: 로드할 객체입니다.
+        secrets_map: 로드할 시크릿의 맵입니다. 시크릿이 맵에서 발견되지 않으면
+            `secrets_from_env`가 True일 때 환경 변수에서 로드됩니다.
+        valid_namespaces: 역직렬화를 허용할 추가 네임스페이스(모듈) 목록입니다.
+        secrets_from_env: 환경 변수에서 시크릿을 로드할지 여부입니다.
+        additional_import_mappings: 추가 네임스페이스 매핑 딕셔너리입니다.
+            기본 매핑을 재정의하거나 새 매핑을 추가하는 데 사용할 수 있습니다.
+        ignore_unserializable_fields: 직렬화할 수 없는 필드를 무시할지 여부입니다.
 
     Returns:
-        Revived LangChain objects.
+        복원된 LangChain 객체입니다.
     """
     reviver = Reviver(
         secrets_map,

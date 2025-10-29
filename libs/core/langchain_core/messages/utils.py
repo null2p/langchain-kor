@@ -1,10 +1,10 @@
-"""Module contains utility functions for working with messages.
+"""메시지 작업을 위한 유틸리티 함수를 포함하는 모듈.
 
-Some examples of what you can do with these functions include:
+이러한 함수로 수행할 수 있는 작업의 예:
 
-* Convert messages to strings (serialization)
-* Convert messages from dicts to Message objects (deserialization)
-* Filter messages from a list of messages based on name, type or id etc.
+* 메시지를 문자열로 변환 (직렬화)
+* dict에서 메시지 객체로 변환 (역직렬화)
+* 이름, 타입 또는 ID 등을 기반으로 메시지 리스트에서 메시지 필터링
 """
 
 from __future__ import annotations

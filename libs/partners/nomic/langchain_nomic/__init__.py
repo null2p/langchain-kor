@@ -1,4 +1,4 @@
-"""Nomic partner integration for LangChain."""
+"""LangChain을 위한 Nomic 파트너 통합."""
 
 from langchain_nomic.embeddings import NomicEmbeddings
 

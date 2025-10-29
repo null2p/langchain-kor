@@ -1,4 +1,4 @@
-"""Custom tool decorator for OpenAI custom tools."""
+"""OpenAI 커스텀 도구를 위한 커스텀 도구 데코레이터."""
 
 import inspect
 from collections.abc import Awaitable, Callable
@@ -25,11 +25,11 @@ def _make_wrapped_coroutine(
 
 
 def custom_tool(*args: Any, **kwargs: Any) -> Any:
-    """Decorator to create an OpenAI custom tool.
+    """OpenAI 커스텀 도구를 생성하는 데코레이터.
 
-    Custom tools allow for tools with (potentially long) freeform string inputs.
+    커스텀 도구는 (잠재적으로 긴) 자유 형식 문자열 입력을 받는 도구를 허용합니다.
 
-    See below for an example using LangGraph:
+    LangGraph를 사용한 예시는 아래를 참조하세요:
 
     ```python
     @custom_tool
@@ -50,8 +50,7 @@ def custom_tool(*args: Any, **kwargs: Any) -> Any:
         step["messages"][-1].pretty_print()
     ```
 
-    You can also specify a format for a corresponding context-free grammar using the
-    `format` kwarg:
+    `format` 인자를 사용하여 해당하는 문맥 자유 문법의 형식을 지정할 수도 있습니다:
 
     ```python
     from langchain_openai import ChatOpenAI, custom_tool

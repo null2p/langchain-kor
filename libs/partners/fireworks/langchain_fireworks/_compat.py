@@ -1,4 +1,4 @@
-"""Converts between AIMessage output formats, governed by `output_version`."""
+"""`output_version`에 따라 AIMessage 출력 형식 간 변환."""
 
 from __future__ import annotations
 

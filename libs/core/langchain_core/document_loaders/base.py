@@ -1,4 +1,4 @@
-"""Abstract interface for document loader implementations."""
+"""문서 로더 구현을 위한 추상 인터페이스."""
 
 from __future__ import annotations
 
@@ -24,49 +24,49 @@ except ImportError:
 
 
 class BaseLoader(ABC):  # noqa: B024
-    """Interface for Document Loader.
+    """문서 로더를 위한 인터페이스.
 
-    Implementations should implement the lazy-loading method using generators
-    to avoid loading all Documents into memory at once.
+    구현체는 모든 문서를 한 번에 메모리에 로드하지 않도록 제너레이터를 사용하여
+    지연 로딩 메서드를 구현해야 합니다.
 
-    `load` is provided just for user convenience and should not be overridden.
+    `load`는 사용자 편의를 위해 제공되며 재정의해서는 안 됩니다.
     """
 
     # Sub-classes should not implement this method directly. Instead, they
     # should implement the lazy load method.
     def load(self) -> list[Document]:
-        """Load data into `Document` objects.
+        """데이터를 `Document` 객체로 로드합니다.
 
         Returns:
-            The documents.
+            문서 목록.
         """
         return list(self.lazy_load())
 
     async def aload(self) -> list[Document]:
-        """Load data into `Document` objects.
+        """데이터를 `Document` 객체로 로드합니다.
 
         Returns:
-            The documents.
+            문서 목록.
         """
         return [document async for document in self.alazy_load()]
 
     def load_and_split(
         self, text_splitter: TextSplitter | None = None
     ) -> list[Document]:
-        """Load Documents and split into chunks. Chunks are returned as `Document`.
+        """문서를 로드하고 청크로 분할합니다. 청크는 `Document`로 반환됩니다.
 
-        Do not override this method. It should be considered to be deprecated!
+        이 메서드를 재정의하지 마세요. 이 메서드는 더 이상 사용되지 않는 것으로 간주되어야 합니다!
 
         Args:
-            text_splitter: `TextSplitter` instance to use for splitting documents.
-                Defaults to `RecursiveCharacterTextSplitter`.
+            text_splitter: 문서 분할에 사용할 `TextSplitter` 인스턴스.
+                기본값은 `RecursiveCharacterTextSplitter`입니다.
 
         Raises:
-            ImportError: If `langchain-text-splitters` is not installed
-                and no `text_splitter` is provided.
+            ImportError: `langchain-text-splitters`가 설치되지 않았고
+                `text_splitter`가 제공되지 않은 경우.
 
         Returns:
-            List of `Document`.
+            `Document` 목록.
         """
         if text_splitter is None:
             if not _HAS_TEXT_SPLITTERS:
@@ -86,10 +86,10 @@ class BaseLoader(ABC):  # noqa: B024
     # Attention: This method will be upgraded into an abstractmethod once it's
     #            implemented in all the existing subclasses.
     def lazy_load(self) -> Iterator[Document]:
-        """A lazy loader for `Document`.
+        """`Document`를 위한 지연 로더입니다.
 
         Yields:
-            The `Document` objects.
+            `Document` 객체들.
         """
         if type(self).load != BaseLoader.load:
             return iter(self.load())
@@ -97,10 +97,10 @@ class BaseLoader(ABC):  # noqa: B024
         raise NotImplementedError(msg)
 
     async def alazy_load(self) -> AsyncIterator[Document]:
-        """A lazy loader for `Document`.
+        """`Document`를 위한 지연 로더입니다.
 
         Yields:
-            The `Document` objects.
+            `Document` 객체들.
         """
         iterator = await run_in_executor(None, self.lazy_load)
         done = object()
@@ -112,41 +112,41 @@ class BaseLoader(ABC):  # noqa: B024
 
 
 class BaseBlobParser(ABC):
-    """Abstract interface for blob parsers.
+    """Blob 파서를 위한 추상 인터페이스.
 
-    A blob parser provides a way to parse raw data stored in a blob into one
-    or more `Document` objects.
+    Blob 파서는 Blob에 저장된 원시 데이터를 하나 이상의 `Document` 객체로
+    파싱하는 방법을 제공합니다.
 
-    The parser can be composed with blob loaders, making it easy to reuse
-    a parser independent of how the blob was originally loaded.
+    파서는 Blob 로더와 결합될 수 있어, Blob가 원래 어떻게 로드되었는지와
+    무관하게 파서를 쉽게 재사용할 수 있습니다.
     """
 
     @abstractmethod
     def lazy_parse(self, blob: Blob) -> Iterator[Document]:
-        """Lazy parsing interface.
+        """지연 파싱 인터페이스.
 
-        Subclasses are required to implement this method.
+        하위 클래스는 이 메서드를 구현해야 합니다.
 
         Args:
-            blob: `Blob` instance
+            blob: `Blob` 인스턴스
 
         Returns:
-            Generator of `Document` objects
+            `Document` 객체의 제너레이터
         """
 
     def parse(self, blob: Blob) -> list[Document]:
-        """Eagerly parse the blob into a `Document` or `Document` objects.
+        """Blob를 즉시 파싱하여 `Document` 또는 `Document` 객체들로 변환합니다.
 
-        This is a convenience method for interactive development environment.
+        이것은 대화형 개발 환경을 위한 편의 메서드입니다.
 
-        Production applications should favor the `lazy_parse` method instead.
+        프로덕션 애플리케이션에서는 대신 `lazy_parse` 메서드를 사용하는 것이 좋습니다.
 
-        Subclasses should generally not over-ride this parse method.
+        하위 클래스는 일반적으로 이 parse 메서드를 재정의해서는 안 됩니다.
 
         Args:
-            blob: `Blob` instance
+            blob: `Blob` 인스턴스
 
         Returns:
-            List of `Document` objects
+            `Document` 객체의 목록
         """
         return list(self.lazy_parse(blob))

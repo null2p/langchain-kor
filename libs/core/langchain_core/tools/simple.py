@@ -1,4 +1,4 @@
-"""Tool that takes in function or coroutine directly."""
+"""함수 또는 코루틴을 직접 받는 도구입니다."""
 
 from __future__ import annotations
 
@@ -28,13 +28,13 @@ if TYPE_CHECKING:
 
 
 class Tool(BaseTool):
-    """Tool that takes in function or coroutine directly."""
+    """함수 또는 코루틴을 직접 받는 도구입니다."""
 
     description: str = ""
     func: Callable[..., str] | None
-    """The function to run when the tool is called."""
+    """도구가 호출될 때 실행할 함수입니다."""
     coroutine: Callable[..., Awaitable[str]] | None = None
-    """The asynchronous version of the function."""
+    """함수의 비동기 버전입니다."""
 
     # --- Runnable ---
 
@@ -55,10 +55,10 @@ class Tool(BaseTool):
 
     @property
     def args(self) -> dict:
-        """The tool's input arguments.
+        """도구의 입력 인자입니다.
 
         Returns:
-            The input arguments for the tool.
+            도구의 입력 인자.
         """
         if self.args_schema is not None:
             return super().args
@@ -69,17 +69,17 @@ class Tool(BaseTool):
     def _to_args_and_kwargs(
         self, tool_input: str | dict, tool_call_id: str | None
     ) -> tuple[tuple, dict]:
-        """Convert tool input to Pydantic model.
+        """도구 입력을 Pydantic 모델로 변환합니다.
 
         Args:
-            tool_input: The input to the tool.
-            tool_call_id: The ID of the tool call.
+            tool_input: 도구에 대한 입력입니다.
+            tool_call_id: 도구 호출의 ID입니다.
 
         Raises:
-            ToolException: If the tool input is invalid.
+            ToolException: 도구 입력이 유효하지 않은 경우.
 
         Returns:
-            The Pydantic model args and kwargs.
+            Pydantic 모델 인자와 키워드 인자.
         """
         args, kwargs = super()._to_args_and_kwargs(tool_input, tool_call_id)
         # For backwards compatibility. The tool must be run with a single input
@@ -100,16 +100,16 @@ class Tool(BaseTool):
         run_manager: CallbackManagerForToolRun | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Use the tool.
+        """도구를 사용합니다.
 
         Args:
-            *args: Positional arguments to pass to the tool
-            config: Configuration for the run
-            run_manager: Optional callback manager to use for the run
-            **kwargs: Keyword arguments to pass to the tool
+            *args: 도구에 전달할 위치 인자
+            config: 실행에 대한 설정
+            run_manager: 실행에 사용할 선택적 콜백 매니저
+            **kwargs: 도구에 전달할 키워드 인자
 
         Returns:
-            The result of the tool execution
+            도구 실행 결과
         """
         if self.func:
             if run_manager and signature(self.func).parameters.get("callbacks"):
@@ -127,16 +127,16 @@ class Tool(BaseTool):
         run_manager: AsyncCallbackManagerForToolRun | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Use the tool asynchronously.
+        """도구를 비동기적으로 사용합니다.
 
         Args:
-            *args: Positional arguments to pass to the tool
-            config: Configuration for the run
-            run_manager: Optional callback manager to use for the run
-            **kwargs: Keyword arguments to pass to the tool
+            *args: 도구에 전달할 위치 인자
+            config: 실행에 대한 설정
+            run_manager: 실행에 사용할 선택적 콜백 매니저
+            **kwargs: 도구에 전달할 키워드 인자
 
         Returns:
-            The result of the tool execution
+            도구 실행 결과
         """
         if self.coroutine:
             if run_manager and signature(self.coroutine).parameters.get("callbacks"):
@@ -155,7 +155,7 @@ class Tool(BaseTool):
     def __init__(
         self, name: str, func: Callable | None, description: str, **kwargs: Any
     ) -> None:
-        """Initialize tool."""
+        """도구를 초기화합니다."""
         super().__init__(name=name, func=func, description=description, **kwargs)
 
     @classmethod
@@ -170,22 +170,22 @@ class Tool(BaseTool):
         | None = None,  # This is last for compatibility, but should be after func
         **kwargs: Any,
     ) -> Tool:
-        """Initialize tool from a function.
+        """함수로부터 도구를 초기화합니다.
 
         Args:
-            func: The function to create the tool from.
-            name: The name of the tool.
-            description: The description of the tool.
-            return_direct: Whether to return the output directly.
-            args_schema: The schema of the tool's input arguments.
-            coroutine: The asynchronous version of the function.
-            **kwargs: Additional arguments to pass to the tool.
+            func: 도구를 생성할 함수입니다.
+            name: 도구의 이름입니다.
+            description: 도구의 설명입니다.
+            return_direct: 출력을 직접 반환할지 여부입니다.
+            args_schema: 도구의 입력 인자 스키마입니다.
+            coroutine: 함수의 비동기 버전입니다.
+            **kwargs: 도구에 전달할 추가 인자입니다.
 
         Returns:
-            The tool.
+            도구 객체.
 
         Raises:
-            ValueError: If the function is not provided.
+            ValueError: 함수가 제공되지 않은 경우.
         """
         if func is None and coroutine is None:
             msg = "Function and/or coroutine must be provided"

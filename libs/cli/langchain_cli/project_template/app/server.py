@@ -1,4 +1,4 @@
-"""Chain server."""
+"""체인 서버."""
 
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse

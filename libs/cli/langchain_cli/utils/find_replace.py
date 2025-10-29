@@ -1,17 +1,17 @@
-"""Find and replace text in files."""
+"""파일에서 텍스트를 찾아 바꿉니다."""
 
 from pathlib import Path
 
 
 def find_and_replace(source: str, replacements: dict[str, str]) -> str:
-    """Find and replace text in a string.
+    """문자열에서 텍스트를 찾아 바꿉니다.
 
     Args:
-        source: The source string.
-        replacements: A dictionary of `{find: replace}` pairs.
+        source: 원본 문자열.
+        replacements: `{find: replace}` 쌍의 딕셔너리.
 
     Returns:
-        The modified string.
+        수정된 문자열.
     """
     rtn = source
 
@@ -24,7 +24,7 @@ def find_and_replace(source: str, replacements: dict[str, str]) -> str:
 
 
 def replace_file(source: Path, replacements: dict[str, str]) -> None:
-    """Replace text in a file."""
+    """파일에서 텍스트를 바꿉니다."""
     try:
         content = source.read_text()
     except UnicodeDecodeError:
@@ -36,7 +36,7 @@ def replace_file(source: Path, replacements: dict[str, str]) -> None:
 
 
 def replace_glob(parent: Path, glob: str, replacements: dict[str, str]) -> None:
-    """Replace text in files matching a glob pattern."""
+    """glob 패턴과 일치하는 파일에서 텍스트를 바꿉니다."""
     for file in parent.glob(glob):
         if not file.is_file():
             continue

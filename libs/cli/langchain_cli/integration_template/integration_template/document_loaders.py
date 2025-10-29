@@ -1,4 +1,4 @@
-"""__ModuleName__ document loader."""
+"""__ModuleName__ 문서 로더."""
 
 from typing import Iterator
 
@@ -7,22 +7,22 @@ from langchain_core.documents import Document
 
 
 class __ModuleName__Loader(BaseLoader):
-    # TODO: Replace all TODOs in docstring. See example docstring:
+    # TODO: docstring의 모든 TODO를 교체하세요. 예제 docstring 참조:
     # https://github.com/langchain-ai/langchain/blob/869523ad728e6b76d77f170cce13925b4ebc3c1e/libs/community/langchain_community/document_loaders/recursive_url_loader.py#L54
     """
-    __ModuleName__ document loader integration
+    __ModuleName__ 문서 로더 통합
 
-    # TODO: Replace with relevant packages, env vars.
+    # TODO: 관련 패키지, 환경 변수로 교체하세요.
     Setup:
-        Install `__package_name__` and set environment variable
-        `__MODULE_NAME___API_KEY`.
+        `__package_name__`을 설치하고 환경 변수
+        `__MODULE_NAME___API_KEY`를 설정합니다.
 
         ```bash
         pip install -U __package_name__
         export __MODULE_NAME___API_KEY="your-api-key"
         ```
 
-    # TODO: Replace with relevant init params.
+    # TODO: 관련 초기화 매개변수로 교체하세요.
     Instantiate:
         ```python
         from langchain_community.document_loaders import __ModuleName__Loader
@@ -48,10 +48,10 @@ class __ModuleName__Loader(BaseLoader):
         ```
 
         ```python
-        TODO: Example output
+        TODO: 예제 출력
         ```
 
-    # TODO: Delete if async load is not implemented
+    # TODO: async load가 구현되지 않은 경우 삭제하세요
     Async load:
         ```python
         docs = await loader.aload()
@@ -60,15 +60,15 @@ class __ModuleName__Loader(BaseLoader):
         ```
 
         ```python
-        TODO: Example output
+        TODO: 예제 출력
 
         ```
     """
 
-    # TODO: This method must be implemented to load documents.
-    # Do not implement load(), a default implementation is already available.
+    # TODO: 이 메서드는 문서를 로드하기 위해 반드시 구현되어야 합니다.
+    # load()를 구현하지 마세요. 기본 구현이 이미 제공됩니다.
     def lazy_load(self) -> Iterator[Document]:
         raise NotImplementedError()
 
-    # TODO: Implement if you would like to change default BaseLoader implementation
+    # TODO: 기본 BaseLoader 구현을 변경하려면 구현하세요
     # async def alazy_load(self) -> AsyncIterator[Document]:

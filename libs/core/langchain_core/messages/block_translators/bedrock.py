@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from Bedrock content."""
+"""Bedrock 콘텐츠로부터 표준 콘텐츠 블록 변환."""
 
 from langchain_core.messages import AIMessage, AIMessageChunk
 from langchain_core.messages import content as types
@@ -8,7 +8,7 @@ from langchain_core.messages.block_translators.anthropic import (
 
 
 def _convert_to_v1_from_bedrock(message: AIMessage) -> list[types.ContentBlock]:
-    """Convert bedrock message content to v1 format."""
+    """Bedrock 메시지 콘텐츠를 v1 형식으로 변환합니다."""
     out = _convert_to_v1_from_anthropic(message)
 
     content_tool_call_ids = {
@@ -35,7 +35,7 @@ def _convert_to_v1_from_bedrock(message: AIMessage) -> list[types.ContentBlock]:
 def _convert_to_v1_from_bedrock_chunk(
     message: AIMessageChunk,
 ) -> list[types.ContentBlock]:
-    """Convert bedrock message chunk content to v1 format."""
+    """Bedrock 메시지 청크 콘텐츠를 v1 형식으로 변환합니다."""
     if (
         message.content == ""
         and not message.additional_kwargs
@@ -65,14 +65,14 @@ def _convert_to_v1_from_bedrock_chunk(
 
 
 def translate_content(message: AIMessage) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message with Bedrock content."""
+    """Bedrock 콘텐츠가 포함된 메시지로부터 표준 콘텐츠 블록을 추출합니다."""
     if "claude" not in message.response_metadata.get("model_name", "").lower():
         raise NotImplementedError  # fall back to best-effort parsing
     return _convert_to_v1_from_bedrock(message)
 
 
 def translate_content_chunk(message: AIMessageChunk) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message chunk with Bedrock content."""
+    """Bedrock 콘텐츠가 포함된 메시지 청크로부터 표준 콘텐츠 블록을 추출합니다."""
     # TODO: add model_name to all Bedrock chunks and update core merging logic
     # to not append during aggregation. Then raise NotImplementedError here if
     # not an Anthropic model to fall back to best-effort parsing.
@@ -80,9 +80,9 @@ def translate_content_chunk(message: AIMessageChunk) -> list[types.ContentBlock]
 
 
 def _register_bedrock_translator() -> None:
-    """Register the bedrock translator with the central registry.
+    """중앙 레지스트리에 Bedrock 변환기를 등록합니다.
 
-    Run automatically when the module is imported.
+    모듈이 임포트될 때 자동으로 실행됩니다.
     """
     from langchain_core.messages.block_translators import (  # noqa: PLC0415
         register_translator,

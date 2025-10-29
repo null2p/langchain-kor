@@ -1,4 +1,4 @@
-"""Wrapper around xAI's Chat Completions API."""
+"""xAI의 Chat Completions API 래퍼."""
 
 from __future__ import annotations
 

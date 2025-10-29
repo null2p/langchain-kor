@@ -1,4 +1,4 @@
-"""Anthropic-specific middleware for the Claude bash tool."""
+"""Claude bash 도구를 위한 Anthropic 전용 미들웨어."""
 
 from __future__ import annotations
 
@@ -15,13 +15,13 @@ _CLAUDE_BASH_DESCRIPTOR = {"type": "bash_20250124", "name": "bash"}
 
 
 class ClaudeBashToolMiddleware(ShellToolMiddleware):
-    """Middleware that exposes Anthropic's native bash tool to models."""
+    """Anthropic의 네이티브 bash 도구를 모델에 노출하는 미들웨어."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Initialize middleware without registering a client-side tool."""
+        """클라이언트 측 도구를 등록하지 않고 미들웨어를 초기화합니다."""
         kwargs["shell_command"] = ("/bin/bash",)
         super().__init__(*args, **kwargs)
-        # Remove the base tool so Claude's native descriptor is the sole entry.
+        # Claude의 네이티브 디스크립터만 유일한 항목이 되도록 기본 도구를 제거합니다.
         self._tool = None  # type: ignore[assignment]
         self.tools = []
 
@@ -30,7 +30,7 @@ class ClaudeBashToolMiddleware(ShellToolMiddleware):
         request: ModelRequest,
         handler: Callable[[ModelRequest], ModelResponse],
     ) -> ModelResponse:
-        """Ensure the Claude bash descriptor is available to the model."""
+        """Claude bash 디스크립터가 모델에서 사용 가능하도록 보장합니다."""
         tools = request.tools
         if all(tool is not _CLAUDE_BASH_DESCRIPTOR for tool in tools):
             tools = [*tools, _CLAUDE_BASH_DESCRIPTOR]
@@ -42,7 +42,7 @@ class ClaudeBashToolMiddleware(ShellToolMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Command | ToolMessage],
     ) -> Command | ToolMessage:
-        """Intercept Claude bash tool calls and execute them locally."""
+        """Claude bash 도구 호출을 가로채서 로컬에서 실행합니다."""
         tool_call = request.tool_call
         if tool_call.get("name") != "bash":
             return handler(request)
@@ -58,7 +58,7 @@ class ClaudeBashToolMiddleware(ShellToolMiddleware):
         request: ToolCallRequest,
         handler: Callable[[ToolCallRequest], Awaitable[Command | ToolMessage]],
     ) -> Command | ToolMessage:
-        """Async interception mirroring the synchronous implementation."""
+        """동기 구현을 미러링하는 비동기 인터셉션."""
         tool_call = request.tool_call
         if tool_call.get("name") != "bash":
             return await handler(request)
@@ -77,7 +77,7 @@ class ClaudeBashToolMiddleware(ShellToolMiddleware):
         status: Literal["success", "error"],
         artifact: dict[str, Any] | None = None,
     ) -> ToolMessage | str:
-        """Format tool responses using Claude's bash descriptor."""
+        """Claude의 bash 디스크립터를 사용하여 도구 응답을 포맷합니다."""
         if tool_call_id is None:
             return content
         return ToolMessage(

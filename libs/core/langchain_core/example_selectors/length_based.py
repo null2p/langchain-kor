@@ -1,4 +1,4 @@
-"""Select examples based on length."""
+"""길이를 기반으로 예제를 선택합니다."""
 
 import re
 from collections.abc import Callable
@@ -15,46 +15,44 @@ def _get_length_based(text: str) -> int:
 
 
 class LengthBasedExampleSelector(BaseExampleSelector, BaseModel):
-    """Select examples based on length."""
+    """길이를 기반으로 예제를 선택합니다."""
 
     examples: list[dict]
-    """A list of the examples that the prompt template expects."""
+    """프롬프트 템플릿이 기대하는 예제 목록."""
 
     example_prompt: PromptTemplate
-    """Prompt template used to format the examples."""
+    """예제를 포맷하는 데 사용되는 프롬프트 템플릿."""
 
     get_text_length: Callable[[str], int] = _get_length_based
-    """Function to measure prompt length. Defaults to word count."""
+    """프롬프트 길이를 측정하는 함수. 기본값은 단어 수."""
 
     max_length: int = 2048
-    """Max length for the prompt, beyond which examples are cut."""
+    """프롬프트의 최대 길이. 이를 초과하면 예제가 잘립니다."""
 
     example_text_lengths: list[int] = Field(default_factory=list)  # :meta private:
-    """Length of each example."""
+    """각 예제의 길이."""
 
     def add_example(self, example: dict[str, str]) -> None:
-        """Add new example to list.
+        """목록에 새로운 예제를 추가합니다.
 
         Args:
-            example: A dictionary with keys as input variables
-                and values as their values.
+            example: 입력 변수를 키로, 해당 값을 값으로 하는 딕셔너리.
         """
         self.examples.append(example)
         string_example = self.example_prompt.format(**example)
         self.example_text_lengths.append(self.get_text_length(string_example))
 
     async def aadd_example(self, example: dict[str, str]) -> None:
-        """Async add new example to list.
+        """목록에 새로운 예제를 비동기로 추가합니다.
 
         Args:
-            example: A dictionary with keys as input variables
-                and values as their values.
+            example: 입력 변수를 키로, 해당 값을 값으로 하는 딕셔너리.
         """
         self.add_example(example)
 
     @model_validator(mode="after")
     def post_init(self) -> Self:
-        """Validate that the examples are formatted correctly."""
+        """예제가 올바르게 포맷되었는지 검증합니다."""
         if self.example_text_lengths:
             return self
         string_examples = [self.example_prompt.format(**eg) for eg in self.examples]
@@ -62,14 +60,13 @@ class LengthBasedExampleSelector(BaseExampleSelector, BaseModel):
         return self
 
     def select_examples(self, input_variables: dict[str, str]) -> list[dict]:
-        """Select which examples to use based on the input lengths.
+        """입력 길이를 기반으로 사용할 예제를 선택합니다.
 
         Args:
-            input_variables: A dictionary with keys as input variables
-               and values as their values.
+            input_variables: 입력 변수를 키로, 해당 값을 값으로 하는 딕셔너리.
 
         Returns:
-            A list of examples to include in the prompt.
+            프롬프트에 포함할 예제 목록.
         """
         inputs = " ".join(input_variables.values())
         remaining_length = self.max_length - self.get_text_length(inputs)
@@ -85,13 +82,12 @@ class LengthBasedExampleSelector(BaseExampleSelector, BaseModel):
         return examples
 
     async def aselect_examples(self, input_variables: dict[str, str]) -> list[dict]:
-        """Async select which examples to use based on the input lengths.
+        """입력 길이를 기반으로 사용할 예제를 비동기로 선택합니다.
 
         Args:
-            input_variables: A dictionary with keys as input variables
-               and values as their values.
+            input_variables: 입력 변수를 키로, 해당 값을 값으로 하는 딕셔너리.
 
         Returns:
-            A list of examples to include in the prompt.
+            프롬프트에 포함할 예제 목록.
         """
         return self.select_examples(input_variables)

@@ -1,4 +1,4 @@
-"""Utilities for getting information about the runtime environment."""
+"""런타임 환경에 대한 정보를 가져오는 유틸리티입니다."""
 
 import platform
 from functools import lru_cache
@@ -8,10 +8,10 @@ from langchain_core import __version__
 
 @lru_cache(maxsize=1)
 def get_runtime_environment() -> dict:
-    """Get information about the LangChain runtime environment.
+    """LangChain 런타임 환경에 대한 정보를 가져옵니다.
 
     Returns:
-        A dictionary with information about the runtime environment.
+        런타임 환경에 대한 정보를 담은 딕셔너리입니다.
     """
     return {
         "library_version": __version__,

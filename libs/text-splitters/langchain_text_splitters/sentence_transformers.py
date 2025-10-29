@@ -1,4 +1,4 @@
-"""Sentence transformers text splitter."""
+"""문장 트랜스포머 텍스트 분할기."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ except ImportError:
 
 
 class SentenceTransformersTokenTextSplitter(TextSplitter):
-    """Splitting text to tokens using sentence model tokenizer."""
+    """문장 모델 토크나이저를 사용하여 텍스트를 토큰으로 분할합니다."""
 
     def __init__(
         self,
@@ -27,7 +27,7 @@ class SentenceTransformersTokenTextSplitter(TextSplitter):
         tokens_per_chunk: int | None = None,
         **kwargs: Any,
     ) -> None:
-        """Create a new TextSplitter."""
+        """새로운 TextSplitter를 생성합니다."""
         super().__init__(**kwargs, chunk_overlap=chunk_overlap)
 
         if not _HAS_SENTENCE_TRANSFORMERS:
@@ -61,18 +61,17 @@ class SentenceTransformersTokenTextSplitter(TextSplitter):
             raise ValueError(msg)
 
     def split_text(self, text: str) -> list[str]:
-        """Splits the input text into smaller components by splitting text on tokens.
+        """토큰을 기준으로 텍스트를 분할하여 입력 텍스트를 더 작은 구성 요소로 분할합니다.
 
-        This method encodes the input text using a private `_encode` method, then
-        strips the start and stop token IDs from the encoded result. It returns the
-        processed segments as a list of strings.
+        이 메서드는 비공개 `_encode` 메서드를 사용하여 입력 텍스트를 인코딩한 다음
+        인코딩된 결과에서 시작 및 종료 토큰 ID를 제거합니다. 처리된 세그먼트를
+        문자열 목록으로 반환합니다.
 
         Args:
-            text: The input text to be split.
+            text: 분할할 입력 텍스트.
 
         Returns:
-            A list of string components derived from the input text after encoding and
-            processing.
+            인코딩 및 처리 후 입력 텍스트에서 파생된 문자열 구성 요소 목록.
         """
 
         def encode_strip_start_and_stop_token_ids(text: str) -> list[int]:
@@ -88,16 +87,16 @@ class SentenceTransformersTokenTextSplitter(TextSplitter):
         return split_text_on_tokens(text=text, tokenizer=tokenizer)
 
     def count_tokens(self, *, text: str) -> int:
-        """Counts the number of tokens in the given text.
+        """주어진 텍스트의 토큰 수를 계산합니다.
 
-        This method encodes the input text using a private `_encode` method and
-        calculates the total number of tokens in the encoded result.
+        이 메서드는 비공개 `_encode` 메서드를 사용하여 입력 텍스트를 인코딩하고
+        인코딩된 결과의 총 토큰 수를 계산합니다.
 
         Args:
-            text: The input text for which the token count is calculated.
+            text: 토큰 수를 계산할 입력 텍스트.
 
         Returns:
-            int: The number of tokens in the encoded text.
+            인코딩된 텍스트의 토큰 수.
         """
         return len(self._encode(text))
 

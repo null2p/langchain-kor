@@ -1,4 +1,4 @@
-"""Ollama large language models."""
+"""Ollama 대규모 언어 모델."""
 
 from __future__ import annotations
 

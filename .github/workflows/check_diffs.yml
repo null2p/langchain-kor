@@ -1,16 +1,16 @@
-# Primary CI workflow.
+# 주요 CI 워크플로.
 #
-# Only runs against packages that have changed files.
+# 파일이 변경된 패키지에 대해서만 실행됩니다.
 #
-# Runs:
-# - Linting (_lint.yml)
-# - Unit Tests (_test.yml)
-# - Pydantic compatibility tests (_test_pydantic.yml)
-# - Integration test compilation checks (_compile_integration_test.yml)
-# - Extended test suites that require additional dependencies
-# - Codspeed benchmarks (if not labeled 'codspeed-ignore')
+# 실행 내용:
+# - 린팅 (_lint.yml)
+# - 유닛 테스트 (_test.yml)
+# - Pydantic 호환성 테스트 (_test_pydantic.yml)
+# - 통합 테스트 컴파일 검사 (_compile_integration_test.yml)
+# - 추가 의존성이 필요한 확장 테스트 스위트
+# - Codspeed 벤치마크 ('codspeed-ignore' 라벨이 없는 경우)
 #
-# Reports status to GitHub checks and PR status.
+# GitHub checks 및 PR 상태에 결과를 보고합니다.
 
 name: "🔧 CI"
 
@@ -20,13 +20,13 @@ on:
   pull_request:
   merge_group:
 
-# Optimizes CI performance by canceling redundant workflow runs
-# If another push to the same PR or branch happens while this workflow is still running,
-# cancel the earlier run in favor of the next run.
+# 불필요한 워크플로 실행을 취소하여 CI 성능을 최적화합니다
+# 동일한 PR이나 브랜치에 다른 푸시가 발생하면서 이 워크플로가 여전히 실행 중인 경우,
+# 이전 실행을 취소하고 다음 실행을 우선합니다.
 #
-# There's no point in testing an outdated version of the code. GitHub only allows
-# a limited number of job runners to be active at the same time, so it's better to
-# cancel pointless jobs early so that more useful jobs can run sooner.
+# 오래된 버전의 코드를 테스트하는 것은 의미가 없습니다. GitHub는 한 번에
+# 제한된 수의 job runner만 활성화할 수 있으므로, 불필요한 작업을 조기에
+# 취소하여 더 유용한 작업을 더 빨리 실행하는 것이 좋습니다.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -39,23 +39,23 @@ env:
   UV_NO_SYNC: "true"
 
 jobs:
-  # This job analyzes which files changed and creates a dynamic test matrix
-  # to only run tests/lints for the affected packages, improving CI efficiency
+  # 이 작업은 어떤 파일이 변경되었는지 분석하고 동적 테스트 매트릭스를 생성하여
+  # 영향을 받는 패키지에 대해서만 테스트/린트를 실행함으로써 CI 효율성을 향상시킵니다
   build:
-    name: "Detect Changes & Set Matrix"
+    name: "변경사항 감지 및 매트릭스 설정"
     runs-on: ubuntu-latest
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'ci-ignore') }}
     steps:
-      - name: "📋 Checkout Code"
+      - name: "📋 코드 체크아웃"
         uses: actions/checkout@v5
-      - name: "🐍 Setup Python 3.11"
+      - name: "🐍 Python 3.11 설정"
         uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - name: "📂 Get Changed Files"
+      - name: "📂 변경된 파일 가져오기"
         id: files
         uses: Ana06/get-changed-files@v2.3.0
-      - name: "🔍 Analyze Changed Files & Generate Build Matrix"
+      - name: "🔍 변경된 파일 분석 및 빌드 매트릭스 생성"
         id: set-matrix
         run: |
           python -m pip install packaging requests
@@ -68,7 +68,7 @@ jobs:
       dependencies: ${{ steps.set-matrix.outputs.dependencies }}
       test-pydantic: ${{ steps.set-matrix.outputs.test-pydantic }}
       codspeed: ${{ steps.set-matrix.outputs.codspeed }}
-  # Run linting only on packages that have changed files
+  # 변경된 파일이 있는 패키지에 대해서만 린팅 실행
   lint:
     needs: [build]
     if: ${{ needs.build.outputs.lint != '[]' }}
@@ -82,7 +82,7 @@ jobs:
       python-version: ${{ matrix.job-configs.python-version }}
     secrets: inherit
 
-  # Run unit tests only on packages that have changed files
+  # 변경된 파일이 있는 패키지에 대해서만 유닛 테스트 실행
   test:
     needs: [build]
     if: ${{ needs.build.outputs.test != '[]' }}
@@ -96,7 +96,7 @@ jobs:
       python-version: ${{ matrix.job-configs.python-version }}
     secrets: inherit
 
-  # Test compatibility with different Pydantic versions for affected packages
+  # 영향을 받는 패키지에 대해 다양한 Pydantic 버전과의 호환성 테스트
   test-pydantic:
     needs: [build]
     if: ${{ needs.build.outputs.test-pydantic != '[]' }}
@@ -110,9 +110,9 @@ jobs:
       pydantic-version: ${{ matrix.job-configs.pydantic-version }}
     secrets: inherit
 
-  # Verify integration tests compile without actually running them (faster feedback)
+  # 실제로 실행하지 않고 통합 테스트가 컴파일되는지 확인 (더 빠른 피드백)
   compile-integration-tests:
-    name: "Compile Integration Tests"
+    name: "통합 테스트 컴파일"
     needs: [build]
     if: ${{ needs.build.outputs.compile-integration-tests != '[]' }}
     strategy:
@@ -125,14 +125,14 @@ jobs:
       python-version: ${{ matrix.job-configs.python-version }}
     secrets: inherit
 
-  # Run extended test suites that require additional dependencies
+  # 추가 의존성이 필요한 확장 테스트 스위트 실행
   extended-tests:
-    name: "Extended Tests"
+    name: "확장 테스트"
     needs: [build]
     if: ${{ needs.build.outputs.extended-tests != '[]' }}
     strategy:
       matrix:
-        # note different variable for extended test dirs
+        # 확장 테스트 디렉토리는 다른 변수 사용
         job-configs: ${{ fromJson(needs.build.outputs.extended-tests) }}
       fail-fast: false
     runs-on: ubuntu-latest
@@ -143,23 +143,23 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: "🐍 Set up Python ${{ matrix.job-configs.python-version }} + UV"
+      - name: "🐍 Python ${{ matrix.job-configs.python-version }} + UV 설정"
         uses: "./.github/actions/uv_setup"
         with:
           python-version: ${{ matrix.job-configs.python-version }}
           cache-suffix: extended-tests-${{ matrix.job-configs.working-directory }}
           working-directory: ${{ matrix.job-configs.working-directory }}
 
-      - name: "📦 Install Dependencies & Run Extended Tests"
+      - name: "📦 의존성 설치 및 확장 테스트 실행"
         shell: bash
         run: |
-          echo "Running extended tests, installing dependencies with uv..."
+          echo "확장 테스트 실행 중, uv로 의존성 설치 중..."
           uv venv
           uv sync --group test
           VIRTUAL_ENV=.venv uv pip install -r extended_testing_deps.txt
           VIRTUAL_ENV=.venv make extended_tests
 
-      - name: "🧹 Verify Clean Working Directory"
+      - name: "🧹 깨끗한 작업 디렉토리 확인"
         shell: bash
         run: |
           set -eu
@@ -167,13 +167,13 @@ jobs:
           STATUS="$(git status)"
           echo "$STATUS"
 
-          # grep will exit non-zero if the target message isn't found,
-          # and `set -e` above will cause the step to fail.
+          # 대상 메시지를 찾지 못하면 grep이 0이 아닌 값으로 종료하고,
+          # 위의 `set -e`가 단계를 실패하게 합니다.
           echo "$STATUS" | grep 'nothing to commit, working tree clean'
 
-  # Run codspeed benchmarks only on packages that have changed files
+  # 변경된 파일이 있는 패키지에 대해서만 codspeed 벤치마크 실행
   codspeed:
-    name: "⚡ CodSpeed Benchmarks"
+    name: "⚡ CodSpeed 벤치마크"
     needs: [build]
     if: ${{ needs.build.outputs.codspeed != '[]' && !contains(github.event.pull_request.labels.*.name, 'codspeed-ignore') }}
     runs-on: ubuntu-latest
@@ -184,7 +184,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: "📦 Install UV Package Manager"
+      - name: "📦 UV 패키지 매니저 설치"
         uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.13"
@@ -193,11 +193,11 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: "📦 Install Test Dependencies"
+      - name: "📦 테스트 의존성 설치"
         run: uv sync --group test
         working-directory: ${{ matrix.job-configs.working-directory }}
 
-      - name: "⚡ Run Benchmarks: ${{ matrix.job-configs.working-directory }}"
+      - name: "⚡ 벤치마크 실행: ${{ matrix.job-configs.working-directory }}"
         uses: CodSpeedHQ/action@v4
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -232,9 +232,9 @@ jobs:
             fi
           mode: ${{ matrix.job-configs.working-directory == 'libs/core' && 'walltime' || 'instrumentation' }}
 
-  # Final status check - ensures all required jobs passed before allowing merge
+  # 최종 상태 확인 - 병합을 허용하기 전에 모든 필수 작업이 통과했는지 확인
   ci_success:
-    name: "✅ CI Success"
+    name: "✅ CI 성공"
     needs:
       [
         build,
@@ -253,9 +253,9 @@ jobs:
       RESULTS_JSON: ${{ toJSON(needs.*.result) }}
       EXIT_CODE: ${{!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && '0' || '1'}}
     steps:
-      - name: "🎉 All Checks Passed"
+      - name: "🎉 모든 검사 통과"
         run: |
           echo $JOBS_JSON
           echo $RESULTS_JSON
-          echo "Exiting with $EXIT_CODE"
+          echo "종료 코드: $EXIT_CODE"
           exit $EXIT_CODE

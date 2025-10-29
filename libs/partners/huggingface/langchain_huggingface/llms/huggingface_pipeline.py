@@ -1,3 +1,5 @@
+"""HuggingFace Pipeline LLM."""
+
 from __future__ import annotations  # type: ignore[import-not-found]
 
 import importlib.util

@@ -1,8 +1,8 @@
-"""**Text Splitters** are classes for splitting text.
+"""**텍스트 분할기**는 텍스트를 분할하는 클래스입니다.
 
 !!! note
-    `MarkdownHeaderTextSplitter` and `HTMLHeaderTextSplitter` do not derive from
-    `TextSplitter`.
+    `MarkdownHeaderTextSplitter`와 `HTMLHeaderTextSplitter`는
+    `TextSplitter`에서 파생되지 않습니다.
 """
 
 from langchain_text_splitters.base import (

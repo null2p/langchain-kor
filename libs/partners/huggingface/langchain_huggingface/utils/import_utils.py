@@ -1,3 +1,5 @@
+"""HuggingFace import 유틸리티."""
+
 from __future__ import annotations
 
 import importlib.metadata

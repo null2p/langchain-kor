@@ -1,6 +1,6 @@
-# Facilitate unit testing against different Pydantic versions for a provided package.
+# 제공된 패키지에 대해 다양한 Pydantic 버전으로 유닛 테스트를 실행합니다.
 
-name: "🐍 Pydantic Version Testing"
+name: "🐍 Pydantic 버전 테스팅"
 
 on:
   workflow_call:
@@ -8,16 +8,16 @@ on:
       working-directory:
         required: true
         type: string
-        description: "From which folder this pipeline executes"
+        description: "이 파이프라인이 실행되는 폴더"
       python-version:
         required: false
         type: string
-        description: "Python version to use"
+        description: "사용할 Python 버전"
         default: "3.12"
       pydantic-version:
         required: true
         type: string
-        description: "Pydantic version to test."
+        description: "테스트할 Pydantic 버전."
 
 permissions:
   contents: read
@@ -35,32 +35,32 @@ jobs:
     timeout-minutes: 20
     name: "Pydantic ~=${{ inputs.pydantic-version }}"
     steps:
-      - name: "📋 Checkout Code"
+      - name: "📋 코드 체크아웃"
         uses: actions/checkout@v5
 
-      - name: "🐍 Set up Python ${{ inputs.python-version }} + UV"
+      - name: "🐍 Python ${{ inputs.python-version }} + UV 설정"
         uses: "./.github/actions/uv_setup"
         with:
           python-version: ${{ inputs.python-version }}
           cache-suffix: test-pydantic-${{ inputs.working-directory }}
           working-directory: ${{ inputs.working-directory }}
 
-      - name: "📦 Install Test Dependencies"
+      - name: "📦 테스트 의존성 설치"
         shell: bash
         run: uv sync --group test
 
-      - name: "🔄 Install Specific Pydantic Version"
+      - name: "🔄 특정 Pydantic 버전 설치"
         shell: bash
         env:
           PYDANTIC_VERSION: ${{ inputs.pydantic-version }}
         run: VIRTUAL_ENV=.venv uv pip install "pydantic~=$PYDANTIC_VERSION"
 
-      - name: "🧪 Run Core Tests"
+      - name: "🧪 핵심 테스트 실행"
         shell: bash
         run: |
           make test
 
-      - name: "🧹 Verify Clean Working Directory"
+      - name: "🧹 깨끗한 작업 디렉토리 확인"
         shell: bash
         run: |
           set -eu
@@ -68,6 +68,6 @@ jobs:
           STATUS="$(git status)"
           echo "$STATUS"
 
-          # grep will exit non-zero if the target message isn't found,
-          # and `set -e` above will cause the step to fail.
+          # 대상 메시지를 찾지 못하면 grep이 0이 아닌 값으로 종료하고,
+          # 위의 `set -e`가 단계를 실패하게 합니다.
           echo "$STATUS" | grep 'nothing to commit, working tree clean'

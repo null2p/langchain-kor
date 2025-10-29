@@ -1,4 +1,4 @@
-"""Anthropic LLM wrapper. Chat models are in chat_models.py."""
+"""Anthropic LLM 래퍼. 채팅 모델은 chat_models.py에 있습니다."""
 
 from __future__ import annotations
 
@@ -26,28 +26,28 @@ class _AnthropicCommon(BaseLanguageModel):
     client: Any = None  #: :meta private:
     async_client: Any = None  #: :meta private:
     model: str = Field(default="claude-3-5-sonnet-latest", alias="model_name")
-    """Model name to use."""
+    """사용할 모델 이름."""
 
     max_tokens: int = Field(default=1024, alias="max_tokens_to_sample")
-    """Denotes the number of tokens to predict per generation."""
+    """생성당 예측할 토큰 수를 나타냅니다."""
 
     temperature: float | None = None
-    """A non-negative float that tunes the degree of randomness in generation."""
+    """생성의 무작위성 정도를 조정하는 음수가 아닌 부동 소수점."""
 
     top_k: int | None = None
-    """Number of most likely tokens to consider at each step."""
+    """각 단계에서 고려할 가장 가능성 높은 토큰의 수."""
 
     top_p: float | None = None
-    """Total probability mass of tokens to consider at each step."""
+    """각 단계에서 고려할 토큰의 총 확률 질량."""
 
     streaming: bool = False
-    """Whether to stream the results."""
+    """결과를 스트리밍할지 여부."""
 
     default_request_timeout: float | None = None
-    """Timeout for requests to Anthropic Completion API. Default is 600 seconds."""
+    """Anthropic Completion API 요청에 대한 타임아웃. 기본값은 600초."""
 
     max_retries: int = 2
-    """Number of retries allowed for requests sent to the Anthropic Completion API."""
+    """Anthropic Completion API로 전송된 요청에 허용되는 재시도 횟수."""
 
     anthropic_api_url: str | None = Field(
         alias="base_url",
@@ -56,18 +56,17 @@ class _AnthropicCommon(BaseLanguageModel):
             default="https://api.anthropic.com",
         ),
     )
-    """Base URL for API requests. Only specify if using a proxy or service emulator.
+    """API 요청의 기본 URL. 프록시 또는 서비스 에뮬레이터를 사용하는 경우에만 지정.
 
-    If a value isn't passed in, will attempt to read the value from
-    `ANTHROPIC_API_URL`. If not set, the default value `https://api.anthropic.com`
-    will be used.
+    값이 전달되지 않으면 `ANTHROPIC_API_URL`에서 값을 읽으려고 시도합니다.
+    설정되지 않은 경우 기본값 `https://api.anthropic.com`이 사용됩니다.
     """
 
     anthropic_api_key: SecretStr = Field(
         alias="api_key",
         default_factory=secret_from_env("ANTHROPIC_API_KEY", default=""),
     )
-    """Automatically read from env var `ANTHROPIC_API_KEY` if not provided."""
+    """제공되지 않은 경우 환경 변수 `ANTHROPIC_API_KEY`에서 자동으로 읽음."""
 
     HUMAN_PROMPT: str | None = None
     AI_PROMPT: str | None = None
@@ -82,7 +81,7 @@ class _AnthropicCommon(BaseLanguageModel):
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        """Validate that api key and python package exists in environment."""
+        """환경에 API 키와 Python 패키지가 존재하는지 검증."""
         self.client = anthropic.Anthropic(
             base_url=self.anthropic_api_url,
             api_key=self.anthropic_api_key.get_secret_value(),
@@ -102,7 +101,7 @@ class _AnthropicCommon(BaseLanguageModel):
 
     @property
     def _default_params(self) -> Mapping[str, Any]:
-        """Get the default parameters for calling Anthropic API."""
+        """Anthropic API 호출을 위한 기본 매개변수를 가져옴."""
         d = {
             "max_tokens": self.max_tokens,
             "model": self.model,
@@ -117,7 +116,7 @@ class _AnthropicCommon(BaseLanguageModel):
 
     @property
     def _identifying_params(self) -> Mapping[str, Any]:
-        """Get the identifying parameters."""
+        """식별 매개변수를 가져옴."""
         return {**self._default_params}
 
     def _get_anthropic_stop(self, stop: list[str] | None = None) -> list[str]:
@@ -127,10 +126,10 @@ class _AnthropicCommon(BaseLanguageModel):
 
 
 class AnthropicLLM(LLM, _AnthropicCommon):
-    """Anthropic large language model.
+    """Anthropic 대형 언어 모델.
 
-    To use, you should have the environment variable `ANTHROPIC_API_KEY`
-    set with your API key, or pass it as a named parameter to the constructor.
+    사용하려면 환경 변수 `ANTHROPIC_API_KEY`를 API 키로 설정하거나,
+    생성자에 명명된 매개변수로 전달해야 합니다.
 
     Example:
         ```python
@@ -148,33 +147,33 @@ class AnthropicLLM(LLM, _AnthropicCommon):
     @model_validator(mode="before")
     @classmethod
     def raise_warning(cls, values: dict) -> Any:
-        """Raise warning that this class is deprecated."""
+        """이 클래스가 더 이상 사용되지 않는다는 경고를 발생시킵니다."""
         warnings.warn(
-            "This Anthropic LLM is deprecated. "
-            "Please use `from langchain_anthropic import ChatAnthropic` "
-            "instead",
+            "이 Anthropic LLM은 더 이상 사용되지 않습니다. "
+            "대신 `from langchain_anthropic import ChatAnthropic`을 "
+            "사용하세요",
             stacklevel=2,
         )
         return values
 
     @property
     def _llm_type(self) -> str:
-        """Return type of llm."""
+        """LLM의 타입을 반환합니다."""
         return "anthropic-llm"
 
     @property
     def lc_secrets(self) -> dict[str, str]:
-        """Return a mapping of secret keys to environment variables."""
+        """환경 변수에 대한 비밀 키 매핑을 반환합니다."""
         return {"anthropic_api_key": "ANTHROPIC_API_KEY"}
 
     @classmethod
     def is_lc_serializable(cls) -> bool:
-        """Whether this class can be serialized by langchain."""
+        """이 클래스를 langchain으로 직렬화할 수 있는지 여부."""
         return True
 
     @property
     def _identifying_params(self) -> dict[str, Any]:
-        """Get the identifying parameters."""
+        """식별 매개변수를 가져옵니다."""
         return {
             "model": self.model,
             "max_tokens": self.max_tokens,
@@ -192,7 +191,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         stop: list[str] | None = None,
         **kwargs: Any,
     ) -> LangSmithParams:
-        """Get standard params for tracing."""
+        """추적을 위한 표준 매개변수를 가져옵니다."""
         params = super()._get_ls_params(stop=stop, **kwargs)
         identifying_params = self._identifying_params
         if max_tokens := kwargs.get(
@@ -203,12 +202,12 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         return params
 
     def _format_messages(self, prompt: str) -> list[dict[str, str]]:
-        """Convert prompt to Messages API format."""
+        """프롬프트를 Messages API 형식으로 변환합니다."""
         messages = []
 
-        # Handle legacy prompts that might have HUMAN_PROMPT/AI_PROMPT markers
+        # HUMAN_PROMPT/AI_PROMPT 마커가 있을 수 있는 레거시 프롬프트 처리
         if self.HUMAN_PROMPT and self.HUMAN_PROMPT in prompt:
-            # Split on human/assistant turns
+            # human/assistant 턴으로 분할
             parts = prompt.split(self.HUMAN_PROMPT)
 
             for _, part in enumerate(parts):
@@ -216,7 +215,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
                     continue
 
                 if self.AI_PROMPT and self.AI_PROMPT in part:
-                    # Split human and assistant parts
+                    # human과 assistant 부분 분할
                     human_part, assistant_part = part.split(self.AI_PROMPT, 1)
                     if human_part.strip():
                         messages.append({"role": "user", "content": human_part.strip()})
@@ -224,18 +223,18 @@ class AnthropicLLM(LLM, _AnthropicCommon):
                         messages.append(
                             {"role": "assistant", "content": assistant_part.strip()}
                         )
-                # Just human content
+                # human 콘텐츠만 있는 경우
                 elif part.strip():
                     messages.append({"role": "user", "content": part.strip()})
         else:
-            # Handle modern format or plain text
-            # Clean prompt for Messages API
+            # 최신 형식 또는 일반 텍스트 처리
+            # Messages API를 위한 프롬프트 정리
             content = re.sub(r"^\n*Human:\s*", "", prompt)
             content = re.sub(r"\n*Assistant:\s*.*$", "", content)
             if content.strip():
                 messages.append({"role": "user", "content": content.strip()})
 
-        # Ensure we have at least one message
+        # 최소 하나의 메시지가 있는지 확인
         if not messages:
             messages = [{"role": "user", "content": prompt.strip() or "Hello"}]
 
@@ -248,16 +247,16 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> str:
-        r"""Call out to Anthropic's completion endpoint.
+        r"""Anthropic의 completion 엔드포인트를 호출합니다.
 
         Args:
-            prompt: The prompt to pass into the model.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager for LLM run.
-            kwargs: Additional keyword arguments to pass to the model.
+            prompt: 모델에 전달할 프롬프트.
+            stop: 생성 시 사용할 중지 단어의 선택적 목록.
+            run_manager: LLM 실행을 위한 선택적 콜백 매니저.
+            kwargs: 모델에 전달할 추가 키워드 인자.
 
         Returns:
-            The string generated by the model.
+            모델이 생성한 문자열.
 
         Example:
             ```python
@@ -280,7 +279,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         stop = self._get_anthropic_stop(stop)
         params = {**self._default_params, **kwargs}
 
-        # Remove parameters not supported by Messages API
+        # Messages API에서 지원하지 않는 매개변수 제거
         params = {k: v for k, v in params.items() if k != "max_tokens_to_sample"}
 
         response = self.client.messages.create(
@@ -291,7 +290,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         return response.content[0].text
 
     def convert_prompt(self, prompt: PromptValue) -> str:
-        """Convert a `PromptValue` to a string."""
+        """`PromptValue`를 문자열로 변환합니다."""
         return prompt.to_string()
 
     async def _acall(
@@ -301,7 +300,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         run_manager: AsyncCallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> str:
-        """Call out to Anthropic's completion endpoint asynchronously."""
+        """Anthropic의 completion 엔드포인트를 비동기적으로 호출합니다."""
         if self.streaming:
             completion = ""
             async for chunk in self._astream(
@@ -316,7 +315,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         stop = self._get_anthropic_stop(stop)
         params = {**self._default_params, **kwargs}
 
-        # Remove parameters not supported by Messages API
+        # Messages API에서 지원하지 않는 매개변수 제거
         params = {k: v for k, v in params.items() if k != "max_tokens_to_sample"}
 
         response = await self.async_client.messages.create(
@@ -333,16 +332,16 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> Iterator[GenerationChunk]:
-        r"""Call Anthropic completion_stream and return the resulting generator.
+        r"""Anthropic completion_stream을 호출하고 결과 생성기를 반환합니다.
 
         Args:
-            prompt: The prompt to pass into the model.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager for LLM run.
-            kwargs: Additional keyword arguments to pass to the model.
+            prompt: 모델에 전달할 프롬프트.
+            stop: 생성 시 사용할 중지 단어의 선택적 목록.
+            run_manager: LLM 실행을 위한 선택적 콜백 매니저.
+            kwargs: 모델에 전달할 추가 키워드 인자.
 
         Returns:
-            A generator representing the stream of tokens from Anthropic.
+            Anthropic의 토큰 스트림을 나타내는 생성기.
 
         Example:
             ```python
@@ -356,7 +355,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         stop = self._get_anthropic_stop(stop)
         params = {**self._default_params, **kwargs}
 
-        # Remove parameters not supported by Messages API
+        # Messages API에서 지원하지 않는 매개변수 제거
         params = {k: v for k, v in params.items() if k != "max_tokens_to_sample"}
 
         with self.client.messages.stream(
@@ -378,16 +377,16 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         run_manager: AsyncCallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> AsyncIterator[GenerationChunk]:
-        r"""Call Anthropic completion_stream and return the resulting generator.
+        r"""Anthropic completion_stream을 호출하고 결과 생성기를 반환합니다.
 
         Args:
-            prompt: The prompt to pass into the model.
-            stop: Optional list of stop words to use when generating.
-            run_manager: Optional callback manager for LLM run.
-            kwargs: Additional keyword arguments to pass to the model.
+            prompt: 모델에 전달할 프롬프트.
+            stop: 생성 시 사용할 중지 단어의 선택적 목록.
+            run_manager: LLM 실행을 위한 선택적 콜백 매니저.
+            kwargs: 모델에 전달할 추가 키워드 인자.
 
         Returns:
-            A generator representing the stream of tokens from Anthropic.
+            Anthropic의 토큰 스트림을 나타내는 생성기.
 
         Example:
             ```python
@@ -401,7 +400,7 @@ class AnthropicLLM(LLM, _AnthropicCommon):
         stop = self._get_anthropic_stop(stop)
         params = {**self._default_params, **kwargs}
 
-        # Remove parameters not supported by Messages API
+        # Messages API에서 지원하지 않는 매개변수 제거
         params = {k: v for k, v in params.items() if k != "max_tokens_to_sample"}
 
         async with self.async_client.messages.stream(
@@ -417,11 +416,11 @@ class AnthropicLLM(LLM, _AnthropicCommon):
                     yield chunk
 
     def get_num_tokens(self, text: str) -> int:
-        """Calculate number of tokens."""
+        """토큰 수를 계산합니다."""
         msg = (
-            "Anthropic's legacy count_tokens method was removed in anthropic 0.39.0 "
-            "and langchain-anthropic 0.3.0. Please use "
-            "ChatAnthropic.get_num_tokens_from_messages instead."
+            "Anthropic의 레거시 count_tokens 메서드는 anthropic 0.39.0 "
+            "및 langchain-anthropic 0.3.0에서 제거되었습니다. "
+            "대신 ChatAnthropic.get_num_tokens_from_messages를 사용하세요."
         )
         raise NotImplementedError(
             msg,

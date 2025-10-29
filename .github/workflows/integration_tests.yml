@@ -1,23 +1,23 @@
-# Routine integration tests against partner libraries with live API credentials.
+# 실제 API 자격 증명으로 파트너 라이브러리에 대한 정기적인 통합 테스트.
 #
-# Uses `make integration_tests` for each library in the matrix.
+# 매트릭스의 각 라이브러리에 대해 `make integration_tests`를 사용합니다.
 #
-# Runs daily. Can also be triggered manually for immediate updates.
+# 매일 실행됩니다. 즉시 업데이트가 필요한 경우 수동으로 트리거할 수도 있습니다.
 
-name: "⏰ Integration Tests"
-run-name: "Run Integration Tests - ${{ inputs.working-directory-force || 'all libs' }} (Python ${{ inputs.python-version-force || '3.10, 3.13' }})"
+name: "⏰ 통합 테스트"
+run-name: "통합 테스트 실행 - ${{ inputs.working-directory-force || 'all libs' }} (Python ${{ inputs.python-version-force || '3.10, 3.13' }})"
 
 on:
   workflow_dispatch:
     inputs:
       working-directory-force:
         type: string
-        description: "From which folder this pipeline executes - defaults to all in matrix - example value: libs/partners/anthropic"
+        description: "이 파이프라인이 실행되는 폴더 - 기본값은 매트릭스의 모든 폴더 - 예시 값: libs/partners/anthropic"
       python-version-force:
         type: string
-        description: "Python version to use - defaults to 3.10 and 3.13 in matrix - example value: 3.11"
+        description: "사용할 Python 버전 - 기본값은 매트릭스의 3.10 및 3.13 - 예시 값: 3.11"
   schedule:
-    - cron: "0 13 * * *" # Runs daily at 1PM UTC (9AM EDT/6AM PDT)
+    - cron: "0 13 * * *" # 매일 오후 1시 UTC (동부 표준시 오전 9시/태평양 표준시 오전 6시) 실행
 
 permissions:
   contents: read
@@ -27,16 +27,16 @@ env:
   DEFAULT_LIBS: '["libs/partners/openai", "libs/partners/anthropic", "libs/partners/fireworks", "libs/partners/groq", "libs/partners/mistralai", "libs/partners/xai", "libs/partners/google-vertexai", "libs/partners/google-genai", "libs/partners/aws"]'
 
 jobs:
-  # Generate dynamic test matrix based on input parameters or defaults
-  # Only runs on the main repo (for scheduled runs) or when manually triggered
+  # 입력 매개변수 또는 기본값을 기반으로 동적 테스트 매트릭스 생성
+  # 메인 저장소(예약 실행) 또는 수동 트리거 시에만 실행
   compute-matrix:
     if: github.repository_owner == 'langchain-ai' || github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    name: "📋 Compute Test Matrix"
+    name: "📋 테스트 매트릭스 계산"
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
-      - name: "🔢 Generate Python & Library Matrix"
+      - name: "🔢 Python 및 라이브러리 매트릭스 생성"
         id: set-matrix
         env:
           DEFAULT_LIBS: ${{ env.DEFAULT_LIBS }}
@@ -57,7 +57,7 @@ jobs:
           matrix="{\"python-version\": $python_version, \"working-directory\": $working_directory}"
           echo $matrix
           echo "matrix=$matrix" >> $GITHUB_OUTPUT
-  # Run integration tests against partner libraries with live API credentials
+  # 실제 API 자격 증명으로 파트너 라이브러리에 대한 통합 테스트 실행
   build:
     if: github.repository_owner == 'langchain-ai' || github.event_name != 'schedule'
     name: "🐍 Python ${{ matrix.python-version }}: ${{ matrix.working-directory }}"
@@ -83,7 +83,7 @@ jobs:
           repository: langchain-ai/langchain-aws
           path: langchain-aws
 
-      - name: "📦 Organize External Libraries"
+      - name: "📦 외부 라이브러리 정리"
         run: |
           rm -rf \
             langchain/libs/partners/google-genai \
@@ -92,31 +92,31 @@ jobs:
           mv langchain-google/libs/vertexai langchain/libs/partners/google-vertexai
           mv langchain-aws/libs/aws langchain/libs/partners/aws
 
-      - name: "🐍 Set up Python ${{ matrix.python-version }} + UV"
+      - name: "🐍 Python ${{ matrix.python-version }} + UV 설정"
         uses: "./langchain/.github/actions/uv_setup"
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: "🔐 Authenticate to Google Cloud"
+      - name: "🔐 Google Cloud 인증"
         id: "auth"
         uses: google-github-actions/auth@v3
         with:
           credentials_json: "${{ secrets.GOOGLE_CREDENTIALS }}"
 
-      - name: "🔐 Configure AWS Credentials"
+      - name: "🔐 AWS 자격 증명 구성"
         uses: aws-actions/configure-aws-credentials@v5
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: "📦 Install Dependencies"
+      - name: "📦 의존성 설치"
         run: |
-          echo "Running scheduled tests, installing dependencies with uv..."
+          echo "예약된 테스트 실행 중, uv로 의존성 설치 중..."
           cd langchain/${{ matrix.working-directory }}
           uv sync --group test --group test_integration
 
-      - name: "🚀 Run Integration Tests"
+      - name: "🚀 통합 테스트 실행"
         env:
           AI21_API_KEY: ${{ secrets.AI21_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -159,15 +159,15 @@ jobs:
           cd langchain/${{ matrix.working-directory }}
           make integration_tests
 
-      - name: "🧹 Clean up External Libraries"
-        # Clean up external libraries to avoid affecting the following git status check
+      - name: "🧹 외부 라이브러리 정리"
+        # 다음 git status 검사에 영향을 주지 않도록 외부 라이브러리 정리
         run: |
           rm -rf \
             langchain/libs/partners/google-genai \
             langchain/libs/partners/google-vertexai \
             langchain/libs/partners/aws
 
-      - name: "🧹 Verify Clean Working Directory"
+      - name: "🧹 깨끗한 작업 디렉토리 확인"
         working-directory: langchain
         run: |
           set -eu
@@ -175,6 +175,6 @@ jobs:
           STATUS="$(git status)"
           echo "$STATUS"
 
-          # grep will exit non-zero if the target message isn't found,
-          # and `set -e` above will cause the step to fail.
+          # 대상 메시지를 찾지 못하면 grep이 0이 아닌 값으로 종료하고,
+          # 위의 `set -e`가 단계를 실패하게 합니다.
           echo "$STATUS" | grep 'nothing to commit, working tree clean'

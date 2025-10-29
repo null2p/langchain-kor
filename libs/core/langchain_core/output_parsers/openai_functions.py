@@ -1,4 +1,4 @@
-"""Parsers for OpenAI functions output."""
+"""OpenAI 함수 출력용 파서."""
 
 import copy
 import json
@@ -20,24 +20,24 @@ from langchain_core.outputs import ChatGeneration, Generation
 
 
 class OutputFunctionsParser(BaseGenerationOutputParser[Any]):
-    """Parse an output that is one of sets of values."""
+    """값 집합 중 하나인 출력을 파싱합니다."""
 
     args_only: bool = True
-    """Whether to only return the arguments to the function call."""
+    """함수 호출의 인수만 반환할지 여부입니다."""
 
     @override
     def parse_result(self, result: list[Generation], *, partial: bool = False) -> Any:
-        """Parse the result of an LLM call to a JSON object.
+        """LLM 호출 결과를 JSON 객체로 파싱합니다.
 
         Args:
-            result: The result of the LLM call.
-            partial: Whether to parse partial JSON objects.
+            result: LLM 호출의 결과입니다.
+            partial: 부분 JSON 객체를 파싱할지 여부입니다.
 
         Returns:
-            The parsed JSON object.
+            파싱된 JSON 객체를 반환합니다.
 
         Raises:
-            `OutputParserException`: If the output is not valid JSON.
+            `OutputParserException`: 출력이 유효한 JSON이 아닌 경우 발생합니다.
         """
         generation = result[0]
         if not isinstance(generation, ChatGeneration):
@@ -56,18 +56,18 @@ class OutputFunctionsParser(BaseGenerationOutputParser[Any]):
 
 
 class JsonOutputFunctionsParser(BaseCumulativeTransformOutputParser[Any]):
-    """Parse an output as the JSON object."""
+    """출력을 JSON 객체로 파싱합니다."""
 
     strict: bool = False
-    """Whether to allow non-JSON-compliant strings.
+    """JSON 비준수 문자열을 허용할지 여부입니다.
 
-    See: https://docs.python.org/3/library/json.html#encoders-and-decoders
+    참조: https://docs.python.org/3/library/json.html#encoders-and-decoders
 
-    Useful when the parsed output may include unicode characters or new lines.
+    파싱된 출력에 유니코드 문자나 개행 문자가 포함될 수 있을 때 유용합니다.
     """
 
     args_only: bool = True
-    """Whether to only return the arguments to the function call."""
+    """함수 호출의 인수만 반환할지 여부입니다."""
 
     @property
     def _type(self) -> str:
@@ -155,20 +155,20 @@ class JsonOutputFunctionsParser(BaseCumulativeTransformOutputParser[Any]):
 
 
 class JsonKeyOutputFunctionsParser(JsonOutputFunctionsParser):
-    """Parse an output as the element of the JSON object."""
+    """출력을 JSON 객체의 요소로 파싱합니다."""
 
     key_name: str
-    """The name of the key to return."""
+    """반환할 키의 이름입니다."""
 
     def parse_result(self, result: list[Generation], *, partial: bool = False) -> Any:
-        """Parse the result of an LLM call to a JSON object.
+        """LLM 호출 결과를 JSON 객체로 파싱합니다.
 
         Args:
-            result: The result of the LLM call.
-            partial: Whether to parse partial JSON objects.
+            result: LLM 호출의 결과입니다.
+            partial: 부분 JSON 객체를 파싱할지 여부입니다.
 
         Returns:
-            The parsed JSON object.
+            파싱된 JSON 객체를 반환합니다.
         """
         res = super().parse_result(result, partial=partial)
         if partial and res is None:
@@ -177,15 +177,14 @@ class JsonKeyOutputFunctionsParser(JsonOutputFunctionsParser):
 
 
 class PydanticOutputFunctionsParser(OutputFunctionsParser):
-    """Parse an output as a Pydantic object.
+    """출력을 Pydantic 객체로 파싱합니다.
 
-    This parser is used to parse the output of a chat model that uses OpenAI function
-    format to invoke functions.
+    이 파서는 OpenAI 함수 형식을 사용하여 함수를 호출하는 채팅 모델의 출력을 파싱하는
+    데 사용됩니다.
 
-    The parser extracts the function call invocation and matches them to the Pydantic
-    schema provided.
+    파서는 함수 호출 호출을 추출하고 제공된 Pydantic 스키마와 일치시킵니다.
 
-    An exception will be raised if the function call does not match the provided schema.
+    함수 호출이 제공된 스키마와 일치하지 않으면 예외가 발생합니다.
 
     Example:
         ```python
@@ -220,25 +219,24 @@ class PydanticOutputFunctionsParser(OutputFunctionsParser):
     """
 
     pydantic_schema: type[BaseModel] | dict[str, type[BaseModel]]
-    """The Pydantic schema to parse the output with.
+    """출력을 파싱할 Pydantic 스키마입니다.
 
-    If multiple schemas are provided, then the function name will be used to
-    determine which schema to use.
+    여러 스키마가 제공되면 함수 이름을 사용하여 사용할 스키마를 결정합니다.
     """
 
     @model_validator(mode="before")
     @classmethod
     def validate_schema(cls, values: dict) -> Any:
-        """Validate the Pydantic schema.
+        """Pydantic 스키마를 검증합니다.
 
         Args:
-            values: The values to validate.
+            values: 검증할 값입니다.
 
         Returns:
-            The validated values.
+            검증된 값을 반환합니다.
 
         Raises:
-            ValueError: If the schema is not a Pydantic schema.
+            ValueError: 스키마가 Pydantic 스키마가 아닌 경우 발생합니다.
         """
         schema = values["pydantic_schema"]
         if "args_only" not in values:
@@ -293,21 +291,21 @@ class PydanticOutputFunctionsParser(OutputFunctionsParser):
 
 
 class PydanticAttrOutputFunctionsParser(PydanticOutputFunctionsParser):
-    """Parse an output as an attribute of a Pydantic object."""
+    """출력을 Pydantic 객체의 속성으로 파싱합니다."""
 
     attr_name: str
-    """The name of the attribute to return."""
+    """반환할 속성의 이름입니다."""
 
     @override
     def parse_result(self, result: list[Generation], *, partial: bool = False) -> Any:
-        """Parse the result of an LLM call to a JSON object.
+        """LLM 호출 결과를 JSON 객체로 파싱합니다.
 
         Args:
-            result: The result of the LLM call.
-            partial: Whether to parse partial JSON objects.
+            result: LLM 호출의 결과입니다.
+            partial: 부분 JSON 객체를 파싱할지 여부입니다.
 
         Returns:
-            The parsed JSON object.
+            파싱된 JSON 객체를 반환합니다.
         """
         result = super().parse_result(result)
         return getattr(result, self.attr_name)

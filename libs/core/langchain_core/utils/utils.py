@@ -1,4 +1,4 @@
-"""Generic utility functions."""
+"""범용 유틸리티 함수."""
 
 import contextlib
 import datetime
@@ -22,20 +22,19 @@ from langchain_core.utils.pydantic import (
 
 
 def xor_args(*arg_groups: tuple[str, ...]) -> Callable:
-    """Validate specified keyword args are mutually exclusive.
+    """지정된 키워드 인자가 상호 배타적인지 검증합니다.
 
     Args:
-        *arg_groups: Groups of mutually exclusive keyword args.
+        *arg_groups: 상호 배타적인 키워드 인자의 그룹.
 
     Returns:
-        Decorator that validates the specified keyword args
-        are mutually exclusive.
+        지정된 키워드 인자가 상호 배타적인지 검증하는 데코레이터.
     """
 
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            """Validate exactly one arg in each group is not None."""
+            """각 그룹에서 정확히 하나의 인자가 None이 아닌지 검증합니다."""
             counts = [
                 sum(1 for arg in arg_group if kwargs.get(arg) is not None)
                 for arg_group in arg_groups
@@ -57,13 +56,13 @@ def xor_args(*arg_groups: tuple[str, ...]) -> Callable:
 
 
 def raise_for_status_with_text(response: Response) -> None:
-    """Raise an error with the response text.
+    """응답 텍스트와 함께 에러를 발생시킵니다.
 
     Args:
-        response: The response to check for errors.
+        response: 에러를 확인할 응답.
 
     Raises:
-        ValueError: If the response has an error status code.
+        ValueError: 응답에 에러 상태 코드가 있는 경우.
     """
     try:
         response.raise_for_status()
@@ -73,13 +72,13 @@ def raise_for_status_with_text(response: Response) -> None:
 
 @contextlib.contextmanager
 def mock_now(dt_value: datetime.datetime) -> Iterator[type]:
-    """Context manager for mocking out datetime.now() in unit tests.
+    """유닛 테스트에서 datetime.now()를 모킹하기 위한 컨텍스트 매니저.
 
     Args:
-        dt_value: The datetime value to use for datetime.now().
+        dt_value: datetime.now()에 사용할 datetime 값.
 
     Yields:
-        The mocked datetime class.
+        모킹된 datetime 클래스.
 
     Example:
         ```python
@@ -89,7 +88,7 @@ def mock_now(dt_value: datetime.datetime) -> Iterator[type]:
     """
 
     class MockDateTime(datetime.datetime):
-        """Mock datetime.datetime.now() with a fixed datetime."""
+        """고정된 datetime으로 datetime.datetime.now()를 모킹합니다."""
 
         @classmethod
         @override
@@ -117,20 +116,20 @@ def mock_now(dt_value: datetime.datetime) -> Iterator[type]:
 def guard_import(
     module_name: str, *, pip_name: str | None = None, package: str | None = None
 ) -> Any:
-    """Dynamically import a module.
+    """모듈을 동적으로 임포트합니다.
 
-    Raise an exception if the module is not installed.
+    모듈이 설치되지 않은 경우 예외를 발생시킵니다.
 
     Args:
-        module_name: The name of the module to import.
-        pip_name: The name of the module to install with pip.
-        package: The package to import the module from.
+        module_name: 임포트할 모듈의 이름.
+        pip_name: pip로 설치할 모듈의 이름.
+        package: 모듈을 임포트할 패키지.
 
     Returns:
-        The imported module.
+        임포트된 모듈.
 
     Raises:
-        ImportError: If the module is not installed.
+        ImportError: 모듈이 설치되지 않은 경우.
     """
     try:
         module = importlib.import_module(module_name, package)
@@ -151,18 +150,18 @@ def check_package_version(
     gt_version: str | None = None,
     gte_version: str | None = None,
 ) -> None:
-    """Check the version of a package.
+    """패키지의 버전을 확인합니다.
 
     Args:
-        package: The name of the package.
-        lt_version: The version must be less than this.
-        lte_version: The version must be less than or equal to this.
-        gt_version: The version must be greater than this.
-        gte_version: The version must be greater than or equal to this.
+        package: 패키지의 이름.
+        lt_version: 버전이 이보다 작아야 합니다.
+        lte_version: 버전이 이보다 작거나 같아야 합니다.
+        gt_version: 버전이 이보다 커야 합니다.
+        gte_version: 버전이 이보다 크거나 같아야 합니다.
 
 
     Raises:
-        ValueError: If the package version does not meet the requirements.
+        ValueError: 패키지 버전이 요구 사항을 충족하지 않는 경우.
     """
     imported_version = parse(version(package))
     if lt_version is not None and imported_version >= parse(lt_version):
@@ -192,13 +191,13 @@ def check_package_version(
 
 
 def get_pydantic_field_names(pydantic_cls: Any) -> set[str]:
-    """Get field names, including aliases, for a pydantic class.
+    """pydantic 클래스의 필드 이름(별칭 포함)을 가져옵니다.
 
     Args:
-        pydantic_cls: Pydantic class.
+        pydantic_cls: Pydantic 클래스.
 
     Returns:
-        Field names.
+        필드 이름.
     """
     all_required_field_names = set()
     if is_pydantic_v1_subclass(pydantic_cls):
@@ -304,13 +303,13 @@ def build_extra_kwargs(
 
 
 def convert_to_secret_str(value: SecretStr | str) -> SecretStr:
-    """Convert a string to a SecretStr if needed.
+    """필요한 경우 문자열을 SecretStr로 변환합니다.
 
     Args:
-        value: The value to convert.
+        value: 변환할 값.
 
     Returns:
-        The SecretStr value.
+        SecretStr 값.
     """
     if isinstance(value, SecretStr):
         return value
@@ -365,31 +364,30 @@ def from_env(
     default: str | _NoDefaultType | None = _NoDefault,
     error_message: str | None = None,
 ) -> Callable[[], str] | Callable[[], str | None]:
-    """Create a factory method that gets a value from an environment variable.
+    """환경 변수에서 값을 가져오는 팩토리 메서드를 생성합니다.
 
     Args:
-        key: The environment variable to look up. If a list of keys is provided,
-            the first key found in the environment will be used.
-            If no key is found, the default value will be used if set,
-            otherwise an error will be raised.
-        default: The default value to return if the environment variable is not set.
-        error_message: the error message which will be raised if the key is not found
-            and no default value is provided.
-            This will be raised as a ValueError.
+        key: 찾을 환경 변수. 키의 리스트가 제공된 경우,
+            환경에서 발견된 첫 번째 키가 사용됩니다.
+            키를 찾을 수 없는 경우 기본값이 설정되어 있으면 사용되고,
+            그렇지 않으면 에러가 발생합니다.
+        default: 환경 변수가 설정되지 않은 경우 반환할 기본값.
+        error_message: 키를 찾을 수 없고 기본값이 제공되지 않은 경우
+            발생시킬 에러 메시지.
+            ValueError로 발생됩니다.
 
     Returns:
-        factory method that will look up the value from the environment.
+        환경에서 값을 찾는 팩토리 메서드.
     """
 
     def get_from_env_fn() -> str | None:
-        """Get a value from an environment variable.
+        """환경 변수에서 값을 가져옵니다.
 
         Raises:
-            ValueError: If the environment variable is not set and no default is
-                provided.
+            ValueError: 환경 변수가 설정되지 않고 기본값이 제공되지 않은 경우.
 
         Returns:
-            The value from the environment.
+            환경에서 가져온 값.
         """
         if isinstance(key, (list, tuple)):
             for k in key:
@@ -437,28 +435,27 @@ def secret_from_env(
     default: str | _NoDefaultType | None = _NoDefault,
     error_message: str | None = None,
 ) -> Callable[[], SecretStr | None] | Callable[[], SecretStr]:
-    """Secret from env.
+    """환경 변수에서 시크릿을 가져옵니다.
 
     Args:
-        key: The environment variable to look up.
-        default: The default value to return if the environment variable is not set.
-        error_message: the error message which will be raised if the key is not found
-            and no default value is provided.
-            This will be raised as a ValueError.
+        key: 찾을 환경 변수.
+        default: 환경 변수가 설정되지 않은 경우 반환할 기본값.
+        error_message: 키를 찾을 수 없고 기본값이 제공되지 않은 경우
+            발생시킬 에러 메시지.
+            ValueError로 발생됩니다.
 
     Returns:
-        factory method that will look up the secret from the environment.
+        환경에서 시크릿을 찾는 팩토리 메서드.
     """
 
     def get_secret_from_env() -> SecretStr | None:
-        """Get a value from an environment variable.
+        """환경 변수에서 값을 가져옵니다.
 
         Raises:
-            ValueError: If the environment variable is not set and no default is
-                provided.
+            ValueError: 환경 변수가 설정되지 않고 기본값이 제공되지 않은 경우.
 
         Returns:
-            The secret from the environment.
+            환경에서 가져온 시크릿.
         """
         if isinstance(key, (list, tuple)):
             for k in key:
@@ -483,28 +480,28 @@ def secret_from_env(
 
 
 LC_AUTO_PREFIX = "lc_"
-"""LangChain auto-generated ID prefix for messages and content blocks."""
+"""메시지 및 콘텐츠 블록을 위한 LangChain 자동 생성 ID 접두사."""
 
 LC_ID_PREFIX = "lc_run-"
-"""Internal tracing/callback system identifier.
+"""내부 추적/콜백 시스템 식별자.
 
-Used for:
-- Tracing. Every LangChain operation (LLM call, chain execution, tool use, etc.)
-  gets a unique run_id (UUID)
-- Enables tracking parent-child relationships between operations
+사용처:
+- 추적. 모든 LangChain 작업 (LLM 호출, 체인 실행, 도구 사용 등)은
+  고유한 run_id (UUID)를 얻습니다
+- 작업 간 부모-자식 관계 추적을 가능하게 합니다
 """
 
 
 def ensure_id(id_val: str | None) -> str:
-    """Ensure the ID is a valid string, generating a new UUID if not provided.
+    """ID가 유효한 문자열인지 확인하고, 제공되지 않은 경우 새 UUID를 생성합니다.
 
-    Auto-generated UUIDs are prefixed by `'lc_'` to indicate they are
-    LangChain-generated IDs.
+    자동 생성된 UUID는 LangChain에서 생성된 ID임을 나타내기 위해
+    `'lc_'` 접두사가 붙습니다.
 
     Args:
-        id_val: Optional string ID value to validate.
+        id_val: 검증할 선택적 문자열 ID 값.
 
     Returns:
-        A string ID, either the validated provided value or a newly generated UUID4.
+        문자열 ID, 검증된 제공 값이거나 새로 생성된 UUID4.
     """
     return id_val or f"{LC_AUTO_PREFIX}{uuid4()}"

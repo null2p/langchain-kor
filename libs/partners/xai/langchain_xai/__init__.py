@@ -1,4 +1,4 @@
-"""LangChain integration with xAI."""
+"""xAI와의 LangChain 통합."""
 
 from langchain_xai.chat_models import ChatXAI
 

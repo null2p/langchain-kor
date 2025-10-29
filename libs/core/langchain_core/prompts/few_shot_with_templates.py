@@ -1,4 +1,4 @@
-"""Prompt template that contains few shot examples."""
+"""Few-shot 예제를 포함하는 프롬프트 템플릿."""
 
 from pathlib import Path
 from typing import Any
@@ -15,38 +15,38 @@ from langchain_core.prompts.string import (
 
 
 class FewShotPromptWithTemplates(StringPromptTemplate):
-    """Prompt template that contains few shot examples."""
+    """Few-shot 예제를 포함하는 프롬프트 템플릿."""
 
     examples: list[dict] | None = None
-    """Examples to format into the prompt.
-    Either this or example_selector should be provided."""
+    """프롬프트에 형식화할 예제.
+    이것 또는 example_selector 중 하나를 제공해야 합니다."""
 
     example_selector: Any = None
-    """ExampleSelector to choose the examples to format into the prompt.
-    Either this or examples should be provided."""
+    """프롬프트에 형식화할 예제를 선택하는 ExampleSelector.
+    이것 또는 examples 중 하나를 제공해야 합니다."""
 
     example_prompt: PromptTemplate
-    """PromptTemplate used to format an individual example."""
+    """개별 예제를 형식화하는 데 사용되는 PromptTemplate."""
 
     suffix: StringPromptTemplate
-    """A PromptTemplate to put after the examples."""
+    """예제 뒤에 넣을 PromptTemplate."""
 
     example_separator: str = "\n\n"
-    """String separator used to join the prefix, the examples, and suffix."""
+    """접두사, 예제 및 접미사를 결합하는 데 사용되는 문자열 구분자."""
 
     prefix: StringPromptTemplate | None = None
-    """A PromptTemplate to put before the examples."""
+    """예제 앞에 넣을 PromptTemplate."""
 
     template_format: PromptTemplateFormat = "f-string"
-    """The format of the prompt template.
-    Options are: 'f-string', 'jinja2', 'mustache'."""
+    """프롬프트 템플릿의 형식.
+    옵션: 'f-string', 'jinja2', 'mustache'."""
 
     validate_template: bool = False
-    """Whether or not to try validating the template."""
+    """템플릿 유효성 검사를 시도할지 여부."""
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "prompts", "few_shot_with_templates"]`
@@ -56,7 +56,7 @@ class FewShotPromptWithTemplates(StringPromptTemplate):
     @model_validator(mode="before")
     @classmethod
     def check_examples_and_selector(cls, values: dict) -> Any:
-        """Check that one and only one of examples/example_selector are provided."""
+        """examples/example_selector 중 하나만 제공되었는지 확인합니다."""
         examples = values.get("examples")
         example_selector = values.get("example_selector")
         if examples and example_selector:
@@ -71,7 +71,7 @@ class FewShotPromptWithTemplates(StringPromptTemplate):
 
     @model_validator(mode="after")
     def template_is_valid(self) -> Self:
-        """Check that prefix, suffix, and input variables are consistent."""
+        """접두사, 접미사 및 입력 변수가 일관성이 있는지 확인합니다."""
         if self.validate_template:
             input_variables = self.input_variables
             expected_input_variables = set(self.suffix.input_variables)
@@ -113,13 +113,13 @@ class FewShotPromptWithTemplates(StringPromptTemplate):
         raise ValueError
 
     def format(self, **kwargs: Any) -> str:
-        """Format the prompt with the inputs.
+        """입력으로 프롬프트를 형식화합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 인자.
 
         Returns:
-            A formatted string.
+            형식화된 문자열.
 
         Example:
         ```python
@@ -160,13 +160,13 @@ class FewShotPromptWithTemplates(StringPromptTemplate):
         return DEFAULT_FORMATTER_MAPPING[self.template_format](template, **kwargs)
 
     async def aformat(self, **kwargs: Any) -> str:
-        """Async format the prompt with the inputs.
+        """입력으로 프롬프트를 비동기적으로 형식화합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 인자.
 
         Returns:
-            A formatted string.
+            형식화된 문자열.
         """
         kwargs = self._merge_partial_and_user_variables(**kwargs)
         # Get the examples to use.
@@ -205,17 +205,17 @@ class FewShotPromptWithTemplates(StringPromptTemplate):
 
     @property
     def _prompt_type(self) -> str:
-        """Return the prompt type key."""
+        """프롬프트 타입 키를 반환합니다."""
         return "few_shot_with_templates"
 
     def save(self, file_path: Path | str) -> None:
-        """Save the prompt to a file.
+        """프롬프트를 파일에 저장합니다.
 
         Args:
-            file_path: The path to save the prompt to.
+            file_path: 프롬프트를 저장할 경로.
 
         Raises:
-            ValueError: If example_selector is provided.
+            ValueError: example_selector가 제공된 경우.
         """
         if self.example_selector:
             msg = "Saving an example selector is not currently supported"

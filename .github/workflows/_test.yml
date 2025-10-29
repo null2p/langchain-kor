@@ -1,7 +1,7 @@
-# Runs unit tests with both current and minimum supported dependency versions
-# to ensure compatibility across the supported range.
+# 현재 및 최소 지원 의존성 버전으로 유닛 테스트를 실행하여
+# 지원되는 범위에서의 호환성을 보장합니다.
 
-name: "🧪 Unit Testing"
+name: "🧪 유닛 테스팅"
 
 on:
   workflow_call:
@@ -9,11 +9,11 @@ on:
       working-directory:
         required: true
         type: string
-        description: "From which folder this pipeline executes"
+        description: "이 파이프라인이 실행되는 폴더"
       python-version:
         required: true
         type: string
-        description: "Python version to use"
+        description: "사용할 Python 버전"
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ env:
   UV_NO_SYNC: "true"
 
 jobs:
-  # Main test job - runs unit tests with current deps, then retests with minimum versions
+  # 주요 테스트 작업 - 현재 의존성으로 유닛 테스트를 실행한 다음 최소 버전으로 재테스트합니다
   build:
     defaults:
       run:
@@ -32,10 +32,10 @@ jobs:
     timeout-minutes: 20
     name: "Python ${{ inputs.python-version }}"
     steps:
-      - name: "📋 Checkout Code"
+      - name: "📋 코드 체크아웃"
         uses: actions/checkout@v5
 
-      - name: "🐍 Set up Python ${{ inputs.python-version }} + UV"
+      - name: "🐍 Python ${{ inputs.python-version }} + UV 설정"
         uses: "./.github/actions/uv_setup"
         id: setup-python
         with:
@@ -43,16 +43,16 @@ jobs:
           cache-suffix: test-${{ inputs.working-directory }}
           working-directory: ${{ inputs.working-directory }}
 
-      - name: "📦 Install Test Dependencies"
+      - name: "📦 테스트 의존성 설치"
         shell: bash
         run: uv sync --group test --dev
 
-      - name: "🧪 Run Core Unit Tests"
+      - name: "🧪 핵심 유닛 테스트 실행"
         shell: bash
         run: |
           make test
 
-      - name: "🔍 Calculate Minimum Dependency Versions"
+      - name: "🔍 최소 의존성 버전 계산"
         working-directory: ${{ inputs.working-directory }}
         id: min-version
         shell: bash
@@ -63,7 +63,7 @@ jobs:
           echo "min-versions=$min_versions" >> "$GITHUB_OUTPUT"
           echo "min-versions=$min_versions"
 
-      - name: "🧪 Run Tests with Minimum Dependencies"
+      - name: "🧪 최소 의존성으로 테스트 실행"
         if: ${{ steps.min-version.outputs.min-versions != '' }}
         env:
           MIN_VERSIONS: ${{ steps.min-version.outputs.min-versions }}
@@ -72,7 +72,7 @@ jobs:
           make tests
         working-directory: ${{ inputs.working-directory }}
 
-      - name: "🧹 Verify Clean Working Directory"
+      - name: "🧹 깨끗한 작업 디렉토리 확인"
         shell: bash
         run: |
           set -eu
@@ -80,6 +80,6 @@ jobs:
           STATUS="$(git status)"
           echo "$STATUS"
 
-          # grep will exit non-zero if the target message isn't found,
-          # and `set -e` above will cause the step to fail.
+          # 대상 메시지를 찾지 못하면 grep이 0이 아닌 값으로 종료하고,
+          # 위의 `set -e`가 단계를 실패하게 합니다.
           echo "$STATUS" | grep 'nothing to commit, working tree clean'

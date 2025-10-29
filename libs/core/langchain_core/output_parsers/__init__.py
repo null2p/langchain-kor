@@ -1,4 +1,4 @@
-"""**OutputParser** classes parse the output of an LLM call."""
+"""**OutputParser** 클래스는 LLM 호출의 출력을 파싱합니다."""
 
 from typing import TYPE_CHECKING
 

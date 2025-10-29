@@ -1,4 +1,4 @@
-"""Function Message."""
+"""함수 메시지."""
 
 from typing import Any, Literal
 
@@ -13,32 +13,31 @@ from langchain_core.utils._merge import merge_dicts
 
 
 class FunctionMessage(BaseMessage):
-    """Message for passing the result of executing a tool back to a model.
+    """도구 실행 결과를 모델에 다시 전달하기 위한 메시지입니다.
 
-    `FunctionMessage` are an older version of the `ToolMessage` schema, and
-    do not contain the `tool_call_id` field.
+    `FunctionMessage`는 `ToolMessage` 스키마의 이전 버전이며,
+    `tool_call_id` 필드를 포함하지 않습니다.
 
-    The `tool_call_id` field is used to associate the tool call request with the
-    tool call response. Useful in situations where a chat model is able
-    to request multiple tool calls in parallel.
+    `tool_call_id` 필드는 도구 호출 요청과 도구 호출 응답을 연결하는 데 사용됩니다.
+    채팅 모델이 여러 도구 호출을 병렬로 요청할 수 있는 상황에서 유용합니다.
 
     """
 
     name: str
-    """The name of the function that was executed."""
+    """실행된 함수의 이름입니다."""
 
     type: Literal["function"] = "function"
-    """The type of the message (used for serialization)."""
+    """메시지의 타입입니다 (직렬화에 사용됨)."""
 
 
 class FunctionMessageChunk(FunctionMessage, BaseMessageChunk):
-    """Function Message chunk."""
+    """함수 메시지 청크입니다."""
 
     # Ignoring mypy re-assignment here since we're overriding the value
     # to make sure that the chunk variant can be discriminated from the
     # non-chunk variant.
     type: Literal["FunctionMessageChunk"] = "FunctionMessageChunk"  # type: ignore[assignment]
-    """The type of the message (used for serialization)."""
+    """메시지의 타입입니다 (직렬화에 사용됨)."""
 
     @override
     def __add__(self, other: Any) -> BaseMessageChunk:  # type: ignore[override]

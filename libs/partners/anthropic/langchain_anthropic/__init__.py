@@ -1,4 +1,4 @@
-"""Claude (Anthropic) partner package for LangChain."""
+"""LangChain용 Claude (Anthropic) 파트너 패키지."""
 
 from langchain_anthropic.chat_models import (
     ChatAnthropic,

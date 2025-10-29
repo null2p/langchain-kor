@@ -1,118 +1,117 @@
-name: "✨ Feature Request"
-description: Request a new feature or enhancement for LangChain. For questions, please use the LangChain forum.
+name: "✨ 기능 요청"
+description: LangChain을 위한 새로운 기능이나 개선 사항을 요청합니다. 질문은 LangChain 포럼을 사용해 주세요.
 labels: ["feature request"]
 type: feature
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to request a new feature.
+        새로운 기능을 요청하는 시간을 내주셔서 감사합니다.
 
-        Use this to request NEW FEATURES or ENHANCEMENTS in LangChain. For bug reports, please use the bug report template. For usage questions and general design questions, please use the [LangChain Forum](https://forum.langchain.com/).
+        LangChain의 새로운 기능이나 개선 사항을 요청하려면 이 템플릿을 사용하세요. 버그 리포트는 버그 리포트 템플릿을 사용해 주세요. 사용 질문 및 일반적인 설계 질문은 [LangChain 포럼](https://forum.langchain.com/)을 사용해 주세요.
 
-        Relevant links to check before filing a feature request to see if your request has already been made or
-        if there's another way to achieve what you want:
+        기능 요청을 제출하기 전에 요청이 이미 이루어졌는지 또는 원하는 것을 달성할 다른 방법이 있는지 확인할 수 있는 관련 링크:
 
-        * [LangChain Forum](https://forum.langchain.com/),
-        * [LangChain documentation with the integrated search](https://docs.langchain.com/oss/python/langchain/overview),
-        * [API Reference](https://reference.langchain.com/python/),
+        * [LangChain 포럼](https://forum.langchain.com/),
+        * [통합 검색이 있는 LangChain 문서](https://docs.langchain.com/oss/python/langchain/overview),
+        * [API 참조](https://reference.langchain.com/python/),
         * [LangChain ChatBot](https://chat.langchain.com/)
-        * [GitHub search](https://github.com/langchain-ai/langchain),
+        * [GitHub 검색](https://github.com/langchain-ai/langchain),
   - type: checkboxes
     id: checks
     attributes:
-      label: Checked other resources
-      description: Please confirm and check all the following options.
+      label: 다른 리소스 확인함
+      description: 다음 모든 옵션을 확인하고 체크해 주세요.
       options:
-        - label: This is a feature request, not a bug report or usage question.
+        - label: 이것은 버그 리포트나 사용 질문이 아닌 기능 요청입니다.
           required: true
-        - label: I added a clear and descriptive title that summarizes the feature request.
+        - label: 기능 요청을 요약하는 명확하고 설명적인 제목을 추가했습니다.
           required: true
-        - label: I used the GitHub search to find a similar feature request and didn't find it.
+        - label: GitHub 검색을 사용하여 유사한 기능 요청을 찾았지만 찾지 못했습니다.
           required: true
-        - label: I checked the LangChain documentation and API reference to see if this feature already exists.
+        - label: 이 기능이 이미 존재하는지 확인하기 위해 LangChain 문서와 API 참조를 확인했습니다.
           required: true
-        - label: This is not related to the langchain-community package.
+        - label: 이것은 langchain-community 패키지와 관련이 없습니다.
           required: true
   - type: textarea
     id: feature-description
     validations:
       required: true
     attributes:
-      label: Feature Description
+      label: 기능 설명
       description: |
-        Please provide a clear and concise description of the feature you would like to see added to LangChain.
+        LangChain에 추가되었으면 하는 기능에 대한 명확하고 간결한 설명을 제공해 주세요.
 
-        What specific functionality are you requesting? Be as detailed as possible.
+        어떤 특정 기능을 요청하고 있습니까? 가능한 한 자세히 설명해 주세요.
       placeholder: |
-        I would like LangChain to support...
+        LangChain이 ...를 지원했으면 합니다.
 
-        This feature would allow users to...
+        이 기능은 사용자가 ...를 할 수 있게 해줄 것입니다.
   - type: textarea
     id: use-case
     validations:
       required: true
     attributes:
-      label: Use Case
+      label: 사용 사례
       description: |
-        Describe the specific use case or problem this feature would solve.
+        이 기능이 해결할 특정 사용 사례나 문제를 설명해 주세요.
 
-        Why do you need this feature? What problem does it solve for you or other users?
+        왜 이 기능이 필요합니까? 당신이나 다른 사용자들에게 어떤 문제를 해결합니까?
       placeholder: |
-        I'm trying to build an application that...
+        저는 ...를 하는 애플리케이션을 만들려고 합니다.
 
-        Currently, I have to work around this by...
+        현재는 ...로 우회해야 합니다.
 
-        This feature would help me/users to...
+        이 기능은 저/사용자들이 ...하는 데 도움이 될 것입니다.
   - type: textarea
     id: proposed-solution
     validations:
       required: false
     attributes:
-      label: Proposed Solution
+      label: 제안된 솔루션
       description: |
-        If you have ideas about how this feature could be implemented, please describe them here.
+        이 기능을 어떻게 구현할 수 있을지에 대한 아이디어가 있다면 여기에 설명해 주세요.
 
-        This is optional but can be helpful for maintainers to understand your vision.
+        선택 사항이지만 유지 관리자가 귀하의 비전을 이해하는 데 도움이 될 수 있습니다.
       placeholder: |
-        I think this could be implemented by...
+        이것은 ...를 통해 구현될 수 있다고 생각합니다.
 
-        The API could look like...
+        API는 다음과 같을 수 있습니다...
 
         ```python
-        # Example of how the feature might work
+        # 기능이 어떻게 작동할 수 있는지의 예
         ```
   - type: textarea
     id: alternatives
     validations:
       required: false
     attributes:
-      label: Alternatives Considered
+      label: 고려한 대안
       description: |
-        Have you considered any alternative solutions or workarounds?
+        대안 솔루션이나 우회 방법을 고려해 보셨습니까?
 
-        What other approaches have you tried or considered?
+        시도했거나 고려한 다른 접근 방식은 무엇입니까?
       placeholder: |
-        I've tried using...
+        저는 ...를 사용해 보았습니다.
 
-        Alternative approaches I considered:
+        고려한 대안 접근 방식:
         1. ...
         2. ...
 
-        But these don't work because...
+        그러나 이것들은 ...때문에 작동하지 않습니다.
   - type: textarea
     id: additional-context
     validations:
       required: false
     attributes:
-      label: Additional Context
+      label: 추가 컨텍스트
       description: |
-        Add any other context, screenshots, examples, or references that would help explain your feature request.
+        기능 요청을 설명하는 데 도움이 될 다른 컨텍스트, 스크린샷, 예제 또는 참조를 추가하세요.
       placeholder: |
-        Related issues: #...
+        관련 이슈: #...
 
-        Similar features in other libraries:
+        다른 라이브러리의 유사한 기능:
         - ...
 
-        Additional context or examples:
+        추가 컨텍스트 또는 예제:
         - ...

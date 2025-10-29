@@ -1,4 +1,4 @@
-"""Generate migrations from langchain to langchain-community or core packages."""
+"""langchain에서 langchain-community 또는 core 패키지로의 마이그레이션을 생성합니다."""
 
 import importlib
 import inspect
@@ -11,15 +11,15 @@ def generate_raw_migrations(
     to_package: str,
     filter_by_all: bool = False,  # noqa: FBT001, FBT002
 ) -> list[tuple[str, str]]:
-    """Scan the `langchain` package and generate migrations for all modules.
+    """`langchain` 패키지를 스캔하고 모든 모듈에 대한 마이그레이션을 생성합니다.
 
     Args:
-        from_package: The package to migrate from.
-        to_package: The package to migrate to.
-        filter_by_all: Whether to only consider items in `__all__`.
+        from_package: 마이그레이션할 원본 패키지.
+        to_package: 마이그레이션할 대상 패키지.
+        filter_by_all: `__all__`에 있는 항목만 고려할지 여부.
 
     Returns:
-        A list of tuples containing the original import path and the new import path.
+        원본 import 경로와 새로운 import 경로를 포함하는 튜플의 리스트.
     """
     package = importlib.import_module(from_package)
 
@@ -73,32 +73,30 @@ def generate_raw_migrations(
 
 
 def generate_top_level_imports(pkg: str) -> list[tuple[str, str]]:
-    """Look at all the top level modules in langchain_community.
+    """langchain_community의 모든 최상위 모듈을 살펴봅니다.
 
-    Attempt to import everything from each `__init__` file. For example,
+    각 `__init__` 파일에서 모든 것을 import하려고 시도합니다. 예를 들어,
 
     langchain_community/
         chat_models/
-            __init__.py # <-- import everything from here
+            __init__.py # <-- 여기서 모든 것을 import
         llm/
-            __init__.py # <-- import everything from here
+            __init__.py # <-- 여기서 모든 것을 import
 
-    It'll collect all the imports, import the classes / functions it can find
-    there. It'll return a list of 2-tuples
+    모든 import를 수집하고, 찾을 수 있는 클래스/함수를 import합니다.
+    2-튜플의 리스트를 반환합니다.
 
-    Each tuple will contain the fully qualified path of the class / function to where
-    its logic is defined.
-    (e.g., `langchain_community.chat_models.xyz_implementation.ver2.XYZ`)
-    and the second tuple will contain the path
-    to importing it from the top level namespaces
-    (e.g., `langchain_community.chat_models.XYZ`)
+    각 튜플은 클래스/함수의 정규화된 경로를 포함하며, 이는 해당 로직이
+    정의된 위치를 나타냅니다.
+    (예: `langchain_community.chat_models.xyz_implementation.ver2.XYZ`)
+    그리고 두 번째 튜플은 최상위 네임스페이스에서 import하는 경로를 포함합니다.
+    (예: `langchain_community.chat_models.XYZ`)
 
     Args:
-        pkg: The package to scan.
+        pkg: 스캔할 패키지.
 
     Returns:
-        A list of tuples containing the fully qualified path and the top-level
-        import path.
+        정규화된 경로와 최상위 import 경로를 포함하는 튜플의 리스트.
     """
     package = importlib.import_module(pkg)
 
@@ -145,16 +143,15 @@ def generate_simplified_migrations(
     to_package: str,
     filter_by_all: bool = True,  # noqa: FBT001, FBT002
 ) -> list[tuple[str, str]]:
-    """Get all the raw migrations, then simplify them if possible.
+    """모든 원시 마이그레이션을 가져와서 가능한 경우 단순화합니다.
 
     Args:
-        from_package: The package to migrate from.
-        to_package: The package to migrate to.
-        filter_by_all: Whether to only consider items in `__all__`.
+        from_package: 마이그레이션할 원본 패키지.
+        to_package: 마이그레이션할 대상 패키지.
+        filter_by_all: `__all__`에 있는 항목만 고려할지 여부.
 
     Returns:
-        A list of tuples containing the original import path and the simplified
-        import path.
+        원본 import 경로와 단순화된 import 경로를 포함하는 튜플의 리스트.
     """
     raw_migrations = generate_raw_migrations(
         from_package,

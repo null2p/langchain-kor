@@ -1,3 +1,5 @@
+"""HuggingFace 통합."""
+
 from langchain_huggingface.chat_models import (
     ChatHuggingFace,  # type: ignore[import-not-found]
 )

@@ -1,4 +1,4 @@
-"""BasePrompt schema definition."""
+"""BasePrompt 스키마 정의."""
 
 from __future__ import annotations
 
@@ -28,26 +28,26 @@ PromptTemplateFormat = Literal["f-string", "mustache", "jinja2"]
 
 
 def jinja2_formatter(template: str, /, **kwargs: Any) -> str:
-    """Format a template using jinja2.
+    """jinja2를 사용하여 템플릿을 포맷합니다.
 
-    *Security warning*:
-        As of LangChain 0.0.329, this method uses Jinja2's
-        SandboxedEnvironment by default. However, this sand-boxing should
-        be treated as a best-effort approach rather than a guarantee of security.
-        Do not accept jinja2 templates from untrusted sources as they may lead
-        to arbitrary Python code execution.
+    *보안 경고*:
+        LangChain 0.0.329부터 이 메서드는 기본적으로 Jinja2의
+        SandboxedEnvironment를 사용합니다. 하지만 이 샌드박싱은
+        보안을 보장하는 것이 아니라 최선의 노력으로 취급해야 합니다.
+        신뢰할 수 없는 출처의 jinja2 템플릿은 허용하지 마세요.
+        임의의 Python 코드 실행으로 이어질 수 있습니다.
 
         https://jinja.palletsprojects.com/en/3.1.x/sandbox/
 
     Args:
-        template: The template string.
-        **kwargs: The variables to format the template with.
+        template: 템플릿 문자열.
+        **kwargs: 템플릿을 포맷할 변수.
 
     Returns:
-        The formatted string.
+        포맷된 문자열.
 
     Raises:
-        ImportError: If jinja2 is not installed.
+        ImportError: jinja2가 설치되지 않은 경우.
     """
     if not _HAS_JINJA2:
         msg = (
@@ -70,13 +70,13 @@ def jinja2_formatter(template: str, /, **kwargs: Any) -> str:
 
 
 def validate_jinja2(template: str, input_variables: list[str]) -> None:
-    """Validate that the input variables are valid for the template.
+    """입력 변수가 템플릿에 유효한지 검증합니다.
 
-    Issues a warning if missing or extra variables are found.
+    누락되거나 추가 변수가 발견되면 경고를 발생시킵니다.
 
     Args:
-        template: The template string.
-        input_variables: The input variables.
+        template: 템플릿 문자열.
+        input_variables: 입력 변수.
     """
     input_variables_set = set(input_variables)
     valid_variables = _get_jinja2_variables_from_template(template)
@@ -107,14 +107,14 @@ def _get_jinja2_variables_from_template(template: str) -> set[str]:
 
 
 def mustache_formatter(template: str, /, **kwargs: Any) -> str:
-    """Format a template using mustache.
+    """mustache를 사용하여 템플릿을 포맷합니다.
 
     Args:
-        template: The template string.
-        **kwargs: The variables to format the template with.
+        template: 템플릿 문자열.
+        **kwargs: 템플릿을 포맷할 변수.
 
     Returns:
-        The formatted string.
+        포맷된 문자열.
     """
     return mustache.render(template, kwargs)
 
@@ -122,16 +122,15 @@ def mustache_formatter(template: str, /, **kwargs: Any) -> str:
 def mustache_template_vars(
     template: str,
 ) -> set[str]:
-    """Get the top-level variables from a mustache template.
+    """mustache 템플릿에서 최상위 변수를 가져옵니다.
 
-    For nested variables like `{{person.name}}`, only the top-level
-    key (`person`) is returned.
+    `{{person.name}}`과 같은 중첩 변수의 경우 최상위 키(`person`)만 반환됩니다.
 
     Args:
-        template: The template string.
+        template: 템플릿 문자열.
 
     Returns:
-       The top-level variables from the template.
+       템플릿의 최상위 변수.
     """
     variables: set[str] = set()
     section_depth = 0
@@ -153,13 +152,13 @@ Defs = dict[str, "Defs"]
 
 
 def mustache_schema(template: str) -> type[BaseModel]:
-    """Get the variables from a mustache template.
+    """mustache 템플릿에서 변수를 가져옵니다.
 
     Args:
-        template: The template string.
+        template: 템플릿 문자열.
 
     Returns:
-        The variables from the template as a Pydantic model.
+        Pydantic 모델로서의 템플릿 변수.
     """
     fields = {}
     prefix: tuple[str, ...] = ()
@@ -216,16 +215,16 @@ DEFAULT_VALIDATOR_MAPPING: dict[str, Callable] = {
 def check_valid_template(
     template: str, template_format: str, input_variables: list[str]
 ) -> None:
-    """Check that template string is valid.
+    """템플릿 문자열이 유효한지 확인합니다.
 
     Args:
-        template: The template string.
-        template_format: The template format. Should be one of "f-string" or "jinja2".
-        input_variables: The input variables.
+        template: 템플릿 문자열.
+        template_format: 템플릿 형식. "f-string" 또는 "jinja2" 중 하나여야 합니다.
+        input_variables: 입력 변수.
 
     Raises:
-        ValueError: If the template format is not supported.
-        ValueError: If the prompt schema is invalid.
+        ValueError: 템플릿 형식이 지원되지 않는 경우.
+        ValueError: 프롬프트 스키마가 유효하지 않은 경우.
     """
     try:
         validator_func = DEFAULT_VALIDATOR_MAPPING[template_format]
@@ -246,17 +245,17 @@ def check_valid_template(
 
 
 def get_template_variables(template: str, template_format: str) -> list[str]:
-    """Get the variables from the template.
+    """템플릿에서 변수를 가져옵니다.
 
     Args:
-        template: The template string.
-        template_format: The template format. Should be one of "f-string" or "jinja2".
+        template: 템플릿 문자열.
+        template_format: 템플릿 형식. "f-string" 또는 "jinja2" 중 하나여야 합니다.
 
     Returns:
-        The variables from the template.
+        템플릿의 변수.
 
     Raises:
-        ValueError: If the template format is not supported.
+        ValueError: 템플릿 형식이 지원되지 않는 경우.
     """
     if template_format == "jinja2":
         # Get the variables for the template
@@ -275,11 +274,11 @@ def get_template_variables(template: str, template_format: str) -> list[str]:
 
 
 class StringPromptTemplate(BasePromptTemplate, ABC):
-    """String prompt that exposes the format method, returning a prompt."""
+    """프롬프트를 반환하는 format 메서드를 노출하는 문자열 프롬프트."""
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "prompts", "base"]`
@@ -287,24 +286,24 @@ class StringPromptTemplate(BasePromptTemplate, ABC):
         return ["langchain", "prompts", "base"]
 
     def format_prompt(self, **kwargs: Any) -> PromptValue:
-        """Format the prompt with the inputs.
+        """입력값으로 프롬프트를 포맷합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달될 모든 인수.
 
         Returns:
-            A formatted string.
+            포맷된 문자열.
         """
         return StringPromptValue(text=self.format(**kwargs))
 
     async def aformat_prompt(self, **kwargs: Any) -> PromptValue:
-        """Async format the prompt with the inputs.
+        """입력값으로 프롬프트를 비동기적으로 포맷합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달될 모든 인수.
 
         Returns:
-            A formatted string.
+            포맷된 문자열.
         """
         return StringPromptValue(text=await self.aformat(**kwargs))
 
@@ -312,13 +311,13 @@ class StringPromptTemplate(BasePromptTemplate, ABC):
         self,
         html: bool = False,  # noqa: FBT001,FBT002
     ) -> str:
-        """Get a pretty representation of the prompt.
+        """프롬프트의 예쁜 표현을 가져옵니다.
 
         Args:
-            html: Whether to return an HTML-formatted string.
+            html: HTML 형식 문자열을 반환할지 여부.
 
         Returns:
-            A pretty representation of the prompt.
+            프롬프트의 예쁜 표현.
         """
         # TODO: handle partials
         dummy_vars = {
@@ -331,12 +330,12 @@ class StringPromptTemplate(BasePromptTemplate, ABC):
         return self.format(**dummy_vars)
 
     def pretty_print(self) -> None:
-        """Print a pretty representation of the prompt."""
+        """프롬프트의 예쁜 표현을 출력합니다."""
         print(self.pretty_repr(html=is_interactive_env()))  # noqa: T201
 
 
 def is_subsequence(child: Sequence, parent: Sequence) -> bool:
-    """Return True if child is subsequence of parent."""
+    """child가 parent의 부분 수열이면 True를 반환합니다."""
     if len(child) == 0 or len(parent) == 0:
         return False
     if len(parent) < len(child):

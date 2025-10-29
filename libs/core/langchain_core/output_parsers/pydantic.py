@@ -1,4 +1,4 @@
-"""Output parsers using Pydantic."""
+"""Pydantic을 사용하는 출력 파서."""
 
 import json
 from typing import Annotated, Generic
@@ -17,10 +17,10 @@ from langchain_core.utils.pydantic import (
 
 
 class PydanticOutputParser(JsonOutputParser, Generic[TBaseModel]):
-    """Parse an output using a Pydantic model."""
+    """Pydantic 모델을 사용하여 출력을 파싱합니다."""
 
     pydantic_object: Annotated[type[TBaseModel], SkipValidation()]
-    """The Pydantic model to parse."""
+    """파싱에 사용할 Pydantic 모델입니다."""
 
     def _parse_obj(self, obj: dict) -> TBaseModel:
         try:
@@ -45,20 +45,20 @@ class PydanticOutputParser(JsonOutputParser, Generic[TBaseModel]):
     def parse_result(
         self, result: list[Generation], *, partial: bool = False
     ) -> TBaseModel | None:
-        """Parse the result of an LLM call to a Pydantic object.
+        """LLM 호출의 결과를 Pydantic 객체로 파싱합니다.
 
         Args:
-            result: The result of the LLM call.
-            partial: Whether to parse partial JSON objects.
-                If `True`, the output will be a JSON object containing
-                all the keys that have been returned so far.
+            result: LLM 호출의 결과입니다.
+            partial: 부분 JSON 객체를 파싱할지 여부입니다.
+                `True`이면, 출력은 지금까지 반환된 모든 키를 포함하는
+                JSON 객체가 됩니다.
 
         Raises:
-            `OutputParserException`: If the result is not valid JSON
-                or does not conform to the Pydantic model.
+            `OutputParserException`: 결과가 유효한 JSON이 아니거나
+                Pydantic 모델에 맞지 않는 경우 발생합니다.
 
         Returns:
-            The parsed Pydantic object.
+            파싱된 Pydantic 객체입니다.
         """
         try:
             json_object = super().parse_result(result)
@@ -69,21 +69,21 @@ class PydanticOutputParser(JsonOutputParser, Generic[TBaseModel]):
             raise
 
     def parse(self, text: str) -> TBaseModel:
-        """Parse the output of an LLM call to a Pydantic object.
+        """LLM 호출의 출력을 Pydantic 객체로 파싱합니다.
 
         Args:
-            text: The output of the LLM call.
+            text: LLM 호출의 출력입니다.
 
         Returns:
-            The parsed Pydantic object.
+            파싱된 Pydantic 객체입니다.
         """
         return super().parse(text)
 
     def get_format_instructions(self) -> str:
-        """Return the format instructions for the JSON output.
+        """JSON 출력에 대한 형식 지침을 반환합니다.
 
         Returns:
-            The format instructions for the JSON output.
+            JSON 출력에 대한 형식 지침입니다.
         """
         # Copy schema to avoid altering original Pydantic schema.
         schema = dict(self.pydantic_object.model_json_schema().items())
@@ -106,7 +106,7 @@ class PydanticOutputParser(JsonOutputParser, Generic[TBaseModel]):
     @property
     @override
     def OutputType(self) -> type[TBaseModel]:
-        """Return the Pydantic model."""
+        """Pydantic 모델을 반환합니다."""
         return self.pydantic_object
 
 

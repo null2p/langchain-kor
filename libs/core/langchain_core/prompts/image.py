@@ -1,4 +1,4 @@
-"""Image prompt template for a multimodal model."""
+"""멀티모달 모델용 이미지 프롬프트 템플릿."""
 
 from typing import Any
 
@@ -14,20 +14,20 @@ from langchain_core.runnables import run_in_executor
 
 
 class ImagePromptTemplate(BasePromptTemplate[ImageURL]):
-    """Image prompt template for a multimodal model."""
+    """멀티모달 모델용 이미지 프롬프트 템플릿."""
 
     template: dict = Field(default_factory=dict)
-    """Template for the prompt."""
+    """프롬프트 템플릿."""
     template_format: PromptTemplateFormat = "f-string"
-    """The format of the prompt template.
-    Options are: 'f-string', 'mustache', 'jinja2'."""
+    """프롬프트 템플릿의 형식.
+    옵션: 'f-string', 'mustache', 'jinja2'."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Create an image prompt template.
+        """이미지 프롬프트 템플릿을 생성합니다.
 
         Raises:
-            ValueError: If the input variables contain `'url'`, `'path'`, or
-                `'detail'`.
+            ValueError: 입력 변수에 `'url'`, `'path'` 또는
+                `'detail'`이 포함된 경우.
         """
         if "input_variables" not in kwargs:
             kwargs["input_variables"] = []
@@ -44,12 +44,12 @@ class ImagePromptTemplate(BasePromptTemplate[ImageURL]):
 
     @property
     def _prompt_type(self) -> str:
-        """Return the prompt type key."""
+        """프롬프트 타입 키를 반환합니다."""
         return "image-prompt"
 
     @classmethod
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "prompts", "image"]`
@@ -57,24 +57,24 @@ class ImagePromptTemplate(BasePromptTemplate[ImageURL]):
         return ["langchain", "prompts", "image"]
 
     def format_prompt(self, **kwargs: Any) -> PromptValue:
-        """Format the prompt with the inputs.
+        """입력으로 프롬프트를 형식화합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 인자.
 
         Returns:
-            A formatted string.
+            형식화된 문자열.
         """
         return ImagePromptValue(image_url=self.format(**kwargs))
 
     async def aformat_prompt(self, **kwargs: Any) -> PromptValue:
-        """Async format the prompt with the inputs.
+        """입력으로 프롬프트를 비동기적으로 형식화합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 인자.
 
         Returns:
-            A formatted string.
+            형식화된 문자열.
         """
         return ImagePromptValue(image_url=await self.aformat(**kwargs))
 
@@ -82,18 +82,18 @@ class ImagePromptTemplate(BasePromptTemplate[ImageURL]):
         self,
         **kwargs: Any,
     ) -> ImageURL:
-        """Format the prompt with the inputs.
+        """입력으로 프롬프트를 형식화합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 인자.
 
         Returns:
-            A formatted string.
+            형식화된 문자열.
 
         Raises:
-            ValueError: If the url is not provided.
-            ValueError: If the url is not a string.
-            ValueError: If `'path'` is provided in the template or kwargs.
+            ValueError: url이 제공되지 않은 경우.
+            ValueError: url이 문자열이 아닌 경우.
+            ValueError: 템플릿 또는 kwargs에 `'path'`가 제공된 경우.
 
         Example:
             ```python
@@ -129,13 +129,13 @@ class ImagePromptTemplate(BasePromptTemplate[ImageURL]):
         return output
 
     async def aformat(self, **kwargs: Any) -> ImageURL:
-        """Async format the prompt with the inputs.
+        """입력으로 프롬프트를 비동기적으로 형식화합니다.
 
         Args:
-            **kwargs: Any arguments to be passed to the prompt template.
+            **kwargs: 프롬프트 템플릿에 전달할 인자.
 
         Returns:
-            A formatted string.
+            형식화된 문자열.
         """
         return await run_in_executor(None, self.format, **kwargs)
 
@@ -143,12 +143,12 @@ class ImagePromptTemplate(BasePromptTemplate[ImageURL]):
         self,
         html: bool = False,  # noqa: FBT001,FBT002
     ) -> str:
-        """Return a pretty representation of the prompt.
+        """프롬프트의 예쁜 표현을 반환합니다.
 
         Args:
-            html: Whether to return an html formatted string.
+            html: HTML 형식의 문자열을 반환할지 여부.
 
         Returns:
-            A pretty representation of the prompt.
+            프롬프트의 예쁜 표현.
         """
         raise NotImplementedError

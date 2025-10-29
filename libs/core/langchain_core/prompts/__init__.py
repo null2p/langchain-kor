@@ -1,7 +1,7 @@
-"""**Prompt** is the input to the model.
+"""**프롬프트**는 모델에 대한 입력입니다.
 
-Prompt is often constructed from multiple components and prompt values. Prompt classes
-and functions make constructing and working with prompts easy.
+프롬프트는 종종 여러 컴포넌트와 프롬프트 값으로 구성됩니다. 프롬프트 클래스와
+함수는 프롬프트를 구성하고 작업하는 것을 쉽게 만듭니다.
 """
 
 from typing import TYPE_CHECKING

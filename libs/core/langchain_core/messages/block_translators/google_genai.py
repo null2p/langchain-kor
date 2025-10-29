@@ -1,4 +1,4 @@
-"""Derivations of standard content blocks from Google (GenAI) content."""
+"""Google (GenAI) 콘텐츠로부터 표준 콘텐츠 블록 변환."""
 
 import base64
 import re
@@ -11,21 +11,21 @@ from langchain_core.messages.content import Citation, create_citation
 
 
 def _bytes_to_b64_str(bytes_: bytes) -> str:
-    """Convert bytes to base64 encoded string."""
+    """바이트를 base64 인코딩된 문자열로 변환합니다."""
     return base64.b64encode(bytes_).decode("utf-8")
 
 
 def translate_grounding_metadata_to_citations(
     grounding_metadata: dict[str, Any],
 ) -> list[Citation]:
-    """Translate Google AI grounding metadata to LangChain Citations.
+    """Google AI 그라운딩 메타데이터를 LangChain Citation으로 변환합니다.
 
     Args:
-        grounding_metadata: Google AI grounding metadata containing web search
-            queries, grounding chunks, and grounding supports.
+        grounding_metadata: 웹 검색 쿼리, 그라운딩 청크 및 그라운딩 지원을
+            포함하는 Google AI 그라운딩 메타데이터.
 
     Returns:
-        List of Citation content blocks derived from the grounding metadata.
+        그라운딩 메타데이터에서 파생된 Citation 콘텐츠 블록 리스트.
 
     Example:
         >>> metadata = {
@@ -100,23 +100,23 @@ def translate_grounding_metadata_to_citations(
 def _convert_to_v1_from_genai_input(
     content: list[types.ContentBlock],
 ) -> list[types.ContentBlock]:
-    """Convert Google GenAI format blocks to v1 format.
+    """Google GenAI 형식 블록을 v1 형식으로 변환합니다.
 
-    Called when message isn't an `AIMessage` or `model_provider` isn't set on
-    `response_metadata`.
+    메시지가 `AIMessage`가 아니거나 `response_metadata`에 `model_provider`가
+    설정되지 않은 경우 호출됩니다.
 
-    During the `content_blocks` parsing process, we wrap blocks not recognized as a v1
-    block as a `'non_standard'` block with the original block stored in the `value`
-    field. This function attempts to unpack those blocks and convert any blocks that
-    might be GenAI format to v1 ContentBlocks.
+    `content_blocks` 파싱 과정에서 v1 블록으로 인식되지 않는 블록을
+    `'non_standard'` 블록으로 감싸며, 원본 블록은 `value` 필드에 저장됩니다.
+    이 함수는 해당 블록들을 풀어내고 GenAI 형식일 수 있는 블록을
+    v1 ContentBlock으로 변환합니다.
 
-    If conversion fails, the block is left as a `'non_standard'` block.
+    변환에 실패하면 블록은 `'non_standard'` 블록으로 남습니다.
 
     Args:
-        content: List of content blocks to process.
+        content: 처리할 콘텐츠 블록 리스트.
 
     Returns:
-        Updated list with GenAI blocks converted to v1 format.
+        GenAI 블록이 v1 형식으로 변환된 업데이트된 리스트.
     """
 
     def _iter_blocks() -> Iterable[types.ContentBlock]:
@@ -275,17 +275,17 @@ def _convert_to_v1_from_genai_input(
 
 
 def _convert_to_v1_from_genai(message: AIMessage) -> list[types.ContentBlock]:
-    """Convert Google GenAI message content to v1 format.
+    """Google GenAI 메시지 콘텐츠를 v1 형식으로 변환합니다.
 
-    Calling `.content_blocks` on an `AIMessage` where `response_metadata.model_provider`
-    is set to `'google_genai'` will invoke this function to parse the content into
-    standard content blocks for returning.
+    `response_metadata.model_provider`가 `'google_genai'`로 설정된 `AIMessage`에서
+    `.content_blocks`를 호출하면 이 함수가 호출되어 콘텐츠를 표준 콘텐츠 블록으로
+    파싱하여 반환합니다.
 
     Args:
-        message: The `AIMessage` or `AIMessageChunk` to convert.
+        message: 변환할 `AIMessage` 또는 `AIMessageChunk`.
 
     Returns:
-        List of standard content blocks derived from the message content.
+        메시지 콘텐츠에서 파생된 표준 콘텐츠 블록 리스트.
     """
     if isinstance(message.content, str):
         # String content -> TextContentBlock (only add if non-empty in case of audio)
@@ -506,19 +506,19 @@ def _convert_to_v1_from_genai(message: AIMessage) -> list[types.ContentBlock]:
 
 
 def translate_content(message: AIMessage) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a message with Google (GenAI) content."""
+    """Google (GenAI) 콘텐츠가 포함된 메시지로부터 표준 콘텐츠 블록을 추출합니다."""
     return _convert_to_v1_from_genai(message)
 
 
 def translate_content_chunk(message: AIMessageChunk) -> list[types.ContentBlock]:
-    """Derive standard content blocks from a chunk with Google (GenAI) content."""
+    """Google (GenAI) 콘텐츠가 포함된 청크로부터 표준 콘텐츠 블록을 추출합니다."""
     return _convert_to_v1_from_genai(message)
 
 
 def _register_google_genai_translator() -> None:
-    """Register the Google (GenAI) translator with the central registry.
+    """중앙 레지스트리에 Google (GenAI) 변환기를 등록합니다.
 
-    Run automatically when the module is imported.
+    모듈이 임포트될 때 자동으로 실행됩니다.
     """
     from langchain_core.messages.block_translators import (  # noqa: PLC0415
         register_translator,

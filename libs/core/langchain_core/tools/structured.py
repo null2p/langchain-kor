@@ -1,4 +1,4 @@
-"""Structured tool."""
+"""구조화된 도구입니다."""
 
 from __future__ import annotations
 
@@ -34,17 +34,17 @@ if TYPE_CHECKING:
 
 
 class StructuredTool(BaseTool):
-    """Tool that can operate on any number of inputs."""
+    """여러 개의 입력에서 작동할 수 있는 도구입니다."""
 
     description: str = ""
     args_schema: Annotated[ArgsSchema, SkipValidation()] = Field(
         ..., description="The tool schema."
     )
-    """The input arguments' schema."""
+    """입력 인자의 스키마입니다."""
     func: Callable[..., Any] | None = None
-    """The function to run when the tool is called."""
+    """도구가 호출될 때 실행할 함수입니다."""
     coroutine: Callable[..., Awaitable[Any]] | None = None
-    """The asynchronous version of the function."""
+    """함수의 비동기 버전입니다."""
 
     # --- Runnable ---
 
@@ -71,16 +71,16 @@ class StructuredTool(BaseTool):
         run_manager: CallbackManagerForToolRun | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Use the tool.
+        """도구를 사용합니다.
 
         Args:
-            *args: Positional arguments to pass to the tool
-            config: Configuration for the run
-            run_manager: Optional callback manager to use for the run
-            **kwargs: Keyword arguments to pass to the tool
+            *args: 도구에 전달할 위치 인자
+            config: 실행에 대한 설정
+            run_manager: 실행에 사용할 선택적 콜백 매니저
+            **kwargs: 도구에 전달할 키워드 인자
 
         Returns:
-            The result of the tool execution
+            도구 실행 결과
         """
         if self.func:
             if run_manager and signature(self.func).parameters.get("callbacks"):
@@ -98,16 +98,16 @@ class StructuredTool(BaseTool):
         run_manager: AsyncCallbackManagerForToolRun | None = None,
         **kwargs: Any,
     ) -> Any:
-        """Use the tool asynchronously.
+        """도구를 비동기적으로 사용합니다.
 
         Args:
-            *args: Positional arguments to pass to the tool
-            config: Configuration for the run
-            run_manager: Optional callback manager to use for the run
-            **kwargs: Keyword arguments to pass to the tool
+            *args: 도구에 전달할 위치 인자
+            config: 실행에 대한 설정
+            run_manager: 실행에 사용할 선택적 콜백 매니저
+            **kwargs: 도구에 전달할 키워드 인자
 
         Returns:
-            The result of the tool execution
+            도구 실행 결과
         """
         if self.coroutine:
             if run_manager and signature(self.coroutine).parameters.get("callbacks"):
@@ -138,37 +138,36 @@ class StructuredTool(BaseTool):
         error_on_invalid_docstring: bool = False,
         **kwargs: Any,
     ) -> StructuredTool:
-        """Create tool from a given function.
+        """주어진 함수로부터 도구를 생성합니다.
 
-        A classmethod that helps to create a tool from a function.
+        함수로부터 도구를 생성하는 데 도움을 주는 클래스 메서드입니다.
 
         Args:
-            func: The function from which to create a tool.
-            coroutine: The async function from which to create a tool.
-            name: The name of the tool. Defaults to the function name.
-            description: The description of the tool.
-                Defaults to the function docstring.
-            return_direct: Whether to return the result directly or as a callback.
-            args_schema: The schema of the tool's input arguments.
-            infer_schema: Whether to infer the schema from the function's signature.
-            response_format: The tool response format. If `"content"` then the output of
-                the tool is interpreted as the contents of a `ToolMessage`. If
-                `"content_and_artifact"` then the output is expected to be a two-tuple
-                corresponding to the `(content, artifact)` of a `ToolMessage`.
-            parse_docstring: if `infer_schema` and `parse_docstring`, will attempt
-                to parse parameter descriptions from Google Style function docstrings.
-            error_on_invalid_docstring: if `parse_docstring` is provided, configure
-                whether to raise `ValueError` on invalid Google Style docstrings.
-            **kwargs: Additional arguments to pass to the tool
+            func: 도구를 생성할 함수입니다.
+            coroutine: 도구를 생성할 비동기 함수입니다.
+            name: 도구의 이름입니다. 기본값은 함수 이름입니다.
+            description: 도구의 설명입니다.
+                기본값은 함수 docstring입니다.
+            return_direct: 결과를 직접 반환할지 또는 콜백으로 반환할지 여부입니다.
+            args_schema: 도구의 입력 인자 스키마입니다.
+            infer_schema: 함수의 시그니처로부터 스키마를 추론할지 여부입니다.
+            response_format: 도구 응답 형식입니다. `"content"`인 경우 도구의 출력이
+                `ToolMessage`의 내용으로 해석됩니다. `"content_and_artifact"`인 경우
+                출력은 `ToolMessage`의 `(content, artifact)`에 해당하는 두 요소 튜플이어야 합니다.
+            parse_docstring: `infer_schema`와 `parse_docstring`이 모두 참인 경우
+                Google 스타일 함수 docstring에서 매개변수 설명을 파싱하려고 시도합니다.
+            error_on_invalid_docstring: `parse_docstring`이 제공된 경우
+                유효하지 않은 Google 스타일 docstring에 대해 `ValueError`를 발생시킬지 여부를 설정합니다.
+            **kwargs: 도구에 전달할 추가 인자
 
         Returns:
-            The tool.
+            도구 객체.
 
         Raises:
-            ValueError: If the function is not provided.
-            ValueError: If the function does not have a docstring and description
-                is not provided.
-            TypeError: If the `args_schema` is not a `BaseModel` or dict.
+            ValueError: 함수가 제공되지 않은 경우.
+            ValueError: 함수에 docstring이 없고 description이
+                제공되지 않은 경우.
+            TypeError: `args_schema`가 `BaseModel` 또는 dict가 아닌 경우.
 
         Examples:
             ```python

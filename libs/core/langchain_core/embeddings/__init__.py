@@ -1,4 +1,4 @@
-"""Embeddings."""
+"""임베딩."""
 
 from typing import TYPE_CHECKING
 

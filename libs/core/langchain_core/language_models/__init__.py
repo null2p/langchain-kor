@@ -1,29 +1,29 @@
-"""Language models.
+"""언어 모델.
 
-LangChain has two main classes to work with language models: chat models and
-"old-fashioned" LLMs.
+LangChain은 언어 모델을 다루기 위한 두 가지 주요 클래스가 있습니다: 채팅 모델과
+"구식" LLM.
 
-**Chat models**
+**채팅 모델**
 
-Language models that use a sequence of messages as inputs and return chat messages
-as outputs (as opposed to using plain text). Chat models support the assignment of
-distinct roles to conversation messages, helping to distinguish messages from the AI,
-users, and instructions such as system messages.
+메시지 시퀀스를 입력으로 사용하고 채팅 메시지를 출력으로 반환하는 언어 모델입니다
+(일반 텍스트를 사용하는 것과 대조적으로). 채팅 모델은 대화 메시지에 고유한 역할을
+할당하는 것을 지원하여 AI, 사용자, 시스템 메시지와 같은 지시사항의 메시지를
+구별하는 데 도움이 됩니다.
 
-The key abstraction for chat models is `BaseChatModel`. Implementations
-should inherit from this class.
+채팅 모델의 핵심 추상화는 `BaseChatModel`입니다. 구현은
+이 클래스를 상속해야 합니다.
 
-See existing [chat model integrations](https://docs.langchain.com/oss/python/integrations/chat).
+기존 [채팅 모델 통합](https://docs.langchain.com/oss/python/integrations/chat)을 참조하세요.
 
 **LLMs**
 
-Language models that takes a string as input and returns a string.
-These are traditionally older models (newer models generally are chat models).
+문자열을 입력으로 받아 문자열을 반환하는 언어 모델입니다.
+이들은 전통적으로 오래된 모델입니다 (새로운 모델은 일반적으로 채팅 모델입니다).
 
-Although the underlying models are string in, string out, the LangChain wrappers also
-allow these models to take messages as input. This gives them the same interface as
-chat models. When messages are passed in as input, they will be formatted into a string
-under the hood before being passed to the underlying model.
+기본 모델은 문자열 입력, 문자열 출력이지만, LangChain 래퍼는 이러한 모델이
+메시지를 입력으로 받을 수 있도록 합니다. 이는 채팅 모델과 동일한 인터페이스를
+제공합니다. 메시지가 입력으로 전달되면, 기본 모델에 전달되기 전에 내부적으로
+문자열로 포맷됩니다.
 """
 
 from typing import TYPE_CHECKING

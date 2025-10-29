@@ -1,7 +1,7 @@
-"""Example selectors.
+"""예제 선택기.
 
-**Example selector** implements logic for selecting examples to include them in prompts.
-This allows us to select examples that are most relevant to the input.
+**예제 선택기**는 프롬프트에 포함할 예제를 선택하는 로직을 구현합니다.
+이를 통해 입력과 가장 관련성이 높은 예제를 선택할 수 있습니다.
 """
 
 from typing import TYPE_CHECKING

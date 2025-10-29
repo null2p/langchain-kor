@@ -4,29 +4,27 @@ from typing import Any
 
 
 def merge_dicts(left: dict[str, Any], *others: dict[str, Any]) -> dict[str, Any]:
-    r"""Merge dictionaries.
+    r"""딕셔너리를 병합합니다.
 
-    Merge many dicts, handling specific scenarios where a key exists in both
-    dictionaries but has a value of None in 'left'. In such cases, the method uses the
-    value from 'right' for that key in the merged dictionary.
+    여러 딕셔너리를 병합하며, 'left'에 키가 존재하지만 값이 None인 경우를 처리합니다.
+    이러한 경우, 병합된 딕셔너리에서 해당 키에 대해 'right'의 값을 사용합니다.
 
     Args:
-        left: The first dictionary to merge.
-        others: The other dictionaries to merge.
+        left: 병합할 첫 번째 딕셔너리.
+        others: 병합할 다른 딕셔너리들.
 
     Returns:
-        The merged dictionary.
+        병합된 딕셔너리.
 
     Raises:
-        TypeError: If the key exists in both dictionaries but has a different type.
-        TypeError: If the value has an unsupported type.
+        TypeError: 키가 두 딕셔너리에 모두 존재하지만 타입이 다른 경우.
+        TypeError: 값이 지원되지 않는 타입인 경우.
 
     Example:
-        If left = {"function_call": {"arguments": None}} and
-        right = {"function_call": {"arguments": "{\n"}}
-        then, after merging, for the key "function_call",
-        the value from 'right' is used,
-        resulting in merged = {"function_call": {"arguments": "{\n"}}.
+        left = {"function_call": {"arguments": None}}이고
+        right = {"function_call": {"arguments": "{\n"}}인 경우,
+        병합 후 "function_call" 키에 대해 'right'의 값이 사용되어
+        merged = {"function_call": {"arguments": "{\n"}}가 됩니다.
     """
     merged = left.copy()
     for right in others:
@@ -81,14 +79,14 @@ def merge_dicts(left: dict[str, Any], *others: dict[str, Any]) -> dict[str, Any]
 
 
 def merge_lists(left: list | None, *others: list | None) -> list | None:
-    """Add many lists, handling None.
+    """여러 리스트를 병합하며, None을 처리합니다.
 
     Args:
-        left: The first list to merge.
-        others: The other lists to merge.
+        left: 병합할 첫 번째 리스트.
+        others: 병합할 다른 리스트들.
 
     Returns:
-        The merged list.
+        병합된 리스트.
     """
     merged = left.copy() if left is not None else None
     for other in others:
@@ -154,22 +152,21 @@ def merge_lists(left: list | None, *others: list | None) -> list | None:
 
 
 def merge_obj(left: Any, right: Any) -> Any:
-    """Merge two objects.
+    """두 객체를 병합합니다.
 
-    It handles specific scenarios where a key exists in both
-    dictionaries but has a value of None in 'left'. In such cases, the method uses the
-    value from 'right' for that key in the merged dictionary.
+    'left'에 키가 존재하지만 값이 None인 경우를 처리합니다.
+    이러한 경우, 병합된 딕셔너리에서 해당 키에 대해 'right'의 값을 사용합니다.
 
     Args:
-        left: The first object to merge.
-        right: The other object to merge.
+        left: 병합할 첫 번째 객체.
+        right: 병합할 다른 객체.
 
     Returns:
-        The merged object.
+        병합된 객체.
 
     Raises:
-        TypeError: If the key exists in both dictionaries but has a different type.
-        ValueError: If the two objects cannot be merged.
+        TypeError: 키가 두 딕셔너리에 모두 존재하지만 타입이 다른 경우.
+        ValueError: 두 객체를 병합할 수 없는 경우.
     """
     if left is None or right is None:
         return left if left is not None else right

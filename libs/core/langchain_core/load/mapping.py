@@ -1,22 +1,20 @@
-"""Serialization mapping.
+"""직렬화 매핑입니다.
 
-This file contains a mapping between the lc_namespace path for a given
-subclass that implements from Serializable to the namespace
-where that class is actually located.
+이 파일은 Serializable을 구현하는 주어진 서브클래스의 lc_namespace 경로와
+해당 클래스가 실제로 위치한 네임스페이스 간의 매핑을 포함합니다.
 
-This mapping helps maintain the ability to serialize and deserialize
-well-known LangChain objects even if they are moved around in the codebase
-across different LangChain versions.
+이 매핑은 여러 LangChain 버전에 걸쳐 코드베이스에서 이동되더라도
+잘 알려진 LangChain 객체를 직렬화하고 역직렬화하는 기능을 유지하는 데 도움을 줍니다.
 
-For example,
+예를 들어,
 
-The code for AIMessage class is located in langchain_core.messages.ai.AIMessage,
-This message is associated with the lc_namespace
-["langchain", "schema", "messages", "AIMessage"],
-because this code was originally in langchain.schema.messages.AIMessage.
+AIMessage 클래스의 코드는 langchain_core.messages.ai.AIMessage에 위치하지만,
+이 메시지는 lc_namespace
+["langchain", "schema", "messages", "AIMessage"]와 연결되어 있습니다.
+이는 이 코드가 원래 langchain.schema.messages.AIMessage에 있었기 때문입니다.
 
-The mapping allows us to deserialize an AIMessage created with an older
-version of LangChain where the code was in a different location.
+이 매핑을 통해 코드가 다른 위치에 있었던 이전 버전의 LangChain으로
+생성된 AIMessage를 역직렬화할 수 있습니다.
 """
 
 # First value is the value that it is serialized as

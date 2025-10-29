@@ -1,9 +1,9 @@
-"""Helpers for creating Anthropic API clients.
+"""Anthropic API 클라이언트 생성을 위한 헬퍼.
 
-This module allows for the caching of httpx clients to avoid creating new instances
-for each instance of ChatAnthropic.
+이 모듈은 각 ChatAnthropic 인스턴스마다 새 인스턴스를 생성하는 것을 방지하기 위해
+httpx 클라이언트의 캐싱을 허용합니다.
 
-Logic is largely replicated from anthropic._base_client.
+로직은 대부분 anthropic._base_client에서 복제되었습니다.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ _NOT_GIVEN: Any = object()
 
 
 class _SyncHttpxClientWrapper(anthropic.DefaultHttpxClient):
-    """Borrowed from anthropic._base_client."""
+    """anthropic._base_client에서 차용."""
 
     def __del__(self) -> None:
         if self.is_closed:
@@ -32,7 +32,7 @@ class _SyncHttpxClientWrapper(anthropic.DefaultHttpxClient):
 
 
 class _AsyncHttpxClientWrapper(anthropic.DefaultAsyncHttpxClient):
-    """Borrowed from anthropic._base_client."""
+    """anthropic._base_client에서 차용."""
 
     def __del__(self) -> None:
         if self.is_closed:

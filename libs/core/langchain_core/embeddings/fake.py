@@ -1,6 +1,6 @@
-"""Module contains a few fake embedding models for testing purposes."""
+"""테스트 목적으로 몇 가지 가짜 임베딩 모델을 포함하는 모듈입니다."""
 
-# Please do not add additional fake embedding model implementations here.
+# 여기에 추가 가짜 임베딩 모델 구현을 추가하지 마십시오.
 import contextlib
 import hashlib
 
@@ -14,12 +14,12 @@ with contextlib.suppress(ImportError):
 
 
 class FakeEmbeddings(Embeddings, BaseModel):
-    """Fake embedding model for unit testing purposes.
+    """단위 테스트 목적의 가짜 임베딩 모델입니다.
 
-    This embedding model creates embeddings by sampling from a normal distribution.
+    이 임베딩 모델은 정규 분포에서 샘플링하여 임베딩을 생성합니다.
 
     !!! warning
-        Do not use this outside of testing, as it is not a real embedding model.
+        실제 임베딩 모델이 아니므로 테스트 외에는 사용하지 마십시오.
 
     Instantiate:
         ```python
@@ -53,7 +53,7 @@ class FakeEmbeddings(Embeddings, BaseModel):
     """
 
     size: int
-    """The size of the embedding vector."""
+    """임베딩 벡터의 크기입니다."""
 
     def _get_embedding(self) -> list[float]:
         return list(np.random.default_rng().normal(size=self.size))
@@ -68,13 +68,12 @@ class FakeEmbeddings(Embeddings, BaseModel):
 
 
 class DeterministicFakeEmbedding(Embeddings, BaseModel):
-    """Deterministic fake embedding model for unit testing purposes.
+    """단위 테스트 목적의 결정론적 가짜 임베딩 모델입니다.
 
-    This embedding model creates embeddings by sampling from a normal distribution
-    with a seed based on the hash of the text.
+    이 임베딩 모델은 텍스트 해시를 기반으로 한 시드로 정규 분포에서 샘플링하여 임베딩을 생성합니다.
 
     !!! warning
-        Do not use this outside of testing, as it is not a real embedding model.
+        실제 임베딩 모델이 아니므로 테스트 외에는 사용하지 마십시오.
 
     Instantiate:
         ```python
@@ -108,16 +107,16 @@ class DeterministicFakeEmbedding(Embeddings, BaseModel):
     """
 
     size: int
-    """The size of the embedding vector."""
+    """임베딩 벡터의 크기입니다."""
 
     def _get_embedding(self, seed: int) -> list[float]:
-        # set the seed for the random generator
+        # 난수 생성기의 시드 설정
         rng = np.random.default_rng(seed)
         return list(rng.normal(size=self.size))
 
     @staticmethod
     def _get_seed(text: str) -> int:
-        """Get a seed for the random generator, using the hash of the text."""
+        """텍스트의 해시를 사용하여 난수 생성기의 시드를 가져옵니다."""
         return int(hashlib.sha256(text.encode("utf-8")).hexdigest(), 16) % 10**8
 
     @override

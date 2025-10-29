@@ -1,4 +1,4 @@
-"""Develop installable templates."""
+"""설치 가능한 템플릿을 개발합니다."""
 
 import re
 import shutil
@@ -23,7 +23,7 @@ def new(
         typer.Option("--with-poetry/--no-poetry", help="Don't run poetry install"),
     ] = False,
 ) -> None:
-    """Create a new template package."""
+    """새로운 템플릿 패키지를 생성합니다."""
     computed_name = name if name != "." else Path.cwd().name
     destination_dir = Path.cwd() / name if name != "." else Path.cwd()
 
@@ -110,7 +110,7 @@ def serve(
         ),
     ] = False,
 ) -> None:
-    """Start a demo app for this template."""
+    """이 템플릿을 위한 데모 앱을 시작합니다."""
     # load pyproject.toml
     project_dir = get_package_root()
     pyproject = project_dir / "pyproject.toml"
@@ -141,7 +141,7 @@ def serve(
 
 @package_cli.command()
 def list(contains: Annotated[str | None, typer.Argument()] = None) -> None:  # noqa: A001
-    """List all or search for available templates."""
+    """사용 가능한 템플릿을 모두 나열하거나 검색합니다."""
     packages = list_packages(contains=contains)
     for package in packages:
         typer.echo(package)

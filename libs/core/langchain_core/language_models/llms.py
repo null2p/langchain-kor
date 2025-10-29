@@ -1,4 +1,4 @@
-"""Base interface for large language models to expose."""
+"""대규모 언어 모델이 노출할 기본 인터페이스."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ logger = logging.getLogger(__name__)
 
 @functools.lru_cache
 def _log_error_once(msg: str) -> None:
-    """Log an error once."""
+    """오류를 한 번만 로깅합니다."""
     logger.error(msg)
 
 
@@ -70,18 +70,18 @@ def create_base_retry_decorator(
     max_retries: int = 1,
     run_manager: AsyncCallbackManagerForLLMRun | CallbackManagerForLLMRun | None = None,
 ) -> Callable[[Any], Any]:
-    """Create a retry decorator for a given LLM and provided a list of error types.
+    """주어진 LLM과 오류 타입 목록에 대한 재시도 데코레이터를 생성합니다.
 
     Args:
-        error_types: List of error types to retry on.
-        max_retries: Number of retries.
-        run_manager: Callback manager for the run.
+        error_types: 재시도할 오류 타입 목록입니다.
+        max_retries: 재시도 횟수입니다.
+        run_manager: 실행을 위한 콜백 매니저입니다.
 
     Returns:
-        A retry decorator.
+        재시도 데코레이터를 반환합니다.
 
     Raises:
-        ValueError: If the cache is not set and cache is True.
+        ValueError: 캐시가 설정되지 않고 cache가 True인 경우 발생합니다.
     """
     logging_ = before_sleep_log(logger, logging.WARNING)
 
@@ -124,7 +124,7 @@ def create_base_retry_decorator(
 
 
 def _resolve_cache(*, cache: BaseCache | bool | None) -> BaseCache | None:
-    """Resolve the cache."""
+    """캐시를 확인합니다."""
     llm_cache: BaseCache | None
     if isinstance(cache, BaseCache):
         llm_cache = cache
@@ -152,19 +152,19 @@ def get_prompts(
     prompts: list[str],
     cache: BaseCache | bool | None = None,  # noqa: FBT001
 ) -> tuple[dict[int, list], str, list[int], list[str]]:
-    """Get prompts that are already cached.
+    """이미 캐시된 프롬프트를 가져옵니다.
 
     Args:
-        params: Dictionary of parameters.
-        prompts: List of prompts.
-        cache: Cache object.
+        params: 파라미터 딕셔너리입니다.
+        prompts: 프롬프트 목록입니다.
+        cache: 캐시 객체입니다.
 
     Returns:
-        A tuple of existing prompts, llm_string, missing prompt indexes,
-            and missing prompts.
+        기존 프롬프트, llm_string, 누락된 프롬프트 인덱스 및 누락된 프롬프트의
+            튜플을 반환합니다.
 
     Raises:
-        ValueError: If the cache is not set and cache is True.
+        ValueError: 캐시가 설정되지 않고 cache가 True인 경우 발생합니다.
     """
     llm_string = str(sorted(params.items()))
     missing_prompts = []
@@ -188,19 +188,19 @@ async def aget_prompts(
     prompts: list[str],
     cache: BaseCache | bool | None = None,  # noqa: FBT001
 ) -> tuple[dict[int, list], str, list[int], list[str]]:
-    """Get prompts that are already cached. Async version.
+    """이미 캐시된 프롬프트를 가져옵니다. 비동기 버전입니다.
 
     Args:
-        params: Dictionary of parameters.
-        prompts: List of prompts.
-        cache: Cache object.
+        params: 파라미터 딕셔너리입니다.
+        prompts: 프롬프트 목록입니다.
+        cache: 캐시 객체입니다.
 
     Returns:
-        A tuple of existing prompts, llm_string, missing prompt indexes,
-            and missing prompts.
+        기존 프롬프트, llm_string, 누락된 프롬프트 인덱스 및 누락된 프롬프트의
+            튜플을 반환합니다.
 
     Raises:
-        ValueError: If the cache is not set and cache is True.
+        ValueError: 캐시가 설정되지 않고 cache가 True인 경우 발생합니다.
     """
     llm_string = str(sorted(params.items()))
     missing_prompts = []
@@ -285,9 +285,9 @@ async def aupdate_cache(
 
 
 class BaseLLM(BaseLanguageModel[str], ABC):
-    """Base LLM abstract interface.
+    """기본 LLM 추상 인터페이스.
 
-    It should take in a prompt and return a string.
+    프롬프트를 받아 문자열을 반환해야 합니다.
     """
 
     model_config = ConfigDict(
@@ -303,7 +303,7 @@ class BaseLLM(BaseLanguageModel[str], ABC):
     @property
     @override
     def OutputType(self) -> type[str]:
-        """Get the input type for this `Runnable`."""
+        """이 `Runnable`의 입력 타입을 가져옵니다."""
         return str
 
     def _convert_input(self, model_input: LanguageModelInput) -> PromptValue:
@@ -324,7 +324,7 @@ class BaseLLM(BaseLanguageModel[str], ABC):
         stop: list[str] | None = None,
         **kwargs: Any,
     ) -> LangSmithParams:
-        """Get standard params for tracing."""
+        """추적을 위한 표준 파라미터를 가져옵니다."""
         # get default provider from class name
         default_provider = self.__class__.__name__
         default_provider = default_provider.removesuffix("LLM")
@@ -644,17 +644,17 @@ class BaseLLM(BaseLanguageModel[str], ABC):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> LLMResult:
-        """Run the LLM on the given prompts.
+        """주어진 프롬프트에 대해 LLM을 실행합니다.
 
         Args:
-            prompts: The prompts to generate from.
-            stop: Stop words to use when generating. Model output is cut off at the
-                first occurrence of any of the stop substrings.
-                If stop tokens are not supported consider raising NotImplementedError.
-            run_manager: Callback manager for the run.
+            prompts: 생성할 프롬프트입니다.
+            stop: 생성 시 사용할 중지 단어입니다. 모델 출력은 중지 부분 문자열의 첫 번째
+                발생에서 잘립니다.
+                중지 토큰이 지원되지 않으면 NotImplementedError를 발생시키는 것을 고려하세요.
+            run_manager: 실행을 위한 콜백 매니저입니다.
 
         Returns:
-            The LLM result.
+            LLM 결과를 반환합니다.
         """
 
     async def _agenerate(
@@ -1369,31 +1369,30 @@ class BaseLLM(BaseLanguageModel[str], ABC):
 
 
 class LLM(BaseLLM):
-    """Simple interface for implementing a custom LLM.
+    """사용자 정의 LLM을 구현하기 위한 간단한 인터페이스.
 
-    You should subclass this class and implement the following:
+    이 클래스를 하위 클래스로 만들고 다음을 구현해야 합니다:
 
-    - `_call` method: Run the LLM on the given prompt and input (used by `invoke`).
-    - `_identifying_params` property: Return a dictionary of the identifying parameters
-        This is critical for caching and tracing purposes. Identifying parameters
-        is a dict that identifies the LLM.
-        It should mostly include a `model_name`.
+    - `_call` 메서드: 주어진 프롬프트와 입력에 대해 LLM을 실행합니다 (`invoke`에서 사용).
+    - `_identifying_params` 속성: 식별 파라미터의 딕셔너리를 반환합니다
+        이는 캐싱 및 추적 목적으로 중요합니다. 식별 파라미터는 LLM을 식별하는
+        딕셔너리입니다.
+        주로 `model_name`을 포함해야 합니다.
 
-    Optional: Override the following methods to provide more optimizations:
+    선택 사항: 다음 메서드를 재정의하여 더 많은 최적화를 제공할 수 있습니다:
 
-    - `_acall`: Provide a native async version of the `_call` method.
-        If not provided, will delegate to the synchronous version using
-        `run_in_executor`. (Used by `ainvoke`).
-    - `_stream`: Stream the LLM on the given prompt and input.
-        `stream` will use `_stream` if provided, otherwise it
-        use `_call` and output will arrive in one chunk.
-    - `_astream`: Override to provide a native async version of the `_stream` method.
-        `astream` will use `_astream` if provided, otherwise it will implement
-        a fallback behavior that will use `_stream` if `_stream` is implemented,
-        and use `_acall` if `_stream` is not implemented.
+    - `_acall`: `_call` 메서드의 네이티브 비동기 버전을 제공합니다.
+        제공되지 않으면 `run_in_executor`를 사용하여 동기 버전에 위임합니다.
+        (`ainvoke`에서 사용).
+    - `_stream`: 주어진 프롬프트와 입력에 대해 LLM을 스트리밍합니다.
+        `stream`은 제공된 경우 `_stream`을 사용하고, 그렇지 않으면 `_call`을 사용하여
+        출력이 한 청크로 도착합니다.
+    - `_astream`: `_stream` 메서드의 네이티브 비동기 버전을 제공하기 위해 재정의합니다.
+        `astream`은 제공된 경우 `_astream`을 사용하고, 그렇지 않으면 `_stream`이 구현된
+        경우 `_stream`을 사용하고, `_stream`이 구현되지 않은 경우 `_acall`을 사용하는
+        대체 동작을 구현합니다.
 
-    Please see the following guide for more information on how to
-    implement a custom LLM:
+    사용자 정의 LLM을 구현하는 방법에 대한 자세한 내용은 다음 가이드를 참조하세요:
 
     https://python.langchain.com/docs/how_to/custom_llm/
     """
@@ -1406,21 +1405,21 @@ class LLM(BaseLLM):
         run_manager: CallbackManagerForLLMRun | None = None,
         **kwargs: Any,
     ) -> str:
-        """Run the LLM on the given input.
+        """주어진 입력에 대해 LLM을 실행합니다.
 
-        Override this method to implement the LLM logic.
+        LLM 로직을 구현하려면 이 메서드를 재정의하세요.
 
         Args:
-            prompt: The prompt to generate from.
-            stop: Stop words to use when generating. Model output is cut off at the
-                first occurrence of any of the stop substrings.
-                If stop tokens are not supported consider raising NotImplementedError.
-            run_manager: Callback manager for the run.
-            **kwargs: Arbitrary additional keyword arguments. These are usually passed
-                to the model provider API call.
+            prompt: 생성할 프롬프트입니다.
+            stop: 생성 시 사용할 중지 단어입니다. 모델 출력은 중지 부분 문자열의 첫 번째
+                발생에서 잘립니다.
+                중지 토큰이 지원되지 않으면 NotImplementedError를 발생시키는 것을 고려하세요.
+            run_manager: 실행을 위한 콜백 매니저입니다.
+            **kwargs: 임의의 추가 키워드 인수입니다. 일반적으로 모델 공급자 API 호출에
+                전달됩니다.
 
         Returns:
-            The model output as a string. SHOULD NOT include the prompt.
+            문자열로 된 모델 출력을 반환합니다. 프롬프트를 포함해서는 안 됩니다.
         """
 
     async def _acall(

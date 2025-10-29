@@ -1,20 +1,20 @@
-"""LangChain **Runnable** and the **LangChain Expression Language (LCEL)**.
+"""LangChain **Runnable**과 **LangChain Expression Language (LCEL)**.
 
-The LangChain Expression Language (LCEL) offers a declarative method to build
-production-grade programs that harness the power of LLMs.
+LangChain Expression Language (LCEL)는 LLM의 힘을 활용하는
+프로덕션급 프로그램을 구축하기 위한 선언적 방법을 제공합니다.
 
-Programs created using LCEL and LangChain Runnables inherently support
-synchronous, asynchronous, batch, and streaming operations.
+LCEL과 LangChain Runnable을 사용하여 생성된 프로그램은 본질적으로
+동기, 비동기, 배치, 스트리밍 작업을 지원합니다.
 
-Support for **async** allows servers hosting LCEL based programs to scale better
-for higher concurrent loads.
+**비동기** 지원은 LCEL 기반 프로그램을 호스팅하는 서버가 더 높은 동시 로드에 대해
+더 잘 확장될 수 있도록 합니다.
 
-**Batch** operations allow for processing multiple inputs in parallel.
+**배치** 작업은 여러 입력을 병렬로 처리할 수 있게 합니다.
 
-**Streaming** of intermediate outputs, as they're being generated, allows for
-creating more responsive UX.
+중간 출력이 생성되는 동안의 **스트리밍**은
+더 반응적인 UX를 만들 수 있게 합니다.
 
-This module contains schema and implementation of LangChain Runnables primitives.
+이 모듈은 LangChain Runnable 기본 요소의 스키마와 구현을 포함합니다.
 """
 
 from typing import TYPE_CHECKING

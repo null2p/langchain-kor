@@ -1,4 +1,4 @@
-"""Parse tools for OpenAI tools output."""
+"""OpenAI 도구 출력용 파싱 도구."""
 
 import copy
 import json
@@ -27,19 +27,19 @@ def parse_tool_call(
     strict: bool = False,
     return_id: bool = True,
 ) -> dict[str, Any] | None:
-    """Parse a single tool call.
+    """단일 도구 호출을 파싱합니다.
 
     Args:
-        raw_tool_call: The raw tool call to parse.
-        partial: Whether to parse partial JSON.
-        strict: Whether to allow non-JSON-compliant strings.
-        return_id: Whether to return the tool call id.
+        raw_tool_call: 파싱할 원시 도구 호출입니다.
+        partial: 부분 JSON을 파싱할지 여부입니다.
+        strict: JSON 비준수 문자열을 허용할지 여부입니다.
+        return_id: 도구 호출 ID를 반환할지 여부입니다.
 
     Returns:
-        The parsed tool call.
+        파싱된 도구 호출을 반환합니다.
 
     Raises:
-        OutputParserException: If the tool call is not valid JSON.
+        OutputParserException: 도구 호출이 유효한 JSON이 아닌 경우 발생합니다.
     """
     if "function" not in raw_tool_call:
         return None
@@ -76,14 +76,14 @@ def make_invalid_tool_call(
     raw_tool_call: dict[str, Any],
     error_msg: str | None,
 ) -> InvalidToolCall:
-    """Create an InvalidToolCall from a raw tool call.
+    """원시 도구 호출에서 InvalidToolCall을 생성합니다.
 
     Args:
-        raw_tool_call: The raw tool call.
-        error_msg: The error message.
+        raw_tool_call: 원시 도구 호출입니다.
+        error_msg: 오류 메시지입니다.
 
     Returns:
-        An InvalidToolCall instance with the error message.
+        오류 메시지가 포함된 InvalidToolCall 인스턴스를 반환합니다.
     """
     return invalid_tool_call(
         name=raw_tool_call["function"]["name"],
@@ -100,19 +100,19 @@ def parse_tool_calls(
     strict: bool = False,
     return_id: bool = True,
 ) -> list[dict[str, Any]]:
-    """Parse a list of tool calls.
+    """도구 호출 목록을 파싱합니다.
 
     Args:
-        raw_tool_calls: The raw tool calls to parse.
-        partial: Whether to parse partial JSON.
-        strict: Whether to allow non-JSON-compliant strings.
-        return_id: Whether to return the tool call id.
+        raw_tool_calls: 파싱할 원시 도구 호출입니다.
+        partial: 부분 JSON을 파싱할지 여부입니다.
+        strict: JSON 비준수 문자열을 허용할지 여부입니다.
+        return_id: 도구 호출 ID를 반환할지 여부입니다.
 
     Returns:
-        The parsed tool calls.
+        파싱된 도구 호출을 반환합니다.
 
     Raises:
-        OutputParserException: If any of the tool calls are not valid JSON.
+        OutputParserException: 도구 호출 중 하나라도 유효한 JSON이 아닌 경우 발생합니다.
     """
     final_tools: list[dict[str, Any]] = []
     exceptions = []
@@ -132,26 +132,25 @@ def parse_tool_calls(
 
 
 class JsonOutputToolsParser(BaseCumulativeTransformOutputParser[Any]):
-    """Parse tools from OpenAI response."""
+    """OpenAI 응답에서 도구를 파싱합니다."""
 
     strict: bool = False
-    """Whether to allow non-JSON-compliant strings.
+    """JSON 비준수 문자열을 허용할지 여부입니다.
 
-    See: https://docs.python.org/3/library/json.html#encoders-and-decoders
+    참조: https://docs.python.org/3/library/json.html#encoders-and-decoders
 
-    Useful when the parsed output may include unicode characters or new lines.
+    파싱된 출력에 유니코드 문자나 개행 문자가 포함될 수 있을 때 유용합니다.
     """
     return_id: bool = False
-    """Whether to return the tool call id."""
+    """도구 호출 ID를 반환할지 여부입니다."""
     first_tool_only: bool = False
-    """Whether to return only the first tool call.
+    """첫 번째 도구 호출만 반환할지 여부입니다.
 
-    If `False`, the result will be a list of tool calls, or an empty list
-    if no tool calls are found.
+    `False`인 경우, 결과는 도구 호출 목록이거나 도구 호출이 없으면 빈 목록이 됩니다.
 
-    If true, and multiple tool calls are found, only the first one will be returned,
-    and the other tool calls will be ignored.
-    If no tool calls are found, None will be returned.
+    true인 경우, 여러 도구 호출이 발견되면 첫 번째 것만 반환되고 다른 도구 호출은
+    무시됩니다.
+    도구 호출이 발견되지 않으면 None이 반환됩니다.
     """
 
     def parse_result(self, result: list[Generation], *, partial: bool = False) -> Any:
@@ -212,10 +211,10 @@ class JsonOutputToolsParser(BaseCumulativeTransformOutputParser[Any]):
 
 
 class JsonOutputKeyToolsParser(JsonOutputToolsParser):
-    """Parse tools from OpenAI response."""
+    """OpenAI 응답에서 도구를 파싱합니다."""
 
     key_name: str
-    """The type of tools to return."""
+    """반환할 도구의 타입입니다."""
 
     def parse_result(self, result: list[Generation], *, partial: bool = False) -> Any:
         """Parse the result of an LLM call to a list of tool calls.
@@ -293,10 +292,10 @@ _MAX_TOKENS_ERROR = (
 
 
 class PydanticToolsParser(JsonOutputToolsParser):
-    """Parse tools from OpenAI response."""
+    """OpenAI 응답에서 도구를 파싱합니다."""
 
     tools: Annotated[list[TypeBaseModel], SkipValidation()]
-    """The tools to parse."""
+    """파싱할 도구입니다."""
 
     # TODO: Support more granular streaming of objects. Currently only streams once all
     # Pydantic object fields are present.

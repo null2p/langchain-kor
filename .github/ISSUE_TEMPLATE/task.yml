@@ -1,38 +1,38 @@
-name: "📋 Task"
-description: Create a task for project management and tracking by LangChain maintainers. If you are not a maintainer, please use other templates or the forum.
+name: "📋 작업"
+description: LangChain 유지 관리자가 프로젝트 관리 및 추적을 위한 작업을 생성합니다. 유지 관리자가 아닌 경우 다른 템플릿이나 포럼을 사용해 주세요.
 labels: ["task"]
 type: task
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for creating a task to help organize LangChain development.
+        LangChain 개발을 조직화하는 데 도움이 되는 작업을 생성해 주셔서 감사합니다.
 
-        This template is for **maintainer tasks** such as project management, development planning, refactoring, documentation updates, and other organizational work.
+        이 템플릿은 프로젝트 관리, 개발 계획, 리팩토링, 문서 업데이트 및 기타 조직 작업과 같은 **유지 관리자 작업**을 위한 것입니다.
 
-        If you are not a LangChain maintainer or were not asked directly by a maintainer to create a task, then please start the conversation on the [LangChain Forum](https://forum.langchain.com/) instead or use the appropriate bug report or feature request templates on the previous page.
+        LangChain 유지 관리자가 아니거나 유지 관리자로부터 직접 작업 생성을 요청받지 않았다면, 대신 [LangChain 포럼](https://forum.langchain.com/)에서 대화를 시작하거나 이전 페이지의 적절한 버그 리포트 또는 기능 요청 템플릿을 사용해 주세요.
   - type: checkboxes
     id: maintainer
     attributes:
-      label: Maintainer task
-      description: Confirm that you are allowed to create a task here.
+      label: 유지 관리자 작업
+      description: 여기에 작업을 생성할 수 있는 권한이 있음을 확인합니다.
       options:
-        - label: I am a LangChain maintainer, or was asked directly by a LangChain maintainer to create a task here.
+        - label: 저는 LangChain 유지 관리자이거나 LangChain 유지 관리자로부터 직접 여기에 작업을 생성하도록 요청받았습니다.
           required: true
   - type: textarea
     id: task-description
     attributes:
-      label: Task Description
+      label: 작업 설명
       description: |
-        Provide a clear and detailed description of the task.
-        
-        What needs to be done? Be specific about the scope and requirements.
+        작업에 대한 명확하고 상세한 설명을 제공하세요.
+
+        무엇을 해야 합니까? 범위와 요구 사항에 대해 구체적으로 설명하세요.
       placeholder: |
-        This task involves...
-        
-        The goal is to...
-        
-        Specific requirements:
+        이 작업은 ...를 포함합니다.
+
+        목표는 ...입니다.
+
+        특정 요구 사항:
         - ...
         - ...
     validations:
@@ -40,13 +40,13 @@ body:
   - type: textarea
     id: acceptance-criteria
     attributes:
-      label: Acceptance Criteria
+      label: 완료 기준
       description: |
-        Define the criteria that must be met for this task to be considered complete.
-        
-        What are the specific deliverables or outcomes expected?
+        이 작업이 완료된 것으로 간주되기 위해 충족되어야 하는 기준을 정의하세요.
+
+        예상되는 특정 결과물 또는 산출물은 무엇입니까?
       placeholder: |
-        This task will be complete when:
+        이 작업은 다음과 같을 때 완료됩니다:
         - [ ] ...
         - [ ] ...
         - [ ] ...
@@ -55,37 +55,37 @@ body:
   - type: textarea
     id: context
     attributes:
-      label: Context and Background
+      label: 컨텍스트 및 배경
       description: |
-        Provide any relevant context, background information, or links to related issues/PRs.
-        
-        Why is this task needed? What problem does it solve?
+        관련 컨텍스트, 배경 정보 또는 관련 이슈/PR에 대한 링크를 제공하세요.
+
+        왜 이 작업이 필요합니까? 어떤 문제를 해결합니까?
       placeholder: |
-        Background:
+        배경:
         - ...
-        
-        Related issues/PRs:
+
+        관련 이슈/PR:
         - #...
-        
-        Additional context:
+
+        추가 컨텍스트:
         - ...
     validations:
       required: false
   - type: textarea
     id: dependencies
     attributes:
-      label: Dependencies
+      label: 의존성
       description: |
-        List any dependencies or blockers for this task.
-        
-        Are there other tasks, issues, or external factors that need to be completed first?
+        이 작업에 대한 의존성 또는 차단 요소를 나열하세요.
+
+        먼저 완료되어야 하는 다른 작업, 이슈 또는 외부 요인이 있습니까?
       placeholder: |
-        This task depends on:
-        - [ ] Issue #...
+        이 작업은 다음에 의존합니다:
+        - [ ] 이슈 #...
         - [ ] PR #...
-        - [ ] External dependency: ...
-        
-        Blocked by:
+        - [ ] 외부 의존성: ...
+
+        다음에 의해 차단됨:
         - ...
     validations:
       required: false

@@ -1,4 +1,4 @@
-"""Runnable that can fallback to other Runnables if it fails."""
+"""실패 시 다른 Runnable로 폴백할 수 있는 Runnable입니다."""
 
 import asyncio
 import inspect
@@ -35,20 +35,18 @@ if TYPE_CHECKING:
 
 
 class RunnableWithFallbacks(RunnableSerializable[Input, Output]):
-    """Runnable that can fallback to other Runnables if it fails.
+    """실패 시 다른 Runnable로 폴백할 수 있는 Runnable입니다.
 
-    External APIs (e.g., APIs for a language model) may at times experience
-    degraded performance or even downtime.
+    외부 API(예: 언어 모델 API)는 때때로 성능 저하나 중단을 경험할 수 있습니다.
 
-    In these cases, it can be useful to have a fallback Runnable that can be
-    used in place of the original Runnable (e.g., fallback to another LLM provider).
+    이러한 경우 원래 Runnable 대신 사용할 수 있는 폴백 Runnable을 갖는 것이 유용합니다
+    (예: 다른 LLM 제공자로 폴백).
 
-    Fallbacks can be defined at the level of a single Runnable, or at the level
-    of a chain of Runnables. Fallbacks are tried in order until one succeeds or
-    all fail.
+    폴백은 단일 Runnable 수준이나 Runnable 체인 수준에서 정의할 수 있습니다.
+    폴백은 하나가 성공하거나 모두 실패할 때까지 순서대로 시도됩니다.
 
-    While you can instantiate a `RunnableWithFallbacks` directly, it is usually
-    more convenient to use the `with_fallbacks` method on a Runnable.
+    `RunnableWithFallbacks`를 직접 인스턴스화할 수 있지만, 일반적으로
+    Runnable의 `with_fallbacks` 메서드를 사용하는 것이 더 편리합니다.
 
     Example:
         ```python
@@ -87,19 +85,18 @@ class RunnableWithFallbacks(RunnableSerializable[Input, Output]):
     """
 
     runnable: Runnable[Input, Output]
-    """The Runnable to run first."""
+    """먼저 실행할 Runnable입니다."""
     fallbacks: Sequence[Runnable[Input, Output]]
-    """A sequence of fallbacks to try."""
+    """시도할 폴백 시퀀스입니다."""
     exceptions_to_handle: tuple[type[BaseException], ...] = (Exception,)
-    """The exceptions on which fallbacks should be tried.
+    """폴백을 시도할 예외입니다.
 
-    Any exception that is not a subclass of these exceptions will be raised immediately.
+    이 예외의 하위 클래스가 아닌 예외는 즉시 발생합니다.
     """
     exception_key: str | None = None
-    """If `string` is specified then handled exceptions will be passed to fallbacks as
-        part of the input under the specified key. If `None`, exceptions
-        will not be passed to fallbacks. If used, the base Runnable and its fallbacks
-        must accept a dictionary as input."""
+    """`string`이 지정되면 처리된 예외가 지정된 키로 입력의 일부로 폴백에 전달됩니다.
+    `None`이면 예외가 폴백에 전달되지 않습니다. 사용하는 경우 기본 Runnable과
+    폴백은 딕셔너리를 입력으로 받아야 합니다."""
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -137,13 +134,13 @@ class RunnableWithFallbacks(RunnableSerializable[Input, Output]):
     @classmethod
     @override
     def is_lc_serializable(cls) -> bool:
-        """Return True as this class is serializable."""
+        """이 클래스가 직렬화 가능하므로 True를 반환합니다."""
         return True
 
     @classmethod
     @override
     def get_lc_namespace(cls) -> list[str]:
-        """Get the namespace of the LangChain object.
+        """LangChain 객체의 네임스페이스를 가져옵니다.
 
         Returns:
             `["langchain", "schema", "runnable"]`
@@ -152,10 +149,10 @@ class RunnableWithFallbacks(RunnableSerializable[Input, Output]):
 
     @property
     def runnables(self) -> Iterator[Runnable[Input, Output]]:
-        """Iterator over the Runnable and its fallbacks.
+        """Runnable과 폴백에 대한 이터레이터입니다.
 
         Yields:
-            The Runnable then its fallbacks.
+            Runnable과 그 폴백들입니다.
         """
         yield self.runnable
         yield from self.fallbacks
@@ -589,14 +586,13 @@ class RunnableWithFallbacks(RunnableSerializable[Input, Output]):
         await run_manager.on_chain_end(output)
 
     def __getattr__(self, name: str) -> Any:
-        """Get an attribute from the wrapped Runnable and its fallbacks.
+        """래핑된 Runnable과 폴백에서 속성을 가져옵니다.
 
         Returns:
-            If the attribute is anything other than a method that outputs a Runnable,
-            returns getattr(self.runnable, name). If the attribute is a method that
-            does return a new Runnable (e.g. model.bind_tools([...]) outputs a new
-            RunnableBinding) then self.runnable and each of the runnables in
-            self.fallbacks is replaced with getattr(x, name).
+            속성이 Runnable을 출력하는 메서드가 아닌 경우 getattr(self.runnable, name)을
+            반환합니다. 속성이 새 Runnable을 반환하는 메서드인 경우(예: model.bind_tools([...])가
+            새 RunnableBinding을 출력) self.runnable과 self.fallbacks의 각 runnable이
+            getattr(x, name)으로 대체됩니다.
 
         Example:
             ```python
