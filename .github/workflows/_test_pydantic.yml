@@ -36,7 +36,7 @@ jobs:
     name: "Pydantic ~=${{ inputs.pydantic-version }}"
     steps:
       - name: "📋 코드 체크아웃"
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
       - name: "🐍 Python ${{ inputs.python-version }} + UV 설정"
         uses: "./.github/actions/uv_setup"
